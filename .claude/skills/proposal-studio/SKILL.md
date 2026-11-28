@@ -1,0 +1,81 @@
+---
+name: proposal-studio
+description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·디자인·점검까지 끝낸 제안서(본문 PDF·제안요약서·발표 슬라이드·점검 리포트)를 만드는 제안서 스튜디오. 사용자가 RFP·제안요청서·과업지시서를 올리거나 "제안서 만들어줘", "제안서 스튜디오" 라고 할 때 사용.
+---
+
+# 제안서 스튜디오 (장별 승인형)
+
+엔진: `proposal_studio/` (spec.py 분석 · render.py 디자인 · qa.py 점검 · studio.py 일괄 실행). 집필은 **Claude(이 채팅)** 가 한다.
+사용자 결정(2026-11-28): 집필 AI = Claude만 · 테마는 실행마다 고름(테마는 계속 추가) · 산출물 4종 · AI 이미지 사용(매번 사전 승인) · 제안사는 실행마다 선택 · 결과는 관리 탭 '📝 제안서 스튜디오'.
+
+## 0. 시작 — 한 번에 묻기 (AskUserQuestion, 최대 4문항)
+1. 주관 제안사(라이브러리 `proposals/library/*.json` 목록 + "새 회사") — RFP가 공동수급 불허면 단독만 가능하다고 함께 알린다.
+2. 테마(복수 선택 가능): `python -m proposal_studio.studio themes` 결과로 선택지 구성.
+3. 산출물(기본 4종 모두), 4. 사용자만 아는 사실(예산·차별화 자산·확정 강사 등) 중 빠진 것.
+
+실행 폴더: 비공개 저장소에 접근 가능하면 `_private/proposals/studio/<YYYY-MM-DD>_<짧은사업명>/`, 아니면 scratchpad 아래 같은 이름. **공개 저장소(이 저장소)에는 RFP·제안서 내용·회사 재무·강사 정보를 절대 커밋하지 않는다.**
+
+## 1단계(승인 ①) — RFP 분석 · 목차 · 전략 · 쪽수 배분
+1. `python -m proposal_studio.studio analyze <RFP> <실행폴더>` → `rfp.txt`, `spec_auto.json`.
+2. `rfp.txt` **전문을 끝까지** 읽고 `spec.json` 확정(아래 형식). 자동 검출과 다르면 RFP 원문이 우선.
+3. 기획안을 대화에 표로 제시:
+   - 자격·규정 위험(공동수급·자사인력·실적·신용등급 점수 환산) — 제출 불가 사유는 맨 위 🔴.
+   - RFP 안의 모순·미확정 수치(질의 대상).
+   - 승부 메시지 3개(Win theme)와 배점별 공략 포인트(배점표 각 심사기준 → 어느 절·어떤 증거로 답하는지).
+   - 쪽수 배분: 한도 × (배점 비중) 기준, 일반현황·증빙은 한도 밖인지 RFP 문구로 판단.
+   - 전략 아이디어 5~10개(후보) → index.json `ideas` 에 기록.
+4. 선택 테마로 표지+본문 1쪽 시안을 렌더해 보여준다(`render.build(..., formats=("body",), shots=3)`).
+5. **승인 받기 전 2단계로 넘어가지 않는다.**
+
+## 2단계(승인 ②) — 장별 집필
+- 장(Ⅰ~Ⅳ…) 하나씩 `proposal.json` 에 쓰고 → `studio make` → 점검 결과와 핵심 쪽 미리보기를 보여주고 승인받는다.
+- 집필 규칙(품질 보장 핵심):
+  - 모든 페이지 = `heading` 1개 + 첫 블록 `lead`(이 쪽의 한 문장 주장) + 근거 블록(표·수치·도식) 1개 이상. 글만 있는 페이지 금지.
+  - 배점표의 **심사기준 문장 하나하나**가 어느 페이지에서 답해지는지 `eval` 로 표시(점수판에서 추적).
+  - RFP 문구를 그대로 받아쓰기 금지 — RFP 요구 → 우리 방법 → 수치 목표 → 증거 순서.
+  - 계량화: 회수·인원·기간·비율·만족도 목표는 숫자로. 모호표현(~할 수 있다·가능하다·고려 중·노력하겠다) 금지.
+  - **사실을 지어내지 않는다.** 회사 연혁·실적·재무·인력·강사·사진은 라이브러리/사용자 자료에서만. 없으면 `[확인] 항목명` 으로 남겨 점검에서 걸리게 한다.
+  - 강사 실명·사진은 사용자 자료에 있을 때만. 외부 인물 사진을 웹에서 가져오지 않는다(초상권).
+  - 통계 인용은 출처·기준연도를 `note` 에.
+- 한 페이지가 넘치면(점검의 '페이지 넘침') 블록을 다음 페이지로 나누거나 문장을 줄인다 — 글자 크기를 줄이지 않는다.
+
+## 3단계(승인 ③) — 디자인·이미지·최종 산출물
+1. AI 이미지: 표지·장 간지용만. **생성 전에 장수와 비용 가능성을 말하고 승인**(CLAUDE.md 비용 규칙). Canva `generate-image` → 다운로드 → 실행폴더 `img/` → `meta.images.cover` 에 상대경로.
+2. `summary`(제안요약서, 보통 8~12쪽)와 `slides`(발표 시간 분당 0.8장 내외, 각 장 `notes` 에 발표 대본)를 **직접 작성**한다(자동 추출은 대체용).
+3. `python -m proposal_studio.studio make <실행폴더> --themes <선택테마들>` → 테마별 본문·요약서·발표 PDF + 점검리포트.
+4. 제출 기준: 점검 **90점 이상 & 높음 0건**. 미달이면 고치고 다시 make.
+5. `proposals/studio/index.json` 의 `runs` 에 한 줄 추가/갱신(date,title,client,bidder,themes,formats,status,score,H,M,pages,page_limit,path,files) → 비공개 저장소 커밋. 관리 탭에 자동 반영.
+6. 사용자에게: 파일 경로, 점수, 남은 [확인] 항목, 질의할 RFP 모순을 짧게 보고. 비공개 저장소에 못 올렸으면 그렇게 말한다.
+
+## spec.json 형식
+```json
+{"rfp": {"title": "", "client": "", "due": "", "budget": ""},
+ "page_limit": 100, "vague_banned": true,
+ "toc":  [{"id": "3.1", "title": "특강 기획 전략", "must": ["현황 분석", "6개 영역"]}],
+ "eval": [{"item": "프로그램 개발", "points": 20, "criteria": ["..."], "sections": ["3.1"]}],
+ "must": [{"id": "M1", "text": "영역별 세부 주제 2개 이상", "keywords": ["세부 주제"], "sections": ["3.1"]}],
+ "numbers": [{"label": "특강 회수", "value": 160, "unit": "회", "pattern": "총\\s*(\\d[\\d,]*)\\s*회"}],
+ "forbid":  [{"pattern": "공동수급|컨소시엄", "why": "공동수급 불허"}],
+ "risks": ["..."]}
+```
+`toc.id` 와 `proposal.json` 절 `id` 를 같게 맞춘다(대응표가 이것으로 매칭).
+
+## proposal.json 형식
+```json
+{"meta": {"title": "줄바꿈은 \\n", "subtitle": "", "client": "", "bidder": "", "date": "", "short": "바닥글", "theme": "story", "images": {"cover": "img/cover.png"}},
+ "chapters": [{"no": "Ⅲ", "title": "사업 수행 계획", "sections": [
+   {"id": "3.1", "no": "01", "title": "특강 기획 전략", "pages": [
+     {"heading": "쪽 제목", "icon": "✎", "eval": "프로그램 개발(20점)", "evidence": false, "blocks": [ ... ]}]}]}],
+ "summary": [{"stitle": "", "chlabel": "", "heading": "", "blocks": []}],
+ "slides":  [{"title": "", "chlabel": "", "heading": "", "blocks": [], "notes": "발표 대본"}]}
+```
+블록(`type`): `lead{text}` · `headbar{text}` · `pill{text}` · `bullets{title?,items:[str|{text,sub}]}` · `table{title?,head,rows,widths?,center?,note?,unit?}` · `kv{rows}` · `cards{cols,items:[{icon,tag,title,body}]}` · `kpis{items:[{value,unit,label,note}]}` · `process{steps:[{title,body}]}` · `gantt{cols,rows:[{label,on:[1..],alt?}],note?}` · `lesson{meta,sessions:[{title,goal,rows:[[단계,시간,활동,키워드]]}]}` · `images{cols,height,items:[{src?,caption,placeholder?}]}` · `callout{title?,text}` · `columns{ratio,cols:[[블록..],[블록..]]}` · `org{root,root_sub,teams:[{title,body}]}` · `matrix{head,rows}` · `spacer{h}`.
+글자 안 `**굵게**`, `==형광펜==` 만 서식으로 바뀐다. `evidence: true` 쪽은 쪽수 한도 계산에서 빠진다(증빙·별지).
+A4 한 쪽 적정 분량: 블록 4~6개, 표 행 12개 이하, 수업안 1차시(4~5행) 2개까지.
+
+## 회사 라이브러리 (`proposals/library/<회사>.json`, 비공개)
+`{"name","ceo","founded","address","biz","history":[[연월,내용]],"finance":{"2023":{...}},"credit":{"grade","valid_until","file"},"projects":[{"name","period","client","amount","result"}],"staff":[{"role","name","career_years","quals"}],"lecturers":[{"area","name","title","photo"}],"assets":{"logo":"","certs":[]}}`
+Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추출해 채운다(연결 전엔 사용자 업로드·Canva 원본에서).
+
+## 테마 추가
+`proposal_studio/themes.json` 에 항목 하나(색 토큰 13개 + deco: hills|grid|waves|dots). 템플릿은 `templates/doc.html.j2` 하나뿐 — 새 블록이 필요하면 거기에 매크로를 추가하고 이 문서 블록 목록도 갱신.
