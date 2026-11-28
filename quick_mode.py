@@ -7,7 +7,7 @@
       (화면 템플릿·조합 코드·static_data·브리핑 등만 바뀐 경우)
     - repository_dispatch(비공개 주간보고 갱신) - 수집할 것이 없다
     - workflow_dispatch 에서 quick=true 를 고른 경우
-  전체 수집: schedule(매일 06:00), 그 밖의 경우 전부.
+  전체 수집: 정시 예약 호출(repository_dispatch scheduled-full), 오늘 전체 수집분이 없는 schedule, 그 밖의 경우 전부.
 실제 빠른 배포 여부는 다음 단계에서 묶음 복원에 성공했는지까지 보고 정한다.
 출력: GITHUB_OUTPUT 에 candidate=true|false, reason=...
 """
@@ -51,8 +51,12 @@ def main():
     except Exception:
         pass
     cand, reason = False, ev
-    if ev == "repository_dispatch":
+    if ev == "repository_dispatch" and payload.get("action") == "scheduled-full":
+        cand, reason = False, "정시 예약 호출(06:00) - 전체 수집"
+    elif ev == "repository_dispatch":
         cand, reason = True, "비공개 데이터 갱신 - 수집 불필요"
+    elif ev == "schedule":  # 2026-11-28: 정시 수집은 외부 예약 호출이 맡고, GitHub 예약(수 시간 지연)은 예비 - 오늘 전체 수집이 이미 있으면 빠른 배포
+        cand, reason = True, "예비 정기 실행 - 오늘 전체 수집분이 있으면 빠른 배포"
     elif ev == "workflow_dispatch":
         q = str((payload.get("inputs") or {}).get("quick", "false")).lower() == "true"
         cand, reason = q, "수동 실행(빠른 배포 선택)" if q else "수동 실행(전체 수집)"

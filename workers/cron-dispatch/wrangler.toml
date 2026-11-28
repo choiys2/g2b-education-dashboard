@@ -1,0 +1,10 @@
+name = "dashboard-cron-dispatch"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[vars]
+REPO = "choiys2/g2b-education-dashboard"
+
+[triggers]
+crons = ["0 21 * * *"]   # 매일 06:00 KST (UTC 21:00 전날)

@@ -20,7 +20,7 @@ SOURCES = [
     ("경쟁사 몰 카탈로그", "history/competitor_mall_catalog.json", "captured_date", 8, "콘텐츠·매출"),
     ("KERIS 조달", "history/keris_procurement.json", "updated", 2, "KERIS"),
     ("지방교육재정(예산)", "history/eduinfo_status.json", "date", 3, "시장 분석"),
-    ("학교알리미 시장", "history/schoolinfo_status.json", "date", 3, "B2S"),
+    ("학교알리미 시장", "history/schoolinfo_status.json", "date", 8, "B2S"),  # 2026-11-28: 월요일 주 1회 수집
     ("영업 파이프라인(구글시트)", "history/pipeline_status.json", "date", 2, "경영 종합"),
     ("운영 시트(입찰 탭)", "history/sheets_ops_status.json", "date", 2, "경영 종합"),
     ("NEIS 학사일정 표본", "history/neis_schedule.json", "generated", 8, "B2S"),
@@ -119,7 +119,7 @@ MANUAL_ASOF = {  # 날짜 키가 없는 수동 파일: (기준일, 내용 지문
 }
 LIVE = ("*live", None)
 TAB_SOURCES = {
-    "market": [("2027 교육부 예산안", "_private/strategy_room/budget_2027.json", "as_of", "m"), ("교육재정 통계", "history/eduinfo_status.json", "date", "d"), ("학교 시장 정보", "history/schoolinfo_status.json", "date", "d"), ("공고 집계", *LIVE, "d")],
+    "market": [("2027 교육부 예산안", "_private/strategy_room/budget_2027.json", "as_of", "m"), ("교육재정 통계", "history/eduinfo_status.json", "date", "d"), ("학교 시장 정보", "history/schoolinfo_status.json", "date", "w"), ("공고 집계", *LIVE, "d")],
     "strategy": [("에듀테크 뉴스", "history/edutech_radar.json", "collected_at", "d"), ("전략 브리핑", "strategy_briefings", "*enc", "d"), ("조간", "briefings", "*json", "d")],
     "keris": [("KERIS 공고·낙찰", "history/keris_procurement.json", "updated", "d")],
     "g2bfull": [("자사 강점 프로필", "static_data/own_profile.json", "", "m"), ("입찰·계약 공고", *LIVE, "d"), ("연수 공고(최근 건)", "history/training_bids.jsonl", "d", "r"),
@@ -139,7 +139,7 @@ TAB_SOURCES = {
     "pipeline": [("2027 교부금 기준선", "_private/strategy_room/budget_2027.json", "as_of", "m"), ("영업 파이프라인", "history/pipeline_status.json", "date", "d"), ("입찰 운영 현황", "history/sheets_ops_status.json", "date", "d")],
     "branch": [("총판 현황", "static_data/branch_summary.json", "as_of", "m"), ("총판 지역망", "static_data/branch_network.enc.json", "", "m")],
     "adopt": [("교과서 채택 현황", "static_data/textbook_adoption.enc.json", "", "m")],
-    "b2s": [("학교 시장 정보", "history/schoolinfo_status.json", "date", "d"), ("학사일정 표본", "history/neis_schedule.json", "generated", "w"),
+    "b2s": [("학교 시장 정보", "history/schoolinfo_status.json", "date", "w"), ("학사일정 표본", "history/neis_schedule.json", "generated", "w"),
             ("경기 시군 통계", "history/gg_b2s.json", "generated", "w"), ("2025 학교 구매 실적", "static_data/school_contract_national_2025.json", "generated_at", "m"),
             ("샘몰 트렌드 HOT 10", "static_data/samall_trend.json", "as_of", "m"), ("샘메이드 추천", "static_data/sammade.json", "as_of", "m")],
     "content": [("과정 매출·인증", "_private/content_pl/course_pl.json", "as_of", "m"), ("경쟁사 강좌", "history/competitor_course_catalog.json", "captured_date", "w")],

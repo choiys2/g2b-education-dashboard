@@ -66,6 +66,7 @@ def get(url, headers=None, timeout=20):
 
 
 NAVER_OK = [True]
+NAVER_ERR = [None]  # 막힌 이유(401=키 인증 실패 → 재발급 필요, 403=검색 API 미허용, 429=한도) - 관리 칸에만 표시
 
 
 def naver(kind, q):
@@ -78,6 +79,7 @@ def naver(kind, q):
         d = json.loads(get(url, {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": sec}))
     except Exception as e:  # noqa: BLE001  - 한 번 막히면 이번 실행에선 다시 부르지 않는다
         NAVER_OK[0] = False
+        NAVER_ERR[0] = str(getattr(e, 'code', type(e).__name__))
         print(f"  [검색A] 사용 불가({getattr(e, 'code', type(e).__name__)}) → 대체 출처로", file=sys.stderr)
         return None
     out = []
@@ -379,6 +381,7 @@ def main():
     out = {"generated": today.isoformat(), "targets": [{"k": k, "name": n} for k, n, *_ in TARGETS], "channels": channels,
            "days": days, "trend": tr, "msg": msg,
            "items": sorted(items, key=lambda i: (i["d"] or "", i["kind"]), reverse=True)[:200]}
+    out["src_err"] = {"검색A": NAVER_ERR[0]} if NAVER_ERR[0] else {}
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"저장: 7일 {len(items)}건 · 단체 {sum(1 for v in days[today.isoformat()]['by'].values() if v['n'])}곳 활동 · 메시지 {msg['by']}")
     return 0

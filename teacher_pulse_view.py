@@ -76,6 +76,11 @@ def build(sec=None):
                  + (f'<a href="{h(_u(i["u"]))}" target="_blank" rel="noopener noreferrer">{h(i["t"])}</a>' if _u(i["u"]) else h(i["t"]))
                  + f"</td><td>{h(', '.join(i.get('tp') or []))}</td></tr>" for i in (D.get("items") or [])[:120])
     out.append('<h4>최근 7일 글·영상 전체</h4><div class="w"><table><tr><th>날짜</th><th>단체</th><th>종류</th><th>제목(실명 가림)</th><th>주제</th></tr>' + li + "</table></div>")
+    se = (D.get("src_err") or {}).get("검색A")
+    if se:
+        why = {"401": "키 인증 실패 → 네이버 개발자센터에서 애플리케이션 키를 재발급해 NAVER_CLIENT_ID/SECRET 시크릿을 바꾸면 자동 복귀",
+               "403": "검색 API 사용 설정 꺼짐 → 개발자센터 애플리케이션의 '검색' API 를 켜면 자동 복귀", "429": "하루 한도 초과 → 내일 자동 복귀"}.get(se, "일시 오류")
+        out.append(f'<p class="n" style="color:#b45309;">⚠️ 네이버 검색 사용 불가({h(se)}): {h(why)}. 그동안 다음 블로그·카페·구글 뉴스로 대체 수집 중.</p>')
     ch = ", ".join(f"{h(name.get(k, k))}: {h(v.get('title', ''))}" for k, v in (D.get("channels") or {}).items())
     out.append(f'<p class="n">출처: 네이버 검색 API(뉴스·블로그·카페, 무료 한도 — 막히면 구글 뉴스 RSS·다음 블로그/카페 검색으로 대체) · YouTube Data API(무료 한도{", 확인된 채널 " + ch if ch else ""}) · 핵심 문장 Gemini 무료 등급 1회/일. '
                '인스타그램·페이스북은 쿠키 수집을 하지 않기로 결정(2026-11-24) — 공식 경로가 생기면 추가. 본문·작성자 이름은 저장하지 않음. 원천 history/teacher_pulse.json.</p></div>')

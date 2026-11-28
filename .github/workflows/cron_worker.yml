@@ -1,0 +1,29 @@
+name: 정시 예약 호출 설치(Cloudflare)
+# workers/cron-dispatch 를 Cloudflare 에 올리고, 깃허브 비밀값 CRON_DISPATCH_TOKEN 을 Worker 비밀값으로 넣는다.
+# 처음 한 번(또는 토큰을 바꿀 때) Actions 탭에서 수동 실행. 값은 로그에 남기지 않는다(설정됨/미설정만).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["workers/cron-dispatch/**"]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Worker 배포 + 비밀값 설정
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CRON_DISPATCH_TOKEN: ${{ secrets.CRON_DISPATCH_TOKEN }}
+        working-directory: workers/cron-dispatch
+        run: |
+          echo "Cloudflare 토큰: $([ -n "$CLOUDFLARE_API_TOKEN" ] && echo 설정됨 || echo 미설정) · 예약 호출 토큰: $([ -n "$CRON_DISPATCH_TOKEN" ] && echo 설정됨 || echo 미설정)"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CRON_DISPATCH_TOKEN" ]; then echo "::warning::비밀값이 없어 설치를 건너뜀"; exit 0; fi
+          npx --yes wrangler@3.114.0 deploy || { echo "::error::Worker 배포 실패 - Cloudflare 토큰에 'Workers 스크립트 편집' 권한이 있는지 확인"; exit 1; }
+          printf '%s' "$CRON_DISPATCH_TOKEN" | npx --yes wrangler@3.114.0 secret put GH_DISPATCH_TOKEN >/dev/null 2>&1 && echo "Worker 비밀값 설정됨" || { echo "::error::Worker 비밀값 설정 실패"; exit 1; }
