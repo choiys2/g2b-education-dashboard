@@ -2593,7 +2593,7 @@ document.addEventListener('click', function (e) {
     <div class="callout">
       <div class="icon">i</div>
       <div>
-        <h3>통합검색 결과 — 상단 검색창에서 6개 탭을 한 번에 훑습니다</h3>
+        <h3>통합검색 결과 — 상단 검색창에서 발주·학교·영업 탭과 교육 뉴스·경쟁사 강좌·교사 커뮤니티를 한 번에 훑습니다</h3>
         <p>지역명이나 금액 조건("경기 1억 이상"처럼)을 같이 입력하면 자동으로 인식합니다. 나머지 글자는 사업명·기관명·학교명 부분일치로 찾습니다. 자연어 생성형 AI가 아니라 규칙 기반 파서입니다.</p>
       </div>
     </div>
@@ -2865,6 +2865,7 @@ const STRATEGY = __STRATEGY_JSON__;
 window.__KM = __KEYMSG_JSON__;  // CP 키메시지(시장 사실 숫자)
 window.__CPXD = __CPX_JSON__;  // 연동 시각화 데이터(숫자 위주)
 window.__S5 = __STRENGTH5_JSON__;  // 강점 5분야 온도계(건수만)
+window.__SEARCHX = __SEARCHX_JSON__;  // 통합검색 확장: 교육 뉴스·경쟁사 강좌·교사 커뮤니티(공개 자료)
 window.__NEWSSTAND = __NEWSSTAND_JSON__;  // 📰 텃밭 신문소: 오늘의 조간(공개 지면) 전체
 window.__MORNING = __MORNING_JSON__;  // 오늘의 조간 머리기사(공개 지면)  // 에듀테크 전략 브리핑(strategy_crypto.load_all)
 const TREND2027 = __TREND2027_JSON__;  // 교사 트렌드 2027(teacher_trend2027.py)
@@ -7319,6 +7320,13 @@ window.__ownerQ.push(function renderExec(){
   };
   const pparts = p => `<div class="bs-parts" title="${Object.entries(p.parts).map(([k, v]) => `${k} ${v}`).join(' · ')}">${
     Object.entries(p.parts).map(([k, v]) => `<i style="width:${v}%;background:${PART_COLOR[k]}"></i>`).join('')}</div>`;
+  const evid = p => { const E = ((window.__SEARCHX || {}).evid || {})[p.tid]; if (!E) return '';  // 통합-4: 상품 근거(공개 자료)
+    const bits = [];
+    if (E.chg != null) bits.push(`<span class="${E.chg > 0 ? 'up' : ''}" title="교사 관심 검색 지수, 최근 4주 vs 직전 4주">관심 검색 ${E.chg > 0 ? '+' : ''}${E.chg}%</span>`);
+    if (E.news) bits.push(`<span title="${h(E.news1)}">최근 2주 뉴스 ${E.news}건</span>`);
+    if (E.mall) bits.push(`<span title="${h(E.mall1)}">경쟁사 몰 인기 상품 ${E.mall}개</span>`);
+    if (E.comm) bits.push(`<span>교사 커뮤니티 언급 ${E.comm}건</span>`);
+    return bits.length ? `<div class="tt-meta bs-evid"><b style="font-size:11.5px;">근거</b>${bits.join('')}</div>` : ''; };
   function renderProducts(lv){
     const rows = P.filter(p => !lv || p.level === lv).slice(0, 20);
     document.getElementById('bsProdCards').innerHTML = rows.slice(0, 6).map((p, i) => `<article class="tt-card">
@@ -7326,6 +7334,7 @@ window.__ownerQ.push(function renderExec(){
       ${pparts(p)}
       <div class="tt-meta"><span>${h(p.topic)}</span><span>${h(LV_NAME[p.level])}</span><span class="bs-pos ${POS_CLASS[p.position]}">${h(p.position)}</span>
         <span>공고 ${fmt(p.demand)}건</span><span class="${p.own < p.comp_avg ? 'gap' : ''}">자사 ${fmt(p.own)} / 경쟁사 평균 ${p.comp_avg}</span>${p.comp_new ? `<span class="up">경쟁사 신규 ${p.comp_new}</span>` : ''}</div>
+      ${evid(p)}
       <div class="tt-course"><div class="lv">상품 설계안</div><div class="c">${h(p.content)}</div>
         <div class="f">권장: ${p.chasi_mode ? `${p.chasi_mode}차시` : '15차시'} · ${priceTxt(p)}${p.own_price_median ? ` · 자사 동일 주제 중앙값 ${fmtWon(p.own_price_median)}` : ''}</div></div>
       ${p.comp_samples.length ? `<ul class="tt-samples">${p.comp_samples.slice(0, 3).map(c => `<li title="${h(c.t)}">${h(c.co)} · ${h(c.t)}${c.p ? ` (${fmtWon(c.p)})` : ''}</li>`).join('')}</ul>` : ''}
@@ -8802,6 +8811,7 @@ window.__ownerQ.push(function renderExec(){
     return { region, minAmount, keyword };
   }
 
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function textMatch(hay, kw){
     if (!kw) return true;
     return (hay || '').toUpperCase().includes(kw.toUpperCase());
@@ -8831,12 +8841,21 @@ window.__ownerQ.push(function renderExec(){
           (!region || r.region===region) && (!minAmount || toNum(r.targetAmount)>=minAmount) && textMatch(r.courseName+r.org, keyword))
         .map(r => ({ title:`${r.org} · ${r.courseName}`, meta:`${r.region||'-'} · ${fmtWon(toNum(r.targetAmount))}`, url:null })) },
     ];
+    // 통합-3(2026-11-28): 교육 뉴스·경쟁사 강좌·교사 커뮤니티까지(금액 조건이 있으면 제외)
+    const X = window.__SEARCHX || {};
+    if (!minAmount) sources.push(
+      { key:'news', label:'교육 뉴스', items: (X.news || []).filter(r => (!region || (r.t + r.b).includes(region)) && textMatch(r.t + ' ' + r.b, keyword))
+        .map(r => ({ title:r.t, meta:`${r.d || ''}${r.s ? ' · ' + r.s : ''}`, url:r.u || null })) },
+      { key:'competitor', label:'경쟁사 강좌', items: (X.courses || []).filter(r => !region && keyword && textMatch(r.t + ' ' + r.c + ' ' + r.k, keyword))
+        .map(r => ({ title:r.t, meta:`${r.c}${r.k ? ' · ' + r.k : ''}`, url:r.u || null })) },
+      { key:'trend2027', label:'교사 커뮤니티', items: (X.comm || []).filter(r => (!region || r.t.includes(region)) && textMatch(r.t + ' ' + r.o, keyword))
+        .map(r => ({ title:r.t, meta:`${r.o}${r.d ? ' · ' + r.d : ''}${r.k ? ' · ' + r.k : ''}`, url:r.u || null })) });
 
     const total = sources.reduce((s,g)=>s+g.items.length, 0);
     const parts = [];
     if (region) parts.push(`지역=<b>${region}</b>`);
     if (minAmount) parts.push(`금액=<b>${fmtWon(minAmount)} 이상</b>`);
-    if (keyword) parts.push(`키워드=<b>"${keyword}"</b>`);
+    if (keyword) parts.push(`키워드=<b>"${esc(keyword)}"</b>`);
     summaryEl.innerHTML = `인식: ${parts.join(' · ') || '(조건 없음, 전체)'} &mdash; 총 <b>${total}건</b> 매칭 (${sources.map(g=>`${g.label} ${g.items.length}`).join(' · ')})`;
 
     if (total === 0) {
@@ -8847,15 +8866,15 @@ window.__ownerQ.push(function renderExec(){
       <div class="search-group">
         <div class="search-group-head"><span class="src-tag">${g.label}</span><span class="cnt">${g.items.length}건 중 최대 8건 표시</span></div>
         ${g.items.slice(0,8).map(it => `
-          <div class="search-result" data-url="${it.url||''}">
-            <span class="r-title">${it.title}</span>
-            <span class="r-meta">${it.meta}</span>
+          <div class="search-result" data-url="${esc(/^https:\/\//.test(it.url||'') ? it.url : '')}">
+            <span class="r-title">${esc(it.title)}</span>
+            <span class="r-meta">${esc(it.meta)}</span>
           </div>`).join('')}
       </div>
     `).join('');
     resultsEl.querySelectorAll('.search-result').forEach(el => {
       const url = el.dataset.url;
-      if (url) el.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+      if (url) el.addEventListener('click', () => window.open(url, '_blank', 'noopener,noreferrer'));
     });
   }
 
@@ -14586,5 +14605,104 @@ window.farm3d = function (host, C) {
     const orig = window.admPane; if (typeof orig === 'function') window.admPane = function(k){ const r = orig.apply(this, arguments); setTimeout(() => visit(k), 1200); return r; };
     setTimeout(count, 2500); };
   new MutationObserver(start).observe(B, {childList: true}); start();
+})();
+
+(function sidoOne(){  // 🗺️ 시도 한 장 보기(통합-1, 2026-11-28): CP = 공개 자료만, 관리 = 자사 실적·점유·총판·교과서 채택까지
+  const SD = ['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
+  const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ok = u => /^https:\/\//.test(u || '') ? u : '';
+  const won = v => !v ? '-' : v >= 1e8 ? (v / 1e8).toFixed(1).replace(/\.0$/, '') + '억' : v >= 1e4 ? Math.round(v / 1e4).toLocaleString() + '만' : Math.round(v).toLocaleString();
+  const n = v => v == null || v === '' ? '-' : Number(v).toLocaleString();
+  const safe = f => { try { return f(); } catch (e) { return null; } };
+  function data(sd, admin){
+    const R = {sd};
+    R.school = safe(() => (DATA.find(d => d.region === sd) || {}).total);
+    const all = safe(() => G2B_FULL.detail.filter(r => r.지역 === sd)) || [], bids = all.filter(r => r.구분 === '입찰공고');
+    R.bidN = bids.length; R.bidAmt = bids.reduce((a, r) => a + (+r.예산 || 0), 0);
+    R.bids = all.slice().sort((a, b) => String(b.날짜 || '').localeCompare(String(a.날짜 || ''))).slice(0, 6);
+    const ai = safe(() => AI_ROWS.filter(r => r.region === sd)) || []; R.aiN = ai.length; R.aiAmt = ai.reduce((a, r) => a + (r.amount || 0), 0);
+    R.lead = safe(() => (LEADING_BY_REGION.find(r => r.region === sd) || {}).total);
+    R.aiep = safe(() => (window.__AIEP_P || {})[sd]) || null;
+    R.sc = safe(() => SCHOOL_CONTRACT_2025.by_sido.find(r => REGION_FULL2SHORT[r.sido] === sd)) || null;
+    const bud = safe(() => (OPS.budget.rows || []).find(r => r.region === sd)) || {};
+    R.room = bud.diff; R.teachers = bud.teachers;
+    R.news = (safe(() => (window.__SEARCHX.news || []).filter(x => (x.t + ' ' + (x.b || '')).includes(sd))) || []).slice(0, 6);
+    if (admin) {
+      const p = safe(() => (PIPE.byRegion || []).find(r => r.region === sd)) || {};
+      R.own = p.own_count; R.ownAmt = p.own_amount; R.score = p.opportunity_score; R.share = bud.share; R.flag = bud.flag;
+      R.comp = safe(() => (COMPETITOR_TRAINING.g2b.region_matrix.find(r => r.region === sd) || {}).total);
+      R.stage = safe(() => (VIZ.lifecycle[sd] || {}).stage);
+      R.branch = safe(() => (window.__BRANCH.rows || []).filter(r => r.sido === sd)) || [];
+      const sc = safe(() => window.__ADOPT.schools.filter(s => s.sd === sd && s.u)) || [];
+      R.adoptU = sc.length; R.adoptA = sc.filter(s => s.c).length;
+      R.recs = (safe(() => PIPE.records.filter(r => r.region === sd)) || []).slice(0, 5);
+    }
+    return R;
+  }
+  const kv = (k, v, s) => `<div class="s1-kv"><span>${h(k)}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  function render(host, sd){
+    const admin = host.dataset.mode === 'admin', R = data(sd, admin);
+    const sec = (t, body) => `<div class="s1-sec"><p class="s1-h">${t}</p>${body}</div>`;
+    let html = `<div class="s1-picks" role="group" aria-label="시도 선택">${SD.map(s => `<button type="button" data-sd="${s}" aria-pressed="${s === sd}">${s}</button>`).join('')}</div>`;
+    html += sec('① 시장 크기', `<div class="s1-grid">${kv('학교 수', n(R.school) + '교')}${kv('연수 입찰 공고', n(R.bidN) + '건', won(R.bidAmt))}${kv('AI·에듀테크 발주', n(R.aiN) + '건', won(R.aiAmt))}${kv('AI 중점·선도학교', n(R.lead) + '교')}${R.sc ? kv('학교 직접 구매(2025)', won(R.sc.amt), n(R.sc.n) + '교') : ''}${R.room != null ? kv('예산 여력(세입−세출)', won(R.room)) : ''}${R.aiep ? kv('AI 교수학습 플랫폼', h(R.aiep.name || '-'), h(R.aiep.group || '')) : ''}</div>`);
+    if (admin) html += sec('② 우리 위치 <span class="s1-lock">관리 전용</span>', `<div class="s1-grid">${kv('자사 사업', n(R.own) + '건', won(R.ownAmt))}${kv('기회 점수', n(R.score))}${kv('자사 점유', R.share == null ? '-' : R.share + '%', h(R.flag || ''))}${kv('경쟁사 낙찰', n(R.comp) + '건')}${kv('거래 단계', h(R.stage || '-'))}${kv('지역 총판', n(R.branch.length) + '곳', h(R.branch.slice(0, 3).map(b => b.name).join(', ')))}${kv('교과서 채택', R.adoptU ? Math.round(R.adoptA / R.adoptU * 100) + '%' : '-', R.adoptU ? `${n(R.adoptA)}/${n(R.adoptU)}교` : '')}</div>`
+      + (R.recs.length ? `<ul class="s1-list">${R.recs.map(r => `<li>${h(r.org)} · ${h(r.courseName)}${r.status ? ` <small>${h(r.status)}</small>` : ''}</li>`).join('')}</ul>` : ''));
+    html += sec((admin ? '③' : '②') + ' 최근 공고·낙찰', R.bids.length ? `<ul class="s1-list">${R.bids.map(r => `<li>${ok(r.url) ? `<a href="${h(ok(r.url))}" target="_blank" rel="noopener noreferrer">${h(r.공고명)}</a>` : h(r.공고명)} <small>${h(r.구분 || '')} · ${h(r.기관 || '')} · ${h(r.예산표시 || '')}${r.날짜 ? ' · ' + h(String(r.날짜).slice(0, 10)) : ''}</small></li>`).join('')}</ul>` : '<p class="s1-empty">데이터 준비 중</p>');
+    html += sec((admin ? '④' : '③') + ' 최근 소식', R.news.length ? `<ul class="s1-list">${R.news.map(x => `<li>${ok(x.u) ? `<a href="${h(ok(x.u))}" target="_blank" rel="noopener noreferrer">${h(x.t)}</a>` : h(x.t)} <small>${h(x.d || '')}</small></li>`).join('')}</ul>` : '<p class="s1-empty">최근 2주 안에 이 시도 이름이 나온 기사가 없습니다.</p>');
+    host.innerHTML = html;
+    try { localStorage.setItem('sido1.' + (admin ? 'a' : 'c'), sd); } catch (e) { /* 저장 불가 */ }
+  }
+  function mount(host){ if (host.dataset.on) return; host.dataset.on = '1'; let sd = '경기'; try { sd = localStorage.getItem('sido1.' + (host.dataset.mode === 'admin' ? 'a' : 'c')) || sd; } catch (e) {}
+    host.addEventListener('click', e => { const b = e.target.closest('[data-sd]'); if (b) render(host, b.dataset.sd); });
+    try { render(host, SD.includes(sd) ? sd : '경기'); } catch (e) { host.innerHTML = '<p class="s1-empty">데이터 준비 중</p>'; } }
+  if (!document.getElementById('s1Css')) { const st = document.createElement('style'); st.id = 's1Css'; st.textContent = `
+.s1-picks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.s1-picks button{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-pill,999px);padding:4px 12px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.s1-picks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.s1-sec{margin:10px 0 0;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-4,10px);background:var(--surface)}.s1-h{margin:0 0 8px;font-weight:800;font-size:14px}
+.s1-lock{font-size:11px;font-weight:700;color:var(--muted);margin-left:6px}.s1-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.s1-kv{background:var(--surface-2);border-radius:var(--r-3,8px);padding:8px 10px;display:flex;flex-direction:column;gap:2px}.s1-kv span{font-size:11.5px;color:var(--muted)}.s1-kv b{font-size:16px}.s1-kv small{font-size:11.5px;color:var(--ink-2)}
+.s1-list{margin:0;padding-left:18px;font-size:13px;line-height:1.7}.s1-list small{color:var(--muted);font-size:11.5px}.s1-empty{color:var(--muted);font-size:12.5px;margin:0}`; document.head.appendChild(st); }
+  // CP: 시장 분석 탭 핵심 숫자 바로 아래
+  const P = document.getElementById('panel-market');
+  if (P && !document.getElementById('sidoOnePanel')) {
+    const s = document.createElement('section'); s.className = 'panel'; s.id = 'sidoOnePanel';
+    s.innerHTML = '<div class="panel-head"><div><p class="panel-title">🗺️ 시도 한 장 보기</p><p class="panel-desc">시도를 고르면 학교·입찰 공고·AI 발주·예산 여력·최근 소식을 한 장으로 모읍니다. 매일 갱신.</p></div></div><div class="sido1-host" data-mode="cp"></div>';
+    const k = document.getElementById('kpis'); if (k) k.after(s); else P.appendChild(s);
+    mount(s.querySelector('.sido1-host'));
+  }
+  // 관리: 칸이 그려지면 붙인다(관리 비밀번호를 연 뒤)
+  const B = document.getElementById('adminBody');
+  if (B) new MutationObserver(() => B.querySelectorAll('.sido1-host:not([data-on])').forEach(mount)).observe(B, {childList: true, subtree: true});
+})();
+
+(function mobileMorning(){  // 📱 모바일 아침 카드(디자인-2, 2026-11-28): 휴대폰 화면에서만 맨 위에 조간 1면·NEW·마감 임박 공고 한 장
+  if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return;
+  const nav = document.querySelector('nav.tabnav'); if (!nav || document.getElementById('mobAm')) return;
+  const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  try { if (localStorage.getItem('mobAm.hide') === today) return; } catch (e) { /* 저장 불가 */ }
+  const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const MN = window.__MORNING || null;
+  const R = (() => { try { return (RFP_ANALYSIS && RFP_ANALYSIS.items) || []; } catch (e) { return []; } })();
+  const soon = R.map(r => ({r, dd: r.close ? Math.round((new Date(String(r.close).slice(0, 10) + 'T23:59:59+09:00') - Date.now()) / 864e5) : 99}))
+    .filter(x => x.dd >= 0 && x.dd <= 3).sort((a, b) => a.dd - b.dd);
+  const box = document.createElement('section'); box.id = 'mobAm'; box.className = 'mob-am'; box.setAttribute('aria-label', '오늘 아침 한 장');
+  const draw = () => {
+    const nb = [...document.querySelectorAll('.tabbtn[data-tab] > .vs-newb')].map(s => s.parentNode);
+    box.innerHTML = `<div class="ma-hd"><b>☀️ 오늘 아침 한 장</b><button type="button" data-x aria-label="오늘 닫기">오늘 닫기</button></div>`
+      + (MN && MN.headline ? `<button type="button" class="ma-row" data-go="market" data-a="marketNewsPanel"><span>📰 조간 1면</span><b>${h(MN.headline)}</b></button>` : '')
+      + `<button type="button" class="ma-row" data-go="${nb[0] ? h(nb[0].dataset.tab) : ''}"><span>🆕 새 데이터</span><b>${nb.length ? `${nb.length}개 화면 — ${nb.slice(0, 3).map(b => h(b.firstChild ? b.firstChild.textContent.trim() : b.dataset.tab)).join(' · ')}` : '지난번 본 뒤 새로 바뀐 화면이 없습니다'}</b></button>`
+      + `<button type="button" class="ma-row" data-go="g2bfull" data-a="rfpPanel"><span>⏰ 마감 임박(3일 안)</span><b>${soon.length ? soon.slice(0, 2).map(x => `${x.dd === 0 ? '오늘' : 'D-' + x.dd} ${h(String(x.r.t || '').slice(0, 26))}`).join('<br>') + (soon.length > 2 ? ` 외 ${soon.length - 2}건` : '') : '3일 안에 마감되는 연수 공고가 없습니다'}</b></button>`;
+  };
+  box.addEventListener('click', e => {
+    if (e.target.closest('[data-x]')) { try { localStorage.setItem('mobAm.hide', today); } catch (er) { /* 무시 */ } box.remove(); return; }
+    const r = e.target.closest('[data-go]'); if (!r || !r.dataset.go || typeof activateTab !== 'function') return;
+    activateTab(r.dataset.go); const a = r.dataset.a && document.getElementById(r.dataset.a); setTimeout(() => (a || nav).scrollIntoView({behavior: 'smooth', block: 'start'}), 120);
+  });
+  const st = document.createElement('style'); st.textContent = `.mob-am{margin:10px 16px 6px;padding:12px;border-radius:var(--r-5,12px);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.mob-am .ma-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.mob-am .ma-hd button{border:0;background:none;color:var(--muted);font-size:12px;padding:6px}
+.mob-am .ma-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;border-top:1px solid var(--border);background:none;padding:9px 2px;color:var(--ink);min-height:44px}
+.mob-am .ma-row span{font-size:11.5px;color:var(--muted);font-weight:700}.mob-am .ma-row b{font-size:13.5px;line-height:1.45}`;
+  document.head.appendChild(st);
+  const top = document.querySelector('header') || nav; draw(); top.before(box); setTimeout(draw, 4500);  // 휴대폰에선 첫 화면 맨 위  // NEW 배지는 3초 뒤 계산되므로 한 번 더
 })();
 </script>

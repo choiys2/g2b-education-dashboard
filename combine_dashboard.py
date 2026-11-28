@@ -464,6 +464,74 @@ def _keymsg():
         return None
 
 
+def _searchx():
+    """통합검색 확장(통합-3, 2026-11-28): 교육 뉴스(최근 14일 조간 + 뉴스 수집본)·경쟁사 강좌·교사 커뮤니티 글을 검색용으로 압축.
+    모두 이미 CP 화면에 보이는 공개 자료. 링크는 https 만."""
+    import glob
+    ok = lambda u: u if isinstance(u, str) and u.startswith("https://") else ""
+    news, seen = [], set()
+    for f in sorted(glob.glob("briefings/20*.json"))[-14:]:
+        try:
+            d = load(f)
+        except Exception:  # noqa: BLE001
+            continue
+        for s in d.get("sections") or []:
+            for it in s.get("items") or []:
+                ti = re.sub(r"<[^>]+>", "", str(it.get("title") or ""))
+                if ti and ti not in seen:
+                    seen.add(ti); news.append({"t": ti, "d": d.get("date", ""), "s": s.get("name", ""), "b": re.sub(r"<[^>]+>", "", str(it.get("body") or ""))[:120], "u": ""})
+    try:
+        r = load("history/edutech_radar.json")
+        for it in (r.get("items") or [])[:200]:
+            ti = str(it.get("title") or "")
+            if ti and ti not in seen:
+                seen.add(ti); news.append({"t": ti, "d": str(it.get("date") or "")[:10], "s": str(it.get("source") or "")[:30], "b": "", "u": ok(it.get("orig")) or ok(it.get("url"))})
+    except Exception:  # noqa: BLE001
+        pass
+    courses = []
+    try:
+        C = load("history/competitor_course_catalog.json")
+        for c, v in (C.get("companies") or {}).items():
+            for x in ((v.get("courses") if isinstance(v, dict) else v) or [])[:1500]:
+                ti = str(x.get("title") or x.get("t") or "")
+                if ti:
+                    courses.append({"c": c, "t": ti[:90], "k": str(x.get("category") or "")[:20], "u": ok(x.get("url"))})
+    except Exception:  # noqa: BLE001
+        pass
+    comm = []
+    try:
+        P = __import__("teacher_pulse_view").cp() or {}
+        for o in P.get("orgs") or []:
+            if o.get("one"):
+                comm.append({"o": o["name"], "t": o["one"], "d": P.get("date", ""), "u": ""})
+            for l in o.get("links") or []:
+                comm.append({"o": o["name"], "t": l["t"], "d": l.get("d") or "", "u": ok(l.get("u")), "k": l.get("k", "")})
+    except Exception:  # noqa: BLE001
+        pass
+    # 통합-4(2026-11-28): 샘몰 상품 근거 - 주제(training_topics id)별 교사 관심 검색 추세·최근 뉴스·경쟁사 몰 상품·커뮤니티 언급
+    evid = {}
+    try:
+        import training_topics as tt
+        dl = (load("history/teacher_interest_trends.json") if os.path.exists("history/teacher_interest_trends.json") else {}).get("datalab", {}).get("topics", {})
+        mall = []
+        if os.path.exists("history/competitor_mall_catalog.json"):
+            for m in (load("history/competitor_mall_catalog.json").get("malls") or {}).values():
+                for it in (m.get("best") or [])[:200]:
+                    mall.append((m.get("name", ""), str(it.get("name") or "")))
+        for tid, name, rx, *_ in tt.TOPICS:
+            R = re.compile(rx)
+            s = [v for _, v in (dl.get(tid) or [])]
+            chg = round((sum(s[-4:]) / 4 - sum(s[-8:-4]) / 4) / (sum(s[-8:-4]) / 4) * 100) if len(s) >= 8 and sum(s[-8:-4]) else None
+            nw = [x for x in news[:400] if R.search(x["t"])]
+            ml = [x for x in mall if R.search(x[1])]
+            cm = [x for x in comm if R.search(x["t"])]
+            evid[tid] = {"chg": chg, "news": len(nw), "news1": nw[0]["t"][:60] if nw else "", "mall": len(ml),
+                         "mall1": f"{ml[0][0]} · {ml[0][1][:40]}" if ml else "", "comm": len(cm)}
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 샘몰 근거 계산 실패: {type(e).__name__}")
+    return {"news": sorted(news, key=lambda x: x["d"], reverse=True), "courses": courses, "comm": comm, "evid": evid}
+
+
 def _morning():
     """CP 텃밭 소식판·우체부용 오늘의 조간 머리기사(공개 지면 내용만)."""
     try:
@@ -1070,7 +1138,7 @@ def main():
         "__TREND2027_JSON__": trend2027,
         # 07:00 에듀테크 전략 브리핑(저장소에는 암호문만, STRATEGY_KEY 로 여기서만 복호화)
         "__STRATEGY_JSON__": _strategy(),
-        "__STRENGTH5_JSON__": _strength5(), "__CPX_JSON__": _cpx(), "__KEYMSG_JSON__": _keymsg(), "__SAMMADE_JSON__": _sammade(), "__MEMBER_JSON__": _safe(lambda: __import__("member_view").cp(), "회원 분석"), "__BUDGET27_JSON__": _safe(lambda: __import__("budget_view").cp(), "2027 교육부 예산"), "__ORGWATCH_JSON__": _safe(lambda: __import__("teacher_org_view").cp(), "교사단체 분석"), "__PULSE_JSON__": _safe(lambda: __import__("teacher_pulse_view").cp(), "교사 커뮤니티 동향"), "__SAMALL_TREND_JSON__": load("static_data/samall_trend.json") if os.path.exists("static_data/samall_trend.json") else None, "__MORNING_JSON__": _morning(), "__NEWSSTAND_JSON__": _safe(_newsstand, "텃밭 신문소"),
+        "__STRENGTH5_JSON__": _strength5(), "__CPX_JSON__": _cpx(), "__KEYMSG_JSON__": _keymsg(), "__SAMMADE_JSON__": _sammade(), "__MEMBER_JSON__": _safe(lambda: __import__("member_view").cp(), "회원 분석"), "__BUDGET27_JSON__": _safe(lambda: __import__("budget_view").cp(), "2027 교육부 예산"), "__ORGWATCH_JSON__": _safe(lambda: __import__("teacher_org_view").cp(), "교사단체 분석"), "__PULSE_JSON__": _safe(lambda: __import__("teacher_pulse_view").cp(), "교사 커뮤니티 동향"), "__SAMALL_TREND_JSON__": load("static_data/samall_trend.json") if os.path.exists("static_data/samall_trend.json") else None, "__MORNING_JSON__": _morning(), "__NEWSSTAND_JSON__": _safe(_newsstand, "텃밭 신문소"), "__SEARCHX_JSON__": _safe(_searchx, "통합검색 확장"),
         "__GG_B2S_JSON__": load("history/gg_b2s.json") if os.path.exists("history/gg_b2s.json") else None,  # B2S 경기 시군
         "__NEIS_SCHED_JSON__": load("history/neis_schedule.json") if os.path.exists("history/neis_schedule.json") else None,  # B2S 학사일정
         "__POOL_URL_JSON__": _pool_url(),  # 강사풀 링크(시크릿)
