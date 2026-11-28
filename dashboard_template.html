@@ -14546,4 +14546,45 @@ window.farm3d = function (host, C) {
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   document.querySelectorAll('.tabbtn').forEach(b => b.addEventListener('click', () => setTimeout(all, 900)));
 })();
+
+(function vsNewAdm(){  // 🆕 관리 탭 NEW 표시(디자인-5, 2026-11-28): 관리 칸마다 지난번 본 뒤 새로 생긴 줄을 메뉴 배지·화면 표시로
+  const KEY = 'vsNewAdm.v1', B = document.getElementById('adminBody'); if (!B) return;
+  let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 불가 */ } };
+  const hash = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
+  const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/NEW/g, '').trim();
+  const SKIP = '.adm-guide, .tvz, .vs-new-bar, nav, .vs-seg, script, style, template';
+  const items = pane => { const out = new Map();
+    pane.querySelectorAll('tbody tr, ul > li, ol > li').forEach(el => { if (el.closest(SKIP)) return;
+      const t = norm(el.matches('tr') ? [...el.cells].slice(0, 3).map(c => c.textContent).join('|') : el.textContent).slice(0, 140);
+      if (t.length >= 4 && !out.has(hash(t))) out.set(hash(t), el); });
+    return out; };
+  const panes = () => [...B.querySelectorAll('.adm-pane[data-pane]')].filter(p => p.dataset.pane !== 'home');
+  const N = {};
+  function count(){ panes().forEach(p => { const k = p.dataset.pane, it = items(p);
+      if (!S[k]) { if (it.size) S[k] = [...it.keys()].slice(0, 900); return; }
+      const prev = new Set(S[k]); N[k] = [...it.keys()].filter(x => !prev.has(x)).length; });
+    save(); deco(); const vis = panes().find(p => !p.hidden); if (vis) visit(vis.dataset.pane); }
+  function deco(){
+    B.querySelectorAll('.adm-sub button[data-pane]').forEach(b => { const n = N[b.dataset.pane] || 0; let s = b.querySelector(':scope > .vs-newb');
+      if (!n) { if (s) s.remove(); return; } if (!s) { s = document.createElement('span'); s.className = 'vs-newb'; b.appendChild(s); } s.textContent = 'NEW ' + (n > 99 ? '99+' : n); s.title = `지난번 본 뒤 새 항목 ${n}개`; });
+    B.querySelectorAll('.adm-gc[data-g]').forEach(g => { const sub = B.querySelector(`.adm-sub[data-g="${g.dataset.g}"]`); const n = sub ? [...sub.querySelectorAll('button[data-pane]')].reduce((a, b) => a + (N[b.dataset.pane] || 0), 0) : 0;
+      let s = g.querySelector(':scope > .vs-newb'); if (!n) { if (s) s.remove(); return; } if (!s) { s = document.createElement('span'); s.className = 'vs-newb'; g.appendChild(s); } s.textContent = 'NEW ' + (n > 99 ? '99+' : n); s.title = `이 그룹 새 항목 ${n}개`; });
+    const tb = document.querySelector('.tabbtn[data-tab="admin"]'); if (tb) { const n = Object.values(N).reduce((a, b) => a + b, 0); let s = tb.querySelector(':scope > .vs-newb');
+      if (!n) { if (s) s.remove(); } else { if (!s) { s = document.createElement('span'); s.className = 'vs-newb'; tb.appendChild(s); } s.textContent = 'NEW'; s.title = `관리 칸 새 항목 ${n}개`; } } }
+  function visit(k){ const p = B.querySelector(`.adm-pane[data-pane="${k}"]`); if (!p || k === 'home') return; const it = items(p);
+    p.querySelectorAll('.vs-new-pill').forEach(e => e.remove()); p.querySelectorAll('.vs-new-row').forEach(e => e.classList.remove('vs-new-row'));
+    if (S[k]) { const prev = new Set(S[k]); let n = 0;
+      it.forEach((el, key) => { if (prev.has(key)) return; n++; el.classList.add('vs-new-row'); const tg = el.matches('tr') ? el.cells[0] : el; if (tg) tg.insertAdjacentHTML('afterbegin', '<span class="vs-new-pill">NEW</span>'); });
+      let bar = p.querySelector(':scope > .vs-new-bar'); if (bar) bar.remove();
+      if (n) { bar = document.createElement('div'); bar.className = 'vs-new-bar'; bar.setAttribute('role', 'status'); bar.innerHTML = `<b>🆕 지난번 본 뒤</b><span>새 항목 <b>${n}</b>개</span><button type="button" data-ok>확인</button>`;
+        const g = p.querySelector(':scope > .adm-guide'); if (g) g.after(bar); else p.prepend(bar);
+        bar.querySelector('[data-ok]').addEventListener('click', () => { bar.remove(); p.querySelectorAll('.vs-new-row').forEach(e => e.classList.remove('vs-new-row')); p.querySelectorAll('.vs-new-pill').forEach(e => e.remove()); }); } }
+    S[k] = [...it.keys()].slice(0, 900); N[k] = 0; save(); deco(); }
+  let started = false;
+  const start = () => { if (started || !B.querySelector('.adm-pane')) return; started = true;
+    const orig = window.admPane; if (typeof orig === 'function') window.admPane = function(k){ const r = orig.apply(this, arguments); setTimeout(() => visit(k), 1200); return r; };
+    setTimeout(count, 2500); };
+  new MutationObserver(start).observe(B, {childList: true}); start();
+})();
 </script>
