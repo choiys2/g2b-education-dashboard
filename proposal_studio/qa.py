@@ -101,6 +101,10 @@ def check(doc, spec, rr=None):
                 add("M", "표현", f"모호한 표현 '{m}' — RFP상 '불가능'으로 간주될 수 있음", s["id"])
         if s["noimg"]:
             add("L", "이미지", f"실제 이미지 없이 자리만 있는 칸 {s['noimg']}개", s["id"])
+    QTY = re.compile(r"\d[\d,\.]*\s*(%|명|개교|개|회|건|억|만|천|원|점|시간|차시|분|일|주|개월|배|단계|권역|종)")
+    for s in secs:
+        if s["pages"] and len(QTY.findall(s["text"])) < 3 * min(s["pages"], 3) and not PLACEHOLDER.search(s["text"]):
+            add("M", "계량화", f"근거 수치가 적음({len(QTY.findall(s['text']))}개) — 목표·규모·기간을 숫자로", s["id"])
     for f in spec.get("forbid", []):
         for s in secs:
             if re.search(f["pattern"], s["text"]):

@@ -85,7 +85,13 @@ def _env():
 def body_pages(doc):
     """본문: 표지 → 목차 → (장 간지 → 내용 페이지)*. 목차 쪽 번호는 각 절의 첫 쪽."""
     pages = [{"kind": "cover"}, {"kind": "toc"}]
+    xref = None
+    if doc.get("crossref"):  # 제안사항 조견표: 평가항목 → 우리 제안 요지 → 쪽수 (플레이북 2-1)
+        xref = {"kind": "content", "sno": "", "stitle": "제안사항 조견표", "chlabel": "평가항목별 대응", "heading": "제안요청 평가항목 ↔ 본 제안 요지 ↔ 쪽", "icon": "⇄", "sid": "xref", "blocks": []}
+        pages.append(xref)
+        xref["pno"] = len(pages)
     toc = []
+    first_of = {}
     for ci, ch in enumerate(doc["chapters"]):
         chno = ch.get("no") or ROMAN[ci]
         pages.append({"kind": "divider", "no": chno, "title": ch["title"], "sections": ch["sections"]})
@@ -100,8 +106,17 @@ def body_pages(doc):
                 p["pno"] = len(pages)
                 first = first or p["pno"]
             tsec.append({"no": sno, "title": sec["title"], "page": first})
+            first_of[sid] = (first, len(pages))
         toc.append({"no": chno, "title": ch["title"], "sections": tsec})
     pages[1]["chapters"] = toc
+    if xref:
+        rows = []
+        for x in doc["crossref"]:
+            rng = [first_of[s] for s in x.get("sections", []) if s in first_of and first_of[s][0]]
+            pg = ", ".join(f"{a}~{b}" if b > a else str(a) for a, b in rng) or "-"
+            rows.append([f"{x['item']} ({x.get('points', '-')}점)", x.get("answer", ""), pg])
+        xref["blocks"] = [{"type": "table", "head": ["평가항목(배점)", "본 제안 요지", "쪽"], "rows": rows, "widths": ["24%", "62%", "14%"], "center": [2]},
+                          {"type": "callout", "title": "읽는 법", "text": "각 절 머리의 **평가항목** 표시와 이 표의 쪽 번호가 일치합니다."}]
     return pages
 
 
@@ -147,7 +162,8 @@ def slide_pages(doc):
     return pages
 
 
-def render_html(doc, mode, tid, show_eval=False):
+def render_html(doc, mode, tid, show_eval=None):
+    show_eval = (mode == "body") if show_eval is None else show_eval
     t = theme(tid)
     pages = {"body": body_pages, "summary": summary_pages, "slides": slide_pages}[mode](doc)
     meta = dict(doc["meta"])

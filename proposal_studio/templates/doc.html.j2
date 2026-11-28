@@ -192,7 +192,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
   <div class="hd"><h1><b>{{ p.sno }}</b>{{ p.stitle }}</h1><span class="ch">{{ p.chlabel }}</span></div>
   <div class="hd-line"></div>
   <div class="body">
-    {% if p.heading %}<div class="ph"><i>{{ p.icon or '✦' }}</i>{{ md(p.heading) }}{% if p.eval and show_eval %}<span class="evtag">평가: {{ p.eval }}</span>{% endif %}</div>{% endif %}
+    {% if p.heading %}<div class="ph"><i>{{ p.icon or '✦' }}</i>{{ md(p.heading) }}{% if p.eval and show_eval %}<span class="evtag">평가항목: {{ p.eval }}</span>{% endif %}</div>{% endif %}
     {% for b in p.blocks %}{{ block(b) }}{% endfor %}
   </div>
   {{ footer(p.pno) }}

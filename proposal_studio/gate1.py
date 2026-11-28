@@ -9,6 +9,7 @@ plan.json (Claude 가 RFP 를 읽고 작성, 없으면 해당 쪽은 '[작성]' 
    "area_topics": [["영역","주제A","주제B"]], "flow": [{"title","body"}], "needs": [["필요 자료","용도","없으면"]]}
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -74,6 +75,24 @@ def build(spec, plan, alloc=None, diff=None):
         {"type": "lead", "text": f"내용 **{sum(alloc.values())}쪽** + 표지·목차·장 표지 {2 + nch}쪽 = **{total}쪽 / 한도 {spec.get('page_limit', '-')}쪽**"},
         {"type": "table", "head": ["절", "제목", "쪽", "공략 배점", "패턴"], "rows": [[k, titles.get(k, ""), str(v), ", ".join(pts.get(k, [])) or "-", scaffold.pick(titles.get(k, "")).get("id")] for k, v in alloc.items()],
          "widths": ["7%", "38%", "6%", "35%", "14%"], "center": [0, 2]}]})
+    # 5-1. 가격 시나리오(협상에 의한 계약, 80% 이상 입찰 산식) — 플레이북 1
+    price = next((e for e in spec.get("eval", []) if "가격" in e["item"]), None)
+    m = re.search(r"([\d,]+)\s*천원", rfp.get("budget") or "")
+    if price and m:
+        budget = int(m.group(1).replace(",", ""))
+        est = int(rfp.get("est_k") or round(budget / 1.1))  # 추정가격(부가세 제외) — 공고값이 있으면 그것을 쓴다
+        pts = price["points"]
+        rows = []
+        for own in (80, 85, 88, 90, 93, 95):
+            cells = [f"{own}% ({est * own // 100:,}천원)"]
+            for low in (80, 85, 90):
+                lowv = max(low, 70)
+                cells.append("원문 확인" if own < 80 else f"{pts * min(1, lowv / own):.2f}")
+            rows.append(cells)
+        P.append({"stitle": "가격 시나리오", "chlabel": "② 전략", "heading": f"입찰률별 가격 평점(배점 {pts}점)", "icon": "₩", "blocks": [
+            {"type": "lead", "text": f"추정가격 **{est:,}천원**(예산 {budget:,}천원 ÷ 1.1) 기준. 평점 = 배점 × (최저입찰가 ÷ 자사 입찰가)"},
+            {"type": "table", "head": ["자사 입찰률", "최저가 80%일 때", "최저가 85%일 때", "최저가 90%일 때"], "rows": rows, "center": [1, 2, 3]},
+            {"type": "callout", "title": "판단", "text": f"기술 1점 = 가격 약 {100 / pts:.0f}%p 입찰률 차이에 해당(배점 {pts}점 기준). 기술 협상적격선(85%)을 먼저 확보하고, 가격은 최저가 예상 구간에 맞춰 결정합니다. 80% 미만 산식은 계약예규 원문으로 확인."}]})
     # 6. 아이디어 + 영역 골격
     blocks = [{"type": "table", "head": ["#", "아이디어", "공략 배점", "상태"], "rows": [[str(i + 1), x["idea"], x.get("target", ""), x.get("status", "후보")] for i, x in enumerate(plan.get("ideas", []))] or [["-", "[작성]", "", ""]],
                "widths": ["5%", "63%", "22%", "10%"], "center": [0, 3]}]
