@@ -16,6 +16,9 @@ description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·�
 실행 폴더: 비공개 저장소에 접근 가능하면 `_private/proposals/studio/<YYYY-MM-DD>_<짧은사업명>/`, 아니면 scratchpad 아래 같은 이름. **공개 저장소(이 저장소)에는 RFP·제안서 내용·회사 재무·강사 정보를 절대 커밋하지 않는다.**
 
 ## 1단계(승인 ①) — RFP 분석 · 목차 · 전략 · 쪽수 배분
+0. 자료 위치: 사용자 Google Drive 제안서 폴더(사용자 제공, 2026-11-28). 하위에 사업별 폴더(최종 RFP·공고문·우리 제안서·경쟁사 제안서), 회사 증빙(신용·재무·실적증명), 인력 증빙.
+   **인력 증빙(졸업·자격·4대보험 등 개인정보)은 열지 않는다** — 파일명 목록으로만 관리하고 증빙 편에 원본 첨부를 안내.
+   RFP 가 '초안/(안)'이면 같은 폴더에서 '본공고·최종'을 먼저 찾는다. 둘 다 있으면 `python -m proposal_studio.spec diff <초안> <최종> <실행폴더>/rfp_diff.json` → 1차 패키지에 '초안 대비 변경' 쪽이 자동으로 들어간다.
 1. `python -m proposal_studio.studio analyze <RFP> <실행폴더>` → `rfp.txt`, `spec_auto.json`.
 2. `rfp.txt` **전문을 끝까지** 읽고 `spec.json` 확정(아래 형식). 자동 검출과 다르면 RFP 원문이 우선.
 3. 기획안을 대화에 표로 제시:
@@ -24,10 +27,11 @@ description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·�
    - 승부 메시지 3개(Win theme)와 배점별 공략 포인트(배점표 각 심사기준 → 어느 절·어떤 증거로 답하는지).
    - 쪽수 배분: 한도 × (배점 비중) 기준, 일반현황·증빙은 한도 밖인지 RFP 문구로 판단.
    - 전략 아이디어 5~10개(후보) → index.json `ideas` 에 기록.
-4. 선택 테마로 표지+본문 1쪽 시안을 렌더해 보여준다(`render.build(..., formats=("body",), shots=3)`).
+4. 기획은 `plan.json`(형식은 gate1.py 머리말)에 쓰고 → `python -m proposal_studio.scaffold <실행폴더> --lib <회사.json> --theme <테마>`(배점 비례 쪽수 + 표준 절 패턴 골격) → `python -m proposal_studio.gate1 <실행폴더> --theme <테마>` 로 '1차승인패키지.pdf' 자동 생성.
 5. **승인 받기 전 2단계로 넘어가지 않는다.**
 
 ## 2단계(승인 ②) — 장별 집필
+- 골격의 `[작성]`(Claude 가 채움)·`[확인]`(사람이 줄 사실)을 장 단위로 없앤다. 점검 리포트의 **작성 진행률**이 100%, 높음 0건이 목표.
 - 장(Ⅰ~Ⅳ…) 하나씩 `proposal.json` 에 쓰고 → `studio make` → 점검 결과와 핵심 쪽 미리보기를 보여주고 승인받는다.
 - 집필 규칙(품질 보장 핵심):
   - 모든 페이지 = `heading` 1개 + 첫 블록 `lead`(이 쪽의 한 문장 주장) + 근거 블록(표·수치·도식) 1개 이상. 글만 있는 페이지 금지.
@@ -54,11 +58,12 @@ description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·�
  "toc":  [{"id": "3.1", "title": "특강 기획 전략", "must": ["현황 분석", "6개 영역"]}],
  "eval": [{"item": "프로그램 개발", "points": 20, "criteria": ["..."], "sections": ["3.1"]}],
  "must": [{"id": "M1", "text": "영역별 세부 주제 2개 이상", "keywords": ["세부 주제"], "sections": ["3.1"]}],
- "numbers": [{"label": "특강 회수", "value": 160, "unit": "회", "pattern": "총\\s*(\\d[\\d,]*)\\s*회"}],
+ "numbers": [{"label": "지원 학교 수", "value": 200, "unit": "개교", "pattern": "(?:총|전국|규모)\\s*[^\\d\\n]{0,8}?(\\d[\\d,]*)\\s*개교"}],
  "forbid":  [{"pattern": "공동수급|컨소시엄", "why": "공동수급 불허"}],
  "risks": ["..."]}
 ```
 `toc.id` 와 `proposal.json` 절 `id` 를 같게 맞춘다(대응표가 이것으로 매칭).
+`numbers.pattern` 은 **총량 표현**(총·전국·규모 N…)만 잡게 쓴다 — 'N개교 이상 묶음' 같은 다른 숫자를 잡으면 오탐. `chapters`(장 번호·제목), `joint_bid`(허용 여부·구성원 수·최소 지분), `alloc`(절별 쪽수 직접 지정)도 둘 수 있다.
 
 ## proposal.json 형식
 ```json
@@ -72,6 +77,9 @@ description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·�
 블록(`type`): `lead{text}` · `headbar{text}` · `pill{text}` · `bullets{title?,items:[str|{text,sub}]}` · `table{title?,head,rows,widths?,center?,note?,unit?}` · `kv{rows}` · `cards{cols,items:[{icon,tag,title,body}]}` · `kpis{items:[{value,unit,label,note}]}` · `process{steps:[{title,body}]}` · `gantt{cols,rows:[{label,on:[1..],alt?}],note?}` · `lesson{meta,sessions:[{title,goal,rows:[[단계,시간,활동,키워드]]}]}` · `images{cols,height,items:[{src?,caption,placeholder?}]}` · `callout{title?,text}` · `columns{ratio,cols:[[블록..],[블록..]]}` · `org{root,root_sub,teams:[{title,body}]}` · `matrix{head,rows}` · `spacer{h}`.
 글자 안 `**굵게**`, `==형광펜==` 만 서식으로 바뀐다. `evidence: true` 쪽은 쪽수 한도 계산에서 빠진다(증빙·별지).
 A4 한 쪽 적정 분량: 블록 4~6개, 표 행 12개 이하, 수업안 1차시(4~5행) 2개까지.
+
+## 표준 절 패턴 (`proposal_studio/patterns.json`)
+일반현황·조직·실적·목적·인력·기획·수요/매칭·운영·성과·일정·품질·보안·비상 + 기본형. RFP 목차 제목을 정규식으로 매칭해 쪽 골격을 깐다. 새 사업 유형(연구용역·플랫폼 구축 등)이 나오면 패턴을 추가한다 — 엔진 수정 없이 세트가 늘어난다.
 
 ## 회사 라이브러리 (`proposals/library/<회사>.json`, 비공개)
 `{"name","ceo","founded","address","biz","history":[[연월,내용]],"finance":{"2023":{...}},"credit":{"grade","valid_until","file"},"projects":[{"name","period","client","amount","result"}],"staff":[{"role","name","career_years","quals"}],"lecturers":[{"area","name","title","photo"}],"assets":{"logo":"","certs":[]}}`

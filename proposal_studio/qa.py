@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import render
 
-PLACEHOLDER = re.compile(r"0000|○○|XX|TODO|TBD|\?\?|＊＊|미정\)|\[확인\]")
+PLACEHOLDER = re.compile(r"0000|○○|XX|TODO|TBD|\?\?|＊＊|미정\)|\[확인\]|\[작성\]")
 VAGUE = re.compile(r"(할|될|있을)\s*수도\s*있|가능하다|가능할 것|고려하고\s*있|검토\s*(중|예정)|노력하겠|추진할 예정|최대한|가급적|필요시")
 SEV_W = {"H": 8, "M": 3, "L": 1}
 
@@ -30,6 +30,11 @@ def _texts(x):
     elif isinstance(x, list):
         for v in x:
             yield from _texts(v)
+
+
+def _has(kw, text):
+    """띄어쓰기 차이는 무시하고 찾는다('과업 범위' = '과업범위')."""
+    return bool(re.search(kw, text) or re.search(kw.replace(" ", ""), re.sub(r"\s+", "", text)))
 
 
 def _blocks(bl):
@@ -70,12 +75,12 @@ def check(doc, spec, rr=None):
         if not ok:
             add("H", "목차", f"RFP 작성 목차 '{t['id']} {t['title']}' 이(가) 없거나 비어 있음", t["id"])
         for kw in t.get("must", []):
-            if s and not re.search(kw, s["text"]):
+            if s and not _has(kw, s["text"]):
                 add("H", "요구사항", f"'{t['title']}' 에 필수 작성 내용 '{kw}' 이(가) 안 보임", t["id"])
     # 2) 필수 요구사항
     for m in spec.get("must", []):
         scope = "\n".join(by_id[i]["text"] for i in m.get("sections", []) if i in by_id) or alltext
-        miss = [k for k in m.get("keywords", []) if not re.search(k, scope)]
+        miss = [k for k in m.get("keywords", []) if not _has(k, scope)]
         if miss:
             add("H", "요구사항", f"{m['text']} — 근거 문구 없음: {', '.join(miss)}", ",".join(m.get("sections", [])))
     # 3) 쪽수
@@ -110,21 +115,27 @@ def check(doc, spec, rr=None):
         if bad:
             add("H", "수치", f"{n['label']}: RFP 기준 {n['value']}{n.get('unit', '')} 인데 다른 값 사용 — "
                 + "; ".join(f"{v}{n.get('unit', '')}({','.join(sorted(set(w)))})" for v, w in bad.items()))
-    # 6) 배점 대비 분량
-    total_pts = sum(e["points"] for e in spec.get("eval", []) if e.get("sections")) or 1
-    total_pg = sum(s["pages"] for s in secs) or 1
+    # 6) 배점 대비 분량 — 여러 평가 항목이 한 절을 나눠 쓰면 그 절 쪽수를 배점 비율로 나눠 센다(중복 집계 방지)
+    evs = [e for e in spec.get("eval", []) if e.get("sections")]
+    sec_pts = {}
+    for e in evs:
+        for i in e["sections"]:
+            sec_pts[i] = sec_pts.get(i, 0) + e["points"] / len(e["sections"])
+    total_pts = sum(e["points"] for e in evs) or 1
+    counted = sum(by_id[i]["pages"] for i in sec_pts if i in by_id) or 1
     alloc = []
-    for e in spec.get("eval", []):
-        if not e.get("sections"):
-            continue
-        pg = sum(by_id[i]["pages"] for i in e["sections"] if i in by_id)
-        want = round(total_pg * e["points"] / total_pts, 1)
-        alloc.append([e["item"], f"{e['points']}점", str(pg), str(want)])
+    for e in evs:
+        pg = sum(by_id[i]["pages"] * (e["points"] / len(e["sections"])) / sec_pts[i] for i in e["sections"] if i in by_id)
+        want = counted * e["points"] / total_pts
+        alloc.append([e["item"], f"{e['points']}점", f"{pg:.1f}", f"{want:.1f}"])
         if pg < want * 0.6:
-            add("M", "분량", f"'{e['item']}'({e['points']}점) 분량 {pg}쪽 — 배점 비례 권장 {want}쪽의 60% 미만")
+            add("M", "분량", f"'{e['item']}'({e['points']}점) 분량 {pg:.1f}쪽 — 배점 비례 권장 {want:.1f}쪽의 60% 미만")
     score = max(0, 100 - sum(SEV_W[i["sev"]] for i in issues))
+    allp = [pg for ch in doc["chapters"] for sec in ch["sections"] for pg in sec.get("pages", [])]
+    done = sum(1 for pg in allp if not PLACEHOLDER.search("\n".join(_texts(pg))))
+    progress = round(done * 100 / len(allp)) if allp else 0
     cnt = {k: sum(1 for i in issues if i["sev"] == k) for k in "HML"}
-    return {"score": score, "count": cnt, "issues": issues, "matrix": matrix, "alloc": alloc,
+    return {"score": score, "progress": progress, "pages_done": done, "pages_total": len(allp), "count": cnt, "issues": issues, "matrix": matrix, "alloc": alloc,
             "pages": body.get("pages"), "page_limit": spec.get("page_limit")}
 
 
@@ -134,9 +145,9 @@ def report_doc(doc, spec, q):
     pages, chunk = [], 22
     first = {"stitle": "점검 요약", "chlabel": "점검 리포트", "heading": "제출 준비도", "icon": "✓", "blocks": [
         {"type": "kpis", "items": [{"value": str(q["score"]), "unit": "점", "label": "준비도 점수", "note": "100 − 8×높음 − 3×중간 − 1×낮음"},
+                                   {"value": str(q.get("progress", 0)), "unit": "%", "label": "작성 진행률", "note": f"완성 {q.get('pages_done', 0)}/{q.get('pages_total', 0)}쪽"},
                                    {"value": str(q["count"]["H"]), "unit": "건", "label": "높음(제출 전 필수 수정)"},
-                                   {"value": str(q["count"]["M"]), "unit": "건", "label": "중간(감점 위험)"},
-                                   {"value": f"{q['pages'] or '-'}", "unit": f"/{q['page_limit'] or '-'}쪽", "label": "본문 쪽수/한도"}]},
+                                                                      {"value": f"{q['pages'] or '-'}", "unit": f"/{q['page_limit'] or '-'}쪽", "label": "본문 쪽수/한도"}]},
         {"type": "callout", "title": "읽는 법", "text": "점수는 **형식 요건**만 봅니다. 전략의 설득력·차별성은 장별 승인 때 사람이 판단합니다."},
         {"type": "table", "title": "RFP 작성 목차 대응표", "head": ["RFP 목차", "항목", "제안서 절", "쪽", "상태"], "rows": q["matrix"], "center": [0, 3, 4]} if q["matrix"] else {"type": "spacer"},
         {"type": "table", "title": "배점 대비 분량", "head": ["평가 항목", "배점", "현재 쪽수", "배점 비례 권장"], "rows": q["alloc"], "center": [1, 2, 3]} if q["alloc"] else {"type": "spacer"},
@@ -172,6 +183,6 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     opt = dict(zip(a[3::2], a[4::2]))
     q = run(a[0], a[1], a[2], opt.get("--theme"))
-    print(json.dumps({"score": q["score"], "count": q["count"]}, ensure_ascii=False))
+    print(json.dumps({"score": q["score"], "progress": q["progress"], "count": q["count"]}, ensure_ascii=False))
     for i in q["issues"][:40]:
         print(f"[{i['sev']}] {i['cat']} {i['where']}: {i['msg']}")

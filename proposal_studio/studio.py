@@ -24,7 +24,7 @@ def make(run, themes=None, formats=("body", "summary", "slides")):
         q = qa.run(run / "proposal.json", run / "spec.json", out, t) if (run / "spec.json").exists() else None
         res[t] = {"pages": {k: v["pages"] for k, v in rr["outputs"].items()},
                   "overflow": sum(len(v["overflow"]) for v in rr["outputs"].values()),
-                  "qa": {"score": q["score"], "count": q["count"]} if q else None}
+                  "qa": {"score": q["score"], "progress": q["progress"], "count": q["count"]} if q else None}
     (run / "out" / "summary.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
 
