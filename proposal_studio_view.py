@@ -42,11 +42,26 @@ def _link(path, name):
     return f'<a href="{h(url)}" target="_blank" rel="noopener noreferrer">{h(name)}</a>'
 
 
+def _app_url():
+    """웹 도구(아티팩트) 주소 — 비공개 저장소 config/links.json 의 'proposal_studio' 키에서만 읽는다(공개 저장소에 주소 없음)."""
+    try:
+        from strategy_room import _private
+        d = _private()
+        f = d / "config" / "links.json" if d else None
+        u = (json.loads(f.read_text(encoding="utf-8")).get("proposal_studio") or "").strip() if f and f.exists() else ""
+        return u if u.startswith("https://claude.ai/") else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def guide():
-    steps = [("1", "채팅에 RFP 올리기", "Claude Code 채팅에 제안요청서(HWPX·HWP·PDF)를 올리고 <b>“제안서 스튜디오로 만들어줘”</b>라고 입력합니다."),
+    steps = [("1", "웹 도구에 RFP 올리기", "위 버튼으로 제안서 스튜디오를 열어 프로젝트를 만들고 제안요청서(HWPX·PDF)를 올립니다. 채팅에서도 같은 프로젝트를 이어서 할 수 있습니다."),
              ("2", "제안사·테마·산출물 고르기", "주관 제안사, 디자인 테마(아래 미리보기), 산출물(본문·요약서·발표·점검)을 고릅니다."),
              ("3", "장별 승인", "① 목차·전략·쪽수 배분 → ② 장별 본문 → ③ 디자인·이미지·최종 PDF 순서로 승인하면 끝. 결과는 이 칸에 자동으로 쌓입니다.")]
-    return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' + "".join(
+    u = _app_url()
+    btn = (f'<p style="margin:0 0 10px"><a href="{h(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#23458f;color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none">📝 제안서 스튜디오 열기</a> '
+           '<span style="font-size:12.5px;color:var(--muted,#64748b)">RFP 업로드·분석·기획·AI 집필·테마·점검을 한 화면에서</span></p>') if u else ""
+    return btn + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' + "".join(
         f'<div style="border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:10px 12px"><div style="font-weight:800;color:#0f6cbd">STEP {n}</div>'
         f'<div style="font-weight:700;margin:2px 0 4px">{h(t)}</div><div style="font-size:12.5px;color:var(--muted,#64748b)">{b}</div></div>'
         for n, t, b in steps) + "</div>"

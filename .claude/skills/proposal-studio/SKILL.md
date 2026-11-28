@@ -8,6 +8,12 @@ description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·�
 엔진: `proposal_studio/` (spec.py 분석 · render.py 디자인 · qa.py 점검 · studio.py 일괄 실행). 집필은 **Claude(이 채팅)** 가 한다.
 사용자 결정(2026-11-28): 집필 AI = Claude만 · 테마는 실행마다 고름(테마는 계속 추가) · 산출물 4종 · AI 이미지 사용(매번 사전 승인) · 제안사는 실행마다 선택 · 결과는 관리 탭 '📝 제안서 스튜디오'.
 
+## 웹 도구(아티팩트)와 이어 쓰기
+사용자 결정(2026-11-28): 혼합형. 웹 도구 = RFP 업로드·분석·1차 기획·골격·절별 AI 초안·테마·점검·HTML 내보내기, 채팅 = 긴 본문 정밀 집필·최종 PDF.
+- 원본: `proposal_studio/artifact/app.html` → `python -m proposal_studio.build_artifact <출력.html>` 로 테마·패턴·문서 CSS·플레이북 요약을 주입해 같은 URL 로 재게시. 주소는 비공개 저장소 `config/links.json` 의 `proposal_studio` 키(공개 저장소에 적지 않음).
+- 저장소(ArtifactData): `projects/<pid>`(제목·제안사·테마·장 구성) · `projects/<pid>/data/{rfp,spec,plan,qa}`({spec:…},{plan:…},{qa:…}) · `projects/<pid>/sections/<절id>`({id,title,pattern,pages,status}) · `library/<key>`(회사 자료).
+- 채팅에서 이어받기: 위 문서를 읽어 `spec.json`·`plan.json`·`proposal.json`(project.chapters + sections 를 조립, crossref 는 spec.eval+plan.answers)으로 실행 폴더를 만들고 `studio make` → 결과 점수를 `data/qa` 에, 고친 절은 `sections/<id>` 에 다시 쓴다(if_version 필수).
+
 ## 집필 전에 반드시 읽기
 `proposal_studio/knowledge/playbook.md` — 평가 구조(협상적격 85%, 누락=최하점, 모호표현=불가능, 가격 산식), 앞부분 구성(조견표·제안내용 요약), 개조식 문체(■ 가. → ○ → - ~함), Key Point·표 해설·※ 출처, 위험·품질·성과·강사 관리 장치, 컨소시엄·발표 규칙.
 과거 제안서·경쟁사 분석 메모는 비공개 영역(실행 폴더 `study/`)에만 둔다. 담당자 연락처 등 개인정보는 옮기지 않는다.
