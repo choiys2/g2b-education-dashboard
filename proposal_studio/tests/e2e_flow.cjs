@@ -125,6 +125,34 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   // 12 새 프로젝트 직접 만들기(Enter)
   await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '시험 사업 직접 만들기'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(700);
   ok('직접 만들기(Enter)', await pg.evaluate(() => S.p?.title === '시험 사업 직접 만들기'));
+
+  // 13 프로젝트 관리: 복제·이름·휴지통·되살리기·영구 삭제, 독서(기본) 보호
+  await C('#btnHome'); await pg.waitForTimeout(400);
+  const readId = pid; // 독서 공고로 만든 프로젝트 = 기본(보호)
+  ok('독서 프로젝트: 삭제 단추 없음', !(await pg.$(`#mgrCard [data-del="${readId}"]`)) && (await txt('#mgrCard')).includes('삭제 불가'));
+  await pg.evaluate(id => trashProject(id), readId); await pg.waitForTimeout(400);
+  ok('독서 프로젝트: 함수로 지워도 막힘', (await txt('.modal')).includes('지울 수 없습니다') && await pg.evaluate(id => !window.__st['projects/' + id].deletedAt, readId));
+  await C('.modal [data-x]');
+  await C(`#mgrCard [data-copy="${readId}"]`); await pg.waitForTimeout(300); await pg.fill('#cpT', '복제 시험 사업'); await C('.modal [data-ok]'); await pg.waitForTimeout(1500);
+  const cid = await pg.evaluate(() => S.pid);
+  ok('복제(절 포함)', cid && cid !== readId && await pg.evaluate(() => S.sections.length > 0 && S.p.title === '복제 시험 사업' && !!S.spec), cid);
+  ok('복제본은 삭제 단추 있음', !!(await pg.$('#topTools [data-del]')));
+  await C('#topTools [data-del]'); await pg.waitForTimeout(500);
+  ok('삭제 전 주의 안내', (await txt('.modal')).includes('주의') && (await txt('.modal')).includes('절'));
+  await C('.modal [data-ok]'); await pg.waitForTimeout(600);
+  ok('휴지통으로 옮김 → 홈', await pg.evaluate(id => !S.pid && !!window.__st['projects/' + id].deletedAt && !S.projects.find(p => p.id === id), cid));
+  await C('#mgrCard summary'); await C(`[data-restore="${cid}"]`); await pg.waitForTimeout(500);
+  ok('되살리기', await pg.evaluate(id => !!S.projects.find(p => p.id === id), cid));
+  await C(`#mgrCard [data-del="${cid}"]`); await pg.waitForTimeout(400); await C('.modal [data-ok]'); await pg.waitForTimeout(500);
+  await C('#mgrCard summary'); await C(`[data-purge="${cid}"]`); await pg.waitForTimeout(300);
+  ok('영구 삭제: 입력 전 단추 잠김', await pg.$eval('.modal [data-ok]', e => e.disabled));
+  await pg.fill('#pgConf', '삭제'); await C('.modal [data-ok]'); await pg.waitForTimeout(1200);
+  ok('영구 삭제: 절·자료까지 지움', await pg.evaluate(id => !Object.keys(window.__st).some(k => k.startsWith('projects/' + id)), cid));
+  ok('독서 프로젝트 그대로', await pg.evaluate(id => !!window.__st['projects/' + id] && Object.keys(window.__st).filter(k => k.startsWith('projects/' + id + '/sections/')).length > 0, readId));
+  const other = await pg.evaluate(() => S.projects.find(p => p.title === '시험 사업 직접 만들기')?.id);
+  await C(`#mgrCard [data-ren="${other}"]`); await pg.waitForTimeout(300); await pg.fill('#rnT', '이름 바꾼 사업'); await pg.press('#rnT', 'Enter'); await pg.waitForTimeout(500);
+  ok('이름 바꾸기', await pg.evaluate(id => S.projects.find(p => p.id === id)?.title === '이름 바꾼 사업', other));
+  await shot('9_manage');
   ok('페이지 오류 없음', errs.length === 0, errs.slice(0, 5).join(' | '));
   console.log(log.join('\n')); console.log(fail.join('\n')); console.log(`통과 ${log.length} / 실패 ${fail.length}`);
   await b.close();
