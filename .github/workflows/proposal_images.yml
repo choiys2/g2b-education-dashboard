@@ -1,0 +1,65 @@
+name: 제안서 그림 생성(버튼 실행)
+
+# 제안서 표지·간지 일러스트를 Gemini 무료 등급 안에서 만든다. 정기 실행 없음(누를 때만).
+# 실행당 최대 5장, 월 30장 상한. 한도 소진·결제 필요 응답이 오면 멈춘다(유료 모델로 넘어가지 않음).
+# 결과는 비공개 저장소 proposals/images/ 에만 저장한다. 공개 저장소·사이트에는 남기지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "프로젝트 이름(영문·숫자, 예: keris-reading-2026)"
+        required: true
+      theme:
+        description: "테마 id(색 맞춤, 예: vivasam·gov·terra)"
+        required: false
+        default: "vivasam"
+      scenes:
+        description: "그림 목록. 그림마다 '이름 | 장면' 을 ;; 로 구분 (예: cover | 학생들이 도서관에서 함께 책을 읽는 장면 ;; div1 | 교사가 학생과 대화하는 장면)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proposal-images
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 비공개 저장소 가져오기
+        env:
+          PRIVATE_DATA_TOKEN: ${{ secrets.PRIVATE_DATA_TOKEN }}
+          PRIVATE_DATA_REPO: ${{ vars.PRIVATE_DATA_REPO || 'choiys2/vs-insight-private' }}
+        run: |
+          if [ -z "$PRIVATE_DATA_TOKEN" ]; then echo "::error::PRIVATE_DATA_TOKEN 없음 - 결과를 저장할 곳이 없습니다"; exit 1; fi
+          git clone --depth 1 -q "https://x-access-token:${PRIVATE_DATA_TOKEN}@github.com/${PRIVATE_DATA_REPO}.git" _private
+      - name: 그림 만들기
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROJECT: ${{ inputs.project }}
+          THEME: ${{ inputs.theme }}
+          SCENES: ${{ inputs.scenes }}
+        run: |
+          P="${PROJECT//[^A-Za-z0-9-]/}"; T="${THEME//[^a-z]/}"
+          printf '%s' "$SCENES" | sed 's/;;/\n/g' > /tmp/scenes.txt
+          python -m proposal_studio.illustrate /tmp/scenes.txt "_private/proposals/images/$P" --theme "${T:-vivasam}" | tee /tmp/out.txt
+      - name: 비공개 저장소에 저장
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          cd _private
+          git config user.name "vs-insight-bot"; git config user.email "actions@users.noreply.github.com"
+          git add proposals/images
+          git diff --cached --quiet && { echo "변경 없음"; exit 0; }
+          git commit -q -m "proposal images: $(TZ=Asia/Seoul date +%F) ${PROJECT//[^A-Za-z0-9-]/}"
+          B=$(git rev-parse --abbrev-ref HEAD)
+          for i in 1 2 3; do git push -q origin "$B" && break; sleep $((i*3)); git pull -q --rebase origin "$B" || true; done
+          echo "### 제안서 그림" >> "$GITHUB_STEP_SUMMARY"
+          tail -3 /tmp/out.txt >> "$GITHUB_STEP_SUMMARY"
