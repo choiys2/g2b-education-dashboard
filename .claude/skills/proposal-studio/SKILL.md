@@ -56,7 +56,7 @@ description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·�
 - 한 페이지가 넘치면(점검의 '페이지 넘침') 블록을 다음 페이지로 나누거나 문장을 줄인다 — 글자 크기를 줄이지 않는다.
 
 ## 3단계(승인 ③) — 디자인·이미지·최종 산출물
-1. AI 이미지: 표지·장 간지용만. **생성 전에 장수와 비용 가능성을 말하고 승인**(CLAUDE.md 비용 규칙). Canva `generate-image` → 다운로드 → 실행폴더 `img/` → `meta.images.cover` 에 상대경로.
+1. AI 이미지: 표지·장 간지용만. 우선순위 ① **Genspark(사용자 유료 구독 — 추가 비용 0)**: `proposal_studio/knowledge/image_prompts.md` 의 프롬프트를 사업·테마에 맞춰 채워 사용자에게 주고, 사용자가 받은 PNG 를 채팅에 올리면 실행폴더 `img/` → `meta.images.cover` 에 넣는다. ② Gemini 무료 등급 버튼 실행(`proposal_images.yml`, 실행당 5·월 30장, 결제 꺼진 키 전제). ③ Canva `generate-image`(무료 횟수 안, 요청 문장은 사용자 원문 그대로 넘어가므로 장면 문장을 사용자에게 받아서). 유료 과금이 생길 수 있는 경로는 실행 전에 승인.
 2. `summary`(제안요약서, 보통 8~12쪽)와 `slides`(발표 시간 분당 0.8장 내외, 각 장 `notes` 에 발표 대본)를 **직접 작성**한다(자동 추출은 대체용).
 3. `python -m proposal_studio.studio make <실행폴더> --themes <선택테마들>` → 테마별 본문·요약서·발표 PDF + 점검리포트.
 4. 제출 기준: 점검 **90점 이상 & 높음 0건**. 미달이면 고치고 다시 make.
