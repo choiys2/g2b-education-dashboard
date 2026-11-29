@@ -28,7 +28,7 @@ jobs:
                   print(f"{name}: {'성공 → ' + str(r)[:80] if r is not None else '응답 없음(키 없음·한도·오류)'}")
               except Exception as e:
                   print(f"{name}: 실패 → {g.mask(str(e))[:160]}")
-          run("1) Gemini", lambda: g._gemini(P, retries=0) if g.key() else None)
+          run("1) Gemini", lambda: g._gemini(P, retries=1) if g.key() else None)
           run("2) OpenAI", lambda: g.openai_chat(P))
           run("3) GitHub Models", lambda: g.gh_models(P))
           PY

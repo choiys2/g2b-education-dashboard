@@ -62,13 +62,13 @@ OAI_API = "https://api.openai.com/v1/chat/completions"
 _oai_calls = [0]
 
 
-def _chat(url, tok, model_name, prompt, temperature, as_text):
+def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None):
     body = {"model": model_name, "temperature": temperature,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
     if not as_text:
         body["response_format"] = {"type": "json_object"}
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
-                                                               "Authorization": f"Bearer {tok}"})
+                                                               "Authorization": f"Bearer {tok}", **(extra or {})})
     try:
         with urlopen(req, timeout=90) as r:
             raw = r.read().decode("utf-8", "replace")
@@ -106,6 +106,7 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
 
 
 GHM_API = "https://models.github.ai/inference/chat/completions"
+GHM_OLD = "https://models.inference.ai.azure.com/chat/completions"
 _ghm_calls = [0]
 
 
@@ -117,7 +118,11 @@ def gh_models(prompt, temperature=0.3, as_text=False):
         return None
     _ghm_calls[0] += 1
     try:
-        r = _chat(GHM_API, tok, os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), prompt, temperature, as_text)
+        try:
+            r = _chat(GHM_API, tok, os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), prompt, temperature, as_text,
+                      {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+        except Exception:  # noqa: BLE001  - 예전 주소(같은 토큰)로 한 번 더
+            r = _chat(GHM_OLD, tok, "gpt-4o-mini", prompt, temperature, as_text)
         print(f"[AI 3순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
         return r
     except Exception as e:  # noqa: BLE001
