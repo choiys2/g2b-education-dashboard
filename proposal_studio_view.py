@@ -55,9 +55,9 @@ def _app_url():
 
 
 def guide():
-    steps = [("1", "웹 도구에 RFP 올리기", "위 버튼으로 제안서 스튜디오를 열어 프로젝트를 만들고 제안요청서(HWPX·PDF)를 올립니다. 채팅에서도 같은 프로젝트를 이어서 할 수 있습니다."),
-             ("2", "제안사·테마·산출물 고르기", "주관 제안사, 디자인 테마(아래 미리보기), 산출물(본문·요약서·발표·점검)을 고릅니다."),
-             ("3", "장별 승인", "① 목차·전략·쪽수 배분 → ② 장별 본문 → ③ 디자인·이미지·최종 PDF 순서로 승인하면 끝. 결과는 이 칸에 자동으로 쌓입니다.")]
+    steps = [("1", "레이더에서 공고 고르기", "아래 입찰 레이더나 스튜디오 첫 화면에서 공고를 고르면 경쟁사·낙찰률·기관 맥락이 담긴 프로젝트가 시작됩니다. RFP(HWPX·PDF)를 올리면 분석이 시작됩니다."),
+             ("2", "전략 → 기획 → 집필", "입찰 판단표·가격 시뮬레이터·평가위원 3인 예상 채점으로 전략을 정하고, 과거 제안서 문단을 참고해 절별 AI 초안을 씁니다."),
+             ("3", "디자인·점검·제출", "테마를 고르고 점검 90점·높음 0건을 맞춘 뒤 PDF·한글(본문·별지) 파일, 제출 점검표, 발표 세트로 마무리합니다. 결과를 기록하면 다음 판단에 반영됩니다.")]
     u = _app_url()
     btn = (f'<p style="margin:0 0 10px"><a href="{h(u)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#23458f;color:#fff;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none">📝 제안서 스튜디오 열기</a> '
            '<span style="font-size:12.5px;color:var(--muted,#64748b)">RFP 업로드·분석·기획·AI 집필·테마·점검을 한 화면에서</span></p>') if u else ""
@@ -123,10 +123,40 @@ def ideas(items):
     return f'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>상태</th><th>아이디어</th><th>사업</th><th>메모</th></tr></thead><tbody>{rows}</tbody></table></div>'
 
 
+def radar(limit=15):
+    """입찰 레이더 — 최근 공고별 입찰 판단 점수·예상 경쟁사·낙찰률(공개 조달 데이터 계산). 관리 탭 전용."""
+    try:
+        from proposal_studio.bid_intel import snapshot
+        snap = snapshot(120)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 입찰 레이더 실패: {type(e).__name__}")
+        return '<p style="color:var(--muted);font-size:13px">데이터 준비 중</p>'
+    col = {"참여": "#15803d", "조건부": "#c2410c", "불참 검토": "#94a3b8"}
+    def won(x):
+        return f"{x / 1e8:.1f}억" if x and x >= 1e7 else (f"{x / 1e4:,.0f}만" if x else "-")
+    rows = []
+    for b in snap["bids"][:limit]:
+        g = b["go"]
+        comp = ", ".join(h(c["name"]) + (f"({c['wins']})" if c["wins"] else "") for c in b["competitors"][:3] if not c["ours"]) or "-"
+        rt = b["rate"]
+        title = h(b["title"])
+        u = b.get("u") or ""
+        if u.startswith("https://"):
+            title = f'<a href="{h(u)}" target="_blank" rel="noopener noreferrer">{title}</a>'
+        rows.append(f"<tr><td><b style='color:{col.get(g['verdict'], '#64748b')}'>{g['total']}</b><br><span style='font-size:11px'>{h(g['verdict'])}</span></td>"
+                    f"<td>{title}<br><span style='font-size:12px;color:var(--muted)'>{h(b['orgctx']['short'])} · {h(b.get('d') or '')} · {won(b.get('budget'))}</span></td>"
+                    f"<td style='font-size:12px'>{comp}</td><td style='font-size:12px'>{h(str(rt['p50'] or '-'))}%<br><span style='color:var(--muted)'>{h(rt['basis'])} {rt['n']}건</span></td>"
+                    f"<td style='font-size:11.5px;color:var(--muted)'>{h(' · '.join(f'{p[0]} {p[1]}/{p[2]}' for p in g['parts']))}</td></tr>")
+    head = f"<p style='font-size:12.5px;color:var(--muted);margin:0 0 6px'>기준일 {h(snap['asof'])} · 최근 120일 공고 {snap['count']}건 · 비교 기록 {snap['corpus']}건. 점수는 경쟁 강도·적합도·관계·규모·준비 기간 합계(정량점수·투입 여력은 스튜디오에서 보정).</p>"
+    return head + ('<div class="tbl-wrap"><table class="tbl"><thead><tr><th>판단</th><th>공고</th><th>예상 경쟁사(유사 수주)</th><th>낙찰률 중앙값</th><th>점수 구성</th></tr></thead>'
+                   f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def build(sec):
     d = _load()
     runs, idea = d.get("runs", []), d.get("ideas", [])
     return (sec("제안서 스튜디오 — 실행 방법", "RFP를 올리면 분석·기획·집필·디자인·점검까지 장별 승인으로 완성합니다.", guide())
+            + sec("입찰 레이더", "최근 공고를 입찰 판단 점수 순으로. 공고를 골라 스튜디오에서 프로젝트를 시작하면 이 전략 묶음이 함께 들어갑니다.", radar())
             + sec("점검 점수판", "형식 요건 준비도(목차·필수 요구·쪽수·빈칸·모호표현·수치). 90점 이상 + 필수 수정 0건이 제출 기준.", scoreboard(runs))
             + sec("생성 이력·내려받기", "버전(테마·형식)별 결과 파일. 링크는 비공개 저장소로 연결됩니다(로그인 필요).", history(runs))
             + sec("전략 아이디어판", "사업별 차별화 아이디어와 채택 여부. 다음 제안서 기획 때 재사용합니다.", ideas(idea))

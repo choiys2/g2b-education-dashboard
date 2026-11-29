@@ -47,7 +47,7 @@ def _uri(path):
     return f"data:{mt};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
-def build(out, mascot=None):
+def build(out, mascot=None, intel=None):
     """mascot: 캐릭터 이미지 경로(저장소에 넣지 않는 자산 — 실행 때만 경로로 받는다)."""
     s = (HERE / "artifact" / "app.html").read_text(encoding="utf-8")
     s = s.replace("/*@THEMES*/[]", js(json.loads((HERE / "themes.json").read_text(encoding="utf-8"))["themes"]))
@@ -56,6 +56,16 @@ def build(out, mascot=None):
     s = s.replace('/*@PLAYBOOK*/""', js(PLAYBOOK))
     logos = [u for u in (_uri(HERE / "assets" / "logo_visang.png"), _uri(HERE / "assets" / "logo_vivasam.jpg")) if u]
     s = s.replace("/*@LOGOS*/[]", js(logos))
+    try:
+        if intel:
+            snap = json.loads(Path(intel).read_text(encoding="utf-8"))
+        else:
+            from proposal_studio.bid_intel import snapshot
+            snap = snapshot(120)
+    except Exception as e:  # noqa: BLE001
+        print("입찰 데이터 없이 빌드:", type(e).__name__)
+        snap = {"asof": "", "bids": []}
+    s = s.replace("/*@INTEL*/{}", js(snap))
     s = s.replace("/*@ICONS*/{}", js(json.loads((HERE / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"]))
     s = s.replace("/*@DIAGRAMS*/", (HERE / "diagrams.js").read_text(encoding="utf-8").replace("</script", "<\\/script"))
     s = s.replace('/*@MASCOT*/""', js(_uri(mascot) if mascot else ""))

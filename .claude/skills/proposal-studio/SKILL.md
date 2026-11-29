@@ -99,3 +99,13 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 
 ## 테마 추가
 `proposal_studio/themes.json` 에 항목 하나(색 토큰 13개 + deco: hills|grid|waves|dots). 템플릿은 `templates/doc.html.j2` 하나뿐 — 새 블록이 필요하면 거기에 매크로를 추가하고 이 문서 블록 목록도 갱신.
+
+## 2026-11-30 고도화 — 전략·한글·라이브러리 (채팅에서 쓰는 명령)
+- **입찰 전략 묶음**: `python -m proposal_studio.bid_intel one "<사업명>" "<발주기관>" [예산원]` → 예상 경쟁사·낙찰률·기관 맥락·입찰 판단 점수. 웹 도구 프로젝트에는 `ArtifactData set projects/<pid>/data/intel {intel:…}` 로 넣는다. 레이더 전체는 `snapshot` (웹 도구 빌드 때 자동 주입, 관리 탭 '입찰 레이더'도 같은 계산).
+- **한글 출력**(사용자가 "한글로 내보내 줘"):
+  - 본문: `python -m proposal_studio.hwpx_export body <proposal.json> <RFP.hwpx> <out.hwpx> --theme <id>` — 발주처 RFP 한글 파일을 골격(쪽 설정·글꼴)으로, 글·표는 편집 가능, 도식은 고화질 그림.
+  - 별지: `labels <RFP.hwpx>` 로 빈칸 확인 → `forms <RFP.hwpx> <제안사자료.json|값.json> <out.hwpx>`. 연락처·날인·인력 실명 칸은 비워 두고 사람이 채운다.
+  - RFP 가 .hwp(구형)뿐이면 사용자에게 HWPX 로 저장해 달라고 요청.
+- **과거 제안서 라이브러리**: `python -m proposal_studio.library_index <manifest.json> <비공개 출력 폴더>` → kb.json(문단)·people.json(인력). 웹 도구 DB `kb/kbNN`(items 묶음, 문서당 190KB 이하)·`people/all` 에 올린다. 공개 저장소에 절대 커밋하지 않는다. 증빙 파일(졸업·자격·보험·납세·등기)은 manifest 에 넣지 않는다.
+- **웹 도구 8단계**: 공고·RFP → RFP 분석 → 입찰 전략(판단표·경쟁사·가격·정량·위원 3인 채점·노력 배분·약점 겨냥 문장) → 1차 기획 → 골격·집필(과거 문단 추천·수치 고정) → 디자인(넘친 쪽 자동 나누기) → 점검 → 제출·발표·결과(서류 점검표·역산 일정·발표 세트·리허설·결과 기록).
+- **사람 승인 4곳**: 입찰 여부, 1차 기획, 투찰가, 최종 제출.
