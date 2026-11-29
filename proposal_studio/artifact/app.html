@@ -1,7 +1,7 @@
 <title>제안서 스튜디오</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -13,7 +13,7 @@
   --accent:#1E2F86;--accent-ink:#FFFFFF;--accent-soft:#EEF1FB;--tab:#0092FF;--tag:#8A509C;
   --good:#127A3A;--good-soft:#E6F4EA;--warn:#9A6700;--warn-soft:#FFF4D6;--bad:#B42318;--bad-soft:#FEECEB;
   --k1:#1E2F86;--k2:#0092FF;--k3:#8A509C;--k4:#127A3A;
-  --sans:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"IBM Plex Sans KR",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --r:10px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E1220;--panel:#161B2E;--panel2:#1B2136;--ink:#E8ECF5;--ink2:#C5CCDB;--muted:#94A0B8;--line:#2A3250;--line2:#222943;--side:#0A0E1A;--side2:#141A2E;--accent:#9DB1FF;--accent-ink:#0E1220;--accent-soft:#1E2747;--good:#7BD69B;--good-soft:#16301F;--warn:#F2C94C;--warn-soft:#33290D;--bad:#FF9C94;--bad-soft:#3A1A18;--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}}
@@ -58,9 +58,53 @@
 :root[data-theme="dark"][data-side="light"]{--side:#161B2E;--side2:#1E2747;--side-ink:#C5CCDB;--side-mute:#94A0B8;--side-strong:#FFFFFF}
 .pal .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.pal .modes button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 6px;font-size:12px;font-weight:700}
 .pal .modes button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* ── 작업 흐름 레이아웃: 세로 = 왼쪽 메뉴(어디서 무엇을), 가로 = 위쪽 경로·단계 흐름(지금 어디쯤) ── */
+.side .brand{cursor:pointer}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.crumbs button{all:unset;cursor:pointer;color:var(--ink2);font-weight:600;padding:2px 6px;border-radius:6px}
+.crumbs button:hover,.crumbs button:focus-visible{background:var(--line2);color:var(--ink)}
+.crumbs .sep{color:var(--line)}
+.btn.home{font-weight:700}
+.flow{position:sticky;top:calc(var(--toph,66px) + 6px);z-index:4;display:flex;gap:0;margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto;box-shadow:var(--sh)}
+.flow button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 96px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;padding:2px 4px;text-align:center}
+.flow button:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line)}
+.flow button.ok:not(:last-child)::after{background:var(--good)}
+.flow .d{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--panel2);border:2px solid var(--line);color:var(--muted)}
+.flow .ok .d{background:var(--good);border-color:var(--good);color:#fff}
+.flow .warn .d{border-color:var(--warn);color:var(--warn)}
+.flow [aria-current="step"] .d{background:var(--gc);border-color:var(--gc);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--gc) 22%,transparent)}
+.flow .l{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}.flow [aria-current="step"] .l{color:var(--ink)}
+.flow .s{font-size:11px;color:var(--muted);white-space:nowrap}
+.flow button:hover .d,.flow button:focus-visible .d{transform:scale(1.08)}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.pager .btn{padding:9px 16px;font-size:13.5px}
+/* 입찰 레이더: 왼쪽 목록(짧게, 쪽 나눔) + 오른쪽 상세(고정) */
+.radar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.radar{grid-template-columns:minmax(0,1fr)}}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.rbar input{flex:1 1 200px;min-width:0;padding:8px 12px}.rbar select{width:auto}
+.rlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.ritem{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line2)}
+.ritem:first-child{border-top:0}.ritem:hover{background:var(--panel2)}.ritem[aria-selected="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.ritem:focus-visible{outline:2px solid var(--tab);outline-offset:-2px}
+.rscore{width:48px;height:48px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:17px;line-height:1;color:#fff}
+.rscore small{font-size:10.5px;font-weight:700;margin-top:3px;opacity:.95}
+.rscore,.rscore small{color:#fff!important}.rscore.v-go{background:var(--good)}.rscore.v-cond{background:#B7791F}.rscore.v-no{background:#98A2B3}
+.ritem .tt{font-weight:700;font-size:14px;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--ink)}
+.ritem .mt{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem .rt{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}.ritem .rt b{display:block;font-size:14px;color:var(--ink)}
+.rpage{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.rdetail{position:sticky;top:76px}
+.rdetail h3{font-size:17px;line-height:1.45;margin:6px 0 4px}
+.parts{display:grid;gap:6px;margin:10px 0}.parts .meter{grid-template-columns:96px 1fr 48px}
+.dl{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:13.5px;margin:10px 0}.dl dt{color:var(--muted)}.dl dd{margin:0}
+.home{display:flex;flex-direction:column}@media (max-width:820px){.home #radarCard{order:-1;margin-bottom:16px}}
+.newbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:10px 12px;background:var(--panel);border:1px dashed var(--line);border-radius:10px}
+.newbar b{white-space:nowrap}.newbar input{flex:1 1 260px;min-width:0}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.5}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.62;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0;letter-spacing:-.01em;text-wrap:balance}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -85,7 +129,7 @@ button{cursor:pointer}
 .side .foot button{border:1px solid #ffffff1f;background:transparent;color:var(--side-ink);border-radius:8px;padding:7px 10px;text-align:left;font-size:12.5px}
 .side .mascot{width:64px;align-self:center;opacity:.95}
 .main{min-width:0;display:flex;flex-direction:column}
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;min-height:58px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;min-height:58px}
 .top h1{font-size:17px;font-weight:800}
 .top .crumb{color:var(--muted);font-size:12.5px}
 .top .tools{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -118,8 +162,8 @@ button{cursor:pointer}
 .kpi .l{font-size:11.5px;color:var(--muted);font-weight:600}
 .big{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-table.t{border-collapse:collapse;width:100%;font-size:12.5px}
-table.t th{text-align:left;background:var(--panel2);color:var(--muted);font-weight:700;font-size:11.5px;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;font-size:13.5px}
+table.t th{text-align:left;background:var(--panel2);color:var(--muted);font-weight:700;font-size:12.5px;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
 table.t td{padding:7px 9px;border-top:1px solid var(--line2);vertical-align:top}
 table.t td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
 table.t tr.me td{background:var(--accent-soft)}
@@ -177,7 +221,7 @@ details summary{cursor:pointer;font-weight:600;font-size:12.5px}
   <div class="prod">제안서 스튜디오 <span>B2G</span></div>
   <div class="pbox" id="projBox"><small>프로젝트</small><span id="ttl">프로젝트를 고르세요</span></div>
   <nav id="nav"></nav>
-  <div class="foot"><img class="mascot" id="mascot" alt="" hidden><button id="btnHome">☰ 프로젝트·입찰 레이더</button></div>
+  <div class="foot"><img class="mascot" id="mascot" alt="" hidden><button id="btnHome">🏠 홈 · 입찰 레이더</button></div>
 </aside>
 <div class="main">
   <header class="top"><div><h1 id="stepTitle">입찰 레이더</h1><div class="crumb" id="crumb"></div></div><div class="tools" id="topTools"></div></header>
@@ -516,21 +560,29 @@ function stepState(k){const sp=S.spec,pl=S.plan,se=S.sections;
   if(k==="submit"){const sb=S.submit;if(S.outcome?.result)return ["ok",S.outcome.result];if(!sb?.docs)return ["","대기"];const n=sb.docs.length,c=Object.values(sb.checked||{}).filter(Boolean).length;return [c===n?"ok":"warn",`${c}/${n}`]}
   return ["",""]}
 function navView(){
-  if(!S.pid)return `<div class="grp">시작</div><button aria-current="step"><span class="n">◎</span>입찰 레이더<span class="st">${(INTEL.bids||[]).length}건</span></button>`;
+  if(!S.pid)return `<div class="grp"><i style="background:var(--g1)"></i>시작</div><button aria-current="step" style="--gc:var(--g1)"><span class="n">◎</span>입찰 레이더<span class="st">${(INTEL.bids||[]).length}건</span></button>${S.projects.slice(0,6).map(p=>`<button data-np="${h(p.id)}" style="--gc:var(--g3)"><span class="n">✎</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(p.title)}</span><span class="st">${h(p.qaScore!=null?p.qaScore+"점":p.stage||"")}</span></button>`).join("")}`;
   let g="";return STEPS.map(([k,l,grp],i)=>{const [c,t]=stepState(k);const head=grp!==g?`<div class="grp"><i style="background:var(--g${GRPC[grp]||1})"></i>${h(grp)}</div>`:"";g=grp;
     return head+`<button style="--gc:var(--g${GRPC[grp]||1})" class="${c==="ok"?"done":""}" data-step="${k}" ${S.step===k?'aria-current="step"':""}><span class="n">${c==="ok"?"✓":i+1}</span>${h(l)}<span class="st">${h(t)}</span></button>`}).join("")}
 function paint(){
   const app=$("#app");$("#nav").innerHTML=navView();$("#ttl").textContent=S.pid?(S.p?.title||"불러오는 중"):"프로젝트를 고르세요";
   $("#stepTitle").textContent=S.pid?(STEPS.find(s=>s[0]===S.step)||["",""])[1]:"입찰 레이더";
-  $("#crumb").textContent=S.pid?[S.p?.client,S.p?.bidder,S.spec?.rfp?.due?`마감 ${S.spec.rfp.due}`:""].filter(Boolean).join(" · "):`공고 ${(INTEL.bids||[]).length}건 · 기준일 ${INTEL.asof||"-"} · RFP를 올리면 분석부터 제출까지 한 흐름으로`;
-  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"-"}</span><span class="chip acc">${h(dday())}</span>`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨 화면 색</button>`;$("#btnPal").onclick=palOpen;
+  $("#crumb").innerHTML=S.pid?`<span class="crumbs"><button data-home="1">🏠 홈</button><span class="sep">›</span><button data-crumb="write" title="${h(S.p?.title||"")}">${h((S.p?.title||"프로젝트").slice(0,28))}${(S.p?.title||"").length>28?"…":""}</button><span class="sep">›</span><span>${h((STEPS.find(s=>s[0]===S.step)||["",""])[1])}</span>${[S.p?.client,S.spec?.rfp?.due?`마감 ${S.spec.rfp.due}`:""].filter(Boolean).map(x=>`<span class="sep">·</span><span>${h(x)}</span>`).join("")}</span>`:`공고 ${(INTEL.bids||[]).length}건 · 기준일 ${h(INTEL.asof||"-")} · 공고를 고르면 RFP 분석부터 제출까지 한 흐름으로 이어집니다`;
+  document.querySelectorAll("#crumb [data-home]").forEach(b=>b.onclick=goHome);document.querySelectorAll("#crumb [data-crumb]").forEach(b=>b.onclick=()=>{S.step="rfp";paint();scrollTo(0,0)});
+  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"-"}</span><span class="chip acc">${h(dday())}</span>`:"")+(S.pid?`<button class="btn home" data-home="1">🏠 홈</button>`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨 화면 색</button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);$("#btnPal").onclick=palOpen;
+  document.querySelectorAll("#nav [data-np]").forEach(b=>b.onclick=()=>openProject(b.dataset.np));
   document.querySelectorAll("#nav [data-step]").forEach(b=>b.onclick=()=>{S.step=b.dataset.step;S.err="";paint();scrollTo(0,0)});
   if(!C.db){app.innerHTML=`<div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div>`;return}
   if(!S.pid){app.innerHTML=homeView();bindHome();return}
   if(!S.p){app.innerHTML=`<div class="card"><h2>프로젝트를 불러오는 중</h2><div class="sub">잠시만 기다려 주세요.</div></div>`;return}
   const busy=S.busy?`<div class="status" role="status"><b>${h(S.busy)}</b> · <span id="busyMsg">${h(S.msg)}</span> <button class="btn ghost" id="btnStop">멈추기</button></div>`:"";
   const err=S.err?`<div class="status err" role="alert">${h(S.err)}</div>`:"";
-  app.innerHTML=`<div class="grid"><section class="col">${busy}${err}${VIEWS[S.step]()}</section>${asideView()}</div>`;
+  const si=STEPS.findIndex(x=>x[0]===S.step),prev=STEPS[si-1],next=STEPS[si+1];
+  const flow=`<nav class="flow" aria-label="제안 흐름">${STEPS.map(([k,l,grp],i)=>{const [c,t]=stepState(k);return `<button class="${c==="ok"?"ok":c==="warn"||c==="bad"?"warn":""}" data-flow="${k}" style="--gc:var(--g${GRPC[grp]||1})" ${S.step===k?'aria-current="step"':""}><span class="d">${c==="ok"?"✓":i+1}</span><span class="l">${h(l)}</span><span class="s">${h(t||"")}</span></button>`}).join("")}</nav>`;
+  const pager=`<div class="pager">${prev?`<button class="btn" data-go="${prev[0]}">← ${h(prev[1])}</button>`:`<button class="btn" data-home="1">← 홈(입찰 레이더)</button>`}${next?`<button class="btn pri" data-go="${next[0]}">다음: ${h(next[1])} →</button>`:`<button class="btn" data-home="1">홈으로 →</button>`}</div>`;
+  app.innerHTML=`${flow}<div class="grid"><section class="col">${busy}${err}${VIEWS[S.step]()}${pager}</section>${asideView()}</div>`;
+  document.documentElement.style.setProperty("--toph",($(".top")?.offsetHeight||66)+"px");
+  app.querySelectorAll("[data-flow]").forEach(b=>b.onclick=()=>{S.step=b.dataset.flow;S.err="";paint();scrollTo(0,0)});
+  app.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.step=b.dataset.go;paint();scrollTo(0,0)});
   const st=$("#btnStop");if(st)st.onclick=()=>ctl?.abort();
   (BIND[S.step]||(()=>{}))();
@@ -548,40 +600,53 @@ function asideView(){
   ${q?`<div class="card"><h2>제출 전 점검</h2><div class="row"><span class="chip bad">높음 ${q.count.H}</span><span class="chip warn">중간 ${q.count.M}</span><span class="chip">낮음 ${q.count.L||0}</span></div><div class="note" style="margin-top:6px">기준: 90점 이상 + 높음 0건</div></div>`:""}
   </aside>`;
 }
-function radarRows(list){return list.map(b=>`<tr><td><b class="${vClass(b.go.verdict)}" style="font-size:15px">${b.go.total}</b><div class="note">${h(b.go.verdict)}</div></td>
-  <td>${okUrl(b.u)?`<a href="${h(b.u)}" target="_blank" rel="noopener noreferrer">${h(b.title)}</a>`:h(b.title)}<div class="note">${h(b.orgctx?.short||"")} · ${h(b.d||"")} · ${won(b.budget)}</div></td>
-  <td style="font-size:12px">${h((b.competitors||[]).filter(c=>!c.ours).slice(0,3).map(c=>c.name+(c.wins?`(${c.wins})`:"")).join(", ")||"-")}</td>
-  <td class="num">${pct(b.rate?.p50)}</td><td><button class="btn" data-start="${h(b.k)}">프로젝트 시작</button></td></tr>`).join("")}
+function radarList(){const bids=INTEL.bids||[],f=(S.radarQ||"").replace(/\s+/g,""),vf=S.radarV||"전체",sort=S.radarSort||"score";
+  let l=bids.filter(b=>(vf==="전체"||b.go.verdict===vf)&&(!f||(b.title+(b.orgctx?.short||"")).replace(/\s+/g,"").includes(f)));
+  const dk=b=>String(b.close||b.d||"");if(sort==="new")l=l.slice().sort((a,b)=>String(b.d||"").localeCompare(String(a.d||"")));else if(sort==="close")l=l.slice().sort((a,b)=>(a.close?0:1)-(b.close?0:1)||dk(a).localeCompare(dk(b)));else if(sort==="budget")l=l.slice().sort((a,b)=>(+b.budget||0)-(+a.budget||0));
+  return l}
+const RPP=10;
+function radarItem(b){const sel=S.radarSel===b.k;return `<button class="ritem" role="option" aria-selected="${sel}" data-sel="${h(b.k)}"><span class="rscore ${vClass(b.go.verdict)}">${b.go.total}<small>${h(b.go.verdict==="불참 검토"?"불참":b.go.verdict)}</small></span>
+  <span style="min-width:0"><span class="tt">${h(b.title)}</span><span class="mt" style="display:block">${h(b.orgctx?.short||b.org||"")} · 공고 ${h(b.d||"-")}${b.close?` · 마감 ${h(b.close)}`:""}</span></span>
+  <span class="rt"><b>${won(b.budget)}</b>${b.days_left!=null&&b.days_left>=0?`D-${b.days_left}`:pct(b.rate?.p50)}</span></button>`}
+function radarDetail(b){if(!b)return `<div class="card rdetail"><div class="empty">${MASCOT?`<img src="${MASCOT}" alt="">`:""}<div>왼쪽 목록에서 공고를 누르면 경쟁사·낙찰률·기관 맥락을 여기서 봅니다.</div></div></div>`;
+  const comp=(b.competitors||[]).filter(c=>!c.ours).slice(0,5),me=(b.competitors||[]).find(c=>c.ours);
+  return `<div class="card rdetail" aria-live="polite"><div class="row" style="justify-content:space-between"><span class="chip ${b.go.verdict==="참여"?"ok":b.go.verdict==="조건부"?"warn":""}">${h(b.go.verdict)} · ${b.go.total}점</span>${okUrl(b.u)?`<a class="note" href="${h(b.u)}" target="_blank" rel="noopener noreferrer">공고 원문 ↗</a>`:""}</div>
+  <h3>${h(b.title)}</h3><div class="note">${h(b.orgctx?.short||b.org||"")} · 공고 ${h(b.d||"-")}${b.close?` · 마감 ${h(b.close)}`:""}</div>
+  <div class="parts">${(b.go.parts||[]).map(p=>`<div class="meter" title="${h(p[3]||"")}"><span>${h(p[0])}</span><div class="bar"><i style="width:${Math.round(p[1]/p[2]*100)}%"></i></div><b>${p[1]}/${p[2]}</b></div>`).join("")}</div>
+  <dl class="dl"><dt>사업비</dt><dd><b>${won(b.budget)}</b></dd><dt>낙찰률</dt><dd>중앙값 <b>${pct(b.rate?.p50)}</b> <span class="note">(${pct(b.rate?.p25)}~${pct(b.rate?.p75)}, ${h(b.rate?.n??0)}건)</span></dd>
+  <dt>예상 경쟁사</dt><dd>${comp.length?comp.map(c=>`${h(c.name)}${c.wins?` <span class="note">유사 ${c.wins}건</span>`:""}`).join("<br>"):"-"}</dd>
+  <dt>우리 실적</dt><dd>${me?`유사 사업 ${me.wins}건`:"-"} · 이 기관 수주 ${h(b.orgctx?.ours??0)}건</dd>
+  ${(b.similar||[]).length?`<dt>비슷한 사업</dt><dd>${b.similar.slice(0,3).map(x=>`${h(x.t)} <span class="note">${h(x.winner||"")} ${h(x.d||"")}</span>`).join("<br>")}</dd>`:""}</dl>
+  ${S.projects.find(p=>p.bidKey===b.k)?`<button class="btn pri" style="width:100%;padding:11px" data-open="${h(S.projects.find(p=>p.bidKey===b.k).id)}">진행 중인 프로젝트 열기 →</button>`:`<button class="btn pri" style="width:100%;padding:11px" data-start="${h(b.k)}">이 공고로 제안서 시작 →</button>`}
+  <div class="note" style="margin-top:6px">시작하면 경쟁사·낙찰률·기관 맥락이 프로젝트에 같이 담기고, 다음은 RFP 올리기입니다.</div></div>`}
 function homeView(){
   const ps=S.projects.slice().sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")));
-  const bids=INTEL.bids||[],f=S.radarQ||"",vf=S.radarV||"전체";
-  const list=bids.filter(b=>(vf==="전체"||b.go.verdict===vf)&&(!f||(b.title+" "+(b.orgctx?.short||"")).includes(f))).slice(0,40);
-  const cnt=v=>bids.filter(b=>b.go.verdict===v).length;
+  const bids=INTEL.bids||[],vf=S.radarV||"전체",cnt=v=>bids.filter(b=>b.go.verdict===v).length;
+  const list=radarList(),pages=Math.max(1,Math.ceil(list.length/RPP)),pg=Math.min(S.radarPage||0,pages-1),view=list.slice(pg*RPP,pg*RPP+RPP);
+  if(!S.radarSel||!list.find(b=>b.k===S.radarSel))S.radarSel=view[0]?.k||null;const sel=bids.find(b=>b.k===S.radarSel);
   const oc=S.outcomes||[],win=oc.filter(o=>o.result==="낙찰").length,lose=oc.filter(o=>o.result==="탈락").length;
   const pt=ps.slice(0,5).map((p,i)=>tile({col:"var(--g3)",size:i===0?"l":i<3?"w":"s",tone:i?(i%2?2:3):0,ic:i===0?"📝":"",big:p.qaScore!=null?`${p.qaScore}점`:null,nm:p.title,lv:[p.client,p.stage].filter(Boolean).join(" · ")||"작성 중",attr:`data-open="${h(p.id)}"`}));
-  pt.push(tile({lite:true,size:ps.length>2?"s":"w",ic:"＋",nm:"새 프로젝트",lv:"사업명으로 시작",attr:'data-tile="new"'}));
-  const tiles=`<div class="tl-wrap">
-  <div class="tl-trend">${trendCard("월별 연수 입찰 공고",monthly(bids,"d"),"var(--g1)")}${trendCard("참여 추천 공고",monthly(bids.filter(b=>b.go.verdict==="참여"),"d"),"var(--g3)")}${trendCard("마감 예정 공고",monthly(bids,"close"),"var(--g2)")}</div>
-  <div class="tl-groups">
-  ${tgroup("입찰 레이더",1,[tile({col:"var(--g1)",size:"l",ic:"📡",big:`${bids.length}건`,nm:"최근 120일 공고",lv:`기준일 ${INTEL.asof||"-"}`,attr:'data-rv="전체"',on:vf==="전체"&&S.radarTouched}),
+  pt.push(tile({lite:true,size:ps.length>2?"s":"w",ic:"＋",nm:"새 프로젝트",lv:"사업명으로 바로 시작",attr:'data-tile="new"'}));
+  return `<div class="home"><div class="tl-wrap"><div class="tl-groups">
+  ${tgroup("① 입찰 레이더 — 고르기",1,[tile({col:"var(--g1)",size:"l",ic:"📡",big:`${bids.length}건`,nm:"최근 120일 연수 공고",lv:`기준일 ${INTEL.asof||"-"}`,attr:'data-rv="전체"',on:vf==="전체"}),
     tile({col:"var(--g1)",size:"w",tone:2,ic:"✅",big:cnt("참여"),nm:"참여 추천",lv:"70점 이상",attr:'data-rv="참여"',on:vf==="참여"}),
     tile({col:"var(--g1)",size:"s",tone:3,ic:"🤔",big:cnt("조건부"),nm:"조건부",attr:'data-rv="조건부"',on:vf==="조건부"}),
     tile({col:"var(--g1)",size:"s",tone:3,ic:"⛔",big:cnt("불참 검토"),nm:"불참",attr:'data-rv="불참 검토"',on:vf==="불참 검토"})])}
-  ${tgroup("진행 프로젝트",3,pt)}
-  ${tgroup("결과·도구",4,[tile({col:"var(--g4)",size:"w",ic:"🏆",big:oc.length?`${win}/${oc.length}`:null,nm:"낙찰 기록",lv:oc.length?`승률 ${Math.round(win/oc.length*100)}% · 탈락 ${lose}`:"제출·결과 단계에서 기록",attr:'data-tile="out"'}),
-    tile({col:"var(--g5)",size:"w",ic:"🎨",nm:"화면 색 바꾸기",lv:"묶음 5색·메뉴·강조색",attr:'data-tile="pal"'}),
-    tile({col:"var(--g2)",size:"w",ic:"🧭",nm:"제안 흐름 9단계",lv:"RFP → 분석 → 전략 → 기획 → 집필 → 디자인 → 점검 → 제출 → 실행",attr:'data-tile="new"'}),
-    tile({col:"var(--g5)",size:"w",tone:2,ic:"🖨️",nm:"수주 후 실행",lv:"예산 배분·서류·운영 준비물 6종",attr:'data-tile="new"'})])}
-  </div></div>`;
-  return `${tiles}<div class="grid"><div class="col">
-  <div class="card" id="radarCard"><h2>입찰 레이더 <span class="tag">기준일 ${h(INTEL.asof||"-")}</span></h2><div class="sub">점수 = 경쟁 강도 25 + 사업 적합도 25 + 관계·실적 20 + 규모 15 + 준비 기간 15. 공고를 고르면 경쟁사·낙찰률·기관 맥락이 담긴 프로젝트가 시작됩니다.</div>
-  <div class="row" style="margin-bottom:10px"><input type="text" id="rq" placeholder="사업명·기관 검색" value="${h(f)}" style="max-width:280px"><div class="seg" id="rv">${["전체","참여","조건부","불참 검토"].map(v=>`<button class="${vf===v?"on":""}" data-v="${v}">${v}</button>`).join("")}</div></div>
-  <div class="tbl"><table class="t"><tr><th>판단</th><th>공고</th><th>예상 경쟁사(유사 수주)</th><th>낙찰률 중앙값</th><th></th></tr>${radarRows(list)||`<tr><td colspan="5" class="note">데이터 준비 중</td></tr>`}</table></div></div></div>
-  <aside class="col"><div class="card"><h2>진행 중인 프로젝트</h2><div class="list">${ps.length?ps.map(p=>`<button class="proj" data-open="${h(p.id)}"><div><b>${h(p.title)}</b><div class="note">${h(p.client||"")} · ${h(p.bidder||"제안사 미정")} · ${h((p.updated||"").slice(0,10))}</div></div><span class="chip ${p.qaScore>=90?"ok":p.qaScore!=null?"warn":""}">${p.qaScore!=null?`${p.qaScore}점`:h(p.stage||"시작")}</span></button>`).join(""):`<div class="empty">${MASCOT?`<img src="${MASCOT}" alt="">`:""}<div>아직 프로젝트가 없습니다. 왼쪽 레이더에서 공고를 고르거나 아래에서 직접 만드세요.</div></div>`}</div></div>
-  <div class="card"><h2>직접 만들기</h2><div class="sub">레이더에 없는 사업은 사업명으로 시작하고 RFP를 올립니다.</div>
-  <label class="f">사업명<input type="text" id="npTitle" placeholder="예: 2027 중등 AI교육 담당교원 연수 운영"></label>
-  <div class="row" style="margin-top:10px"><button class="btn pri" id="npGo">만들기</button></div></div>
-  ${S.outcomes?.length?`<div class="card" id="outCard"><h2>수주·탈락 기록</h2><div class="tbl"><table class="t">${S.outcomes.slice(0,8).map(o=>`<tr><td>${h(o.title||"")}<div class="note">${h(o.date||"")}</div></td><td><span class="chip ${o.result==="낙찰"?"ok":o.result==="탈락"?"bad":""}">${h(o.result||"")}</span></td></tr>`).join("")}</table></div></div>`:""}</aside></div>`;
+  ${tgroup("② 제안서 작성 — 이어 쓰기",3,pt)}
+  ${tgroup("③ 결과·도구",4,[tile({col:"var(--g4)",size:"w",ic:"🏆",big:oc.length?`${win}/${oc.length}`:null,nm:"낙찰 기록",lv:oc.length?`승률 ${Math.round(win/oc.length*100)}% · 탈락 ${lose}`:"제출·결과 단계에서 기록",attr:'data-tile="out"'}),
+    tile({col:"var(--g5)",size:"w",ic:"🎨",nm:"화면 색 바꾸기",lv:"흰 바탕·어두운 바탕·묶음 색",attr:'data-tile="pal"'}),
+    tile({col:"var(--g2)",size:"x",ic:"🧭",nm:"제안 흐름 9단계",lv:"공고·RFP → 분석 → 전략 → 기획 → 집필 → 디자인 → 점검 → 제출 → 수주 후 실행"})])}
+  </div>
+  <div class="newbar"><b>＋ 직접 만들기</b><input type="text" id="npTitle" placeholder="레이더에 없는 사업: 사업명을 쓰고 Enter (예: 2027 중등 AI교육 담당교원 연수 운영)"><button class="btn pri" id="npGo">만들기</button></div></div>
+  <section id="radarCard" aria-label="입찰 레이더"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:18px">📡 입찰 레이더 <span class="tag">기준일 ${h(INTEL.asof||"-")}</span></h2><span class="note">점수 = 경쟁 25 + 적합 25 + 관계·실적 20 + 규모 15 + 준비 기간 15</span></div>
+  <div class="radar"><div>
+  <div class="rbar"><input type="search" id="rq" placeholder="사업명·기관 검색 (입력하면 바로 걸러짐)" value="${h(S.radarQ||"")}" aria-label="공고 검색">
+  <div class="seg" id="rv">${["전체","참여","조건부","불참 검토"].map(v=>`<button class="${vf===v?"on":""}" data-v="${v}">${v} ${v==="전체"?bids.length:cnt(v)}</button>`).join("")}</div>
+  <select id="rs" aria-label="정렬">${[["score","점수순"],["new","최신 공고순"],["close","마감 임박순"],["budget","사업비 큰 순"]].map(([k,l])=>`<option value="${k}" ${(S.radarSort||"score")===k?"selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="rlist" role="listbox" aria-label="공고 목록">${view.map(radarItem).join("")||`<div class="empty">조건에 맞는 공고가 없습니다.</div>`}</div>
+  <div class="rpage"><button class="btn" id="rPrev" ${pg<=0?"disabled":""}>← 이전</button><span>${list.length}건 중 ${list.length?pg*RPP+1:0}–${Math.min(list.length,pg*RPP+RPP)} · ${pg+1}/${pages}쪽</span><button class="btn" id="rNext" ${pg>=pages-1?"disabled":""}>다음 →</button></div>
+  </div>${radarDetail(sel)}</div></section>
+  ${oc.length?`<div class="card" id="outCard" style="margin-top:16px"><h2>수주·탈락 기록</h2><div class="tbl"><table class="t">${oc.slice(0,8).map(o=>`<tr><td>${h(o.title||"")}<div class="note">${h(o.date||"")}</div></td><td><span class="chip ${o.result==="낙찰"?"ok":o.result==="탈락"?"bad":""}">${h(o.result||"")}</span></td></tr>`).join("")}</table></div></div>`:""}</div>`;
 }
 async function startFromBid(k){const b=(INTEL.bids||[]).find(x=>x.k===k);if(!b)return;const pid=(slug(b.title)+"-"+Date.now().toString(36)).slice(0,40);
   await save(`projects/${pid}`,{id:pid,title:b.title,client:b.orgctx?.short||"",budget:b.budget||null,bidKey:k,bidUrl:okUrl(b.u)?b.u:"",theme:"vivasam",stage:"RFP",created:new Date().toISOString(),updated:new Date().toISOString(),chapters:[]});
@@ -589,13 +654,17 @@ async function startFromBid(k){const b=(INTEL.bids||[]).find(x=>x.k===k);if(!b)r
 function bindHome(){
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startFromBid(b.dataset.start));
-  const rq=$("#rq");if(rq)rq.onchange=()=>{S.radarQ=rq.value.trim();paint()};
-  document.querySelectorAll("#rv [data-v]").forEach(b=>b.onclick=()=>{S.radarV=b.dataset.v;paint()});
-  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{S.radarV=b.dataset.rv;S.radarTouched=true;paint();$("#radarCard")?.scrollIntoView({behavior:"smooth",block:"start"})});
+  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{S.radarSel=b.dataset.sel;paint();if(innerWidth<1100)$(".rdetail")?.scrollIntoView({behavior:"smooth",block:"start"});else $(`[data-sel="${CSS.escape(S.radarSel)}"]`)?.focus()});
+  const rq=$("#rq");if(rq){rq.oninput=()=>{S.radarQ=rq.value;S.radarPage=0;clearTimeout(rq._t);rq._t=setTimeout(()=>{paint();const n=$("#rq");n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}}
+  document.querySelectorAll("#rv [data-v]").forEach(b=>b.onclick=()=>{S.radarV=b.dataset.v;S.radarPage=0;paint()});
+  const rs=$("#rs");if(rs)rs.onchange=()=>{S.radarSort=rs.value;S.radarPage=0;paint()};
+  const rp=$("#rPrev"),rn=$("#rNext");if(rp)rp.onclick=()=>{S.radarPage=Math.max(0,(S.radarPage||0)-1);paint();$("#radarCard").scrollIntoView({block:"start"})};if(rn)rn.onclick=()=>{S.radarPage=(S.radarPage||0)+1;paint();$("#radarCard").scrollIntoView({block:"start"})};
+  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{S.radarV=b.dataset.rv;S.radarPage=0;paint();$("#radarCard")?.scrollIntoView({behavior:"smooth",block:"start"})});
   document.querySelectorAll("[data-tile]").forEach(b=>b.onclick=()=>{const t=b.dataset.tile;if(t==="pal")return palOpen();if(t==="new"){const i=$("#npTitle");i?.scrollIntoView({behavior:"smooth",block:"center"});i?.focus();return}
     if(t==="out"){const o=$("#outCard");if(o)o.scrollIntoView({behavior:"smooth"})}});
-  $("#npGo").onclick=async()=>{const t=$("#npTitle").value.trim();if(!t)return;const pid=(slug(t)+"-"+Date.now().toString(36)).slice(0,40);
+  const mk=async()=>{const t=$("#npTitle").value.trim();if(!t){$("#npTitle").focus();return}const pid=(slug(t)+"-"+Date.now().toString(36)).slice(0,40);
     await save(`projects/${pid}`,{id:pid,title:t,theme:"vivasam",stage:"RFP",created:new Date().toISOString(),updated:new Date().toISOString(),chapters:[]});openProject(pid)};
+  $("#npGo").onclick=mk;$("#npTitle").onkeydown=e=>{if(e.key==="Enter")mk()};
 }
 const touch=(extra={})=>save(`projects/${S.pid}`,Object.assign({updated:new Date().toISOString()},extra),true).catch(()=>{});
 
@@ -772,7 +841,7 @@ write(){const se=S.sections;
   <div id="secView"></div>`},
 design(){const t=S.p.theme||"brand";
   return `<div class="card"><h2>디자인·내보내기</h2><div class="sub">테마를 고르면 본문·요약서·발표가 같은 테마로 바뀝니다. 내보낸 HTML을 브라우저로 열고 인쇄(PDF로 저장)하면 제출용 PDF가 됩니다.</div>
-  <div class="themes">${THEMES.map(x=>`<button class="th" aria-pressed="${x.id===t}" data-theme="${h(x.id)}"><div class="sw">${["primary","secondary","accent","soft"].map(k=>`<i style="background:${h(themeOf(x.id).vars[k])}"></i>`).join("")}</div><div class="tx"><b>${h(x.name)}</b>${h(x.best_for)}</div></button>`).join("")}</div>
+  <div class="themes">${THEMES.map(x=>`<button class="th" aria-pressed="${x.id===t}" data-th="${h(x.id)}"><div class="sw">${["primary","secondary","accent","soft"].map(k=>`<i style="background:${h(themeOf(x.id).vars[k])}"></i>`).join("")}</div><div class="tx"><b>${h(x.name)}</b>${h(x.best_for)}</div></button>`).join("")}</div>
   <div class="row" style="margin-top:12px"><div class="seg" id="modeSeg">${[["body","본문"],["summary","요약서"],["slides","발표"]].map(([k,l])=>`<button class="${S.previewMode===k?"on":""}" data-m="${k}">${l}</button>`).join("")}</div><span class="spacer"></span>
   <button class="btn" id="doSplit" ${!S.sections.length||S.busy?"disabled":""}>넘친 쪽 자동 나누기</button><button class="btn" id="exHtml" ${!S.sections.length?"disabled":""}>HTML 내려받기</button><button class="btn" id="exJson">프로젝트 JSON</button></div>
   <div class="note" id="dlNote" style="margin-top:6px"></div></div>
@@ -881,7 +950,7 @@ design(){
         await save(P("sections",sid),{pages:sec.pages,updated:new Date().toISOString()},true);S.sections=S.sections.map(x=>x.id===sid?sec:x)}}
     }catch(e){S.err=String(e?.message||e)}finally{S.busy="";paint()}
     const n2=$("#dlNote");if(n2)n2.textContent=moved?`${moved}개 블록을 다음 쪽으로 옮겼습니다. 쪽수 한도는 점검에서 확인하세요.`:"넘친 쪽이 없습니다."};
-  document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>touch({theme:b.dataset.theme}));
+  document.querySelectorAll("button[data-th]").forEach(b=>b.onclick=()=>touch({theme:b.dataset.th}));
   const tid=(THEMES.find(x=>x.id===(S.p.theme||"brand"))||THEMES[0]).id;
   document.querySelectorAll("[data-dc]").forEach(i=>i.onchange=()=>{if(!HEX.test(i.value))return;const all=clone(S.p.colors||{});all[tid]=Object.assign({},all[tid],{[i.dataset.dc]:i.value});touch({colors:all})});
   const dr=$("#dcReset");if(dr)dr.onclick=()=>{const all=clone(S.p.colors||{});delete all[tid];touch({colors:all})};
@@ -949,7 +1018,10 @@ async function loadLibs(){try{const q=await C.db.collection("library").get();S.l
 
 (()=>{const lg=$("#logos");if(LOGOS.length)lg.innerHTML=LOGOS.map(l=>`<img src="${l}" alt="">`).join("");else lg.hidden=true;if(MASCOT){const m=$("#mascot");m.src=MASCOT;m.hidden=false}})();
 uiApply(uiGet());matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>uiApply(uiGet()));
-$("#btnHome").onclick=()=>{stopSubs();S.pid=null;location.hash="home";paint()};
+function goHome(){$("#pal")?.remove();stopSubs();S.pid=null;S.err="";if(location.hash!=="#home")location.hash="home";paint();scrollTo(0,0)}
+$("#btnHome").onclick=goHome;$("#logos").onclick=goHome;$("#logos").title="홈(입찰 레이더)";
+$(".side .prod").style.cursor="pointer";$(".side .prod").onclick=goHome;
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#pal")){$("#pal").remove();return}}});
 async function loadKB(){try{const q=await C.db.collection("kb").get();S.kb=q.docs.flatMap(d=>d.data().items||[]);const p=await C.db.doc("people/all").get();S.people=p.exists?(p.data().items||[]):[]}catch(e){S.kb=S.kb||[];S.people=S.people||[]}}
 const kbTok=t=>new Set(String(t||"").match(/[가-힣A-Za-z]{2,}/g)||[]);
 function similarKB(q,n=6,kind){const qt=[...kbTok(q)].filter(w=>w.length>=2);if(!qt.length||!S.kb?.length)return [];

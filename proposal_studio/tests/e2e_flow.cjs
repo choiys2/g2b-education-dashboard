@@ -1,0 +1,131 @@
+// 제안서 스튜디오 전체 흐름 시험: 저장소·AI·내려받기를 흉내 내고 레이더→RFP→분석→전략→기획→집필→디자인→점검→제출→실행을 실제로 눌러 본다.
+const { chromium } = require('playwright'); const fs = require('fs');
+const [HTML, OLD, OUT] = process.argv.slice(2);
+const spec = JSON.parse(fs.readFileSync(OLD + '/keris_final/spec.json'));
+const plan = JSON.parse(fs.readFileSync(OLD + '/keris_final/plan.json'));
+const lib = Object.assign(JSON.parse(fs.readFileSync(OLD + '/library/비상교육.json')), { key: 'visang' });
+const rfpText = fs.readFileSync(OLD + '/keris_final/rfp.txt', 'utf8');
+const log = [], fail = [];
+const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '❌ ') + name + (extra ? ' — ' + extra : '')); };
+(async () => {
+  const b = await chromium.launch();
+  const pg = await b.newPage({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 });
+  const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === "error" && !/ERR_TUNNEL|ERR_NAME|net::/.test(m.text())) errs.push('console: ' + m.text()) });
+  await pg.addInitScript(([spec, plan, lib]) => {
+    const st = { 'library/visang': lib }; const subs = []; window.__st = st; window.__dl = []; window.__asks = [];
+    const kids = c => Object.keys(st).filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1);
+    const mk = p => ({ exists: p in st, data: () => JSON.parse(JSON.stringify(st[p])), id: p.split('/').pop() });
+    const fire = () => setTimeout(() => subs.forEach(s => s()), 5);
+    const db = {
+      collection: c => ({ onSnapshot(cb) { const f = () => cb({ docs: kids(c).map(mk) }); subs.push(f); setTimeout(f, 5); return () => { const i = subs.indexOf(f); if (i >= 0) subs.splice(i, 1) } }, get: async () => ({ docs: kids(c).map(mk) }) }),
+      doc: p => ({ onSnapshot(cb) { const f = () => cb(mk(p)); subs.push(f); setTimeout(f, 5); return () => { const i = subs.indexOf(f); if (i >= 0) subs.splice(i, 1) } }, get: async () => mk(p),
+        set: async d => { st[p] = JSON.parse(JSON.stringify(d)); fire() }, update: async d => { st[p] = Object.assign({}, st[p] || {}, JSON.parse(JSON.stringify(d))); fire() }, delete: async () => { delete st[p]; fire() } })
+    };
+    const page = (hd, i) => ({ heading: hd, blocks: [{ type: 'lead', text: `${hd}의 핵심은 **학교 현장 맞춤 운영**입니다.` }, { type: 'bullets', title: '추진 내용', items: ['권역별 운영 체계 구축', '사전 진단 후 주제 확정', '만족도 4.5점 이상 관리'] },
+      i % 2 ? { type: 'cycle', items: [{ title: '진단' }, { title: '설계' }, { title: '운영' }, { title: '환류' }] } : { type: 'steps', items: [{ title: '준비', checks: ['수요 조사'] }, { title: '운영', checks: ['현장 지원'] }, { title: '평가', checks: ['성과 분석'] }] }] });
+    const sample = { json: async (prompt) => { window.__asks.push(prompt.slice(0, 40)); await new Promise(r => setTimeout(r, 30));
+      if (prompt.includes('제안요청서(RFP) 원문만 근거로')) return spec;
+      if (prompt.includes('1차 기획(plan)')) return JSON.parse(JSON.stringify(plan));
+      if (prompt.includes('공공 제안서 집필가')) { const m = prompt.match(/정확히 (\d+)쪽/); const n = m ? +m[1] : 1; return { pages: Array.from({ length: n }, (_, i) => page(`쪽 제목 ${i + 1}`, i)) } }
+      if (prompt.includes('평가위원 3명')) return { items: (spec.eval || []).filter(e => !/가격/.test(e.item)).map(e => ({ item: e.item, points: e.points, scores: [e.points * .8, e.points * .7, e.points * .75], why: '근거 수치 보강', fix: '수치 추가' })), top_fixes: ['a', 'b', 'c'] };
+      if (prompt.includes('제출 서류와 형식 규정')) return { docs: [{ name: '입찰참가신청서', form: '별지 제1호', copies: '1부', sign: true, note: '' }, { name: '제안서', form: '', copies: 'PDF', sign: false, note: '' }], format: ['A4'], deadline: '2026-12-08 10:00', how: '전자' };
+      if (prompt.includes('발표(')) return { slides: [{ title: '요약', points: ['핵심'], script: '대본' }], qa: [{ q: '질문', a: '답', cat: '기타' }] };
+      if (prompt.includes('차별 문장')) return { lines: [{ text: '학교별 사전 진단 후 주제 확정', target: '획일', section: '3.1' }] };
+      if (prompt.includes('예산') || prompt.includes('비목')) return { rows: [{ cat: '인건비', item: '연구원', price: 3000000, q1: 2, u1: '명', q2: 6, u2: '월', to: '지분' }], ind: 10, basis: '기준' };
+      return {} } };
+    const dl = { save: async x => { window.__dl.push({ name: x.filename, size: (x.data || '').length || (x.data?.size || 0) }) } };
+    window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : n === 'downloads' ? dl : n === 'user' ? { me: async () => ({ name: '시험' }) } : null };
+  }, [spec, plan, lib]);
+  await pg.goto('file://' + HTML + '#home'); await pg.waitForTimeout(1500);
+  const C = (sel, o) => pg.click(sel, Object.assign({ timeout: 5000 }, o || {})).catch(e => fail.push('❌ 클릭 실패 ' + sel + ' @' + (new Error().stack.split('\n')[2] || '').trim().slice(-12)));
+  const shot = async n => pg.screenshot({ path: `${OUT}/e2e_${n}.png`, fullPage: false });
+  const step = async k => { await C(`.flow [data-flow="${k}"]`); await pg.waitForTimeout(400) };
+  const txt = async sel => (await pg.textContent(sel).catch(() => '')) || '';
+
+  // 1 홈·레이더
+  ok('홈: 레이더 목록 10건', (await pg.$$('.ritem')).length === 10, String((await pg.$$('.ritem')).length));
+  await C('#rv [data-v="조건부"]'); await pg.waitForTimeout(200);
+  ok('레이더 필터(조건부)', (await pg.$$eval('.ritem .rscore small', e => e.map(x => x.textContent))).every(t => t === '조건부'));
+  await C('#rv [data-v="전체"]'); await C('#rNext'); await pg.waitForTimeout(200);
+  ok('레이더 다음 쪽', (await txt('.rpage span')).includes('11–20'), await txt('.rpage span'));
+  await pg.fill('#rq', '독서'); await pg.waitForTimeout(500);
+  ok('레이더 검색(독서)', (await pg.$$('.ritem')).length >= 1 && (await pg.$$eval('.ritem .tt', e => e.every(x => x.textContent.includes('독서')))));
+  await C('.ritem'); await pg.waitForTimeout(200);
+  ok('레이더 상세 표시', (await txt('.rdetail')).includes('낙찰률'));
+  await shot('1_home');
+  await C('.rdetail [data-start]'); await pg.waitForTimeout(800);
+  const pid = await pg.evaluate(() => S.pid);
+  ok('공고 → 프로젝트 시작', !!pid && (await pg.evaluate(() => !!S.intel)), pid);
+
+  // 2 RFP
+  await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
+  ok('RFP 저장', await pg.evaluate(() => (S.rfp?.text || '').length > 1000));
+  await shot('2_rfp');
+  // 3 분석
+  await step('spec'); await C('#doSpec'); await pg.waitForTimeout(800);
+  ok('RFP 분석(명세)', await pg.evaluate(() => (S.spec?.toc || []).length > 0), await pg.evaluate(() => `목차 ${(S.spec?.toc || []).length}`));
+  // 4 전략
+  await step('strategy'); await shot('3_strategy');
+  ok('입찰 전략 판단표', (await txt('#app')).includes('판단'));
+  // 5 기획
+  await step('plan'); await pg.selectOption('#bidder', 'visang'); await pg.waitForTimeout(400);
+  await C('#doPlan'); await pg.waitForTimeout(800);
+  ok('1차 기획', await pg.evaluate(() => !!S.plan?.win_themes));
+  await C('#approve'); await pg.waitForTimeout(400);
+  ok('기획 승인', await pg.evaluate(() => S.plan?.approved === true));
+  // 6 집필
+  await step('write'); await C('#doScaffold'); await pg.waitForTimeout(1200);
+  const nsec = await pg.evaluate(() => S.sections.length);
+  ok('골격 만들기', nsec > 0, `절 ${nsec}개 · 쪽 ${await pg.evaluate(() => S.sections.reduce((a, s) => a + s.pages.length, 0))}`);
+  const ids = await pg.evaluate(() => S.sections.slice(0, 3).map(s => s.id));
+  for (const id of ids) { await C(`[data-draft="${id}"]`); await pg.waitForFunction(i => S.sections.find(s => s.id === i)?.status === '초안' && !S.busy, id, { timeout: 15000 }).catch(() => {}); }
+  ok('AI 초안 3개 절', await pg.evaluate(ids => ids.every(i => S.sections.find(s => s.id === i)?.status === '초안'), ids));
+  await C(`[data-ok="${ids[0]}"]`); await pg.waitForTimeout(300);
+  ok('절 승인', await pg.evaluate(i => S.sections.find(s => s.id === i)?.status === '승인', ids[0]));
+  await C(`[data-view="${ids[1]}"]`); await pg.waitForTimeout(500);
+  ok('절 보기(미리보기)', ((await pg.innerHTML('#secView').catch(() => '')) || '').length > 200);
+  const lk = await pg.$('#doLock'); if (lk) { await lk.click(); await pg.waitForTimeout(500); ok('수치 고정', (await txt('#lockNote')).length > 0, await txt('#lockNote')); }
+  await shot('4_write');
+  await step('strategy'); { const rv = await pg.$('#doReview'); const dis = rv && await rv.isDisabled(); if (rv && !dis) { await rv.click(); await pg.waitForTimeout(800); ok('평가위원 3인 채점', await pg.evaluate(() => !!S.review), await pg.evaluate(() => S.review ? S.review.pct + '%' : S.err)); } else ok('평가위원 채점 단추', false, rv ? '비활성' : '없음'); }
+  // 7 디자인
+  await step('design'); await pg.waitForTimeout(1500);
+  ok('미리보기 그림', (await txt('#pvInfo')).includes('쪽'), await txt('#pvInfo'));
+  ok('도식 렌더(SVG)', await pg.evaluate(() => { const h = document.querySelector('#pv')?.shadowRoot?.innerHTML || document.querySelector('#pv')?.innerHTML || ''; return /<svg/.test(h) }));
+  for (const m of ['summary', 'slides', 'body']) { await C(`#modeSeg [data-m="${m}"]`); await pg.waitForTimeout(700); ok('미리보기 ' + m, (await txt('#pvInfo')).includes('쪽')) }
+  await C('[data-th="visang24"]'); await pg.waitForTimeout(800);
+  ok('테마 바꾸기(visang24)', await pg.evaluate(() => S.p.theme === 'visang24'));
+  await pg.$eval('[data-dc="primary"]', e => { e.value = '#aa3300'; e.dispatchEvent(new Event('change')) }); await pg.waitForTimeout(600);
+  ok('문서 색 직접 고르기', await pg.evaluate(() => themeOf('visang24').vars.primary === '#aa3300'));
+  await C('#exHtml'); await pg.waitForTimeout(800);
+  const dl1 = await pg.evaluate(() => window.__dl.slice(-1)[0]);
+  ok('HTML 내려받기', dl1 && dl1.size > 10000, dl1 && `${dl1.name} ${dl1.size}자`);
+  const sp = await pg.$('#doSplit'); if (sp) { await sp.click(); await pg.waitForFunction(() => !S.busy, null, { timeout: 15000 }).catch(() => {}); ok('넘친 쪽 자동 나누기 실행', !(await pg.evaluate(() => S.err)), await pg.evaluate(() => S.err)); }
+  await shot('5_design');
+  // 8 점검
+  await step('qa'); await C('#doQA'); await pg.waitForTimeout(1500);
+  ok('점검 점수', await pg.evaluate(() => S.qa?.score != null), await pg.evaluate(() => `${S.qa?.score}점 높음 ${S.qa?.count?.H}`));
+  await shot('6_qa');
+  // 9 제출
+  await step('submit'); const sd = await pg.$('#doSubmit') || await pg.$('#subAI'); if (sd) { await sd.click(); await pg.waitForTimeout(800) }
+  ok('제출 서류 목록', await pg.evaluate(() => !!S.submit?.docs), sd ? '' : '단추 id 확인 필요');
+  await shot('7_submit');
+  // 10 수주 후 실행
+  await step('execute'); await pg.waitForTimeout(500);
+  ok('운영 준비물 미리보기', (await pg.$$('#app .kitpv, #app [data-kit], #app .kit')).length >= 1 || (await txt('#app')).includes('현수막'));
+  const kd = await pg.$('#kitDl'); if (kd) { await kd.click(); await pg.waitForTimeout(400); ok('운영 준비물 내려받기', (await pg.evaluate(() => window.__dl.slice(-1)[0]?.name || '')).includes('운영준비물')) }
+  const bc = await pg.$('#bCsv'); if (bc) { await bc.click(); await pg.waitForTimeout(300); ok('예산 배분표 CSV', (await pg.evaluate(() => window.__dl.slice(-1)[0]?.name || '')).includes('예산')) }
+  await shot('8_execute');
+  // 11 홈 복귀 경로
+  await C('#topTools [data-home]'); await pg.waitForTimeout(500); ok('위쪽 🏠 홈 단추', await pg.evaluate(() => !S.pid));
+  await C(`#nav [data-np="${pid}"]`); await pg.waitForTimeout(600); ok('왼쪽 메뉴에서 프로젝트 다시 열기', await pg.evaluate(p => S.pid === p, pid));
+  await C('#crumb [data-home]'); await pg.waitForTimeout(400); ok('경로의 🏠 홈', await pg.evaluate(() => !S.pid));
+  await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await C('#logos'); await pg.waitForTimeout(400); ok('로고 누르면 홈', await pg.evaluate(() => !S.pid));
+  await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await pg.goBack(); await pg.waitForTimeout(600); ok('브라우저 뒤로 가기 → 홈', await pg.evaluate(() => !S.pid));
+  await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await C('.pager [data-go]'); await pg.waitForTimeout(300); ok('아래 이전/다음 단추', await pg.evaluate(() => !!S.step));
+  // 12 새 프로젝트 직접 만들기(Enter)
+  await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '시험 사업 직접 만들기'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(700);
+  ok('직접 만들기(Enter)', await pg.evaluate(() => S.p?.title === '시험 사업 직접 만들기'));
+  ok('페이지 오류 없음', errs.length === 0, errs.slice(0, 5).join(' | '));
+  console.log(log.join('\n')); console.log(fail.join('\n')); console.log(`통과 ${log.length} / 실패 ${fail.length}`);
+  await b.close();
+})();
