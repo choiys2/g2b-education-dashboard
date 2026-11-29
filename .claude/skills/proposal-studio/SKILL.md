@@ -1,0 +1,118 @@
+---
+name: proposal-studio
+description: 제안요청서(RFP)와 자료를 받아 분석·기획·집필·디자인·점검까지 끝낸 제안서(본문 PDF·제안요약서·발표 슬라이드·점검 리포트)를 만드는 제안서 스튜디오. 사용자가 RFP·제안요청서·과업지시서를 올리거나 "제안서 만들어줘", "제안서 스튜디오" 라고 할 때 사용.
+---
+
+# 제안서 스튜디오 (장별 승인형)
+
+엔진: `proposal_studio/` (spec.py 분석 · render.py 디자인 · qa.py 점검 · studio.py 일괄 실행). 집필은 **Claude(이 채팅)** 가 한다.
+사용자 결정(2026-11-28): 집필 AI = Claude만 · 테마는 실행마다 고름(테마는 계속 추가) · 산출물 4종 · AI 이미지 사용(매번 사전 승인) · 제안사는 실행마다 선택 · 결과는 관리 탭 '📝 제안서 스튜디오'.
+
+## 웹 도구(아티팩트)와 이어 쓰기
+사용자 결정(2026-11-28): 혼합형. 웹 도구 = RFP 업로드·분석·1차 기획·골격·절별 AI 초안·테마·점검·HTML 내보내기, 채팅 = 긴 본문 정밀 집필·최종 PDF.
+- 원본: `proposal_studio/artifact/app.html` → `python -m proposal_studio.build_artifact <출력.html>` 로 테마·패턴·문서 CSS·플레이북 요약을 주입해 같은 URL 로 재게시. 주소는 비공개 저장소 `config/links.json` 의 `proposal_studio` 키(공개 저장소에 적지 않음).
+- 저장소(ArtifactData): `projects/<pid>`(제목·제안사·테마·장 구성) · `projects/<pid>/data/{rfp,spec,plan,qa}`({spec:…},{plan:…},{qa:…}) · `projects/<pid>/sections/<절id>`({id,title,pattern,pages,status}) · `library/<key>`(회사 자료).
+- 채팅에서 이어받기: 위 문서를 읽어 `spec.json`·`plan.json`·`proposal.json`(project.chapters + sections 를 조립, crossref 는 spec.eval+plan.answers)으로 실행 폴더를 만들고 `studio make` → 결과 점수를 `data/qa` 에, 고친 절은 `sections/<id>` 에 다시 쓴다(if_version 필수).
+
+## 집필 전에 반드시 읽기
+`proposal_studio/knowledge/playbook.md` — 평가 구조(협상적격 85%, 누락=최하점, 모호표현=불가능, 가격 산식), 앞부분 구성(조견표·제안내용 요약), 개조식 문체(■ 가. → ○ → - ~함), Key Point·표 해설·※ 출처, 위험·품질·성과·강사 관리 장치, 컨소시엄·발표 규칙.
+과거 제안서·경쟁사 분석 메모는 비공개 영역(실행 폴더 `study/`)에만 둔다. 담당자 연락처 등 개인정보는 옮기지 않는다.
+
+## 0. 시작 — 한 번에 묻기 (AskUserQuestion, 최대 4문항)
+1. 주관 제안사(라이브러리 `proposals/library/*.json` 목록 + "새 회사") — RFP가 공동수급 불허면 단독만 가능하다고 함께 알린다.
+2. 테마(복수 선택 가능): `python -m proposal_studio.studio themes` 결과로 선택지 구성.
+3. 산출물(기본 4종 모두), 4. 사용자만 아는 사실(예산·차별화 자산·확정 강사 등) 중 빠진 것.
+
+실행 폴더: 비공개 저장소에 접근 가능하면 `_private/proposals/studio/<YYYY-MM-DD>_<짧은사업명>/`, 아니면 scratchpad 아래 같은 이름. **공개 저장소(이 저장소)에는 RFP·제안서 내용·회사 재무·강사 정보를 절대 커밋하지 않는다.**
+
+## 1단계(승인 ①) — RFP 분석 · 목차 · 전략 · 쪽수 배분
+0. 자료 위치: 사용자 Google Drive 제안서 폴더(사용자 제공, 2026-11-28). 하위에 사업별 폴더(최종 RFP·공고문·우리 제안서·경쟁사 제안서), 회사 증빙(신용·재무·실적증명), 인력 증빙.
+   **인력 증빙(졸업·자격·4대보험 등 개인정보)은 열지 않는다** — 파일명 목록으로만 관리하고 증빙 편에 원본 첨부를 안내.
+   RFP 가 '초안/(안)'이면 같은 폴더에서 '본공고·최종'을 먼저 찾는다. 둘 다 있으면 `python -m proposal_studio.spec diff <초안> <최종> <실행폴더>/rfp_diff.json` → 1차 패키지에 '초안 대비 변경' 쪽이 자동으로 들어간다.
+1. `python -m proposal_studio.studio analyze <RFP> <실행폴더>` → `rfp.txt`, `spec_auto.json`.
+2. `rfp.txt` **전문을 끝까지** 읽고 `spec.json` 확정(아래 형식). 자동 검출과 다르면 RFP 원문이 우선.
+3. 기획안을 대화에 표로 제시:
+   - 자격·규정 위험(공동수급·자사인력·실적·신용등급 점수 환산) — 제출 불가 사유는 맨 위 🔴.
+   - RFP 안의 모순·미확정 수치(질의 대상).
+   - 승부 메시지 3개(Win theme)와 배점별 공략 포인트(배점표 각 심사기준 → 어느 절·어떤 증거로 답하는지).
+   - 쪽수 배분: 한도 × (배점 비중) 기준, 일반현황·증빙은 한도 밖인지 RFP 문구로 판단.
+   - 전략 아이디어 5~10개(후보) → index.json `ideas` 에 기록.
+4. 기획은 `plan.json`(형식은 gate1.py 머리말)에 쓰고 → `python -m proposal_studio.scaffold <실행폴더> --lib <회사.json> --theme <테마>`(배점 비례 쪽수 + 표준 절 패턴 골격) → `python -m proposal_studio.gate1 <실행폴더> --theme <테마>` 로 '1차승인패키지.pdf' 자동 생성.
+5. **승인 받기 전 2단계로 넘어가지 않는다.**
+
+## 2단계(승인 ②) — 장별 집필
+- 골격의 `[작성]`(Claude 가 채움)·`[확인]`(사람이 줄 사실)을 장 단위로 없앤다. 점검 리포트의 **작성 진행률**이 100%, 높음 0건이 목표.
+- 장(Ⅰ~Ⅳ…) 하나씩 `proposal.json` 에 쓰고 → `studio make` → 점검 결과와 핵심 쪽 미리보기를 보여주고 승인받는다.
+- 집필 규칙(품질 보장 핵심):
+  - 모든 페이지 = `heading` 1개 + 첫 블록 `lead`(이 쪽의 한 문장 주장) + 근거 블록(표·수치·도식) 1개 이상. 글만 있는 페이지 금지.
+  - 배점표의 **심사기준 문장 하나하나**가 어느 페이지에서 답해지는지 `eval` 로 표시(점수판에서 추적).
+  - RFP 문구를 그대로 받아쓰기 금지 — RFP 요구 → 우리 방법 → 수치 목표 → 증거 순서.
+  - 계량화: 회수·인원·기간·비율·만족도 목표는 숫자로. 모호표현(~할 수 있다·가능하다·고려 중·노력하겠다) 금지.
+  - **사실을 지어내지 않는다.** 회사 연혁·실적·재무·인력·강사·사진은 라이브러리/사용자 자료에서만. 없으면 `[확인] 항목명` 으로 남겨 점검에서 걸리게 한다.
+  - 강사 실명·사진은 사용자 자료에 있을 때만. 외부 인물 사진을 웹에서 가져오지 않는다(초상권).
+  - 통계 인용은 출처·기준연도를 `note` 에.
+  - 문체는 개조식: `headbar`(■ 가. 소제목) → `bullets` 항목(○ 주장, sub 에 - 근거 ~함/~임). 절마다 표 아래 `summary`(명사형 사실 한 줄)와 `note`(※ 기준·출처·한계)를 둔다. 영문 라벨·이모지·슬로건형 제목 금지 — playbook §8 "사람이 쓴 제안서처럼" 을 반드시 따른다.
+  - 조견표(`crossref`: 평가항목·배점·본 제안 요지·절)는 scaffold 가 만들고 렌더러가 쪽 번호를 계산한다 — 요지 문장은 plan.answers 를 다듬어 채운다.
+- 한 페이지가 넘치면(점검의 '페이지 넘침') 블록을 다음 페이지로 나누거나 문장을 줄인다 — 글자 크기를 줄이지 않는다.
+
+## 3단계(승인 ③) — 디자인·이미지·최종 산출물
+1. AI 이미지: 표지·장 간지용만. 우선순위 ① **Genspark(사용자 유료 구독 — 추가 비용 0)**: `proposal_studio/knowledge/image_prompts.md` 의 프롬프트를 사업·테마에 맞춰 채워 사용자에게 주고, 사용자가 받은 PNG 를 채팅에 올리면 실행폴더 `img/` → `meta.images.cover` 에 넣는다. ② Gemini 무료 등급 버튼 실행(`proposal_images.yml`, 실행당 5·월 30장, 결제 꺼진 키 전제). ③ Canva `generate-image`(무료 횟수 안, 요청 문장은 사용자 원문 그대로 넘어가므로 장면 문장을 사용자에게 받아서). 유료 과금이 생길 수 있는 경로는 실행 전에 승인.
+2. `summary`(제안요약서, 보통 8~12쪽)와 `slides`(발표 시간 분당 0.8장 내외, 각 장 `notes` 에 발표 대본)를 **직접 작성**한다(자동 추출은 대체용).
+3. `python -m proposal_studio.studio make <실행폴더> --themes <선택테마들>` → 테마별 본문·요약서·발표 PDF + 점검리포트.
+4. 제출 기준: 점검 **90점 이상 & 높음 0건**. 미달이면 고치고 다시 make.
+5. `proposals/studio/index.json` 의 `runs` 에 한 줄 추가/갱신(date,title,client,bidder,themes,formats,status,score,H,M,pages,page_limit,path,files) → 비공개 저장소 커밋. 관리 탭에 자동 반영.
+6. 사용자에게: 파일 경로, 점수, 남은 [확인] 항목, 질의할 RFP 모순을 짧게 보고. 비공개 저장소에 못 올렸으면 그렇게 말한다.
+
+## spec.json 형식
+```json
+{"rfp": {"title": "", "client": "", "due": "", "budget": ""},
+ "page_limit": 100, "vague_banned": true,
+ "toc":  [{"id": "3.1", "title": "특강 기획 전략", "must": ["현황 분석", "6개 영역"]}],
+ "eval": [{"item": "프로그램 개발", "points": 20, "criteria": ["..."], "sections": ["3.1"]}],
+ "must": [{"id": "M1", "text": "영역별 세부 주제 2개 이상", "keywords": ["세부 주제"], "sections": ["3.1"]}],
+ "numbers": [{"label": "지원 학교 수", "value": 200, "unit": "개교", "pattern": "(?:총|전국|규모)\\s*[^\\d\\n]{0,8}?(\\d[\\d,]*)\\s*개교"}],
+ "forbid":  [{"pattern": "공동수급|컨소시엄", "why": "공동수급 불허"}],
+ "risks": ["..."]}
+```
+`toc.id` 와 `proposal.json` 절 `id` 를 같게 맞춘다(대응표가 이것으로 매칭).
+`numbers.pattern` 은 **총량 표현**(총·전국·규모 N…)만 잡게 쓴다 — 'N개교 이상 묶음' 같은 다른 숫자를 잡으면 오탐. `chapters`(장 번호·제목), `joint_bid`(허용 여부·구성원 수·최소 지분), `alloc`(절별 쪽수 직접 지정)도 둘 수 있다.
+
+## proposal.json 형식
+```json
+{"meta": {"title": "줄바꿈은 \\n", "subtitle": "", "client": "", "bidder": "", "date": "", "short": "바닥글", "theme": "story", "images": {"cover": "img/cover.png"}},
+ "chapters": [{"no": "Ⅲ", "title": "사업 수행 계획", "sections": [
+   {"id": "3.1", "no": "01", "title": "특강 기획 전략", "pages": [
+     {"heading": "쪽 제목", "icon": "✎", "eval": "프로그램 개발(20점)", "evidence": false, "blocks": [ ... ]}]}]}],
+ "summary": [{"stitle": "", "chlabel": "", "heading": "", "blocks": []}],
+ "slides":  [{"title": "", "chlabel": "", "heading": "", "blocks": [], "notes": "발표 대본"}]}
+```
+블록(`type`): `lead{text}` · `headbar{text}` · `pill{text}` · `bullets{title?,items:[str|{text,sub}]}` · `table{title?,head,rows,widths?,center?,note?,unit?}` · `kv{rows}` · `cards{cols,items:[{icon,tag,title,body}]}` · `kpis{items:[{value,unit,label,note}]}` · `process{steps:[{title,body}]}` · `gantt{cols,rows:[{label,on:[1..],alt?}],note?}` · `lesson{meta,sessions:[{title,goal,rows:[[단계,시간,활동,키워드]]}]}` · `images{cols,height,items:[{src?,caption,placeholder?}]}` · `callout{title?,text}` · `columns{ratio,cols:[[블록..],[블록..]]}` · `org{root,root_sub,teams:[{title,body}]}` · `matrix{head,rows}` · `spacer{h}`.
+글자 안 `**굵게**`, `==형광펜==` 만 서식으로 바뀐다. `evidence: true` 쪽은 쪽수 한도 계산에서 빠진다(증빙·별지).
+A4 한 쪽 적정 분량: 블록 4~6개, 표 행 12개 이하, 수업안 1차시(4~5행) 2개까지.
+
+## 표준 절 패턴 (`proposal_studio/patterns.json`)
+일반현황·조직·실적·목적·인력·기획·수요/매칭·운영·성과·일정·품질·보안·비상 + 기본형. RFP 목차 제목을 정규식으로 매칭해 쪽 골격을 깐다. 새 사업 유형(연구용역·플랫폼 구축 등)이 나오면 패턴을 추가한다 — 엔진 수정 없이 세트가 늘어난다.
+
+## 회사 라이브러리 (`proposals/library/<회사>.json`, 비공개)
+`{"name","ceo","founded","address","biz","history":[[연월,내용]],"finance":{"2023":{...}},"credit":{"grade","valid_until","file"},"projects":[{"name","period","client","amount","result"}],"staff":[{"role","name","career_years","quals"}],"lecturers":[{"area","name","title","photo"}],"assets":{"logo":"","certs":[]}}`
+Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추출해 채운다(연결 전엔 사용자 업로드·Canva 원본에서).
+
+## 테마 추가
+`proposal_studio/themes.json` 에 항목 하나(색 토큰 13개 + deco: hills|grid|waves|dots). 템플릿은 `templates/doc.html.j2` 하나뿐 — 새 블록이 필요하면 거기에 매크로를 추가하고 이 문서 블록 목록도 갱신.
+
+## 2026-11-30 고도화 — 전략·한글·라이브러리 (채팅에서 쓰는 명령)
+- **입찰 전략 묶음**: `python -m proposal_studio.bid_intel one "<사업명>" "<발주기관>" [예산원]` → 예상 경쟁사·낙찰률·기관 맥락·입찰 판단 점수. 웹 도구 프로젝트에는 `ArtifactData set projects/<pid>/data/intel {intel:…}` 로 넣는다. 레이더 전체는 `snapshot` (웹 도구 빌드 때 자동 주입, 관리 탭 '입찰 레이더'도 같은 계산).
+- **한글 출력**(사용자가 "한글로 내보내 줘"):
+  - 본문: `python -m proposal_studio.hwpx_export body <proposal.json> <RFP.hwpx> <out.hwpx> --theme <id>` — 발주처 RFP 한글 파일을 골격(쪽 설정·글꼴)으로, 글·표는 편집 가능, 도식은 고화질 그림.
+  - 별지: `labels <RFP.hwpx>` 로 빈칸 확인 → `forms <RFP.hwpx> <제안사자료.json|값.json> <out.hwpx>`. 연락처·날인·인력 실명 칸은 비워 두고 사람이 채운다.
+  - RFP 가 .hwp(구형)뿐이면 사용자에게 HWPX 로 저장해 달라고 요청.
+- **과거 제안서 라이브러리**: `python -m proposal_studio.library_index <manifest.json> <비공개 출력 폴더>` → kb.json(문단)·people.json(인력). 웹 도구 DB `kb/kbNN`(items 묶음, 문서당 190KB 이하)·`people/all` 에 올린다. 공개 저장소에 절대 커밋하지 않는다. 증빙 파일(졸업·자격·보험·납세·등기)은 manifest 에 넣지 않는다.
+- **웹 도구 8단계**: 공고·RFP → RFP 분석 → 입찰 전략(판단표·경쟁사·가격·정량·위원 3인 채점·노력 배분·약점 겨냥 문장) → 1차 기획 → 골격·집필(과거 문단 추천·수치 고정) → 디자인(넘친 쪽 자동 나누기) → 점검 → 제출·발표·결과(서류 점검표·역산 일정·발표 세트·리허설·결과 기록).
+- **사람 승인 4곳**: 입찰 여부, 1차 기획, 투찰가, 최종 제출.
+
+## 2026-11-30 추가 — 비상 2024 표준 테마·수주 후 실행
+- 테마 `visang24`(비상 2024 표준): 하늘색 표지 카드, 육각 장 배지, 남색 사선 절 띠, 장별 쪽 번호(Ⅰ-3), 바닥글 발주처/비상 로고, 평가부문 조견표. 기본값은 아니며 실행마다 고른다(사용자 결정). 도식 `arch`(지붕형 사업 이해)·`pair`(발주기관↔제안사 협업 약속) 추가. 상세는 playbook §11.
+- **수주 후 실행 단계**(스튜디오에만, 사용자 결정):
+  - 운영 준비물 6종: "운영 준비물 만들어 줘" → `python -m proposal_studio.ops_kit <info.json> <out> --theme <id>` (실제 규격 PDF·미리보기 PNG·PPTX 편집본; 현수막·X배너 PPTX 는 1/2 축소). 사용자가 출력 방식을 Canva 로 고르면 Canva 무료 횟수 안에서 품목별 디자인 생성(요청 문장은 사용자 원문).
+  - 컨소 예산 배분표: 총사업비 → 부가세·간접비 역산 직접비 → 비목 × 지분율(또는 담당 기관). 웹 도구에서 CSV(엑셀) 내려받기. 정산·집행내역은 만들지 않는다(발주처 양식 유지, 사용자 결정). 인건비 등 내부 금액은 외부 AI 로 보내지 않는다.
+  - 기관별 필수서류(기관 × 서류 상태), 비상 입찰 증빙 유효기간(발급일 → 마감 기준 만료 확인), 오프라인(집합) 연수 실행 체크(관리 탭 업무 플로우 5단계를 연수 시작일 기준 D-60~D+14 로).

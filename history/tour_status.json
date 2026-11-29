@@ -1,28 +1,28 @@
 {
- "at": "2026-11-29 07:22",
- "places": 322,
+ "at": "2026-11-29 11:08",
+ "places": 359,
  "by_region": {
   "서울": 27,
   "부산": 12,
-  "대구": 0,
+  "대구": 4,
   "인천": 5,
   "광주": 2,
   "대전": 2,
   "울산": 29,
   "세종": 0,
   "경기": 39,
-  "강원": 8,
+  "강원": 38,
   "충북": 33,
   "충남": 35,
-  "전북": 34,
+  "전북": 33,
   "전남": 0,
-  "경북": 33,
+  "경북": 37,
   "경남": 31,
   "제주": 32
  },
  "errors": [
-  "대구 숙박: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "강원 숙박: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "경북 교육원: <urlopen error _ssl.c:994: The handshake operation timed out>"
+  "강원 연수원: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "전북 교육원: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "제주 교육원: <urlopen error _ssl.c:994: The handshake operation timed out>"
  ]
 }
