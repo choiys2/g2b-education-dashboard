@@ -166,6 +166,53 @@
        "teams": "{lib.org_teams}"
       },
       {
+       "type": "tracks",
+       "head": "{lib.name} PM(사업책임자) 중심",
+       "items": [
+        {
+         "title": "트랙 1. 프로그램 개발",
+         "steps": [
+          {
+           "role": "기획",
+           "when": "1단계",
+           "title": "[작성]"
+          },
+          {
+           "role": "개발",
+           "when": "2단계",
+           "title": "[작성]"
+          },
+          {
+           "role": "검토",
+           "when": "3단계",
+           "title": "[작성]"
+          }
+         ]
+        },
+        {
+         "title": "트랙 2. 현장 운영",
+         "steps": [
+          {
+           "role": "운영",
+           "when": "1단계",
+           "title": "[작성]"
+          },
+          {
+           "role": "강사",
+           "when": "2단계",
+           "title": "[작성]"
+          },
+          {
+           "role": "PM",
+           "when": "3단계",
+           "title": "[작성]"
+          }
+         ]
+        }
+       ],
+       "result": "[작성] 산출물 품질 기준 한 문장"
+      },
+      {
        "type": "table",
        "title": "인력 현황",
        "head": [
@@ -293,9 +340,40 @@
        "text": "[작성] 제안 전체를 꿰는 한 문장"
       },
       {
-       "type": "cards",
-       "cols": 3,
-       "items": "{plan.win_cards}"
+       "type": "numcards",
+       "title": "본 제안의 ==차별성==",
+       "items": [
+        {
+         "title": "[작성] 차별점",
+         "body": "[작성] 근거 한 줄",
+         "icon": "target"
+        },
+        {
+         "title": "[작성] 차별점",
+         "body": "[작성] 근거 한 줄",
+         "icon": "users"
+        },
+        {
+         "title": "[작성] 차별점",
+         "body": "[작성] 근거 한 줄",
+         "icon": "map"
+        },
+        {
+         "title": "[작성] 차별점",
+         "body": "[작성] 근거 한 줄",
+         "icon": "package"
+        },
+        {
+         "title": "[작성] 차별점",
+         "body": "[작성] 근거 한 줄",
+         "icon": "chart-bar"
+        },
+        {
+         "title": "[작성] 차별점",
+         "body": "[작성] 근거 한 줄",
+         "icon": "shield-check"
+        }
+       ]
       },
       {
        "type": "process",
@@ -426,21 +504,52 @@
        "text": "[작성] 분석 결론 한 문장"
       },
       {
-       "type": "process",
-       "steps": [
+       "type": "steps",
+       "title": "[작성] 프로그램 설계 구조",
+       "premise": "[작성] 이 구조의 전제 한 줄",
+       "items": [
         {
-         "title": "현황 분석",
-         "body": "[작성] 데이터·방법"
+         "title": "수요 진단",
+         "en": "DIAGNOSIS",
+         "icon": "search",
+         "sub": "[작성]",
+         "checks": [
+          "[작성]",
+          "[작성]"
+         ]
         },
         {
-         "title": "요구 조사",
-         "body": "[작성] 대상·문항"
+         "title": "설계·매칭",
+         "en": "DESIGN",
+         "icon": "route",
+         "sub": "[작성]",
+         "checks": [
+          "[작성]",
+          "[작성]"
+         ]
         },
         {
-         "title": "설계 반영",
-         "body": "[작성] 반영 규칙"
+         "title": "현장 운영",
+         "en": "ACTION",
+         "icon": "presentation",
+         "sub": "[작성]",
+         "checks": [
+          "[작성]",
+          "[작성]"
+         ]
+        },
+        {
+         "title": "환류",
+         "en": "FEEDBACK",
+         "icon": "refresh-cw",
+         "sub": "[작성]",
+         "checks": [
+          "[작성]",
+          "[작성]"
+         ]
         }
-       ]
+       ],
+       "result": "[작성] 이 구조로 얻는 결과 한 문장"
       },
       {
        "type": "table",

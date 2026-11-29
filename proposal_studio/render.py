@@ -25,6 +25,7 @@ def md(s):
     s = escape(str(s or ""))
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"==(.+?)==", r"<mark>\1</mark>", s)
+    s = re.sub(r"__(.+?)__", r"<u><strong>\1</strong></u>", s)
     return Markup(s.replace("\n", "<br>"))
 
 
@@ -162,7 +163,8 @@ def slide_pages(doc):
     return pages
 
 
-DIAGRAM_TYPES = {"cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut"}
+DIAGRAM_TYPES = {"cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut",
+                 "band", "steps", "vflow", "numcards", "tracks", "members", "versus"}
 
 
 def _icons():

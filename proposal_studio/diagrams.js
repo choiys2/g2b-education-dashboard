@@ -141,8 +141,61 @@
     if (b.center) out += text(cx, cy, b.center, { fs: 14, bold: 1, w: 100, mid: 1, fill: V("primary-dark") });
     return svg(W, H, out, b.title || "구성비");
   }
+
+  /* ───── 2025~26 수주 제안서식 레이아웃 블록(HTML) ───── */
+  function m(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(.+?)__/g, "<u><strong>$1</strong></u>").replace(/\n/g, "<br>"); }
+  function ic(n, sz) { return n && ICONS[n] ? '<span class="xi">' + iconHtml(n, sz || 16) + "</span>" : ""; }
+  function badge(b) { return b ? '<span class="xbadge">' + esc(b) + "</span>" : ""; }
+  // 결론 띠(어두운 바탕, 도식 맨 아래) · 전제 띠(테두리, 도식 맨 위)
+  function band(b) { return '<div class="xband ' + (b.tone === "line" ? "line" : "dark") + '">' + ic(b.icon || (b.tone === "line" ? "circle-help" : "badge-check"), 16) + "<span>" + m(b.text) + "</span></div>"; }
+  // 단계 카드열: 머리띠(번호·제목·영문 소제목) + 체크 목록, 사이 화살표, 강조 카드 1개
+  function steps(b) {
+    var it = b.items || [];
+    return '<div class="xsteps" style="grid-template-columns:' + it.map(function () { return "1fr"; }).join(" 14px ") + '">' + it.map(function (s, i) {
+      return (i ? '<div class="xarr">›</div>' : "") + '<div class="xstep' + (s.hi ? " hi" : "") + '">' + badge(s.badge) + '<div class="xh">' + ic(s.icon, 18) + "<b>" + esc(s.no || String(i + 1).padStart(2, "0")) + ". " + esc(plain(s.title)) + "</b>" + (s.en ? "<small>" + esc(s.en) + "</small>" : "") + "</div>" +
+        (s.sub ? '<div class="xsub">' + m(s.sub) + "</div>" : "") + '<ul class="xchk">' + (s.checks || []).map(function (c) { return "<li>" + m(c) + "</li>"; }).join("") + "</ul></div>";
+    }).join("") + "</div>" + (b.result ? band({ text: b.result }) : "");
+  }
+  // 수직 흐름: 왼쪽 단계 칸(STEP·제목·주체) + 오른쪽 내용(칩·본문), 아래 화살표, 마지막 결론 띠
+  function vflow(b) {
+    return '<div class="xvflow">' + (b.items || []).map(function (s, i) {
+      return (i ? '<div class="xdown">↓</div>' : "") + '<div class="xv' + (s.hi ? " hi" : "") + '">' + badge(s.badge) + '<div class="xl"><span class="xtag">' + esc(s.step || "STEP " + (i + 1)) + "</span><b>" + esc(plain(s.title)) + "</b>" + (s.owner ? "<small>" + esc(s.owner) + "</small>" : "") + '</div><div class="xr">' +
+        (s.chips ? '<div class="xchips">' + s.chips.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("<i>+</i>") + "</div>" : "") + (s.body ? '<div class="xbody">' + ic(s.icon, 18) + "<span>" + m(s.body) + "</span></div>" : "") + "</div></div>";
+    }).join("") + (b.result ? '<div class="xdown">↓</div>' + band({ text: b.result }) : "") + "</div>";
+  }
+  // 번호 카드 격자(차별성 6가지 등): 큰 연한 번호 + 아이콘 + 제목 + 본문
+  function numcards(b) {
+    var it = b.items || [], cols = b.cols || (it.length % 3 === 0 ? 3 : 2);
+    return '<div class="xnum" style="grid-template-columns:repeat(' + cols + ',1fr)">' + it.map(function (c, i) {
+      return '<div class="xn' + (c.hi ? " hi" : "") + '">' + badge(c.badge) + '<div class="xnh"><span class="no">' + String(i + 1).padStart(2, "0") + "</span>" + ic(c.icon, 16) + "</div><b>" + esc(plain(c.title)) + "</b><p>" + m(c.body || "") + "</p></div>";
+    }).join("") + "</div>" + (b.result ? band({ text: b.result }) : "");
+  }
+  // 병렬 트랙: 두세 개 열, 열마다 머리띠 + 역할 배지 단계, 아래 합류 결론
+  function tracks(b) {
+    var it = b.items || [];
+    return (b.head ? '<div class="xthead">' + ic("building-2", 16) + "<b>" + m(b.head) + "</b></div>" : "") + '<div class="xtracks" style="grid-template-columns:repeat(' + it.length + ',1fr)">' + it.map(function (t, k) {
+      return '<div class="xt t' + (k % 3) + '"><div class="xth">' + esc(plain(t.title)) + "</div>" + (t.steps || []).map(function (s, i) {
+        return (i ? '<div class="xdown s">↓</div>' : "") + '<div class="xts"><span class="xrole">' + esc(s.role || "") + "</span><div><small>" + esc(s.when || "") + "</small><b>" + esc(plain(s.title)) + "</b></div></div>";
+      }).join("") + "</div>";
+    }).join("") + "</div>" + (b.result ? '<div class="xdown">↓</div>' + band({ text: b.result }) : "");
+  }
+  // 구성원 열(컨소시엄): 이름 + 주관/협력 꼬리표 + 역할 띠 + 주요 실적
+  function members(b) {
+    var it = b.items || [];
+    return '<div class="xmem" style="grid-template-columns:repeat(' + it.length + ',1fr)">' + it.map(function (c) {
+      return '<div class="xm' + (c.lead ? " lead" : "") + '"><b class="nm">' + esc(c.name) + '</b><span class="rl">' + (c.lead ? "★ 주관기관" : "협력기관") + '</span><div class="sm">' + m(c.summary || "") + '</div><div class="pt"><small>&lt;주요 실적 및 성과&gt;</small><ul>' + (c.points || []).map(function (p) { return "<li>" + m(p) + "</li>"; }).join("") + "</ul></div></div>";
+    }).join("") + "</div>";
+  }
+  // 대비(기존 vs 본 제안): 왼쪽 회색, 오른쪽 강조
+  function versus(b) {
+    return '<div class="xvs"><div class="a"><b>' + esc(b.left_title || "일반적 방식") + "</b><ul>" + (b.left || []).map(function (x) { return "<li>" + m(x) + "</li>"; }).join("") + '</ul></div><div class="mid">▶</div><div class="b"><b>' + esc(b.right_title || "본 제안") + "</b><ul>" + (b.right || []).map(function (x) { return "<li>" + m(x) + "</li>"; }).join("") + "</ul></div></div>" + (b.result ? band({ text: b.result }) : "");
+  }
+  var X = { band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
   var R = { cycle: cycle, pyramid: pyramid, venn: venn, roadmap: roadmap, funnel: funnel, hub: hub, bars: bars, donut: donut };
-  function render(b) { var f = R[b && b.type]; return f ? '<div class="diagram">' + (b.title ? '<div class="btitle">' + esc(plain(b.title)) + "</div>" : "") + f(b) + (b.note ? '<div class="note">※ ' + esc(plain(b.note)) + "</div>" : "") + "</div>" : ""; }
-  var API = { setIcons: setIcons, render: render, iconHtml: iconHtml, types: Object.keys(R), esc: esc };
+  function render(b) {
+    var x = X[b && b.type];
+    if (x) return '<div class="diagram x">' + (b.title ? '<div class="xtitle">' + m(b.title) + "</div>" : "") + (b.premise ? band({ text: b.premise, tone: "line" }) : "") + x(b) + (b.note ? '<div class="note">※ ' + esc(plain(b.note)) + "</div>" : "") + "</div>";
+    var f = R[b && b.type]; return f ? '<div class="diagram">' + (b.title ? '<div class="btitle">' + esc(plain(b.title)) + "</div>" : "") + f(b) + (b.note ? '<div class="note">※ ' + esc(plain(b.note)) + "</div>" : "") + "</div>" : ""; }
+  var API = { setIcons: setIcons, render: render, iconHtml: iconHtml, types: Object.keys(R).concat(Object.keys(X)), esc: esc };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.DIAGRAMS = API;
 })(this);
