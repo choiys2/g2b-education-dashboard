@@ -14,6 +14,7 @@ HERE = Path(__file__).parent
 
 PLAYBOOK = ("공공 입찰 제안서. 누락=해당 항목 최하점, 모호표현(~할 수 있다·가능하다·고려 중)=불가능 간주, 기술점수 85% 미만 탈락. "
             "개조식: ■ 가. 소제목 → ○ 주장 한 줄 → - 근거·방법(~함/~임). 한 쪽=한 주장(lead) + 증거(표·수치·도식). "
+            "도식은 cycle·hub·roadmap·pyramid·venn·funnel·bars·donut 중 내용에 맞는 것을 한 쪽 1~2개, 같은 도식 연속 금지, bars·donut 은 실제 값만. "
             "논리 사슬: 현황 데이터 → 문제 3개 → 핵심 요소 → 전략 3개 → 차별성 → 실행. 앞의 문제·전략이 뒤의 KPI·관리에 다시 나와야 함. "
             "통계·정책 인용엔 ※ 출처(기관·문서·연도). 아직 없는 수치는 '계획/목표'로 쓰고 결과처럼 쓰지 않음. 사업 규모 수치는 RFP 기준값 하나로 통일. "
             "관리 장치: 위험(영역×책임자×사전점검-실시간대응-사후보고, 체크리스트), 품질(PDCA·교차검증·변경관리), 성과(사전-사후 같은 문항·만족도·3개월 후 현업적용·KPI표·환류), "
@@ -54,6 +55,8 @@ def build(out, mascot=None):
     s = s.replace('/*@PLAYBOOK*/""', js(PLAYBOOK))
     logos = [u for u in (_uri(HERE / "assets" / "logo_visang.png"), _uri(HERE / "assets" / "logo_vivasam.jpg")) if u]
     s = s.replace("/*@LOGOS*/[]", js(logos))
+    s = s.replace("/*@ICONS*/{}", js(json.loads((HERE / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"]))
+    s = s.replace("/*@DIAGRAMS*/", (HERE / "diagrams.js").read_text(encoding="utf-8").replace("</script", "<\\/script"))
     s = s.replace('/*@MASCOT*/""', js(_uri(mascot) if mascot else ""))
     Path(out).write_text(s, encoding="utf-8")
     return len(s)

@@ -162,9 +162,63 @@ def slide_pages(doc):
     return pages
 
 
+DIAGRAM_TYPES = {"cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut"}
+
+
+def _icons():
+    try:
+        return {k: v for k, v in json.loads((HERE / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"].items()}
+    except Exception:
+        return {}
+
+
+def prerender_diagrams(doc):
+    """도식 블록(cycle·hub 등)과 카드 아이콘(lucide 이름)을 SVG 로 바꾼다. 웹 앱과 같은 diagrams.js 를 node 로 실행."""
+    import copy
+    doc = copy.deepcopy(doc)
+    icons, jobs = _icons(), []
+
+    def walk(blocks):
+        for b in blocks or []:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "svg":  # 원본 문서에 직접 넣은 SVG/HTML 은 받지 않는다(도식 생성기 결과만 허용)
+                b.clear(); b["type"] = "spacer"
+            elif b.get("type") in DIAGRAM_TYPES:
+                jobs.append((b, None, dict(b)))
+            elif b.get("type") == "cards":
+                for c in b.get("items") or []:
+                    if isinstance(c, dict) and str(c.get("icon") or "") in icons:
+                        jobs.append((c, "icon", {"__icon": c["icon"], "size": 26}))
+            elif b.get("type") == "columns":
+                for col in b.get("cols") or []:
+                    walk(col)
+
+    for ch in doc.get("chapters", []):
+        for sec in ch.get("sections", []):
+            for pg in sec.get("pages", []):
+                walk(pg.get("blocks"))
+    for key in ("summary", "slides"):
+        for pg in doc.get(key) or []:
+            walk(pg.get("blocks"))
+    if not jobs:
+        return doc
+    r = subprocess.run(["node", str(HERE / "diagrams_cli.cjs")], input=json.dumps({"icons": icons, "blocks": [j[2] for j in jobs]}),
+                       capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise SystemExit("도식 변환 실패: " + r.stderr[-400:])
+    for (obj, kind, _), html in zip(jobs, json.loads(r.stdout)):
+        if kind == "icon":
+            obj["icon_svg"] = html
+        else:
+            obj.clear(); obj.update({"type": "svg", "html": html})
+    return doc
+
+
 def render_html(doc, mode, tid, show_eval=None):
     show_eval = (mode == "body") if show_eval is None else show_eval
     t = theme(tid)
+    doc = prerender_diagrams(doc)
     pages = {"body": body_pages, "summary": summary_pages, "slides": slide_pages}[mode](doc)
     meta = dict(doc["meta"])
     if t.get("logos") == "visang" and not meta.get("logos"):

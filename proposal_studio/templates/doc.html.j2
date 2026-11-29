@@ -95,6 +95,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
 .stats .st{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .stats .sh{background:var(--secondary-soft);color:var(--primary-dark);font-weight:900;text-align:center;padding:2mm;font-size:10pt;line-height:1.3}
 .stats .sb{padding:2mm 2.4mm;font-size:8.6pt;text-align:center}
+.diagram{display:flex;flex-direction:column;gap:1.4mm;align-items:stretch}.diagram svg{width:100%;height:auto}.svgic{color:var(--primary)}
 .sumline{border-top:1.5px solid var(--primary);padding-top:1.6mm;font-weight:700;font-size:9.6pt;color:var(--primary-dark)}
 .sumline:before{content:"▶ ";color:var(--secondary)}
 .cover .logos{display:flex;gap:6mm;align-items:center;justify-content:center;margin-top:-4mm}
@@ -154,7 +155,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
 {%- elif t == 'bullets' -%}<div>{% if b.title %}<div class="btitle">{{ md(b.title) }}</div>{% endif %}<ul class="bl">{% for it in b['items'] %}{% if it is mapping %}<li>{{ md(it.text) }}{% if it.sub %}<span class="sub">{{ md(it.sub) }}</span>{% endif %}</li>{% else %}<li>{{ md(it) }}</li>{% endif %}{% endfor %}</ul></div>
 {%- elif t == 'table' -%}<div>{% if b.title %}<div class="btitle">{{ md(b.title) }}</div>{% endif %}{% if b.unit %}<div class="note" style="text-align:right">{{ b.unit }}</div>{% endif %}<table class="t">{% if b.head %}<tr>{% for c in b.head %}<th{% if b.widths %} style="width:{{ b.widths[loop.index0] }}"{% endif %}>{{ md(c) }}</th>{% endfor %}</tr>{% endif %}{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'c' if (b.center is defined and loop.index0 in b.center) else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>{% if b.note %}<div class="note" style="margin-top:1mm">{{ md(b.note) }}</div>{% endif %}</div>
 {%- elif t == 'kv' -%}<table class="t">{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'k' if loop.index0 % 2 == 0 else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>
-{%- elif t == 'cards' -%}<div class="cards" style="grid-template-columns:repeat({{ b.cols or 3 }},1fr)">{% for c in b['items'] %}<div class="card">{% if c.icon %}<div class="ic">{{ c.icon }}</div>{% endif %}{% if c.tag %}<div class="tag">{{ c.tag }}</div>{% endif %}<h4>{{ md(c.title) }}</h4>{% if c.body %}<p>{{ md(c.body) }}</p>{% endif %}</div>{% endfor %}</div>
+{%- elif t == 'cards' -%}<div class="cards" style="grid-template-columns:repeat({{ b.cols or 3 }},1fr)">{% for c in b['items'] %}<div class="card">{% if c.icon_svg %}<div class="ic svgic">{{ c.icon_svg|safe }}</div>{% elif c.icon %}<div class="ic">{{ c.icon }}</div>{% endif %}{% if c.tag %}<div class="tag">{{ c.tag }}</div>{% endif %}<h4>{{ md(c.title) }}</h4>{% if c.body %}<p>{{ md(c.body) }}</p>{% endif %}</div>{% endfor %}</div>
 {%- elif t == 'kpis' -%}<div class="kpis" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for k in b['items'] %}<div class="kpi"><div class="v">{{ k.value }}{% if k.unit %}<small>{{ k.unit }}</small>{% endif %}</div><div class="l">{{ md(k.label) }}</div>{% if k.note %}<div class="n">{{ md(k.note) }}</div>{% endif %}</div>{% endfor %}</div>
 {%- elif t == 'process' -%}<div class="proc">{% for s in b.steps %}<div class="step"><span class="no">{{ "①②③④⑤⑥⑦⑧"[loop.index0] }}</span><b>{{ md(s.title) }}</b>{{ md(s.body or '') }}</div>{% endfor %}</div>
 {%- elif t == 'gantt' -%}<table class="t gantt"><tr><th style="width:34%">{{ b.label or '추진 내용' }}</th>{% for c in b.cols %}<th>{{ c }}</th>{% endfor %}</tr>{% for r in b.rows %}<tr><td>{{ md(r.label) }}</td>{% for c in b.cols %}<td class="{{ ('on2' if r.alt else 'on') if loop.index in r.on else '' }}"></td>{% endfor %}</tr>{% endfor %}</table>{% if b.note %}<div class="note">{{ md(b.note) }}</div>{% endif %}
@@ -166,6 +167,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
 {%- elif t == 'matrix' -%}<table class="t matrix"><tr>{% for c in b.head %}<th>{{ c }}</th>{% endfor %}</tr>{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'ok' if c in ('●','반영','OK') else ('no' if c in ('✕','누락') else '') }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>
 {%- elif t == 'note' -%}<div class="notes">{% for x in (b['items'] or [b.text]) %}<div>※ {{ md(x) }}</div>{% endfor %}</div>
 {%- elif t == 'stats' -%}<div class="stats" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for x in b['items'] %}<div class="st"><div class="sh">{{ md(x.title) }}</div><div class="sb">{{ md(x.body) }}</div></div>{% endfor %}</div>
+{%- elif t == 'svg' -%}{{ b.html|safe }}
 {%- elif t == 'summary' -%}<div class="sumline">{{ md(b.text) }}</div>
 {%- elif t == 'spacer' -%}<div style="height:{{ b.h or '4mm' }}"></div>
 {%- elif t == 'html' -%}{{ b.html | safe }}

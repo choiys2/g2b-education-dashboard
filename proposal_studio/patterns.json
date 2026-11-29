@@ -107,17 +107,17 @@
        "cols": 3,
        "items": [
         {
-         "icon": "",
+         "icon": "book-open",
          "title": "[작성] 역량 1",
          "body": "[작성] 근거 수치"
         },
         {
-         "icon": "",
+         "icon": "users",
          "title": "[작성] 역량 2",
          "body": "[작성] 근거 수치"
         },
         {
-         "icon": "",
+         "icon": "award",
          "title": "[작성] 역량 3",
          "body": "[작성] 근거 수치"
         }
@@ -324,16 +324,24 @@
        ]
       },
       {
-       "type": "org",
-       "root": "[작성] 발주기관",
-       "teams": [
+       "type": "hub",
+       "center": "{lib.name} 사업단",
+       "items": [
         {
-         "title": "[작성] 수행 조직 1",
-         "body": "[작성]"
+         "title": "발주기관",
+         "body": "[작성] 감독·승인"
         },
         {
-         "title": "[작성] 수행 조직 2",
-         "body": "[작성]"
+         "title": "교육청·학교",
+         "body": "[작성] 안내·협의"
+        },
+        {
+         "title": "강사진",
+         "body": "[작성] 프로그램 운영"
+        },
+        {
+         "title": "자문위원",
+         "body": "[작성] 품질 검토"
         }
        ]
       },
@@ -552,23 +560,22 @@
        "text": "[작성] 모집 목표와 방식 한 문장"
       },
       {
-       "type": "process",
-       "steps": [
+       "type": "funnel",
+       "items": [
         {
-         "title": "안내·홍보",
-         "body": "[작성]"
-        },
-        {
-         "title": "수요조사",
-         "body": "[작성]"
+         "title": "신청",
+         "value": "[작성]",
+         "body": "[작성] 공모 방식"
         },
         {
          "title": "선정",
-         "body": "[작성]"
+         "value": "[작성]",
+         "body": "[작성] 배정 기준"
         },
         {
-         "title": "확정 통보",
-         "body": "[작성]"
+         "title": "운영",
+         "value": "[작성]",
+         "body": "[작성] 회차"
         }
        ]
       },
@@ -835,6 +842,32 @@
      "icon": "",
      "blocks": [
       {
+       "type": "roadmap",
+       "items": [
+        {
+         "when": "[작성] 착수",
+         "title": "착수·수요조사",
+         "body": "[작성]"
+        },
+        {
+         "when": "[작성]",
+         "title": "준비·매칭",
+         "body": "[작성]"
+        },
+        {
+         "when": "[작성]",
+         "title": "현장 운영",
+         "body": "[작성]",
+         "key": true
+        },
+        {
+         "when": "[작성]",
+         "title": "성과 보고",
+         "body": "[작성]"
+        }
+       ]
+      },
+      {
        "type": "gantt",
        "cols": [
         "[확인] 월1",
@@ -892,6 +925,32 @@
       {
        "type": "lead",
        "text": "[작성] 품질 기준 한 문장"
+      },
+      {
+       "type": "cycle",
+       "center": "회차별 품질 환류",
+       "items": [
+        {
+         "title": "계획",
+         "body": "[작성] 점검 기준·체크리스트",
+         "icon": "clipboard-list"
+        },
+        {
+         "title": "운영",
+         "body": "[작성] 현장 운영·기록",
+         "icon": "presentation"
+        },
+        {
+         "title": "점검",
+         "body": "[작성] 만족도·사전사후 진단",
+         "icon": "clipboard-check"
+        },
+        {
+         "title": "개선",
+         "body": "[작성] 다음 회차 반영",
+         "icon": "refresh-cw"
+        }
+       ]
       },
       {
        "type": "table",
