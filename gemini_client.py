@@ -219,6 +219,14 @@ def _gemini(prompt, files=None, temperature=0.3, retries=3, as_text=False):
                     time.sleep(10 * (attempt + 1))
                 continue
             raise RuntimeError(mask(f"HTTP {e.code}: {e.read()[:200]!r}"))
+        except (TimeoutError, OSError) as e:  # 2026-11-29: 응답 시간 초과가 잦음 - 다른 flash 모델로 넘기고 재시도
+            if isinstance(e, HTTPError):
+                raise
+            if attempt < retries:
+                if _fallbacks:
+                    _model[0] = _fallbacks.pop(0)
+                continue
+            raise RuntimeError(f"응답 시간 초과: {type(e).__name__}")
         except (KeyError, IndexError, json.JSONDecodeError) as e:
             if attempt < retries:
                 continue
