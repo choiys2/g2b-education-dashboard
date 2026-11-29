@@ -1,5 +1,5 @@
 name: AI 연결 시험(수동)
-# Gemini·OpenAI·GitHub Models 각각에 공개 문장 1개로 한 번씩 호출해 응답 여부만 찍는다(키 값은 찍지 않음).
+# Gemini·Cloudflare Workers AI·OpenAI·GitHub Models 각각에 공개 문장 1개로 한 번씩 호출해 응답 여부만 찍는다(키 값은 찍지 않음).
 on:
   workflow_dispatch:
 permissions:
@@ -17,6 +17,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
@@ -29,6 +31,7 @@ jobs:
               except Exception as e:
                   print(f"{name}: 실패 → {g.mask(str(e))[:160]}")
           run("1) Gemini", lambda: g._gemini(P, retries=1) if g.key() else None)
-          run("2) OpenAI", lambda: g.openai_chat(P))
-          run("3) GitHub Models", lambda: g.gh_models(P))
+          run("2) Cloudflare Workers AI", lambda: g.cf_ai(P))
+          run("3) OpenAI", lambda: g.openai_chat(P))
+          run("4) GitHub Models", lambda: g.gh_models(P))
           PY
