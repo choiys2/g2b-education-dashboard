@@ -1,0 +1,221 @@
+{#- 제안서 스튜디오 공용 템플릿: mode = body(본문 A4) | summary(요약서 A4) | slides(발표 16:9) | report(점검 리포트 A4) -#}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>{{ meta.title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{ {% for k, v in theme.vars.items() %}--{{ k }}:{{ v }};{% endfor %} }
+@page{ size: {{ 'A4 landscape' if mode=='slides_print' else ('297mm 167.06mm' if mode=='slides' else 'A4') }}; margin:0 }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#e9eaee}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);font-size:10.2pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all}
+strong{font-weight:700;color:var(--primary-dark)}
+mark{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--accent) 70%,transparent) 55%);color:inherit;padding:0 1px}
+.pg{width:210mm;height:297mm;margin:0 auto 8mm;background:#fff;position:relative;overflow:hidden;page-break-after:always;break-after:page;display:flex;flex-direction:column}
+@media print{html,body{background:#fff}.pg{margin:0}}
+.slides .pg{width:297mm;height:167.06mm}
+/* 본문 머리 */
+.hd{padding:13mm 14mm 0;display:flex;justify-content:space-between;align-items:flex-end}
+.hd h1{font-size:19pt;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.hd h1 b{color:var(--primary);margin-right:6px}
+.hd .ch{font-size:8.5pt;color:var(--muted);padding-bottom:4px}
+.hd-line{margin:3mm 14mm 0;height:2px;background:linear-gradient(90deg,var(--ink) 0 38%,var(--secondary) 38% 100%);position:relative}
+.hd-line:after{content:"";position:absolute;left:38%;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--secondary)}
+.body{flex:1;padding:5mm 14mm 0;overflow:hidden;display:flex;flex-direction:column;gap:3.4mm}
+.ft{height:11mm;padding:0 14mm;display:flex;justify-content:space-between;align-items:center;font-size:7.5pt;color:var(--muted);border-top:1px solid var(--line);margin:0 14mm}
+.ft{padding:0}
+.ph{display:flex;align-items:center;gap:7px;font-size:12pt;font-weight:700;color:var(--primary-dark)}
+.ph i{width:22px;height:22px;border-radius:50%;background:var(--secondary-soft);border:1.5px solid var(--secondary);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:9pt;color:var(--primary-dark)}
+.evtag{margin-left:auto;font-size:7.5pt;font-weight:500;color:var(--primary);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+/* 블록 */
+.lead{background:var(--soft);border-left:5px solid var(--primary);border-radius:0 var(--radius) var(--radius) 0;padding:3mm 4mm;font-size:10.5pt;font-weight:500}
+.headbar{position:relative;background:var(--secondary-soft);padding:2.2mm 4mm 2.2mm 9mm;font-weight:700;font-size:10.6pt;color:var(--ink);border-radius:2px}
+.headbar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6mm;background:var(--secondary);clip-path:polygon(0 0,100% 0,45% 100%,0 100%)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;font-weight:700;font-size:9.5pt;border-radius:30px;padding:1.4mm 5mm 1.4mm 4mm;align-self:flex-start}
+.pill:before{content:"»";color:var(--accent);font-weight:900}
+ul.bl{padding-left:4.5mm;display:flex;flex-direction:column;gap:1.3mm}
+ul.bl li{padding-left:1mm}
+ul.bl li::marker{color:var(--primary)}
+ul.bl li .sub{display:block;color:var(--muted);font-size:9.2pt;margin-top:.4mm}
+.btitle{font-weight:700;font-size:10.4pt;margin-bottom:1.2mm;color:var(--primary-dark)}
+table.t{width:100%;border-collapse:collapse;font-size:8.9pt;line-height:1.4}
+table.t th{background:var(--table-head);color:var(--table-head-ink);font-weight:700;padding:1.7mm 1.6mm;border:1px solid var(--line)}
+table.t td{border:1px solid var(--line);padding:1.5mm 1.8mm;vertical-align:middle}
+table.t td.c{text-align:center}
+table.t tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 70%,#fff)}
+table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;width:24%}
+.note{font-size:7.8pt;color:var(--muted)}
+.cards{display:grid;gap:3mm}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:3mm 3.4mm;background:#fff;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--primary)}
+.card .tag{font-size:7.6pt;font-weight:700;color:var(--primary);letter-spacing:.3px}
+.card h4{font-size:10.4pt;margin:.6mm 0 1mm;line-height:1.3}
+.card p{font-size:8.9pt;color:#384050;line-height:1.45}
+.card .ic{width:26px;height:26px;border-radius:8px;background:var(--secondary-soft);display:flex;align-items:center;justify-content:center;font-size:13px;margin-bottom:1.2mm}
+.kpis{display:grid;gap:3mm}
+.kpi{background:var(--soft);border-radius:var(--radius);padding:3.2mm 3mm;text-align:center;border:1px solid var(--line)}
+.kpi .v{font-size:20pt;font-weight:900;color:var(--primary);line-height:1.1;letter-spacing:-.5px}
+.kpi .v small{font-size:10pt;font-weight:700;margin-left:1px}
+.kpi .l{font-size:9pt;font-weight:700;margin-top:1mm}
+.kpi .n{font-size:7.8pt;color:var(--muted)}
+.proc{display:flex;gap:0;align-items:stretch}
+.step{flex:1;position:relative;background:var(--soft);padding:3mm 3mm 3mm 5mm;font-size:8.8pt;clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%,4mm 50%)}
+.step:first-child{clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%);padding-left:3mm}
+.step:nth-child(odd){background:var(--secondary-soft)}
+.step b{display:block;color:var(--primary-dark);font-size:9.6pt;margin-bottom:.8mm}
+.step .no{font-size:7.5pt;color:var(--primary);font-weight:900}
+.gantt td.on{background:var(--primary)!important}
+.gantt td.on2{background:var(--secondary)!important}
+.gantt td{height:5.5mm}
+.lesson .meta td.k{width:16%}
+.sess{margin-top:2mm}
+.sess .sh{background:var(--primary);color:#fff;text-align:center;font-weight:700;padding:1.2mm;font-size:9.4pt;border-radius:4px 4px 0 0}
+.sess .sg{background:var(--soft);font-size:8.6pt;padding:1.4mm 2mm;border:1px solid var(--line);border-top:0}
+.imgs{display:grid;gap:2.5mm}
+.imgs figure{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--soft)}
+.imgs img{width:100%;display:block;object-fit:cover}
+.imgs figcaption{font-size:8pt;text-align:center;padding:1mm;color:var(--muted)}
+.ph-img{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:8pt;background:repeating-linear-gradient(45deg,var(--soft) 0 8px,#fff 8px 16px)}
+.callout{border:1.5px dashed var(--primary);border-radius:var(--radius);padding:2.6mm 3.6mm;font-size:9.4pt;background:#fff}
+.callout b.t{color:var(--primary);margin-right:6px}
+.cols{display:grid;gap:4mm}
+.cols>div{display:flex;flex-direction:column;gap:3mm}
+.org{display:flex;flex-direction:column;align-items:center;gap:3mm}
+.org .root{background:var(--primary);color:#fff;border-radius:var(--radius);padding:2.4mm 8mm;font-weight:700;text-align:center}
+.org .root small{display:block;font-weight:400;font-size:8pt;opacity:.85}
+.org .teams{display:grid;gap:2.5mm;width:100%;position:relative;padding-top:4mm;border-top:2px solid var(--line)}
+.org .team{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:8.6pt}
+.org .team h5{background:var(--secondary-soft);text-align:center;padding:1.4mm;font-size:9.4pt}
+.org .team div{padding:1.6mm 2.4mm;color:#3a4252}
+.notes{font-size:7.9pt;color:var(--muted);display:flex;flex-direction:column;gap:.6mm}
+.stats{display:grid;gap:2.5mm}
+.stats .st{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stats .sh{background:var(--secondary-soft);color:var(--primary-dark);font-weight:900;text-align:center;padding:2mm;font-size:10pt;line-height:1.3}
+.stats .sb{padding:2mm 2.4mm;font-size:8.6pt;text-align:center}
+.diagram{display:flex;flex-direction:column;gap:1.4mm;align-items:stretch}.diagram svg{width:100%;height:auto}.svgic{color:var(--primary)}
+.sumline{border-top:1.5px solid var(--primary);padding-top:1.6mm;font-weight:700;font-size:9.6pt;color:var(--primary-dark)}
+.sumline:before{content:"▶ ";color:var(--secondary)}
+.cover .logos{display:flex;gap:6mm;align-items:center;justify-content:center;margin-top:-4mm}
+.cover .logos img{height:11mm;width:auto}
+.matrix td.ok{color:#15803d;font-weight:700;text-align:center}
+.matrix td.no{color:#b91c1c;font-weight:700;text-align:center}
+/* 표지·간지 */
+.cover{justify-content:space-between;background:var(--cover-bg)}
+.cover .top{padding:14mm 16mm 0;display:flex;justify-content:space-between;font-size:9pt;font-weight:700;color:var(--primary-dark)}
+.cover.dark .top,.cover.dark .title h1,.cover.dark .date{color:#fff}
+.cover .title{padding:0 18mm;text-align:center}
+.cover .title h1{font-size:28pt;font-weight:900;line-height:1.28;letter-spacing:-1px;color:var(--ink)}
+.cover .title .sub{display:inline-block;margin-top:7mm;background:var(--cover-band);color:#fff;font-weight:700;font-size:12pt;border-radius:30px;padding:2mm 9mm}
+.cover .date{text-align:center;font-size:11pt;color:var(--muted);font-weight:500}
+.cover .who{text-align:center;font-size:15pt;font-weight:900;color:var(--primary-dark);letter-spacing:1px;padding:0 16mm}
+.cover.dark .who{color:#fff}
+.cover .art{height:80mm;position:relative}
+.cover .art img{width:100%;height:100%;object-fit:cover}
+.divider{background:var(--primary);color:#fff;justify-content:center;align-items:center}
+.divider .no{width:22mm;height:22mm;border-radius:50%;background:#fff;color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-size:20pt;font-weight:900}
+.divider h2{font-size:28pt;font-weight:900;margin:6mm 0 12mm;color:#fff;letter-spacing:-1px}
+.divider ol{list-style:none;width:120mm;display:flex;flex-direction:column;gap:4mm}
+.divider li{background:#fff;color:var(--ink);border-radius:30px 0 0 30px;margin-right:-45mm;padding:2.6mm 6mm 2.6mm 3mm;display:flex;gap:4mm;align-items:center;font-weight:500;font-size:11pt}
+.divider li span{width:9mm;height:9mm;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10pt;color:var(--ink);border:1px solid rgba(0,0,0,.15)}
+.divider .deco{position:absolute;left:0;right:0;top:0;height:62mm;pointer-events:none;opacity:.9;background:#fff;transform:scaleY(-1)}
+.divider .deco svg{transform:scaleY(1)}
+.toc .body{gap:5mm}
+.toc .chp{font-size:13.5pt;font-weight:900;color:var(--primary);margin-bottom:1.6mm}
+.toc .row{display:flex;gap:2mm;font-size:10pt;padding:1mm 0 1mm 4mm}
+.toc .row .dots{flex:1;border-bottom:1.5px dotted #b8bccb;margin-bottom:5px}
+.tocband{background:var(--primary);color:#fff;padding:14mm 16mm 9mm;position:relative}
+.tocband h1{font-size:26pt;font-weight:900}
+.tocband p{opacity:.9;font-size:9.5pt}
+/* 슬라이드 */
+.slides .hd{padding:9mm 12mm 0}
+.slides .hd h1{font-size:20pt}
+.slides .hd-line{margin:2.5mm 12mm 0}
+.slides .body{padding:5mm 12mm 0;font-size:11pt;justify-content:center;gap:5mm}
+.slides .kpi .v{font-size:30pt}.slides .kpi{padding:6mm}.slides .lead{font-size:13pt;padding:4mm 5mm}.slides .card p,.slides ul.bl{font-size:11pt}.slides .card h4{font-size:12.5pt}
+.slides .ft{margin:0 12mm;height:8mm}
+.slides .cover .title h1{font-size:30pt}
+.slides .cover .art{height:42mm}
+/* 리포트 */
+.score{display:flex;gap:4mm;align-items:center}
+.gauge{width:34mm;height:34mm;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22pt;font-weight:900;color:var(--primary-dark)}
+.sev-H{color:#b91c1c;font-weight:900}.sev-M{color:#c2410c;font-weight:700}.sev-L{color:#64748b}
+</style>
+</head>
+<body class="{{ 'slides' if mode=='slides' else '' }}">
+{%- macro md(s) -%}{{ s | md }}{%- endmacro -%}
+
+{%- macro block(b) -%}
+{%- set t = b.type -%}
+{%- if t == 'lead' -%}<div class="lead">{{ md(b.text) }}</div>
+{%- elif t == 'headbar' -%}<div class="headbar">{{ md(b.text) }}</div>
+{%- elif t == 'pill' -%}<div class="pill">{{ md(b.text) }}</div>
+{%- elif t == 'bullets' -%}<div>{% if b.title %}<div class="btitle">{{ md(b.title) }}</div>{% endif %}<ul class="bl">{% for it in b['items'] %}{% if it is mapping %}<li>{{ md(it.text) }}{% if it.sub %}<span class="sub">{{ md(it.sub) }}</span>{% endif %}</li>{% else %}<li>{{ md(it) }}</li>{% endif %}{% endfor %}</ul></div>
+{%- elif t == 'table' -%}<div>{% if b.title %}<div class="btitle">{{ md(b.title) }}</div>{% endif %}{% if b.unit %}<div class="note" style="text-align:right">{{ b.unit }}</div>{% endif %}<table class="t">{% if b.head %}<tr>{% for c in b.head %}<th{% if b.widths %} style="width:{{ b.widths[loop.index0] }}"{% endif %}>{{ md(c) }}</th>{% endfor %}</tr>{% endif %}{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'c' if (b.center is defined and loop.index0 in b.center) else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>{% if b.note %}<div class="note" style="margin-top:1mm">{{ md(b.note) }}</div>{% endif %}</div>
+{%- elif t == 'kv' -%}<table class="t">{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'k' if loop.index0 % 2 == 0 else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>
+{%- elif t == 'cards' -%}<div class="cards" style="grid-template-columns:repeat({{ b.cols or 3 }},1fr)">{% for c in b['items'] %}<div class="card">{% if c.icon_svg %}<div class="ic svgic">{{ c.icon_svg|safe }}</div>{% elif c.icon %}<div class="ic">{{ c.icon }}</div>{% endif %}{% if c.tag %}<div class="tag">{{ c.tag }}</div>{% endif %}<h4>{{ md(c.title) }}</h4>{% if c.body %}<p>{{ md(c.body) }}</p>{% endif %}</div>{% endfor %}</div>
+{%- elif t == 'kpis' -%}<div class="kpis" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for k in b['items'] %}<div class="kpi"><div class="v">{{ k.value }}{% if k.unit %}<small>{{ k.unit }}</small>{% endif %}</div><div class="l">{{ md(k.label) }}</div>{% if k.note %}<div class="n">{{ md(k.note) }}</div>{% endif %}</div>{% endfor %}</div>
+{%- elif t == 'process' -%}<div class="proc">{% for s in b.steps %}<div class="step"><span class="no">{{ "①②③④⑤⑥⑦⑧"[loop.index0] }}</span><b>{{ md(s.title) }}</b>{{ md(s.body or '') }}</div>{% endfor %}</div>
+{%- elif t == 'gantt' -%}<table class="t gantt"><tr><th style="width:34%">{{ b.label or '추진 내용' }}</th>{% for c in b.cols %}<th>{{ c }}</th>{% endfor %}</tr>{% for r in b.rows %}<tr><td>{{ md(r.label) }}</td>{% for c in b.cols %}<td class="{{ ('on2' if r.alt else 'on') if loop.index in r.on else '' }}"></td>{% endfor %}</tr>{% endfor %}</table>{% if b.note %}<div class="note">{{ md(b.note) }}</div>{% endif %}
+{%- elif t == 'lesson' -%}<div class="lesson"><table class="t meta">{% for r in b.meta %}<tr>{% for c in r %}<td class="{{ 'k' if loop.index0 % 2 == 0 else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>{% for s in b.sessions %}<div class="sess"><div class="sh">{{ md(s.title) }}</div>{% if s.goal %}<div class="sg"><b>목표</b> {{ md(s.goal) }}</div>{% endif %}<table class="t"><tr><th style="width:11%">단계</th><th style="width:9%">시간</th><th>주요 활동 및 내용</th><th style="width:30%">핵심 키워드</th></tr>{% for r in s.rows %}<tr><td class="c">{{ md(r[0]) }}</td><td class="c">{{ md(r[1]) }}</td><td>{{ md(r[2]) }}</td><td>{{ md(r[3]) }}</td></tr>{% endfor %}</table></div>{% endfor %}</div>
+{%- elif t == 'images' -%}<div class="imgs" style="grid-template-columns:repeat({{ b.cols or 4 }},1fr)">{% for im in b['items'] %}<figure>{% if im.src %}<img src="{{ im.src }}" style="height:{{ b.height or '30mm' }}" alt="">{% else %}<div class="ph-img" style="height:{{ b.height or '30mm' }}">{{ im.placeholder or '이미지 자리' }}</div>{% endif %}{% if im.caption %}<figcaption>{{ md(im.caption) }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+{%- elif t == 'callout' -%}<div class="callout">{% if b.title %}<b class="t">{{ b.title }}</b>{% endif %}{{ md(b.text) }}</div>
+{%- elif t == 'columns' -%}<div class="cols" style="grid-template-columns:{{ b.ratio or '1fr 1fr' }}">{% for col in b.cols %}<div>{% for x in col %}{{ block(x) }}{% endfor %}</div>{% endfor %}</div>
+{%- elif t == 'org' -%}<div class="org"><div class="root">{{ md(b.root) }}{% if b.root_sub %}<small>{{ b.root_sub }}</small>{% endif %}</div><div class="teams" style="grid-template-columns:repeat({{ b.teams|length }},1fr)">{% for tm in b.teams %}<div class="team"><h5>{{ md(tm.title) }}</h5><div>{{ md(tm.body) }}</div></div>{% endfor %}</div></div>
+{%- elif t == 'matrix' -%}<table class="t matrix"><tr>{% for c in b.head %}<th>{{ c }}</th>{% endfor %}</tr>{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'ok' if c in ('●','반영','OK') else ('no' if c in ('✕','누락') else '') }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>
+{%- elif t == 'note' -%}<div class="notes">{% for x in (b['items'] or [b.text]) %}<div>※ {{ md(x) }}</div>{% endfor %}</div>
+{%- elif t == 'stats' -%}<div class="stats" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for x in b['items'] %}<div class="st"><div class="sh">{{ md(x.title) }}</div><div class="sb">{{ md(x.body) }}</div></div>{% endfor %}</div>
+{%- elif t == 'svg' -%}{{ b.html|safe }}
+{%- elif t == 'summary' -%}<div class="sumline">{{ md(b.text) }}</div>
+{%- elif t == 'spacer' -%}<div style="height:{{ b.h or '4mm' }}"></div>
+{%- elif t == 'html' -%}{{ b.html | safe }}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro footer(no) -%}<div class="ft"><span>{{ meta.short or meta.title }}</span><span>{{ no }}</span></div>{%- endmacro -%}
+
+{%- for p in pages -%}
+{%- if p.kind == 'cover' -%}
+<section class="pg cover {{ 'dark' if theme.dark_cover else '' }}" data-kind="cover">
+  <div class="top"><span>{{ meta.client }}</span><span>{{ meta.cover_label or ('제안서' if mode!='summary' else '제안요약서') }}</span></div>
+  <div class="title"><h1>{{ meta.title | md_br }}</h1>{% if meta.subtitle %}<div class="sub">{{ meta.subtitle }}</div>{% endif %}</div>
+  <div class="date">{{ meta.date }}</div>
+  <div class="who">{{ meta.bidder }}</div>{% if meta.logos %}<div class="logos">{% for l in meta.logos %}<img src="{{ l }}" alt="">{% endfor %}</div>{% endif %}
+  <div class="art">{% if meta.images and meta.images.cover %}<img src="{{ meta.images.cover }}" alt="">{% else %}{{ deco_svg | safe }}{% endif %}</div>
+</section>
+{%- elif p.kind == 'toc' -%}
+<section class="pg toc" data-kind="toc">
+  <div class="tocband"><h1>목차</h1><p>{{ meta.title | replace('\n',' ') }}</p></div>
+  <div class="body" style="padding-top:8mm">
+  {%- for ch in p.chapters -%}
+    <div><div class="chp">{{ ch.no }}. {{ ch.title }}</div>
+    {%- for s in ch.sections -%}<div class="row"><span>{{ s.no }}. {{ s.title }}</span><span class="dots"></span><span>{{ s.page or '' }}</span></div>{%- endfor -%}</div>
+  {%- endfor -%}
+  </div>
+</section>
+{%- elif p.kind == 'divider' -%}
+<section class="pg divider" data-kind="divider">
+  <div class="deco">{{ deco_svg | safe }}</div>
+  <div class="no">{{ p.no }}</div><h2>{{ p.title }}</h2>
+  <ol>{% for s in p.sections %}<li><span>{{ loop.index }}</span>{{ s.title }}</li>{% endfor %}</ol>
+</section>
+{%- else -%}
+<section class="pg" data-kind="content" data-sid="{{ p.sid }}" data-pno="{{ p.pno }}">
+  <div class="hd"><h1><b>{{ p.sno }}</b>{{ p.stitle }}</h1><span class="ch">{{ p.chlabel }}</span></div>
+  <div class="hd-line"></div>
+  <div class="body">
+    {% if p.heading %}<div class="ph"><i>{{ p.icon or '■' }}</i>{{ md(p.heading) }}{% if p.eval and show_eval %}<span class="evtag">평가항목: {{ p.eval }}</span>{% endif %}</div>{% endif %}
+    {% for b in p.blocks %}{{ block(b) }}{% endfor %}
+  </div>
+  {{ footer(p.pno) }}
+</section>
+{%- endif -%}
+{%- endfor -%}
+<script>
+// 넘침 검사: 본문이 페이지 밖으로 넘치면 data-overflow 를 단다(PDF 출력기가 읽어 점검 리포트에 넣는다)
+document.fonts.ready.then(()=>{document.querySelectorAll('.pg .body').forEach(b=>{if(b.scrollHeight>b.clientHeight+2){b.parentElement.dataset.overflow=String(b.scrollHeight-b.clientHeight)}});document.body.dataset.ready='1'});
+</script>
+</body>
+</html>
