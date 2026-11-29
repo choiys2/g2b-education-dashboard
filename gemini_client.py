@@ -62,16 +62,31 @@ OAI_API = "https://api.openai.com/v1/chat/completions"
 _oai_calls = [0]
 
 
-def _chat(url, tok, model_name, prompt, temperature, as_text):
+def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None):
     body = {"model": model_name, "temperature": temperature,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
     if not as_text:
         body["response_format"] = {"type": "json_object"}
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
-                                                               "Authorization": f"Bearer {tok}"})
-    with urlopen(req, timeout=90) as r:
-        text = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
-    return text if as_text else json.loads(text)
+                                                               "Authorization": f"Bearer {tok}", **(extra or {})})
+    try:
+        with urlopen(req, timeout=90) as r:
+            raw = r.read().decode("utf-8", "replace")
+    except HTTPError as e:  # 오류 종류만 남긴다(본문의 code/type, 키는 없음)
+        try:
+            er = json.loads(e.read().decode("utf-8", "replace")).get("error") or {}
+            why = er.get("code") or er.get("type") or ""
+        except Exception:  # noqa: BLE001
+            why = ""
+        raise RuntimeError(f"{e.code} {why}".strip())
+    try:
+        text = json.loads(raw)["choices"][0]["message"]["content"]
+    except Exception:  # noqa: BLE001
+        raise RuntimeError("응답 형식 이상: " + re.sub(r"\s+", " ", raw[:120]))
+    if as_text:
+        return text
+    m = re.search(r"\{.*\}", text or "", re.S)  # ```json 울타리 등이 붙어 와도 본문 객체만
+    return json.loads(m.group(0) if m else text)
 
 
 def openai_chat(prompt, temperature=0.3, as_text=False):
@@ -86,11 +101,12 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
         print(f"[AI 2순위] OpenAI 사용 ({_oai_calls[0]}/{cap})")
         return r
     except Exception as e:  # noqa: BLE001
-        print(f"[AI 2순위] OpenAI 실패: {getattr(e, 'code', type(e).__name__)}")
+        print(f"[AI 2순위] OpenAI 실패: {str(e)[:120]}")
         return None
 
 
 GHM_API = "https://models.github.ai/inference/chat/completions"
+GHM_OLD = "https://models.inference.ai.azure.com/chat/completions"
 _ghm_calls = [0]
 
 
@@ -102,11 +118,15 @@ def gh_models(prompt, temperature=0.3, as_text=False):
         return None
     _ghm_calls[0] += 1
     try:
-        r = _chat(GHM_API, tok, os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), prompt, temperature, as_text)
+        try:
+            r = _chat(GHM_API, tok, os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), prompt, temperature, as_text,
+                      {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+        except Exception:  # noqa: BLE001  - 예전 주소(같은 토큰)로 한 번 더
+            r = _chat(GHM_OLD, tok, "gpt-4o-mini", prompt, temperature, as_text)
         print(f"[AI 3순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
         return r
     except Exception as e:  # noqa: BLE001
-        print(f"[AI 3순위] GitHub Models 실패: {getattr(e, 'code', type(e).__name__)}")
+        print(f"[AI 3순위] GitHub Models 실패: {str(e)[:120]}")
         return None
 
 
