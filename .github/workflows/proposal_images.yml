@@ -1,7 +1,8 @@
 name: 제안서 그림 생성(버튼 실행)
 
-# 제안서 표지·간지 일러스트를 Gemini 무료 등급 안에서 만든다. 정기 실행 없음(누를 때만).
-# 실행당 최대 5장, 월 30장 상한. 한도 소진·결제 필요 응답이 오면 멈춘다(유료 모델로 넘어가지 않음).
+# 제안서 표지·간지 일러스트를 무료 사용량 안에서 만든다. 정기 실행 없음(누를 때만).
+# 1순위 Cloudflare Workers AI flux-1-schnell(하루 40장 상한 ≈ 무료 일일량의 1/4) → 2순위 Gemini 무료 등급(월 30장).
+# 실행당 최대 5장. 한도·결제 필요 응답이 오면 다음 순위로 넘기거나 멈춘다(유료 모델로 넘어가지 않음).
 # 결과는 비공개 저장소 proposals/images/ 에만 저장한다. 공개 저장소·사이트에는 남기지 않는다.
 on:
   workflow_dispatch:
@@ -14,7 +15,7 @@ on:
         required: false
         default: "vivasam"
       scenes:
-        description: "그림 목록. 그림마다 '이름 | 장면' 을 ;; 로 구분 (예: cover | 학생들이 도서관에서 함께 책을 읽는 장면 ;; div1 | 교사가 학생과 대화하는 장면)"
+        description: "그림 목록(한글·영어 모두 가능). 그림마다 '이름 | 장면' 을 ;; 로 구분 (예: cover | 학생들이 도서관에서 함께 책을 읽는 장면 ;; div1 | 교사가 학생과 대화하는 장면)"
         required: true
 
 permissions:
@@ -43,6 +44,9 @@ jobs:
       - name: 그림 만들기
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_AI_MAX_CALLS: "5"
           PROJECT: ${{ inputs.project }}
           THEME: ${{ inputs.theme }}
           SCENES: ${{ inputs.scenes }}
