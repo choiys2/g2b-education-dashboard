@@ -102,6 +102,14 @@
 .home{display:flex;flex-direction:column}@media (max-width:820px){.home #radarCard{order:-1;margin-bottom:16px}}
 .newbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:10px 12px;background:var(--panel);border:1px dashed var(--line);border-radius:10px}
 .newbar b{white-space:nowrap}.newbar input{flex:1 1 260px;min-width:0}
+
+.mgr td .row{gap:6px;flex-wrap:nowrap}.mgr td{vertical-align:middle}.mgr .lock{font-size:12px;color:var(--muted);white-space:nowrap}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}.btn.danger:hover{background:var(--bad-soft)}
+.btn.danger.pri{background:var(--bad);color:#fff;border-color:var(--bad)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.modal-bg{position:fixed;inset:0;background:rgba(15,20,35,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);color:var(--ink);border-radius:14px;max-width:480px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal h3{font-size:17px;margin-bottom:8px}.modal .warnbox{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0;line-height:1.6}
+.modal ul{margin:6px 0 0;padding-left:18px;color:var(--ink2);font-size:13.5px}.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.62;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
@@ -532,7 +540,7 @@ async function save(path,data,merge=false){try{merge?await C.db.doc(path).update
 function stopSubs(){S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[]}
 function openProject(pid){
   stopSubs();Object.assign(S,{pid,p:null,rfp:null,spec:null,plan:null,sections:[],lib:null,qa:null,exec:null,intel:null,strategy:null,review:null,submit:null,pitch:null,outcome:null,err:"",msg:""});
-  S.unsub.push(C.db.doc(`projects/${pid}`).onSnapshot(s=>{S.p=s.exists?s.data():null;loadLib();paint()},e=>{S.err="프로젝트를 읽지 못했습니다.";paint()}));
+  S.unsub.push(C.db.doc(`projects/${pid}`).onSnapshot(s=>{S.p=s.exists?s.data():null;if(S.p?.deletedAt&&S.pid===pid){goHome();return}loadLib();paint()},e=>{S.err="프로젝트를 읽지 못했습니다.";paint()}));
   for(const k of ["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec"])S.unsub.push(C.db.doc(P("data",k)).onSnapshot(s=>{S[k]=s.exists?(k==="rfp"?s.data():s.data()[k]||s.data()):null;paint()},()=>{}));
   S.unsub.push(C.db.collection(P("sections")).onSnapshot(q=>{S.sections=q.docs.map(d=>d.data()).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));paint()},()=>{}));
   try{localStorage.setItem("ps:last",pid)}catch(e){}
@@ -568,7 +576,7 @@ function paint(){
   $("#stepTitle").textContent=S.pid?(STEPS.find(s=>s[0]===S.step)||["",""])[1]:"입찰 레이더";
   $("#crumb").innerHTML=S.pid?`<span class="crumbs"><button data-home="1">🏠 홈</button><span class="sep">›</span><button data-crumb="write" title="${h(S.p?.title||"")}">${h((S.p?.title||"프로젝트").slice(0,28))}${(S.p?.title||"").length>28?"…":""}</button><span class="sep">›</span><span>${h((STEPS.find(s=>s[0]===S.step)||["",""])[1])}</span>${[S.p?.client,S.spec?.rfp?.due?`마감 ${S.spec.rfp.due}`:""].filter(Boolean).map(x=>`<span class="sep">·</span><span>${h(x)}</span>`).join("")}</span>`:`공고 ${(INTEL.bids||[]).length}건 · 기준일 ${h(INTEL.asof||"-")} · 공고를 고르면 RFP 분석부터 제출까지 한 흐름으로 이어집니다`;
   document.querySelectorAll("#crumb [data-home]").forEach(b=>b.onclick=goHome);document.querySelectorAll("#crumb [data-crumb]").forEach(b=>b.onclick=()=>{S.step="rfp";paint();scrollTo(0,0)});
-  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"-"}</span><span class="chip acc">${h(dday())}</span>`:"")+(S.pid?`<button class="btn home" data-home="1">🏠 홈</button>`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨 화면 색</button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);$("#btnPal").onclick=palOpen;
+  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"-"}</span><span class="chip acc">${h(dday())}</span>`:"")+(S.pid?`<button class="btn" data-copy="${h(S.pid)}" title="이 프로젝트를 복제해 새 제안서 시작">📄 복제</button>${PROTECT(S.p)?`<span class="chip" title="기본 프로젝트">🔒 기본</span>`:`<button class="btn danger" data-del="${h(S.pid)}" title="휴지통으로">🗑</button>`}<button class="btn home" data-home="1">🏠 홈</button>`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨 화면 색</button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);bindMgr($("#topTools"));$("#btnPal").onclick=palOpen;
   document.querySelectorAll("#nav [data-np]").forEach(b=>b.onclick=()=>openProject(b.dataset.np));
   document.querySelectorAll("#nav [data-step]").forEach(b=>b.onclick=()=>{S.step=b.dataset.step;S.err="";paint();scrollTo(0,0)});
   if(!C.db){app.innerHTML=`<div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div>`;return}
@@ -600,6 +608,56 @@ function asideView(){
   ${q?`<div class="card"><h2>제출 전 점검</h2><div class="row"><span class="chip bad">높음 ${q.count.H}</span><span class="chip warn">중간 ${q.count.M}</span><span class="chip">낮음 ${q.count.L||0}</span></div><div class="note" style="margin-top:6px">기준: 90점 이상 + 높음 0건</div></div>`:""}
   </aside>`;
 }
+
+/* ───────── 프로젝트 관리: 이름 바꾸기·복제·휴지통·되살리기·영구 삭제 ─────────
+   기본 프로젝트(독서)는 어떤 경로로도 지우지 않는다: 화면에서 단추를 숨기고, 함수 안에서도 한 번 더 막는다. */
+const PROTECT=p=>!!p&&(p.protected===true||/독서/.test(String(p.title||"")));
+const DATA_KEYS=["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec"];
+function modal(html,bind){const bg=document.createElement("div");bg.className="modal-bg";bg.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  const close=()=>{bg.remove();removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape")close()};addEventListener("keydown",esc);
+  bg.onclick=e=>{if(e.target===bg)close()};document.body.appendChild(bg);bind(bg,close);bg.querySelector("input,button.pri,button")?.focus();return close}
+async function projSize(pid){let n=0,pg=0;try{const q=await C.db.collection(`projects/${pid}/sections`).get();n=q.docs.length;pg=q.docs.reduce((a,d)=>a+((d.data()||{}).pages||[]).length,0)}catch(e){}return [n,pg]}
+async function trashProject(pid){const p=[...S.projects,...(S.trash||[])].find(x=>x.id===pid)||(S.pid===pid?S.p:null);if(!p)return;
+  if(PROTECT(p)){modal(`<h3>🔒 기본 프로젝트는 지울 수 없습니다</h3><div class="sub">「${h(p.title)}」은(는) 기본(표준) 프로젝트로 지정되어 있어 삭제 기능을 막아 두었습니다. 새 사업은 '복제'로 시작하세요.</div><div class="acts"><button class="btn pri" data-x>확인</button></div>`,(m,c)=>m.querySelector("[data-x]").onclick=c);return}
+  const [n,pg]=await projSize(pid);
+  modal(`<h3>🗑 프로젝트를 휴지통으로 옮길까요?</h3><div class="sub"><b>${h(p.title)}</b></div>
+  <div class="warnbox">⚠ 주의 — 목록과 왼쪽 메뉴에서 사라집니다. 아래 내용이 함께 휴지통으로 갑니다.<ul><li>RFP·분석 명세·입찰 전략·1차 기획</li><li>집필한 절 ${n}개 (${pg}쪽)·점검 결과·제출 체크·수주 후 실행 자료</li></ul></div>
+  <div class="note">휴지통에서 언제든 되살릴 수 있습니다. 완전히 지우려면 휴지통에서 '영구 삭제'를 한 번 더 해야 합니다. 낙찰·탈락 기록은 남습니다.</div>
+  <div class="acts"><button class="btn" data-x>취소</button><button class="btn danger pri" data-ok>휴지통으로 옮기기</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
+    m.querySelector("[data-ok]").onclick=async()=>{if(PROTECT(p))return c();await save(`projects/${pid}`,{deletedAt:new Date().toISOString()},true);c();if(S.pid===pid)goHome();else paint()}})}
+async function restoreProject(pid){await save(`projects/${pid}`,{deletedAt:null,updated:new Date().toISOString()},true)}
+async function purgeProject(pid){const p=(S.trash||[]).find(x=>x.id===pid);if(!p||PROTECT(p))return;
+  modal(`<h3>⛔ 영구 삭제</h3><div class="sub"><b>${h(p.title)}</b></div><div class="warnbox">⚠ 되돌릴 수 없습니다. RFP·기획·집필한 모든 절·점검·실행 자료가 저장소에서 완전히 지워집니다. 필요하면 먼저 프로젝트를 열어 'HTML 내려받기'나 '프로젝트 JSON'으로 보관하세요.</div>
+  <label class="f">확인을 위해 <b>삭제</b> 라고 입력하세요<input type="text" id="pgConf" autocomplete="off"></label>
+  <div class="acts"><button class="btn" data-x>취소</button><button class="btn danger pri" data-ok disabled>영구 삭제</button></div>`,(m,c)=>{const ok=m.querySelector("[data-ok]"),i=m.querySelector("#pgConf");m.querySelector("[data-x]").onclick=c;
+    i.oninput=()=>ok.disabled=i.value.trim()!=="삭제";
+    ok.onclick=async()=>{if(i.value.trim()!=="삭제"||PROTECT(p))return;ok.disabled=true;ok.textContent="지우는 중…";
+      try{const q=await C.db.collection(`projects/${pid}/sections`).get();for(const d of q.docs)await C.db.doc(`projects/${pid}/sections/${d.id}`).delete().catch(()=>{});
+        for(const k of DATA_KEYS)await C.db.doc(`projects/${pid}/data/${k}`).delete().catch(()=>{});await C.db.doc(`projects/${pid}`).delete()}catch(e){S.err="삭제하지 못했습니다("+(e.code||"오류")+").";}
+      c();paint()}})}
+async function renameProject(pid){const p=[...S.projects].find(x=>x.id===pid);if(!p)return;
+  modal(`<h3>✏️ 이름 바꾸기</h3><label class="f">사업명<input type="text" id="rnT" value="${h(p.title||"")}"></label><div class="acts"><button class="btn" data-x>취소</button><button class="btn pri" data-ok>저장</button></div>`,(m,c)=>{const i=m.querySelector("#rnT");m.querySelector("[data-x]").onclick=c;
+    const go=async()=>{const t=i.value.trim();if(!t)return i.focus();await save(`projects/${pid}`,{title:t,updated:new Date().toISOString()},true);c();paint()};m.querySelector("[data-ok]").onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()}})}
+async function copyProject(pid){const p=[...S.projects].find(x=>x.id===pid);if(!p)return;
+  modal(`<h3>📄 복제해서 새 제안서 만들기</h3><div class="sub">「${h(p.title)}」의 목차·기획·집필 내용을 그대로 복사합니다. 원본은 바뀌지 않습니다.</div>
+  <label class="f">새 사업명<input type="text" id="cpT" value="${h((p.title||"")+" (복사본)")}"></label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="cpS" checked style="width:auto"> 집필한 절 내용도 복사(끄면 RFP·분석·기획만)</label>
+  <div class="acts"><button class="btn" data-x>취소</button><button class="btn pri" data-ok>복제</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
+    m.querySelector("[data-ok]").onclick=async e=>{const t=m.querySelector("#cpT").value.trim()||p.title+" (복사본)",withS=m.querySelector("#cpS").checked;e.target.disabled=true;e.target.textContent="복사 중…";
+      const np=(slug(t)+"-"+Date.now().toString(36)).slice(0,40),now=new Date().toISOString();
+      const base=clone(p);delete base.deletedAt;delete base.protected;delete base.qaScore;delete base.qaProgress;
+      await save(`projects/${np}`,Object.assign(base,{id:np,title:t,created:now,updated:now,copiedFrom:pid}));
+      for(const k of DATA_KEYS.filter(k=>!["qa","outcome","review","submit","pitch"].includes(k))){try{const d=await C.db.doc(`projects/${pid}/data/${k}`).get();if(d.exists)await save(`projects/${np}/data/${k}`,d.data())}catch(x){}}
+      if(withS){try{const q=await C.db.collection(`projects/${pid}/sections`).get();for(const d of q.docs){const v=d.data();v.status=v.status==="승인"?"초안":v.status;await save(`projects/${np}/sections/${d.id}`,v)}}catch(x){}}
+      c();openProject(np)}})}
+function mgrCard(){const ps=S.projects.slice().sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||""))),tr=S.trash||[];
+  if(!ps.length&&!tr.length)return "";
+  return `<div class="card mgr" id="mgrCard" style="margin-top:16px"><h2>📁 내 프로젝트 관리 <span class="tag">${ps.length}개</span></h2><div class="sub">열기·이름 바꾸기·복제·삭제. 🔒 표시는 기본 프로젝트라 삭제할 수 없습니다.</div>
+  <div class="tbl"><table class="t"><tr><th>사업명</th><th>단계</th><th>점검</th><th>수정</th><th></th></tr>${ps.map(p=>`<tr><td><b>${h(p.title)}</b>${PROTECT(p)?` <span class="chip acc">🔒 기본</span>`:""}<div class="note">${h(p.client||"")}${p.copiedFrom?" · 복제본":""}</div></td><td>${h(p.stage||"-")}</td><td class="num">${p.qaScore!=null?p.qaScore+"점":"-"}</td><td class="num">${h(String(p.updated||"").slice(5,10))}</td>
+  <td><div class="row" style="justify-content:flex-end"><button class="btn pri" data-open="${h(p.id)}">열기</button><button class="btn" data-ren="${h(p.id)}">이름</button><button class="btn" data-copy="${h(p.id)}">복제</button>${PROTECT(p)?`<span class="lock">🔒 삭제 불가</span>`:`<button class="btn danger" data-del="${h(p.id)}" aria-label="${h(p.title)} 삭제">🗑 삭제</button>`}</div></td></tr>`).join("")}</table></div>
+  ${tr.length?`<details style="margin-top:12px"><summary>🗑 휴지통 ${tr.length}개</summary><div class="tbl" style="margin-top:8px"><table class="t">${tr.map(p=>`<tr><td>${h(p.title)}<div class="note">${h(String(p.deletedAt).slice(0,10))}에 옮김</div></td><td><div class="row" style="justify-content:flex-end"><button class="btn" data-restore="${h(p.id)}">되살리기</button>${PROTECT(p)?"":`<button class="btn danger" data-purge="${h(p.id)}">영구 삭제</button>`}</div></td></tr>`).join("")}</table></div></details>`:""}</div>`}
+function bindMgr(root){root.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>trashProject(b.dataset.del));root.querySelectorAll("[data-ren]").forEach(b=>b.onclick=()=>renameProject(b.dataset.ren));
+  root.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyProject(b.dataset.copy));root.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>restoreProject(b.dataset.restore));root.querySelectorAll("[data-purge]").forEach(b=>b.onclick=()=>purgeProject(b.dataset.purge))}
 function radarList(){const bids=INTEL.bids||[],f=(S.radarQ||"").replace(/\s+/g,""),vf=S.radarV||"전체",sort=S.radarSort||"score";
   let l=bids.filter(b=>(vf==="전체"||b.go.verdict===vf)&&(!f||(b.title+(b.orgctx?.short||"")).replace(/\s+/g,"").includes(f)));
   const dk=b=>String(b.close||b.d||"");if(sort==="new")l=l.slice().sort((a,b)=>String(b.d||"").localeCompare(String(a.d||"")));else if(sort==="close")l=l.slice().sort((a,b)=>(a.close?0:1)-(b.close?0:1)||dk(a).localeCompare(dk(b)));else if(sort==="budget")l=l.slice().sort((a,b)=>(+b.budget||0)-(+a.budget||0));
@@ -646,7 +704,7 @@ function homeView(){
   <div class="rlist" role="listbox" aria-label="공고 목록">${view.map(radarItem).join("")||`<div class="empty">조건에 맞는 공고가 없습니다.</div>`}</div>
   <div class="rpage"><button class="btn" id="rPrev" ${pg<=0?"disabled":""}>← 이전</button><span>${list.length}건 중 ${list.length?pg*RPP+1:0}–${Math.min(list.length,pg*RPP+RPP)} · ${pg+1}/${pages}쪽</span><button class="btn" id="rNext" ${pg>=pages-1?"disabled":""}>다음 →</button></div>
   </div>${radarDetail(sel)}</div></section>
-  ${oc.length?`<div class="card" id="outCard" style="margin-top:16px"><h2>수주·탈락 기록</h2><div class="tbl"><table class="t">${oc.slice(0,8).map(o=>`<tr><td>${h(o.title||"")}<div class="note">${h(o.date||"")}</div></td><td><span class="chip ${o.result==="낙찰"?"ok":o.result==="탈락"?"bad":""}">${h(o.result||"")}</span></td></tr>`).join("")}</table></div></div>`:""}</div>`;
+  ${oc.length?`<div class="card" id="outCard" style="margin-top:16px"><h2>수주·탈락 기록</h2><div class="tbl"><table class="t">${oc.slice(0,8).map(o=>`<tr><td>${h(o.title||"")}<div class="note">${h(o.date||"")}</div></td><td><span class="chip ${o.result==="낙찰"?"ok":o.result==="탈락"?"bad":""}">${h(o.result||"")}</span></td></tr>`).join("")}</table></div></div>`:""}${mgrCard()}</div>`;
 }
 async function startFromBid(k){const b=(INTEL.bids||[]).find(x=>x.k===k);if(!b)return;const pid=(slug(b.title)+"-"+Date.now().toString(36)).slice(0,40);
   await save(`projects/${pid}`,{id:pid,title:b.title,client:b.orgctx?.short||"",budget:b.budget||null,bidKey:k,bidUrl:okUrl(b.u)?b.u:"",theme:"vivasam",stage:"RFP",created:new Date().toISOString(),updated:new Date().toISOString(),chapters:[]});
@@ -664,6 +722,7 @@ function bindHome(){
     if(t==="out"){const o=$("#outCard");if(o)o.scrollIntoView({behavior:"smooth"})}});
   const mk=async()=>{const t=$("#npTitle").value.trim();if(!t){$("#npTitle").focus();return}const pid=(slug(t)+"-"+Date.now().toString(36)).slice(0,40);
     await save(`projects/${pid}`,{id:pid,title:t,theme:"vivasam",stage:"RFP",created:new Date().toISOString(),updated:new Date().toISOString(),chapters:[]});openProject(pid)};
+  bindMgr(document);
   $("#npGo").onclick=mk;$("#npTitle").onkeydown=e=>{if(e.key==="Enter")mk()};
 }
 const touch=(extra={})=>save(`projects/${S.pid}`,Object.assign({updated:new Date().toISOString()},extra),true).catch(()=>{});
@@ -1032,7 +1091,7 @@ async function loadOutcomes(){try{const q=await C.db.collection("outcomes").get(
   Object.assign(C,{db,sample,user,dl});
   if(!db){paint();return}
   let first=true;const tm=setTimeout(()=>{if(first){S.err="저장소 응답이 늦습니다. 잠시 뒤 새로 고쳐 주세요.";paint()}},10000);
-  db.collection("projects").onSnapshot(q=>{first=false;clearTimeout(tm);S.projects=q.docs.map(d=>d.data());if(!S.pid)paint()},()=>{clearTimeout(tm);S.err="프로젝트 목록을 읽지 못했습니다.";paint()});
+  db.collection("projects").onSnapshot(q=>{first=false;clearTimeout(tm);const all=q.docs.map(d=>d.data()).filter(x=>x&&x.id);S.projects=all.filter(x=>!x.deletedAt);S.trash=all.filter(x=>x.deletedAt);if(!S.pid)paint()},()=>{clearTimeout(tm);S.err="프로젝트 목록을 읽지 못했습니다.";paint()});
   loadLibs();loadOutcomes();loadKB();
   const hp=(location.hash||"").replace("#","");if(hp.startsWith("p-"))openProject(hp.slice(2));else paint();
   addEventListener("hashchange",()=>{const x=location.hash.replace("#","");if(x.startsWith("p-")&&x.slice(2)!==S.pid)openProject(x.slice(2));if(x==="home"&&S.pid){stopSubs();S.pid=null;paint()}});
