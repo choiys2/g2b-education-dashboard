@@ -60,7 +60,7 @@ def build(spec, plan, alloc=None, diff=None):
         {"type": "bullets", "items": plan.get("questions") or ["[작성] RFP 안의 모순·미확정 사항"]}]})
     # 4. 승부 메시지 + 배점 공략
     ans = plan.get("answers", {})
-    P.append({"stitle": "승부 메시지와 배점 공략", "chlabel": "② 전략", "heading": "Win Theme", "icon": "★", "blocks": [
+    P.append({"stitle": "승부 메시지와 배점 공략", "chlabel": "② 전략", "heading": "제안의 특징과 장점", "icon": "■", "blocks": [
         {"type": "cards", "cols": max(1, len(plan.get("win_themes") or [1, 2, 3])), "items": plan.get("win_themes") or [{"title": "[작성] 승부 메시지"}] * 3},
         {"type": "table", "title": "배점표 심사기준 → 우리의 답", "head": ["평가 항목", "배점", "심사기준", "우리의 답", "절"],
          "rows": [[e["item"], str(e["points"]), " / ".join(e.get("criteria", []))[:70], ans.get(e["item"], "[작성]"), "·".join(e.get("sections", [])) or "-"] for e in spec.get("eval", [])],

@@ -167,6 +167,10 @@ def render_html(doc, mode, tid, show_eval=None):
     t = theme(tid)
     pages = {"body": body_pages, "summary": summary_pages, "slides": slide_pages}[mode](doc)
     meta = dict(doc["meta"])
+    if t.get("logos") == "visang" and not meta.get("logos"):
+        import base64
+        meta["logos"] = [f"data:image/{'png' if f.endswith('png') else 'jpeg'};base64," + base64.b64encode((HERE / "assets" / f).read_bytes()).decode()
+                         for f in ("logo_visang.png", "logo_vivasam.jpg") if (HERE / "assets" / f).exists()]
     if mode == "summary":
         meta.setdefault("cover_label", "제안요약서")
     html = _env().get_template("doc.html.j2").render(meta=meta, pages=pages, theme=t, mode=mode, deco_svg=Markup(deco_svg(t)), show_eval=show_eval)

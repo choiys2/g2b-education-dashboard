@@ -1,108 +1,132 @@
 <title>제안서 스튜디오</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <style>
-/* 레이아웃: 왼쪽 단계 레일(RFP→분석→기획→집필→디자인→점검) + 오른쪽 작업판. 제안서 '편집실' 느낌 — 종이 위 잉크 블루, 경고는 호박색 */
+/* 레이아웃: 크림 머리(로고·제목·마스코트) → 알약형 단계 표시줄(1 RFP → 6 점검) → 왼쪽 작업판 + 오른쪽 요약·할 일. 비바샘 디자인 시스템: 흰 카드 16px, 알약 탭, 파스텔 KPI */
 :root{
-  --bg:#f4f5f2; --panel:#ffffff; --ink:#18202e; --muted:#5d6676; --line:#dcdfd8; --soft:#eceee8;
-  --accent:#23458f; --accent-ink:#ffffff; --accent-soft:#e4e9f5; --warn:#b45309; --bad:#b42318; --good:#167044;
-  --f-ui:"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif; --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --bg-top:#FFF1CC;--bg:#FFFAEC;--panel:#FFFFFF;--ink:#333333;--ink2:#4A4A4A;--muted:#6B6A66;--line:#E7E2D4;--line2:#F1EDE0;
+  --accent:#394A60;--accent-ink:#FFFFFF;--accent-soft:#FFF1CC;--tab:#0092FF;--tab-ink:#FFFFFF;--tag:#8A509C;
+  --good:#258500;--good-soft:#E2F8D8;--warn:#796500;--warn-soft:#FBE67C;--bad:#BC4B69;--bad-soft:#FFE3EA;
+  --k1:#FBE67C;--k2:#B6B5FF;--k3:#AEF493;--k4:#FF8CAA;
+  --sans:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sh:2px 2px 10px 0 rgba(0,0,0,.10);
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12151b;--panel:#1a1f28;--ink:#e6e9ef;--muted:#9aa3b2;--line:#2c3340;--soft:#222935;--accent:#8fa9ec;--accent-ink:#0d1220;--accent-soft:#243150;--warn:#f0a44a;--bad:#f07a6e;--good:#5fc48c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12151b;--panel:#1a1f28;--ink:#e6e9ef;--muted:#9aa3b2;--line:#2c3340;--soft:#222935;--accent:#8fa9ec;--accent-ink:#0d1220;--accent-soft:#243150;--warn:#f0a44a;--bad:#f07a6e;--good:#5fc48c;color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
-h1,h2,h3{font-family:var(--f-ui);text-wrap:balance;margin:0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg-top:#1C293C;--bg:#101A28;--panel:#1C293C;--ink:#F3EFE6;--ink2:#D4CFC3;--muted:#A9A498;--line:#33445C;--line2:#2A394F;--accent:#9DB1FF;--accent-ink:#101A28;--accent-soft:#26354D;--tag:#B98AC9;--good:#8FE06A;--good-soft:#1F3A1A;--warn:#FBE67C;--warn-soft:#3A3210;--bad:#FF9BB3;--bad-soft:#40202B;--k1:#3A3210;--k2:#2E2D5C;--k3:#1F3A1A;--k4:#4A2230;--sh:0 2px 8px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg-top:#1C293C;--bg:#101A28;--panel:#1C293C;--ink:#F3EFE6;--ink2:#D4CFC3;--muted:#A9A498;--line:#33445C;--line2:#2A394F;--accent:#9DB1FF;--accent-ink:#101A28;--accent-soft:#26354D;--tag:#B98AC9;--good:#8FE06A;--good-soft:#1F3A1A;--warn:#FBE67C;--warn-soft:#3A3210;--bad:#FF9BB3;--bad-soft:#40202B;--k1:#3A3210;--k2:#2E2D5C;--k3:#1F3A1A;--k4:#4A2230;--sh:0 2px 8px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg) linear-gradient(var(--bg-top),var(--bg) 340px) no-repeat;color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.02em}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1280px;margin:0 auto 14px}
-.brand{font-family:var(--f-ui);font-weight:700;font-size:18px;letter-spacing:-.2px}
-.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.2px}
-.crumb{color:var(--muted);font-size:13px}
-.spacer{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px}
-.btn:hover{border-color:var(--accent)}
-.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.ghost{background:transparent}
-.btn[disabled]{opacity:.5;cursor:not-allowed}
-.wrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px}
-@media (max-width:820px){.wrap{grid-template-columns:1fr}}
-.rail{display:flex;flex-direction:column;gap:6px}
-.step{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 10px}
-.step b{font-family:var(--f-ui);font-size:13.5px}
-.step span.n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--muted)}
-.step.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-.step.done span.n{background:var(--accent);color:var(--accent-ink)}
-.chip{font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;background:var(--soft);color:var(--muted);white-space:nowrap}
-.chip.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
-.chip.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
-.chip.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.chip.acc{background:var(--accent-soft);color:var(--accent)}
-@media (max-width:820px){.rail{flex-direction:row;overflow-x:auto;padding-bottom:4px}.step{min-width:150px}}
-.board{display:flex;flex-direction:column;gap:14px;min-width:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
-.card h2{font-size:16px;margin-bottom:4px}
+:focus-visible{outline:2px solid var(--tab);outline-offset:2px}
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.shell>*,#app{min-width:0}
+.hero{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;min-width:0}
+.hero-l{display:grid;gap:8px;justify-items:start;min-width:0}
+.logos{display:inline-flex;align-items:center;gap:16px;background:#fff;padding:8px 16px;border-radius:14px;box-shadow:var(--sh);max-width:100%}
+.logos img{height:24px;width:auto;display:block}.logos img+img{height:28px}
+.lock{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--tag);padding:2px 10px;border-radius:30px}
+.hero h1{font-size:28px;font-weight:900}
+.hero .sub{color:var(--muted);font-size:13px;margin:0}
+.mascot{height:132px;width:auto;flex:none;margin-bottom:-8px}
+@media (max-width:640px){.mascot{height:72px}.hero h1{font-size:22px}.logos img{height:18px}.logos img+img{height:22px}}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav.steps{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.steps button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:30px;padding:8px 16px 8px 8px;background:var(--panel);color:var(--ink2);box-shadow:var(--sh);font-weight:600;font-size:13.5px;white-space:nowrap;flex:none}
+nav.steps button .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--line2);color:var(--muted)}
+nav.steps button[aria-current="step"]{background:var(--tab);color:var(--tab-ink)}
+nav.steps button[aria-current="step"] .n{background:#fff;color:var(--tab)}
+nav.steps button.done .n{background:var(--good);color:#fff}
+nav.steps .st{font-size:11.5px;font-weight:500;opacity:.8}
+@media (max-width:760px){nav.steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-inline:2px}nav.steps .st{display:none}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);min-width:0}
+.card h2{font-size:16px;font-weight:800;margin-bottom:2px}
 .card .sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
-.kpi .v{font-family:var(--f-ui);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.kpi .l{font-size:12px;color:var(--muted)}
-.tbl{overflow-x:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:30px;padding:7px 14px;font-weight:600;font-size:13px}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line2);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--good-soft);color:var(--good)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border-radius:16px;padding:12px 14px;background:var(--k1);color:var(--ink)}
+.kpis .kpi:nth-child(2){background:var(--k2)}.kpis .kpi:nth-child(3){background:var(--k3)}.kpis .kpi:nth-child(4){background:var(--k4)}
+.kpi .v{font-size:24px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .l{font-size:12px;font-weight:700}
+.main-kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 table.t{border-collapse:collapse;width:100%;font-size:12.8px}
-table.t th{text-align:left;background:var(--soft);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.t td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-table.t td.num{text-align:right;font-variant-numeric:tabular-nums}
-textarea,input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+table.t th{text-align:left;background:var(--accent-soft);color:var(--accent);font-weight:700;padding:7px 9px;white-space:nowrap}
+table.t td{padding:7px 9px;border-top:1px solid var(--line2);vertical-align:top}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+textarea,input[type=text],select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;width:100%}
 textarea{min-height:120px;resize:vertical;font-size:12.5px;line-height:1.5}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
-.drop{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
-.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:22px 150px 22px 22px;background:var(--panel);position:relative;min-height:120px}
+.drop.over{border-color:var(--tab)}
+.drop .mascot-s{position:absolute;right:14px;bottom:0;width:118px}
+@media (max-width:640px){.drop{padding-right:22px}.drop .mascot-s{display:none}}
 .note{font-size:12px;color:var(--muted)}
-.status{font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--soft)}
-.status.err{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
-.list{display:flex;flex-direction:column;gap:8px}
-.proj{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel)}
-.proj:hover{border-color:var(--accent)}
-.proj b{font-family:var(--f-ui)}
-.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.th{border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;background:var(--panel);padding:0}
-.th.on{outline:2px solid var(--accent)}
-.th .sw{height:64px;display:flex}
-.th .sw i{flex:1}
-.th .tx{padding:8px 10px;font-size:12px}
-.th .tx b{display:block;font-size:13px}
-.secrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.secrow .id{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
-.preview{background:#d9dbe0;border-radius:10px;padding:12px;overflow:auto;max-height:78vh}
-.issue{display:grid;grid-template-columns:54px 70px minmax(0,1fr) 56px;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.8px}
-.sev-H{color:var(--bad);font-weight:700}.sev-M{color:var(--warn);font-weight:700}.sev-L{color:var(--muted)}
-.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:4px 10px;font-size:12px;font-weight:600}
-.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.status{font-size:13px;padding:9px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn)}
+.status.err{background:var(--bad-soft);color:var(--bad)}
+.list{display:grid;gap:10px}
+.proj{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--panel);box-shadow:var(--sh)}
+.proj:hover{border-color:var(--tab)}
+.proj b{font-size:15px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.th{border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;background:var(--panel);padding:0}
+.th[aria-pressed="true"]{outline:3px solid var(--tab)}
+.th .sw{height:56px;display:flex}.th .sw i{flex:1}
+.th .tx{padding:8px 10px;font-size:11.5px;color:var(--muted)}.th .tx b{display:block;font-size:13px;color:var(--ink)}
+.secrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}
+.secrow .id{font-family:var(--mono);color:var(--muted);font-weight:500}
+@media (max-width:640px){.secrow{grid-template-columns:40px minmax(0,1fr)}.secrow .row{grid-column:1/-1}}
+.preview{background:#8a9097;border-radius:12px;padding:12px;overflow:auto;max-height:78vh}
+.issue{display:grid;grid-template-columns:52px 74px minmax(0,1fr) 54px;gap:8px;padding:7px 0;border-top:1px solid var(--line2);font-size:12.8px}
+.sev-H{color:var(--bad);font-weight:800}.sev-M{color:var(--warn);font-weight:800}.sev-L{color:var(--muted)}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:30px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:var(--tab);color:var(--tab-ink)}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
+.todo li{display:flex;gap:8px;align-items:flex-start}
+.todo li i{flex:none;width:18px;height:18px;border-radius:50%;margin-top:2px;background:var(--line2)}
+.todo li.ok i{background:var(--good)}.todo li.warn i{background:var(--warn-soft);border:2px solid var(--warn)}
 details summary{cursor:pointer;font-weight:600;font-size:13px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:no-preference){.btn,.proj,nav.steps button{transition:filter .15s}.btn:hover:not([disabled]){filter:brightness(1.06)}}
 </style>
 
-<header class="top">
-  <div class="brand">제안서 스튜디오<small>RFP → 분석 → 기획 → 집필 → 디자인 → 점검</small></div>
-  <span class="crumb" id="crumb"></span>
-  <span class="spacer"></span>
-  <button class="btn ghost" id="btnHome" hidden>프로젝트 목록</button>
+<div class="shell">
+<header class="hero">
+  <div class="hero-l">
+    <div class="logos" id="logos"></div>
+    <span class="lock">제안서 스튜디오</span>
+    <h1 id="ttl">RFP 한 부로 제안서 한 벌</h1>
+    <p class="sub" id="crumb">분석 → 1차 기획 → 골격·집필 → 디자인 → 점검. 저장은 계정 안 비공개 저장소에.</p>
+    <div class="tools"><button class="btn ghost" id="btnHome" hidden>← 프로젝트 목록</button></div>
+  </div>
+  <img class="mascot" id="mascot" alt="" hidden>
 </header>
-<main id="app"><div class="wrap" style="grid-template-columns:1fr"><div class="card"><h2>불러오는 중</h2><div class="sub">프로젝트 저장소에 연결하고 있습니다.</div></div></div></main>
+<main id="app"><div class="card"><h2>불러오는 중</h2><div class="sub">프로젝트 저장소에 연결하고 있습니다.</div></div></main>
+</div>
 
 <script>
 const THEMES = /*@THEMES*/[];
 const PATTERNS = /*@PATTERNS*/[];
 const DOC_CSS = /*@DOC_CSS*/"";
 const PLAYBOOK = /*@PLAYBOOK*/"";
+const LOGOS = /*@LOGOS*/[];
+const MASCOT = /*@MASCOT*/"";
 const ROMAN = ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ","Ⅶ","Ⅷ"];
 const STEPS = [["rfp","RFP 넣기"],["spec","분석"],["plan","1차 기획"],["write","골격·집필"],["design","디자인·내보내기"],["qa","점검"]];
 
@@ -137,7 +161,7 @@ function block(b){
   if(t==="kv")return `<table class="t">${(b.rows||[]).map(r=>`<tr>${r.map((x,i)=>`<td class="${i%2===0?"k":""}">${md(x)}</td>`).join("")}</tr>`).join("")}</table>`;
   if(t==="cards")return `<div class="cards" style="grid-template-columns:repeat(${+b.cols||3},1fr)">${items.map(c=>`<div class="card">${c.icon?`<div class="ic">${h(c.icon)}</div>`:""}${c.tag?`<div class="tag">${h(c.tag)}</div>`:""}<h4>${md(c.title)}</h4>${c.body?`<p>${md(c.body)}</p>`:""}</div>`).join("")}</div>`;
   if(t==="kpis")return `<div class="kpis" style="grid-template-columns:repeat(${Math.max(1,items.length)},1fr)">${items.map(k=>`<div class="kpi"><div class="v">${h(k.value)}${k.unit?`<small>${h(k.unit)}</small>`:""}</div><div class="l">${md(k.label)}</div>${k.note?`<div class="n">${md(k.note)}</div>`:""}</div>`).join("")}</div>`;
-  if(t==="process")return `<div class="proc">${(b.steps||[]).map((s,i)=>`<div class="step"><span class="no">STEP ${i+1}</span><b>${md(s.title)}</b>${md(s.body||"")}</div>`).join("")}</div>`;
+  if(t==="process")return `<div class="proc">${(b.steps||[]).map((s,i)=>`<div class="step"><span class="no">${"①②③④⑤⑥⑦⑧"[i]||i+1}</span><b>${md(s.title)}</b>${md(s.body||"")}</div>`).join("")}</div>`;
   if(t==="gantt"){const cols=b.cols||[];return `<table class="t gantt"><tr><th style="width:34%">${h(b.label||"추진 내용")}</th>${cols.map(c=>`<th>${h(c)}</th>`).join("")}</tr>${(b.rows||[]).map(r=>`<tr><td>${md(r.label)}</td>${cols.map((c,i)=>`<td class="${(r.on||[]).includes(i+1)?(r.alt?"on2":"on"):""}"></td>`).join("")}</tr>`).join("")}</table>${b.note?`<div class="note">${md(b.note)}</div>`:""}`}
   if(t==="lesson")return `<div class="lesson"><table class="t meta">${(b.meta||[]).map(r=>`<tr>${r.map((x,i)=>`<td class="${i%2===0?"k":""}">${md(x)}</td>`).join("")}</tr>`).join("")}</table>${(b.sessions||[]).map(s=>`<div class="sess"><div class="sh">${md(s.title)}</div>${s.goal?`<div class="sg"><b>목표</b> ${md(s.goal)}</div>`:""}<table class="t"><tr><th style="width:11%">단계</th><th style="width:9%">시간</th><th>주요 활동 및 내용</th><th style="width:30%">핵심 키워드</th></tr>${(s.rows||[]).map(r=>`<tr><td class="c">${md(r[0])}</td><td class="c">${md(r[1])}</td><td>${md(r[2])}</td><td>${md(r[3])}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
   if(t==="images")return `<div class="imgs" style="grid-template-columns:repeat(${+b.cols||4},1fr)">${items.map(im=>`<figure>${im.src&&/^(data:image\/|\/_blob\/|https:\/\/)/.test(im.src)?`<img src="${h(im.src)}" style="height:${h(b.height||"30mm")}" alt="">`:`<div class="ph-img" style="height:${h(b.height||"30mm")}">${h(im.placeholder||"이미지 자리")}</div>`}${im.caption?`<figcaption>${md(im.caption)}</figcaption>`:""}</figure>`).join("")}</div>`;
@@ -145,6 +169,9 @@ function block(b){
   if(t==="columns")return `<div class="cols" style="grid-template-columns:${h(b.ratio||"1fr 1fr")}">${(b.cols||[]).map(col=>`<div>${(col||[]).map(block).join("")}</div>`).join("")}</div>`;
   if(t==="org")return `<div class="org"><div class="root">${md(b.root)}${b.root_sub?`<small>${h(b.root_sub)}</small>`:""}</div><div class="teams" style="grid-template-columns:repeat(${Math.max(1,(b.teams||[]).length)},1fr)">${(b.teams||[]).map(tm=>`<div class="team"><h5>${md(tm.title)}</h5><div>${md(tm.body)}</div></div>`).join("")}</div></div>`;
   if(t==="matrix")return `<table class="t matrix"><tr>${(b.head||[]).map(c=>`<th>${h(c)}</th>`).join("")}</tr>${(b.rows||[]).map(r=>`<tr>${r.map(c=>`<td class="${["●","반영","OK"].includes(c)?"ok":["✕","누락"].includes(c)?"no":""}">${md(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+  if(t==="note")return `<div class="notes">${(items.length?items:[b.text]).map(x=>`<div>※ ${md(x)}</div>`).join("")}</div>`;
+  if(t==="stats")return `<div class="stats" style="grid-template-columns:repeat(${Math.max(1,items.length)},1fr)">${items.map(x=>`<div class="st"><div class="sh">${md(x.title)}</div><div class="sb">${md(x.body)}</div></div>`).join("")}</div>`;
+  if(t==="summary")return `<div class="sumline">${md(b.text)}</div>`;
   if(t==="spacer")return `<div style="height:${h(b.h||"4mm")}"></div>`;
   return "";
 }
@@ -176,10 +203,10 @@ function renderDoc(doc,mode,tid){
   const t=themeOf(tid),m=doc.meta||{},deco=decoSvg(t),dark=isDark(t.vars["cover-bg"]||"#ffffff"),showEval=mode==="body";
   const label=mode==="summary"?"제안요약서":(m.cover_label||"제안서");
   const html=pagesFor(doc,mode).map(p=>{
-    if(p.kind==="cover")return `<section class="pg cover ${dark?"dark":""}"><div class="top"><span>${h(m.client)}</span><span>${h(label)}</span></div><div class="title"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}</div><div class="date">${h(m.date)}</div><div class="who">${h(m.bidder)}</div><div class="art">${deco}</div></section>`;
+    if(p.kind==="cover")return `<section class="pg cover ${dark?"dark":""}"><div class="top"><span>${h(m.client)}</span><span>${h(label)}</span></div><div class="title"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}</div><div class="date">${h(m.date)}</div><div class="who">${h(m.bidder)}</div>${t.logos==="visang"&&LOGOS.length?`<div class="logos">${LOGOS.map(l=>`<img src="${l}" alt="">`).join("")}</div>`:""}<div class="art">${deco}</div></section>`;
     if(p.kind==="toc")return `<section class="pg toc"><div class="tocband"><h1>목차</h1><p>${h(String(m.title||"").replace(/\n/g," "))}</p></div><div class="body" style="padding-top:8mm">${p.chapters.map(ch=>`<div><div class="chp">${h(ch.no)}. ${h(ch.title)}</div>${ch.sections.map(s=>`<div class="row"><span>${h(s.no)}. ${h(s.title)}</span><span class="dots"></span><span>${s.page||""}</span></div>`).join("")}</div>`).join("")}</div></section>`;
     if(p.kind==="divider")return `<section class="pg divider"><div class="deco">${deco}</div><div class="no">${h(p.no)}</div><h2>${h(p.title)}</h2><ol>${p.sections.map((s,i)=>`<li><span>${i+1}</span>${h(s.title)}</li>`).join("")}</ol></section>`;
-    return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd"><h1><b>${h(p.sno)}</b>${h(p.stitle)}</h1><span class="ch">${h(p.chlabel)}</span></div><div class="hd-line"></div><div class="body">${p.heading?`<div class="ph"><i>${h(p.icon||"✦")}</i>${md(p.heading)}${p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div><div class="ft"><span>${h(m.short||m.title)}</span><span>${p.pno}</span></div></section>`;
+    return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd"><h1><b>${h(p.sno)}</b>${h(p.stitle)}</h1><span class="ch">${h(p.chlabel)}</span></div><div class="hd-line"></div><div class="body">${p.heading?`<div class="ph"><i>${h(p.icon||"■")}</i>${md(p.heading)}${p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div><div class="ft"><span>${h(m.short||m.title)}</span><span>${p.pno}</span></div></section>`;
   }).join("");
   const vars=Object.entries(t.vars).map(([k,v])=>`--${k}:${v}`).join(";");
   return {html:`<div class="root ${mode==="slides"?"slides":""}" style="${h(vars)}">${html}</div>`,size:mode==="slides"?"297mm 167.06mm":"A4"};
@@ -304,7 +331,7 @@ RFP 원문:
 """${rfpForPrompt(rfp)}"""`;
 const PLAN_PROMPT=(spec,rfp,lib)=>`너는 공공 제안서 전략가다. 아래 명세(spec)와 RFP 요약, 제안사 정보로 1차 기획(plan)을 JSON 하나로 작성하라.
 집필 원칙(요약): ${PLAYBOOK}
-형식: {"one_liner":"사업을 한 문장으로(**굵게** 2곳)","win_themes":[{"icon":"이모지 1개","tag":"WIN n · 공략 평가항목과 배점","title":"짧은 승부 메시지","body":"근거·방법 1~2줄"}] (3개),
+형식: {"one_liner":"사업을 한 문장으로(**굵게** 2곳)","win_themes":[{"icon":"","tag":"공략 평가항목(배점)","title":"평범한 명사형 제목(예: 지역 균형 배정 체계)","body":"근거·방법 1~2줄, ~함/~임"}] (3개, 이모지·영문·슬로건 금지),
 "answers":{"평가항목명":"그 항목에 대한 본 제안 요지 1문장(수치 포함)"} (spec.eval 의 모든 항목),
 "ideas":[{"idea":"차별화 아이디어","target":"공략 평가항목","status":"후보"}] (6~10개),
 "questions":[{"text":"발주기관 질의 후보(**굵게**)","sub":"→ 대응"}] (2~4개),
@@ -351,22 +378,35 @@ function stepState(k){const sp=S.spec,pl=S.plan,se=S.sections;
   if(k==="design")return S.p?.theme?["acc",themeOf(S.p.theme).name]:["","테마"];
   if(k==="qa")return S.qa?[S.qa.count.H?"bad":"ok",`${S.qa.score}점`]:["","대기"];return ["",""]}
 function paint(){
-  const app=$("#app");$("#btnHome").hidden=!S.pid;$("#crumb").textContent=S.pid?(S.p?.title||""):"";
-  if(!C.db){app.innerHTML=`<div class="wrap" style="grid-template-columns:1fr"><div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div></div>`;return}
+  const app=$("#app");$("#btnHome").hidden=!S.pid;$("#crumb").textContent=S.pid?(S.p?.title||""):"분석 → 1차 기획 → 골격·집필 → 디자인 → 점검. 저장은 계정 안 비공개 저장소에.";
+  if(!C.db){app.innerHTML=`<div class="col"><div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div></div>`;return}
   if(!S.pid){app.innerHTML=homeView();bindHome();return}
-  if(!S.p){app.innerHTML=`<div class="wrap" style="grid-template-columns:1fr"><div class="card"><h2>프로젝트를 불러오는 중</h2><div class="sub">잠시만 기다려 주세요.</div></div></div>`;return}
+  if(!S.p){app.innerHTML=`<div class="col"><div class="card"><h2>프로젝트를 불러오는 중</h2><div class="sub">잠시만 기다려 주세요.</div></div></div>`;return}
   const busy=S.busy?`<div class="status" role="status"><b>${h(S.busy)}</b> · <span id="busyMsg">${h(S.msg)}</span> <button class="btn ghost" id="btnStop">멈추기</button></div>`:"";
   const err=S.err?`<div class="status err" role="alert">${h(S.err)}</div>`:"";
-  app.innerHTML=`<div class="wrap"><nav class="rail">${STEPS.map(([k,l],i)=>{const [c,t]=stepState(k);return `<button class="step ${S.step===k?"on":""} ${c==="ok"?"done":""}" data-step="${k}"><span class="n">${i+1}</span><b>${l}</b><span class="chip ${c}">${h(t)}</span></button>`}).join("")}</nav><section class="board">${busy}${err}${VIEWS[S.step]()}</section></div>`;
+  app.innerHTML=`<nav class="steps" aria-label="진행 단계">${STEPS.map(([k,l],i)=>{const [c,t]=stepState(k);return `<button class="${c==="ok"?"done":""}" data-step="${k}" ${S.step===k?'aria-current="step"':""}><span class="n">${c==="ok"&&S.step!==k?"✓":i+1}</span>${l}<span class="st">${h(t)}</span></button>`}).join("")}</nav><div class="grid" style="margin-top:12px"><section class="col">${busy}${err}${VIEWS[S.step]()}</section>${asideView()}</div>`;
   app.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{S.step=b.dataset.step;S.err="";paint()});
   const st=$("#btnStop");if(st)st.onclick=()=>ctl?.abort();
   (BIND[S.step]||(()=>{}))();
 }
+function dday(){const d=S.spec?.deadline||S.p?.deadline;if(!d)return "-";const m=String(d).match(/(\d{4})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/);if(!m)return "-";
+  const n=Math.ceil((new Date(+m[1],+m[2]-1,+m[3])-new Date(new Date().toDateString()))/864e5);return n>0?`D-${n}`:n===0?"D-day":`D+${-n}`}
+function asideView(){
+  const q=S.qa,se=S.sections,ok=se.filter(s=>s.status==="승인").length,pg=se.reduce((a,s)=>a+(s.pages||[]).length,0);
+  const todo=[["RFP 넣기",!!S.rfp?.text],["분석 확인",!!S.spec?.toc?.length],["1차 기획 승인",!!S.plan?.approved],["모든 절 승인",se.length&&ok===se.length],["테마 고르기",!!S.p?.theme],["제출 전 점검 높음 0건",q&&!q.count.H]];
+  const nx=todo.find(x=>!x[1]);
+  return `<aside class="col">
+  <div class="card"><h2>요약</h2><div class="sub">${h(S.p?.client||"발주기관 미입력")} · ${h(S.p?.bidder||"제안사 미정")}</div>
+  <div class="kpis"><div class="kpi"><div class="v">${q?q.progress:se.length?Math.round(ok/se.length*100):0}%</div><div class="l">진행률</div></div><div class="kpi"><div class="v">${q?q.score:"-"}</div><div class="l">점검 점수</div></div><div class="kpi"><div class="v">${pg}/${S.spec?.page_limit??"-"}</div><div class="l">쪽 / 한도</div></div><div class="kpi"><div class="v">${dday()}</div><div class="l">제출 마감</div></div></div></div>
+  <div class="card"><h2>할 일</h2><div class="sub">${nx?`다음: ${h(nx[0])}`:"모든 단계를 마쳤습니다."}</div><ul class="todo">${todo.map(([l,d])=>`<li class="${d?"ok":l===nx?.[0]?"warn":""}"><i></i>${h(l)}</li>`).join("")}</ul></div>
+  ${q?`<div class="card"><h2>제출 전 점검</h2><div class="sub">높음은 제출 전 반드시 고칩니다.</div><div class="row"><span class="chip bad">높음 ${q.count.H}</span><span class="chip warn">중간 ${q.count.M}</span><span class="chip">낮음 ${q.count.L||0}</span></div></div>`:""}
+  </aside>`;
+}
 function homeView(){
   const ps=S.projects.slice().sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")));
-  return `<div class="wrap" style="grid-template-columns:minmax(0,1fr) 340px"><div class="board"><div class="card"><h2>프로젝트</h2><div class="sub">사업(RFP)마다 프로젝트 하나. 분석·기획·집필·점검 결과가 모두 여기에 저장되고, 채팅의 Claude도 같은 프로젝트를 이어서 작업합니다.</div>
+  return `<div class="grid"><div class="col"><div class="card"><h2>프로젝트</h2><div class="sub">사업(RFP)마다 프로젝트 하나. 분석·기획·집필·점검 결과가 모두 여기에 저장되고, 채팅의 Claude도 같은 프로젝트를 이어서 작업합니다.</div>
   <div class="list">${ps.length?ps.map(p=>`<button class="proj" data-open="${h(p.id)}"><div><b>${h(p.title)}</b><div class="note">${h(p.client||"")} · ${h(p.bidder||"제안사 미정")} · ${h((p.updated||"").slice(0,10))}</div></div><span class="chip ${p.qaScore>=90?"ok":p.qaScore!=null?"warn":""}">${p.qaScore!=null?`점검 ${p.qaScore}점`:h(p.stage||"시작")}</span></button>`).join(""):`<div class="note">아직 프로젝트가 없습니다. 오른쪽에서 사업명을 넣고 시작하세요.</div>`}</div></div></div>
-  <aside class="board"><div class="card"><h2>새 프로젝트</h2><div class="sub">사업명만 넣으면 됩니다. RFP는 다음 화면에서 올립니다.</div>
+  <aside class="col"><div class="card"><h2>새 프로젝트</h2><div class="sub">사업명만 넣으면 됩니다. RFP는 다음 화면에서 올립니다.</div>
   <label class="f">사업명<input type="text" id="npTitle" placeholder="예: 2027 중등 AI교육 담당교원 연수 운영"></label>
   <div class="row" style="margin-top:10px"><button class="btn pri" id="npGo">만들기</button></div></div>
   <div class="card"><h2>채팅과 함께 쓰기</h2><div class="sub">긴 본문 정밀 집필과 최종 PDF는 채팅에서 "제안서 스튜디오 프로젝트 ‹이름›을 이어서 해 줘"라고 하면 Claude가 이 저장소를 읽어 이어 갑니다.</div></div></aside></div>`;
@@ -374,14 +414,14 @@ function homeView(){
 function bindHome(){
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
   $("#npGo").onclick=async()=>{const t=$("#npTitle").value.trim();if(!t)return;const pid=(slug(t)+"-"+Date.now().toString(36)).slice(0,40);
-    await save(`projects/${pid}`,{id:pid,title:t,theme:"brand",stage:"RFP",created:new Date().toISOString(),updated:new Date().toISOString(),chapters:[]});openProject(pid)};
+    await save(`projects/${pid}`,{id:pid,title:t,theme:"vivasam",stage:"RFP",created:new Date().toISOString(),updated:new Date().toISOString(),chapters:[]});openProject(pid)};
 }
 const touch=(extra={})=>save(`projects/${S.pid}`,Object.assign({updated:new Date().toISOString()},extra),true).catch(()=>{});
 
 const VIEWS={
 rfp(){const r=S.rfp,d=r?.text?detect(r.text):null;
   return `<div class="card"><h2>1. RFP 넣기</h2><div class="sub">제안요청서를 올리거나 본문을 붙여 넣으세요. HWPX·PDF·TXT를 읽습니다(구형 .hwp는 HWPX나 PDF로 저장해서 올려 주세요).</div>
-  <div class="drop" id="drop"><b>파일을 여기에 끌어 놓기</b><div class="note">또는</div><input type="file" id="file" accept=".hwpx,.pdf,.txt,.md"></div>
+  <div class="drop" id="drop">${MASCOT?`<img class="mascot-s" src="${MASCOT}" alt="">`:""}<b>파일을 여기에 끌어 놓기</b><div class="note">또는</div><input type="file" id="file" accept=".hwpx,.pdf,.txt,.md"></div>
   <details style="margin-top:10px"><summary>본문 붙여 넣기</summary><textarea id="paste" placeholder="RFP 본문"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="pasteGo">이 본문으로 저장</button></div></details></div>
   ${r?.text?`<div class="card"><h2>${h(r.name||"RFP")}</h2><div class="sub">${r.text.length.toLocaleString()}자 · 저장됨 ${h((r.at||"").slice(0,16).replace("T"," "))}</div>
   <div class="kpis"><div class="kpi"><div class="v">${d.page_limit??"-"}</div><div class="l">쪽수 한도</div></div><div class="kpi"><div class="v">${h(d.joint)}</div><div class="l">공동수급</div></div><div class="kpi"><div class="v">${d.sub?"금지":"-"}</div><div class="l">하도급</div></div><div class="kpi"><div class="v">${d.qualify?d.qualify+"%":"-"}</div><div class="l">협상적격선</div></div></div>
@@ -402,7 +442,7 @@ plan(){const pl=S.plan;
   <div class="grid2"><label class="f">주관 제안사<select id="bidder"><option value="">고르기</option>${S.libs.map(l=>`<option value="${h(l.key)}" ${S.p.bidderKey===l.key?"selected":""}>${h(l.name)}</option>`).join("")}</select></label>
   <label class="f">제출일(표지)<input type="text" id="sdate" value="${h(S.p.submitDate||"")}" placeholder="2026. 11. 30."></label></div>
   <div class="row" style="margin-top:10px"><button class="btn pri" id="doPlan" ${!S.spec||S.busy?"disabled":""}>${pl?"다시 기획":"기획 만들기"}</button>${pl?`<button class="btn" id="approve">${pl.approved?"승인 취소":"이 기획 승인"}</button><span class="chip ${pl.approved?"ok":"warn"}">${pl.approved?"승인됨":"검토 중"}</span>`:""}</div></div>
-  ${pl?`<div class="card"><h2>한 문장</h2><p>${md(pl.one_liner)}</p><div class="grid2">${(pl.win_themes||[]).map(w=>`<div class="kpi"><div class="l">${h(w.tag)}</div><b>${h(w.icon||"")} ${h(w.title)}</b><div class="note">${h(w.body)}</div></div>`).join("")}</div></div>
+  ${pl?`<div class="card"><h2>한 문장</h2><p>${md(pl.one_liner)}</p><div class="grid2">${(pl.win_themes||[]).map(w=>`<div class="kpi"><b>${h(w.title)}</b><div class="note">${h(w.body)}</div></div>`).join("")}</div></div>
   <div class="card"><h2>평가항목별 답</h2><div class="tbl"><table class="t">${Object.entries(pl.answers||{}).map(([k,v])=>`<tr><td style="white-space:nowrap">${h(k)}</td><td>${h(v)}</td></tr>`).join("")}</table></div></div>
   <div class="card"><h2>전략 아이디어판</h2><div class="sub">채택한 것만 본문 집필에 쓰입니다.</div>${(pl.ideas||[]).map((x,i)=>`<div class="idea"><div>${h(x.idea)}<div class="note">${h(x.target||"")}</div></div><div class="seg" data-idea="${i}">${["채택","후보","보류"].map(s=>`<button class="${x.status===s?"on":""}" data-s="${s}">${s}</button>`).join("")}</div></div>`).join("")}</div>
   <div class="card"><h2>질의 후보</h2><ul>${(pl.questions||[]).map(q=>`<li>${md(q.text)}<div class="note">${h(q.sub||"")}</div></li>`).join("")}</ul>
@@ -515,6 +555,7 @@ async function draftSection(id){
 }
 async function loadLibs(){try{const q=await C.db.collection("library").get();S.libs=q.docs.map(d=>d.data()).filter(l=>l.key)}catch(e){S.libs=[]}paint()}
 
+(()=>{const lg=$("#logos");if(LOGOS.length)lg.innerHTML=LOGOS.map(l=>`<img src="${l}" alt="">`).join("");else lg.hidden=true;if(MASCOT){const m=$("#mascot");m.src=MASCOT;m.hidden=false}})();
 $("#btnHome").onclick=()=>{stopSubs();S.pid=null;location.hash="home";paint()};
 (async()=>{
   const [db,sample,user,dl]=await Promise.all(["db","sample","user","downloads"].map(n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)));

@@ -90,6 +90,15 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
 .org .team{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:8.6pt}
 .org .team h5{background:var(--secondary-soft);text-align:center;padding:1.4mm;font-size:9.4pt}
 .org .team div{padding:1.6mm 2.4mm;color:#3a4252}
+.notes{font-size:7.9pt;color:var(--muted);display:flex;flex-direction:column;gap:.6mm}
+.stats{display:grid;gap:2.5mm}
+.stats .st{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stats .sh{background:var(--secondary-soft);color:var(--primary-dark);font-weight:900;text-align:center;padding:2mm;font-size:10pt;line-height:1.3}
+.stats .sb{padding:2mm 2.4mm;font-size:8.6pt;text-align:center}
+.sumline{border-top:1.5px solid var(--primary);padding-top:1.6mm;font-weight:700;font-size:9.6pt;color:var(--primary-dark)}
+.sumline:before{content:"▶ ";color:var(--secondary)}
+.cover .logos{display:flex;gap:6mm;align-items:center;justify-content:center;margin-top:-4mm}
+.cover .logos img{height:11mm;width:auto}
 .matrix td.ok{color:#15803d;font-weight:700;text-align:center}
 .matrix td.no{color:#b91c1c;font-weight:700;text-align:center}
 /* 표지·간지 */
@@ -147,7 +156,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
 {%- elif t == 'kv' -%}<table class="t">{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'k' if loop.index0 % 2 == 0 else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>
 {%- elif t == 'cards' -%}<div class="cards" style="grid-template-columns:repeat({{ b.cols or 3 }},1fr)">{% for c in b['items'] %}<div class="card">{% if c.icon %}<div class="ic">{{ c.icon }}</div>{% endif %}{% if c.tag %}<div class="tag">{{ c.tag }}</div>{% endif %}<h4>{{ md(c.title) }}</h4>{% if c.body %}<p>{{ md(c.body) }}</p>{% endif %}</div>{% endfor %}</div>
 {%- elif t == 'kpis' -%}<div class="kpis" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for k in b['items'] %}<div class="kpi"><div class="v">{{ k.value }}{% if k.unit %}<small>{{ k.unit }}</small>{% endif %}</div><div class="l">{{ md(k.label) }}</div>{% if k.note %}<div class="n">{{ md(k.note) }}</div>{% endif %}</div>{% endfor %}</div>
-{%- elif t == 'process' -%}<div class="proc">{% for s in b.steps %}<div class="step"><span class="no">STEP {{ loop.index }}</span><b>{{ md(s.title) }}</b>{{ md(s.body or '') }}</div>{% endfor %}</div>
+{%- elif t == 'process' -%}<div class="proc">{% for s in b.steps %}<div class="step"><span class="no">{{ "①②③④⑤⑥⑦⑧"[loop.index0] }}</span><b>{{ md(s.title) }}</b>{{ md(s.body or '') }}</div>{% endfor %}</div>
 {%- elif t == 'gantt' -%}<table class="t gantt"><tr><th style="width:34%">{{ b.label or '추진 내용' }}</th>{% for c in b.cols %}<th>{{ c }}</th>{% endfor %}</tr>{% for r in b.rows %}<tr><td>{{ md(r.label) }}</td>{% for c in b.cols %}<td class="{{ ('on2' if r.alt else 'on') if loop.index in r.on else '' }}"></td>{% endfor %}</tr>{% endfor %}</table>{% if b.note %}<div class="note">{{ md(b.note) }}</div>{% endif %}
 {%- elif t == 'lesson' -%}<div class="lesson"><table class="t meta">{% for r in b.meta %}<tr>{% for c in r %}<td class="{{ 'k' if loop.index0 % 2 == 0 else '' }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>{% for s in b.sessions %}<div class="sess"><div class="sh">{{ md(s.title) }}</div>{% if s.goal %}<div class="sg"><b>목표</b> {{ md(s.goal) }}</div>{% endif %}<table class="t"><tr><th style="width:11%">단계</th><th style="width:9%">시간</th><th>주요 활동 및 내용</th><th style="width:30%">핵심 키워드</th></tr>{% for r in s.rows %}<tr><td class="c">{{ md(r[0]) }}</td><td class="c">{{ md(r[1]) }}</td><td>{{ md(r[2]) }}</td><td>{{ md(r[3]) }}</td></tr>{% endfor %}</table></div>{% endfor %}</div>
 {%- elif t == 'images' -%}<div class="imgs" style="grid-template-columns:repeat({{ b.cols or 4 }},1fr)">{% for im in b['items'] %}<figure>{% if im.src %}<img src="{{ im.src }}" style="height:{{ b.height or '30mm' }}" alt="">{% else %}<div class="ph-img" style="height:{{ b.height or '30mm' }}">{{ im.placeholder or '이미지 자리' }}</div>{% endif %}{% if im.caption %}<figcaption>{{ md(im.caption) }}</figcaption>{% endif %}</figure>{% endfor %}</div>
@@ -155,6 +164,9 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
 {%- elif t == 'columns' -%}<div class="cols" style="grid-template-columns:{{ b.ratio or '1fr 1fr' }}">{% for col in b.cols %}<div>{% for x in col %}{{ block(x) }}{% endfor %}</div>{% endfor %}</div>
 {%- elif t == 'org' -%}<div class="org"><div class="root">{{ md(b.root) }}{% if b.root_sub %}<small>{{ b.root_sub }}</small>{% endif %}</div><div class="teams" style="grid-template-columns:repeat({{ b.teams|length }},1fr)">{% for tm in b.teams %}<div class="team"><h5>{{ md(tm.title) }}</h5><div>{{ md(tm.body) }}</div></div>{% endfor %}</div></div>
 {%- elif t == 'matrix' -%}<table class="t matrix"><tr>{% for c in b.head %}<th>{{ c }}</th>{% endfor %}</tr>{% for r in b.rows %}<tr>{% for c in r %}<td class="{{ 'ok' if c in ('●','반영','OK') else ('no' if c in ('✕','누락') else '') }}">{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>
+{%- elif t == 'note' -%}<div class="notes">{% for x in (b['items'] or [b.text]) %}<div>※ {{ md(x) }}</div>{% endfor %}</div>
+{%- elif t == 'stats' -%}<div class="stats" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for x in b['items'] %}<div class="st"><div class="sh">{{ md(x.title) }}</div><div class="sb">{{ md(x.body) }}</div></div>{% endfor %}</div>
+{%- elif t == 'summary' -%}<div class="sumline">{{ md(b.text) }}</div>
 {%- elif t == 'spacer' -%}<div style="height:{{ b.h or '4mm' }}"></div>
 {%- elif t == 'html' -%}{{ b.html | safe }}
 {%- endif -%}
@@ -168,7 +180,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
   <div class="top"><span>{{ meta.client }}</span><span>{{ meta.cover_label or ('제안서' if mode!='summary' else '제안요약서') }}</span></div>
   <div class="title"><h1>{{ meta.title | md_br }}</h1>{% if meta.subtitle %}<div class="sub">{{ meta.subtitle }}</div>{% endif %}</div>
   <div class="date">{{ meta.date }}</div>
-  <div class="who">{{ meta.bidder }}</div>
+  <div class="who">{{ meta.bidder }}</div>{% if meta.logos %}<div class="logos">{% for l in meta.logos %}<img src="{{ l }}" alt="">{% endfor %}</div>{% endif %}
   <div class="art">{% if meta.images and meta.images.cover %}<img src="{{ meta.images.cover }}" alt="">{% else %}{{ deco_svg | safe }}{% endif %}</div>
 </section>
 {%- elif p.kind == 'toc' -%}
@@ -192,7 +204,7 @@ table.t td.k{background:var(--soft)!important;font-weight:700;text-align:center;
   <div class="hd"><h1><b>{{ p.sno }}</b>{{ p.stitle }}</h1><span class="ch">{{ p.chlabel }}</span></div>
   <div class="hd-line"></div>
   <div class="body">
-    {% if p.heading %}<div class="ph"><i>{{ p.icon or '✦' }}</i>{{ md(p.heading) }}{% if p.eval and show_eval %}<span class="evtag">평가항목: {{ p.eval }}</span>{% endif %}</div>{% endif %}
+    {% if p.heading %}<div class="ph"><i>{{ p.icon or '■' }}</i>{{ md(p.heading) }}{% if p.eval and show_eval %}<span class="evtag">평가항목: {{ p.eval }}</span>{% endif %}</div>{% endif %}
     {% for b in p.blocks %}{{ block(b) }}{% endfor %}
   </div>
   {{ footer(p.pno) }}

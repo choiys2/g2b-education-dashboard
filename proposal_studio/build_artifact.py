@@ -17,7 +17,10 @@ PLAYBOOK = ("공공 입찰 제안서. 누락=해당 항목 최하점, 모호표�
             "논리 사슬: 현황 데이터 → 문제 3개 → 핵심 요소 → 전략 3개 → 차별성 → 실행. 앞의 문제·전략이 뒤의 KPI·관리에 다시 나와야 함. "
             "통계·정책 인용엔 ※ 출처(기관·문서·연도). 아직 없는 수치는 '계획/목표'로 쓰고 결과처럼 쓰지 않음. 사업 규모 수치는 RFP 기준값 하나로 통일. "
             "관리 장치: 위험(영역×책임자×사전점검-실시간대응-사후보고, 체크리스트), 품질(PDCA·교차검증·변경관리), 성과(사전-사후 같은 문항·만족도·3개월 후 현업적용·KPI표·환류), "
-            "강사(리더강사·사전 워크숍·예비 강사풀·교체 기준·범죄경력 조회), 운영(D-14/7/1 안내·당일 타임라인·출결 이중 확인). 큰 표 아래 '표 해설' 1줄, 절마다 Key Point 1개.")
+            "강사(리더강사·사전 워크숍·예비 강사풀·교체 기준·범죄경력 조회), 운영(D-14/7/1 안내·당일 타임라인·출결 이중 확인). 큰 표 아래 '표 해설' 1줄, 절마다 핵심 한 줄. "
+            "사람이 쓴 제안서처럼: 표가 주인공(회사 kv표·연혁표·재무표(단위)·실적표·이력표), 표 아래 명사형 한 줄 정리(summary 블록), 근거·기준·한계는 ※ note 블록, "
+            "제목은 평범하게(슬로건형 금지), 수업안은 학생에게 던질 질문을 따옴표로·발표 틀 제공, 숫자는 원자료 단위 그대로. "
+            "금지: 영문 라벨(Win Theme·Key Point·STRATEGY·STEP), 이모지, '단순 ~이 아닌', '~를 넘어', 혁신적·획기적·극대화·시너지, 굵게 남발, 매 쪽 같은 레이아웃.")
 
 
 def doc_css():
@@ -33,15 +36,28 @@ def js(v):
     return json.dumps(v, ensure_ascii=False).replace("<", "\\u003c")
 
 
-def build(out):
+def _uri(path):
+    import base64, mimetypes
+    path = Path(path)
+    if not path.is_file():
+        return ""
+    mt = mimetypes.guess_type(path.name)[0] or "image/png"
+    return f"data:{mt};base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+def build(out, mascot=None):
+    """mascot: 캐릭터 이미지 경로(저장소에 넣지 않는 자산 — 실행 때만 경로로 받는다)."""
     s = (HERE / "artifact" / "app.html").read_text(encoding="utf-8")
     s = s.replace("/*@THEMES*/[]", js(json.loads((HERE / "themes.json").read_text(encoding="utf-8"))["themes"]))
     s = s.replace("/*@PATTERNS*/[]", js(json.loads((HERE / "patterns.json").read_text(encoding="utf-8"))["patterns"]))
     s = s.replace('/*@DOC_CSS*/""', js(doc_css()))
     s = s.replace('/*@PLAYBOOK*/""', js(PLAYBOOK))
+    logos = [u for u in (_uri(HERE / "assets" / "logo_visang.png"), _uri(HERE / "assets" / "logo_vivasam.jpg")) if u]
+    s = s.replace("/*@LOGOS*/[]", js(logos))
+    s = s.replace('/*@MASCOT*/""', js(_uri(mascot) if mascot else ""))
     Path(out).write_text(s, encoding="utf-8")
     return len(s)
 
 
 if __name__ == "__main__":
-    print(build(sys.argv[1] if len(sys.argv) > 1 else "proposal_studio_app.html"), "bytes")
+    print(build(sys.argv[1] if len(sys.argv) > 1 else "proposal_studio_app.html", sys.argv[2] if len(sys.argv) > 2 else None), "bytes")

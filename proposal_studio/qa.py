@@ -105,6 +105,17 @@ def check(doc, spec, rr=None):
     for s in secs:
         if s["pages"] and len(QTY.findall(s["text"])) < 3 * min(s["pages"], 3) and not PLACEHOLDER.search(s["text"]):
             add("M", "계량화", f"근거 수치가 적음({len(QTY.findall(s['text']))}개) — 목표·규모·기간을 숫자로", s["id"])
+    AI_TELL = [(r"Win Theme|Key Point|STRATEGY\s*\d|STEP\s*\d|WIN\s*\d|Takeaway|Insight", "영문 라벨"),
+               (r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "이모지"),
+               (r"단순(히|한)?\s*\S+(이|가)\s*아닌|을 넘어|를 넘어", "'~가 아닌/~를 넘어' 대구"),
+               (r"혁신적|획기적|극대화|시너지|패러다임|게임 ?체인저", "상투적 수식어")]
+    for s in secs:
+        for rx, name in AI_TELL:
+            n = len(re.findall(rx, s["text"]))
+            if n >= (1 if name in ("영문 라벨", "이모지") else 3):
+                add("M", "AI 문체", f"{name} {n}회 — 사람이 쓴 제안서 문체로 바꾸기(플레이북 8장)", s["id"])
+        if s["pages"] and s["text"].count("**") / 2 > 4 * s["pages"]:
+            add("L", "AI 문체", "굵게 강조가 너무 많음(쪽당 4개 초과)", s["id"])
     for f in spec.get("forbid", []):
         for s in secs:
             if re.search(f["pattern"], s["text"]):
