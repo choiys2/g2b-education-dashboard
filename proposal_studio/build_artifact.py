@@ -66,6 +66,16 @@ def build(out, mascot=None, intel=None):
         print("입찰 데이터 없이 빌드:", type(e).__name__)
         snap = {"asof": "", "bids": []}
     s = s.replace("/*@INTEL*/{}", js(snap))
+    s = s.replace("/*@OPSKIT*/", (HERE / "ops_kit.js").read_text(encoding="utf-8").replace("</script", "<\\/script"))
+    try:
+        import workflows
+        off = next(w for w in workflows.WORKFLOWS if w["id"] == "off")
+        steps = [{"name": ph["name"], "steps": [(re.sub(r"^[^:>?]+:", "", x.split("|")[0]).replace("?", "").strip() + (" 확인" if x.strip().startswith("?") else ""))
+                                                for lane in ph["lanes"] for x in lane.split(" > ")]} for ph in off["phases"]]
+    except Exception as e:  # noqa: BLE001
+        print("오프라인 업무 흐름 없이 빌드:", type(e).__name__)
+        steps = []
+    s = s.replace("/*@OFFLINE*/[]", js(steps))
     s = s.replace("/*@ICONS*/{}", js(json.loads((HERE / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"]))
     s = s.replace("/*@DIAGRAMS*/", (HERE / "diagrams.js").read_text(encoding="utf-8").replace("</script", "<\\/script"))
     s = s.replace('/*@MASCOT*/""', js(_uri(mascot) if mascot else ""))

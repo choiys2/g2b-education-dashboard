@@ -85,6 +85,7 @@ table.t td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:va
 table.t tr.me td{background:var(--accent-soft)}
 textarea,input[type=text],input[type=number],select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;width:100%}
 input[type=range]{width:100%;accent-color:var(--accent)}
+table.t input,table.t select{width:auto;min-width:56px}table.t input[type=text]{min-width:130px}table.t td:first-child{min-width:150px}
 textarea{min-height:120px;resize:vertical;font-size:12.5px;line-height:1.5;font-family:var(--mono)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
 .drop{border:1.5px dashed var(--line);border-radius:10px;padding:22px;background:var(--panel2);display:grid;gap:6px;justify-items:start}
@@ -156,8 +157,16 @@ DIAGRAMS.setIcons(ICONS);
 const ICON_NAMES = Object.keys(ICONS).join(",");
 const MASCOT = /*@MASCOT*/"";
 const ROMAN = ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ","Ⅶ","Ⅷ"];
-const STEPS = [["rfp","공고·RFP","준비"],["spec","RFP 분석","준비"],["strategy","입찰 전략","전략"],["plan","1차 기획","전략"],["write","골격·집필","작성"],["design","디자인·내보내기","작성"],["qa","점검","제출"],["submit","제출·발표·결과","제출"]];
+const STEPS = [["rfp","공고·RFP","준비"],["spec","RFP 분석","준비"],["strategy","입찰 전략","전략"],["plan","1차 기획","전략"],["write","골격·집필","작성"],["design","디자인·내보내기","작성"],["qa","점검","제출"],["submit","제출·발표·결과","제출"],["execute","수주 후 실행","실행"]];
 const INTEL = /*@INTEL*/{};
+/*@OPSKIT*/
+const OFFLINE = /*@OFFLINE*/[];
+const BUDGET_DEFAULT=[["기본공통경비","인건비(PM·과정설계·교재 기획)","명","개월"],["기본공통경비","외부전문기술 활용비(자문수당)","명","회"],["기본공통경비","회의비(교재개발·강사 워크숍·자문)","클래스","회"],["기본공통경비","교재 개발 및 제작비","종","과정"],["연수직접경비","원격연수 강사수당(주강사)","클래스","차시"],["연수직접경비","원격연수 운영비(스튜디오·플랫폼)","실","개월"],["연수직접경비","집합연수 강사수당","클래스","차시"],["연수직접경비","집합연수 운영비(대관·숙박·식비)","명","일"],["연수직접경비","인쇄·홍보물(교재·현수막·배너·명찰)","식","회"],["연수직접경비","기타 운영비(여비·보험·소모품)","식","회"]].map(([cat,item,u1,u2])=>({cat,item,price:0,q1:1,u1,q2:1,u2,to:"지분"}));
+const CONSO_DOCS=[["사업 신청서","서식","기관명·사업자번호·기관유형"],["연수 일정 및 장소","서식",""],["컨소시엄 구성 확약서","서식","직인 필요"],["개인정보 수집·이용 서약서","서식","직인 필요"],["사업자등록증","","최근 발급본"],["국세완납증명서","","마감일 기준 유효기간 이내"],["지방세완납증명서","","마감일 기준 유효기간 이내"],["기업신용평가등급 확인서","서식","유효기간 이내"],["저작권 이용 동의서","서식","직인 필요"],["퇴직자 등 영입현황 확인서","서식","명단 확인·직인"],["청렴계약이행각서","서식","날인 후 PDF"]].map(([name,form,note])=>({name,form,note}));
+const PROOFS=[["사업자등록증",3650,"최근 발급본 권장"],["법인 등기사항전부증명서",90,"관행 3개월 이내"],["법인인감증명서",90,"관행 3개월 이내"],["국세완납증명서",30,"발급일부터 유효기간 표기 확인"],["지방세완납증명서",30,"발급일부터 유효기간 표기 확인"],["기업신용평가등급 확인서",365,"평가기관 표기 유효기간 우선"],["청렴계약이행각서",3650,"사업별 새로 작성·날인"],["사업 실적증명서",365,"발주처 발급, 사업별 요건 확인"]].map(([name,days,note])=>({name,days,note}));
+const BUDGET_PROMPT=()=>`RFP의 예산 편성 기준(총사업비·비목·권고 비율·단가 기준·간접비)을 읽고 컨소시엄 예산 비목표를 만들어라. 금액은 RFP 근거가 있는 것만 채우고 없으면 0.
+JSON 하나로: {"ind":간접비율 % 숫자(일반관리비·이윤 등, 없으면 null),"basis":"근거 요약 한 줄(RFP 쪽수 포함)","rows":[{"cat":"대분류(기본공통경비/연수직접경비 등 RFP 표기)","item":"세목·세세목","price":단가 원,"q1":기준1 수량,"u1":"단위","q2":기준2 수량,"u2":"단위","to":"지분"}]}
+RFP: """${(S.rfp?.text||"").slice(0,70000)}"""`;
 
 const $ = (s, el = document) => el.querySelector(s);
 const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -395,9 +404,9 @@ const P=(...a)=>["projects",S.pid,...a].join("/");
 async function save(path,data,merge=false){try{merge?await C.db.doc(path).update(data):await C.db.doc(path).set(data)}catch(e){S.err=`저장하지 못했습니다(${e.code||"오류"}).`;paint();throw e}}
 function stopSubs(){S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[]}
 function openProject(pid){
-  stopSubs();Object.assign(S,{pid,p:null,rfp:null,spec:null,plan:null,sections:[],lib:null,qa:null,intel:null,strategy:null,review:null,submit:null,pitch:null,outcome:null,err:"",msg:""});
+  stopSubs();Object.assign(S,{pid,p:null,rfp:null,spec:null,plan:null,sections:[],lib:null,qa:null,exec:null,intel:null,strategy:null,review:null,submit:null,pitch:null,outcome:null,err:"",msg:""});
   S.unsub.push(C.db.doc(`projects/${pid}`).onSnapshot(s=>{S.p=s.exists?s.data():null;loadLib();paint()},e=>{S.err="프로젝트를 읽지 못했습니다.";paint()}));
-  for(const k of ["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome"])S.unsub.push(C.db.doc(P("data",k)).onSnapshot(s=>{S[k]=s.exists?(k==="rfp"?s.data():s.data()[k]||s.data()):null;paint()},()=>{}));
+  for(const k of ["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec"])S.unsub.push(C.db.doc(P("data",k)).onSnapshot(s=>{S[k]=s.exists?(k==="rfp"?s.data():s.data()[k]||s.data()):null;paint()},()=>{}));
   S.unsub.push(C.db.collection(P("sections")).onSnapshot(q=>{S.sections=q.docs.map(d=>d.data()).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));paint()},()=>{}));
   try{localStorage.setItem("ps:last",pid)}catch(e){}
   location.hash="p-"+pid;
@@ -420,6 +429,7 @@ function stepState(k){const sp=S.spec,pl=S.plan,se=S.sections;
   if(k==="write"){if(!se.length)return ["","대기"];const ok=se.filter(s=>s.status==="승인").length;return [ok===se.length?"ok":"warn",`${ok}/${se.length}`]}
   if(k==="design")return S.p?.theme?["acc",themeOf(S.p.theme).name]:["","테마"];
   if(k==="qa")return S.qa?[S.qa.count.H?"bad":"ok",`${S.qa.score}점`]:["","대기"];
+  if(k==="execute"){const d=Object.values(S.exec?.run?.done||{}).filter(Boolean).length,n=OFFLINE.reduce((a,p)=>a+p.steps.length,0);return S.outcome?.result==="낙찰"||d?[d===n&&n?"ok":"warn",`${d}/${n}`]:["","수주 후"]}
   if(k==="submit"){const sb=S.submit;if(S.outcome?.result)return ["ok",S.outcome.result];if(!sb?.docs)return ["","대기"];const n=sb.docs.length,c=Object.values(sb.checked||{}).filter(Boolean).length;return [c===n?"ok":"warn",`${c}/${n}`]}
   return ["",""]}
 function navView(){
@@ -519,6 +529,51 @@ JSON 하나로: {"slides":[{"title":"장 제목(평범한 명사형)","points":[
 본문 요약: """${docDigest(30000)}"""`;
 
 const VIEWS={
+execute(){const ex=S.exec||{},kit=ex.kit||{},bud=ex.budget||{},docs=ex.docs||{},prf=ex.proofs||{},run=ex.run||{};
+  const mem=(S.strategy?.credit?.members?.length?S.strategy.credit.members:[{name:S.lib?.name||"(주)비상교육",share:100}]).map(m=>({name:m.name,share:+m.share||0}));
+  const kinfo=Object.assign({title:S.p.docTitle||S.p.title,subtitle:"",when:"",where:"",host:[S.p.client,S.lib?.name||S.p.bidder].filter(Boolean).join(" · "),org:"비바샘원격교육연수원",spine:10,schedule:[]},kit.info||{});
+  const items=OPSKIT.build(kinfo,themeOf(kit.theme||S.p.theme||"visang24").vars,themeOf(kit.theme||S.p.theme||"visang24").logos==="visang"?LOGOS:[]);
+  const prev=(html,w,h,boxw)=>{const z=boxw/(w*3.78);return `<div style="width:${boxw}px;height:${Math.round(h*3.78*z)}px;overflow:hidden;border-radius:6px;box-shadow:var(--sh)"><div style="zoom:${z}">${html}</div></div>`};
+  const fmt=n=>Math.round(+n||0).toLocaleString();
+  // 예산
+  const total=+(bud.total||S.p.budget||intelFor()?.budget||0),vat=bud.vat!==false,ind=+(bud.ind??16.6),direct=total/((vat?1.1:1)*(1+ind/100));
+  const rows=bud.rows?.length?bud.rows:BUDGET_DEFAULT;
+  const calc=r=>(+r.price||0)*(+r.q1||1)*(+r.q2||1);
+  const alloc=r=>{const v=calc(r);if(r.to&&r.to!=="지분"){return mem.map(m=>m.name===r.to?v:0)}const tot=mem.reduce((a,m)=>a+m.share,0)||100;return mem.map(m=>v*m.share/tot)};
+  const sumRows=rows.reduce((a,r)=>a+calc(r),0);
+  // 증빙
+  const due=String(S.spec?.rfp?.due||"").match(/(\d{4})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/),D=due?new Date(+due[1],+due[2]-1,+due[3]):null;
+  const prow=PROOFS.map((p,i)=>{const v=(prf.items||{})[i]||{},iss=v.issued?new Date(v.issued):null,days=+(v.days??p.days),exp=iss?new Date(iss.getTime()+days*864e5):null;
+    const st=!iss?["","발급일 입력"]:!D?["acc",`만료 ${exp.toISOString().slice(0,10)}`]:exp>=D?["ok",`마감 ${Math.round((exp-D)/864e5)}일 뒤 만료`]:["bad","마감 전 만료"];
+    return `<tr><td>${h(p.name)}<div class="note">${h(p.note)}</div></td><td><input type="date" data-pf="${i}" data-k="issued" value="${h(v.issued||"")}"></td><td><input type="number" data-pf="${i}" data-k="days" value="${h(days)}" style="width:70px"></td><td><span class="chip ${st[0]}">${h(st[1])}</span></td></tr>`}).join("");
+  // 필수서류(기관별)
+  const dl=(docs.list?.length?docs.list:(S.submit?.docs?.length?S.submit.docs.map(d=>({name:d.name,form:d.form||"",note:[d.sign?"직인 필요":"",d.note].filter(Boolean).join(" · ")})):CONSO_DOCS));
+  const ST=["-","요청","수령","완료"],stc={"요청":"warn","수령":"acc","완료":"ok"};
+  // 실행 체크
+  const start=run.start?new Date(run.start):null,OFF=[-60,-45,-21,0,14];
+  const done=Object.values(run.done||{}).filter(Boolean).length,allN=OFFLINE.reduce((a,p)=>a+p.steps.length,0);
+  return `<div class="card"><h2>운영 준비물 6종 <span class="tag">수주 후</span></h2><div class="sub">사업명·일정·장소를 넣으면 키비주얼·명찰·시간표·교재 표지·현수막·X배너가 실제 규격으로 만들어집니다. 테마 색과 로고가 자동으로 들어갑니다.</div>
+    <div class="grid3"><label class="f">연수명(줄바꿈 가능)<textarea data-ki="title" style="min-height:52px;font-family:var(--sans)">${h(kinfo.title)}</textarea></label><label class="f">부제<input type="text" data-ki="subtitle" value="${h(kinfo.subtitle)}"></label><label class="f">주최·주관<input type="text" data-ki="host" value="${h(kinfo.host)}"></label>
+    <label class="f">일정<input type="text" data-ki="when" value="${h(kinfo.when)}" placeholder="2026. 7. 20.(월) ~ 21.(화)"></label><label class="f">장소<input type="text" data-ki="where" value="${h(kinfo.where)}"></label><label class="f">운영기관 표기<input type="text" data-ki="org" value="${h(kinfo.org)}"></label>
+    <label class="f">교재 책등(mm)<input type="number" data-ki="spine" value="${h(kinfo.spine)}"></label><label class="f">테마<select id="kitTheme">${THEMES.map(x=>`<option value="${h(x.id)}" ${(kit.theme||S.p.theme)===x.id?"selected":""}>${h(x.name)}</option>`).join("")}</select></label>
+    <label class="f">출력 방식<select id="kitOut">${[["pdfpptx","PDF 인쇄용 + PPTX 편집본"],["canva","Canva 디자인(무료 횟수 안)"]].map(([k,l])=>`<option value="${k}" ${(kit.out||"pdfpptx")===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
+    <label class="f" style="margin-top:8px">시간표(한 줄에 "시간 | 내용 | 강사·비고")<textarea data-ki="schedule" style="min-height:90px">${h((kinfo.schedule||[]).map(r=>r.join(" | ")).join("\n"))}</textarea></label>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="kitSave">저장·미리보기 갱신</button><button class="btn" id="kitDl">미리보기 HTML 내려받기</button><span class="note">${(kit.out||"pdfpptx")==="canva"?"채팅에서 \"운영 준비물 Canva로 만들어 줘\" — Canva 무료 횟수 안에서 품목별 디자인을 만듭니다.":"채팅에서 \"운영 준비물 만들어 줘\" — 실제 규격 인쇄용 PDF와 PowerPoint 편집본을 만들어 드립니다."}</span></div>
+    <div class="grid3" style="margin-top:12px;align-items:start">${[["kv","키비주얼 16:9",338.7,190.5,items.kv],["banner","현수막 1800×600",1800,600,items.banner],["book","교재 표지(펼침)",items.book_w,297,items.book],["tt","시간표 A4",210,297,items.tt],["tag","명찰 90×125",90,125,items.tag[0]],["xb","X배너 800×1600",800,1600,items.xb]].map(([k,l,w,hh,html])=>`<div><div class="note" style="margin-bottom:4px"><b>${l}</b></div>${prev(html,w,hh,k==="xb"||k==="tag"||k==="tt"?120:230)}</div>`).join("")}</div></div>
+  <div class="card"><h2>컨소시엄 예산 배분표</h2><div class="sub">총사업비에서 부가세·간접비를 역산한 직접비를 비목별로 나누고, 지분율(또는 담당 기관)로 기관별 금액을 계산합니다. CSV는 엑셀에서 바로 열립니다.</div>
+    <div class="grid3"><label class="f">총사업비(부가세 포함, 원)<input type="number" id="bTotal" value="${total||""}"></label><label class="f">간접비율 %(일반관리비·이윤)<input type="number" id="bInd" value="${ind}" step="0.1"></label><label class="f">부가세 10% 포함<select id="bVat"><option value="1" ${vat?"selected":""}>포함</option><option value="0" ${vat?"":"selected"}>미포함</option></select></label></div>
+    <div class="row" style="margin:8px 0"><span class="chip acc">직접비 목표 ${fmt(direct)}원</span><span class="chip ${Math.abs(sumRows-direct)<=direct*.005?"ok":"warn"}">비목 합계 ${fmt(sumRows)}원 (${direct?((sumRows/direct)*100).toFixed(1):"-"}%)</span><span class="spacer"></span><button class="btn" id="bAI" ${!S.rfp?.text||S.busy?"disabled":""}>RFP 예산 기준으로 비목 채우기</button><button class="btn" id="bAdd">비목 추가</button><button class="btn" id="bCsv">CSV 내려받기</button></div>
+    <div class="tbl"><table class="t"><tr><th>대분류</th><th>세목·세세목</th><th>단가</th><th>기준1</th><th>기준2</th><th>예산</th><th>배분</th>${mem.map(m=>`<th>${h(m.name)}<br><span class="note">${m.share}%</span></th>`).join("")}<th></th></tr>
+    ${rows.map((r,i)=>`<tr><td><input type="text" data-br="${i}" data-k="cat" value="${h(r.cat||"")}" style="width:90px"></td><td><input type="text" data-br="${i}" data-k="item" value="${h(r.item||"")}"></td><td><input type="number" data-br="${i}" data-k="price" value="${h(r.price??"")}" style="width:100px"></td><td><input type="number" data-br="${i}" data-k="q1" value="${h(r.q1??1)}" style="width:60px"><div class="note">${h(r.u1||"")}</div></td><td><input type="number" data-br="${i}" data-k="q2" value="${h(r.q2??1)}" style="width:60px"><div class="note">${h(r.u2||"")}</div></td><td class="num">${fmt(calc(r))}</td><td><select data-br="${i}" data-k="to">${["지분",...mem.map(m=>m.name)].map(x=>`<option ${(r.to||"지분")===x?"selected":""}>${h(x)}</option>`).join("")}</select></td>${alloc(r).map(v=>`<td class="num">${fmt(v)}</td>`).join("")}<td><button class="btn ghost" data-bdel="${i}">✕</button></td></tr>`).join("")}
+    <tr><td colspan="5"><b>합계</b></td><td class="num"><b>${fmt(sumRows)}</b></td><td></td>${mem.map((m,j)=>`<td class="num"><b>${fmt(rows.reduce((a,r)=>a+alloc(r)[j],0))}</b></td>`).join("")}<td></td></tr></table></div>
+    <div class="note" style="margin-top:6px">구성원·지분율은 '입찰 전략 › 정량점수 계산기'에서 바꿉니다. 정산(집행내역)은 기존 발주처 양식으로 관리합니다.</div></div>
+  <div class="card"><h2>기관별 필수 제출서류</h2><div class="sub">서식·직인·유효기간을 기관마다 확인합니다. 목록은 '제출·발표' 단계에서 뽑은 RFP 제출서류를 씁니다.</div>
+    <div class="tbl"><table class="t"><tr><th>서류</th>${mem.map(m=>`<th>${h(m.name)}</th>`).join("")}</tr>${dl.map((d,i)=>`<tr><td>${h(d.name)}${d.form?` <span class="chip">${h(d.form)}</span>`:""}<div class="note">${h(d.note||"")}</div></td>${mem.map(m=>{const v=(docs.state||{})[`${i}|${m.name}`]||"-";return `<td><select data-ds="${i}|${h(m.name)}" class="chip ${stc[v]||""}" style="border:0">${ST.map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("")}</select></td>`}).join("")}</tr>`).join("")}</table></div></div>
+  <div class="card"><h2>비상 입찰 증빙 서류</h2><div class="sub">발급일을 넣으면 제출 마감(${D?D.toISOString().slice(0,10):"RFP 분석 필요"}) 기준으로 유효기간을 확인합니다. 유효기간 일수는 관행값이며 공고문이 우선합니다.</div>
+    <div class="tbl"><table class="t"><tr><th>서류</th><th>발급일</th><th>유효(일)</th><th>상태</th></tr>${prow}</table></div></div>
+  <div class="card"><h2>오프라인(집합) 연수 실행 체크 <span class="tag">${done}/${allN}</span></h2><div class="sub">관리 탭 업무 플로우의 5단계를 연수 시작일 기준 일정으로 펼쳤습니다.</div>
+    <label class="f" style="max-width:220px">연수 시작일<input type="date" id="runStart" value="${h(run.start||"")}"></label>
+    <div class="grid2" style="margin-top:10px">${OFFLINE.map((p,pi)=>{const d=start?new Date(start.getTime()+OFF[pi]*864e5):null;return `<div class="card flat"><h2>${pi+1}. ${h(p.name)} <span class="chip ${d&&d<new Date()?"warn":"acc"}">${d?`${OFF[pi]>=0?"D+":"D"}${OFF[pi]} · ${d.toISOString().slice(5,10)}`:`D${OFF[pi]>=0?"+":""}${OFF[pi]}`}</span></h2>${p.steps.map((s,si)=>`<label class="chk"><input type="checkbox" data-rk="${pi}.${si}" ${(run.done||{})[`${pi}.${si}`]?"checked":""}><span>${h(s)}</span><span></span></label>`).join("")}</div>`}).join("")}</div></div>`},
 strategy(){const it=intelFor(),st=S.strategy||{},adj=st.adj||{},cr=st.credit||{},pr=st.price||{};
   if(!it)return `<div class="card"><h2>입찰 전략 <span class="tag">공고 연결 필요</span></h2><div class="sub">이 프로젝트를 레이더의 공고와 연결하면 예상 경쟁사·낙찰률·기관 맥락이 계산됩니다. 레이더에 없는 사업은 채팅에서 "이 프로젝트 전략 묶음 만들어 줘"라고 하면 Claude가 계산해 넣습니다.</div>
     <label class="f">공고 찾기<input type="text" id="linkQ" placeholder="사업명 일부" value="${h(S.linkQ||S.p.title||"")}"></label>
@@ -629,6 +684,31 @@ qa(){const q=S.qa;
   <div class="card"><h2>발견 사항 ${q.issues.length}건</h2>${q.issues.slice(0,200).map(i=>`<div class="issue"><span class="sev-${i.sev}">${{H:"높음",M:"중간",L:"낮음"}[i.sev]}</span><span>${h(i.cat)}</span><span>${h(i.msg)}</span><span class="note">${h(i.where)}</span></div>`).join("")}</div>`:""}`},
 };
 const BIND={
+execute(){
+  const ex=()=>clone(S.exec||{}),put=async v=>{await save(P("data","exec"),{exec:v})};
+  const ks=$("#kitSave");if(ks)ks.onclick=async()=>{const v=ex();const info={};document.querySelectorAll("[data-ki]").forEach(e=>{info[e.dataset.ki]=e.dataset.ki==="spine"?+e.value:e.value});
+    info.schedule=String(info.schedule||"").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(r=>r.some(Boolean));v.kit=Object.assign({},v.kit,{info,theme:$("#kitTheme").value,out:$("#kitOut").value});await put(v)};
+  const kd=$("#kitDl");if(kd)kd.onclick=async()=>{if(!C.dl)return;const v=S.exec?.kit||{},t=themeOf(v.theme||S.p.theme||"visang24"),it=OPSKIT.build(v.info||{title:S.p.title},t.vars,t.logos==="visang"?LOGOS:[]);
+    const pages=[["키비주얼",338.7,190.5,it.kv],["현수막",1800,600,it.banner],["교재 표지",it.book_w,297,it.book],["시간표",210,297,it.tt],["명찰-연수생",90,125,it.tag[0]],["명찰-강사",90,125,it.tag[1]],["명찰-운영진",90,125,it.tag[2]],["X배너",800,1600,it.xb]];
+    const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>운영 준비물</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet"><style>body{margin:0;background:#888}section{margin:10px auto;width:max-content}h3{font-family:sans-serif;color:#fff}</style></head><body>${pages.map(([n,w,hh,x])=>`<section><h3>${n} (${w}×${hh}mm)</h3>${x}</section>`).join("")}</body></html>`;
+    try{await C.dl.save({filename:`${(S.p.title||"연수").slice(0,30)}_운영준비물.html`,data:html})}catch(e){}};
+  const num=(id,k,f)=>{const e=$(id);if(e)e.onchange=async()=>{const v=ex();v.budget=Object.assign({},v.budget,{[k]:f(e.value)});await put(v)}};
+  num("#bTotal","total",x=>+x);num("#bInd","ind",x=>+x);num("#bVat","vat",x=>x==="1");
+  const rowsOf=v=>{v.budget=v.budget||{};v.budget.rows=v.budget.rows?.length?v.budget.rows:clone(BUDGET_DEFAULT);return v};
+  document.querySelectorAll("[data-br]").forEach(e=>e.onchange=async()=>{const v=rowsOf(ex());const r=v.budget.rows[+e.dataset.br];r[e.dataset.k]=["price","q1","q2"].includes(e.dataset.k)?+e.value:e.value;await put(v)});
+  document.querySelectorAll("[data-bdel]").forEach(e=>e.onclick=async()=>{const v=rowsOf(ex());v.budget.rows.splice(+e.dataset.bdel,1);await put(v)});
+  const ba=$("#bAdd");if(ba)ba.onclick=async()=>{const v=rowsOf(ex());v.budget.rows.push({cat:"",item:"",price:0,q1:1,q2:1,to:"지분"});await put(v)};
+  const bai=$("#bAI");if(bai)bai.onclick=async()=>{try{const r=await ask("예산 비목",BUDGET_PROMPT());if(!r||!r.rows)throw {code:"invalid_json"};const v=ex();v.budget=Object.assign({},v.budget,{rows:r.rows,ind:r.ind??v.budget?.ind,basis:r.basis||""});await put(v)}catch(e){S.err=errText(e)}paint()};
+  const bc=$("#bCsv");if(bc)bc.onclick=async()=>{if(!C.dl)return;const mem=(S.strategy?.credit?.members?.length?S.strategy.credit.members:[{name:S.lib?.name||"(주)비상교육",share:100}]);const rows=S.exec?.budget?.rows?.length?S.exec.budget.rows:BUDGET_DEFAULT;
+    const tot=mem.reduce((a,m)=>a+(+m.share||0),0)||100,q=x=>`"${String(x??"").replace(/"/g,'""')}"`;
+    const lines=[["대분류","세목·세세목","단가","기준1","단위1","기준2","단위2","예산","배분",...mem.map(m=>`${m.name}(${m.share}%)`)].map(q).join(",")];
+    rows.forEach(r=>{const v=(+r.price||0)*(+r.q1||1)*(+r.q2||1);lines.push([r.cat,r.item,r.price,r.q1,r.u1,r.q2,r.u2,Math.round(v),r.to||"지분",...mem.map(m=>Math.round(r.to&&r.to!=="지분"?(m.name===r.to?v:0):v*(+m.share||0)/tot))].map(q).join(","))});
+    try{await C.dl.save({filename:`${(S.p.title||"사업").slice(0,30)}_컨소_예산배분.csv`,data:"﻿"+lines.join("\r\n")})}catch(e){}};
+  document.querySelectorAll("[data-ds]").forEach(e=>e.onchange=async()=>{const v=ex();v.docs=v.docs||{};v.docs.state=Object.assign({},v.docs.state,{[e.dataset.ds]:e.value});await put(v)});
+  document.querySelectorAll("[data-pf]").forEach(e=>e.onchange=async()=>{const v=ex();v.proofs=v.proofs||{};v.proofs.items=v.proofs.items||{};const k=e.dataset.pf;v.proofs.items[k]=Object.assign({},v.proofs.items[k],{[e.dataset.k]:e.dataset.k==="days"?+e.value:e.value});await put(v)});
+  const rs=$("#runStart");if(rs)rs.onchange=async()=>{const v=ex();v.run=Object.assign({},v.run,{start:rs.value});await put(v)};
+  document.querySelectorAll("[data-rk]").forEach(e=>e.onchange=async()=>{const v=ex();v.run=v.run||{};v.run.done=Object.assign({},v.run.done,{[e.dataset.rk]:e.checked});await put(v)});
+},
 strategy(){
   document.querySelectorAll("[data-link]").forEach(b=>b.onclick=async()=>{const it=(INTEL.bids||[]).find(x=>x.k===b.dataset.link);if(!it)return;await save(P("data","intel"),{intel:it});await touch({bidKey:it.k,client:S.p.client||it.orgctx?.short||"",budget:S.p.budget||it.budget||null})});
   const lq=$("#linkQ");if(lq)lq.onchange=()=>{S.linkQ=lq.value.trim();paint()};
