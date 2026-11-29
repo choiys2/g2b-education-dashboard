@@ -351,6 +351,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python news_ai.py briefings
 
@@ -460,6 +461,7 @@ jobs:
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python secret_status.py
 
       - name: 통합 대시보드 조합
@@ -467,6 +469,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}   # 관리 탭 별도 암호화(값은 시크릿에만)
           PLAN_2027_JSON: ${{ secrets.PLAN_2027_JSON }}   # 2027 경영계획(관리 탭 암호문 안에만)
           MGMT_JSON: ${{ secrets.MGMT_JSON }}   # 경영 실적 합계(관리 탭 암호문 안에만)
@@ -486,6 +489,7 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           PLAN_2027_JSON: ${{ secrets.PLAN_2027_JSON }}   # 2027 경영계획(관리 탭 암호문 안에만)

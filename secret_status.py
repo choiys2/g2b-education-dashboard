@@ -18,6 +18,7 @@ print("POSTHOG_KEY:", st("POSTHOG_KEY", r"^phc_\w+$"))
 print("POSTHOG_PERSONAL_API_KEY:", st("POSTHOG_PERSONAL_API_KEY", r"^phx_\w+$"))
 print("POSTHOG_PROJECT_ID:", st("POSTHOG_PROJECT_ID", r"^\d+$"))
 print("FIRECRAWL_API_KEY:", st("FIRECRAWL_API_KEY", r"^fc-\w+$"))
+print("OPENAI_API_KEY:", st("OPENAI_API_KEY", r"^sk-[\w-]+$"))
 try:
     u = __import__("dashboard_usage").load()
     if u is None:

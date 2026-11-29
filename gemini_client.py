@@ -5,8 +5,9 @@ Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_K
 - 최신 flash 계열 모델을 자동 선택(모델명이 바뀌어도 동작)
 - JSON 응답 강제(responseMimeType), 파일(PDF 등)은 inline_data 로 첨부
 - 무료 등급 분당 호출 제한을 넘지 않게 호출 사이 간격을 둔다(MIN_INTERVAL)
-- 2순위(2026-11-29): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해 GitHub Models(무료, 워크플로 토큰)로
-  한 번 더 시도한다. 실행당 상한 GH_MODELS_MAX_CALLS(기본 8). 내부 자료 호출(public=False 기본)은 절대 넘기지 않는다.
+- 예비 순서(2026-11-29): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
+  2순위 OpenAI(OPENAI_API_KEY, 실행당 OPENAI_MAX_CALLS 기본 5) → 3순위 GitHub Models(무료, 워크플로 토큰, GH_MODELS_MAX_CALLS 기본 8).
+  내부 자료 호출(public=False 기본)은 절대 넘기지 않는다. 키는 로그에 찍지 않는다.
 """
 import base64
 import json
@@ -57,6 +58,38 @@ def model():
     return name
 
 
+OAI_API = "https://api.openai.com/v1/chat/completions"
+_oai_calls = [0]
+
+
+def _chat(url, tok, model_name, prompt, temperature, as_text):
+    body = {"model": model_name, "temperature": temperature,
+            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
+    if not as_text:
+        body["response_format"] = {"type": "json_object"}
+    req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
+                                                               "Authorization": f"Bearer {tok}"})
+    with urlopen(req, timeout=90) as r:
+        text = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    return text if as_text else json.loads(text)
+
+
+def openai_chat(prompt, temperature=0.3, as_text=False):
+    """OpenAI(2순위) 호출 -> JSON 또는 원문. 키·상한이 없거나 실패하면 None(한도 소진 429 등은 조용히 넘김)."""
+    tok = os.environ.get("OPENAI_API_KEY")
+    cap = int(os.environ.get("OPENAI_MAX_CALLS", "5") or 5)
+    if not tok or _oai_calls[0] >= cap:
+        return None
+    _oai_calls[0] += 1
+    try:
+        r = _chat(OAI_API, tok, os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), prompt, temperature, as_text)
+        print(f"[AI 2순위] OpenAI 사용 ({_oai_calls[0]}/{cap})")
+        return r
+    except Exception as e:  # noqa: BLE001
+        print(f"[AI 2순위] OpenAI 실패: {getattr(e, 'code', type(e).__name__)}")
+        return None
+
+
 GHM_API = "https://models.github.ai/inference/chat/completions"
 _ghm_calls = [0]
 
@@ -68,34 +101,28 @@ def gh_models(prompt, temperature=0.3, as_text=False):
     if not tok or _ghm_calls[0] >= cap:
         return None
     _ghm_calls[0] += 1
-    body = {"model": os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), "temperature": temperature,
-            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
-    if not as_text:
-        body["response_format"] = {"type": "json_object"}
-    req = Request(GHM_API, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
-                                                                    "Authorization": f"Bearer {tok}"})
     try:
-        with urlopen(req, timeout=90) as r:
-            text = json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
-        print(f"[AI 2순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
-        return text if as_text else json.loads(text)
+        r = _chat(GHM_API, tok, os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), prompt, temperature, as_text)
+        print(f"[AI 3순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
+        return r
     except Exception as e:  # noqa: BLE001
-        print(f"[AI 2순위] 실패: {getattr(e, 'code', type(e).__name__)}")
+        print(f"[AI 3순위] GitHub Models 실패: {getattr(e, 'code', type(e).__name__)}")
         return None
 
 
 def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False):
     """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
-    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 GitHub Models 로 한 번 더(파일 첨부 호출은 제외)."""
+    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 OpenAI → GitHub Models 순서로 한 번씩 더(파일 첨부 호출은 제외)."""
     try:
         if not key():
             raise RuntimeError("GEMINI_API_KEY 없음")
         return _gemini(prompt, files, temperature, retries, as_text)
     except Exception as e:
         if public and not files:
-            r = gh_models(prompt, temperature, as_text)
-            if r is not None:
-                return r
+            for fb in (openai_chat, gh_models):  # 2순위 OpenAI → 3순위 GitHub Models
+                r = fb(prompt, temperature, as_text)
+                if r is not None:
+                    return r
         raise e
 
 
