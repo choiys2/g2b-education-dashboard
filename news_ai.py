@@ -65,7 +65,7 @@ def main():
         if f.stem in cache:
             continue
         try:
-            r = gc.generate_json(PROMPT + flatten(json.loads(f.read_text(encoding="utf-8"))))
+            r = gc.generate_json(PROMPT + flatten(json.loads(f.read_text(encoding="utf-8"))), public=True)  # 공개 조간 지면
         except Exception as e:
             print(f"[경고] {f.stem} 요약 실패: {gc.mask(e)[:160]}", file=sys.stderr)
             continue

@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  models: read   # 2026-11-29: Gemini 실패 시 공개 자료 호출만 GitHub Models(무료)로
 
 concurrency:
   group: teacher-pulse
@@ -26,6 +27,7 @@ jobs:
           python-version: "3.12"
       - name: 교사 커뮤니티 동향 수집·핵심 메시지
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}   # 블로그·카페 대체 검색(무료 일 30,000회)

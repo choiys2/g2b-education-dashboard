@@ -347,7 +347,7 @@ def ai_message(cur, tr, items, today):
                   "숫자는 데이터 그대로.\n"
                   '출력 JSON: {"head": "오늘의 핵심 한 문장(40자 안팎)", "lines": ["흐름 1문장", "흐름 1문장", "연수원이 할 일 1문장"], '
                   '"by_org": {"단체명": "그 단체 이번 주 한 줄(없으면 생략)"}}\n\n' + json.dumps(data, ensure_ascii=False))
-        r = g.generate_json(prompt, temperature=0.3, retries=2)
+        r = g.generate_json(prompt, temperature=0.3, retries=2, public=True)  # 공개 출처 글 제목만
         lines = [str(x)[:160] for x in (r.get("lines") or [])][:3]
         if not r.get("head") or not lines:
             return None

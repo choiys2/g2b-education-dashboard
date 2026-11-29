@@ -186,7 +186,7 @@ def _ai(batch, today, base):
                   '출력 JSON: {"칸키": {"now": "지금 이 칸이 말하는 핵심 1문장", "changed": "어제 대비 무엇이 바뀌었나 1~2문장(없으면 \\"변화 없음\\")", '
                   '"why": "왜 바뀌었나 1문장 — 아래 news(최근 기사 제목)에 근거가 있을 때만 그 기사를 짚고, 없으면 \"근거 기사 없음\"", '
                   '"act": "그래서 사업총괄이 할 일 1문장"}}\n\n' + json.dumps({"panes": batch, "news": [t for _, t in _news()[:40]]}, ensure_ascii=False))
-        r = g.generate_json(prompt, temperature=0.2, retries=2)
+        r = g.generate_json(prompt, temperature=0.2, retries=2, public=True)  # 공개 자료 칸만(AI_PANES)
         out = {}
         for k, v in (r or {}).items():
             if k in batch and isinstance(v, dict):

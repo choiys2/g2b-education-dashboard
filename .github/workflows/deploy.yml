@@ -75,6 +75,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  models: read   # 2026-11-29: Gemini 실패 시 공개 자료 호출만 GitHub Models(무료)로
 
 concurrency:
   group: pages
@@ -349,6 +350,7 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python news_ai.py briefings
 
@@ -464,6 +466,7 @@ jobs:
         id: combine
         continue-on-error: true
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}   # 관리 탭 별도 암호화(값은 시크릿에만)
           PLAN_2027_JSON: ${{ secrets.PLAN_2027_JSON }}   # 2027 경영계획(관리 탭 암호문 안에만)
           MGMT_JSON: ${{ secrets.MGMT_JSON }}   # 경영 실적 합계(관리 탭 암호문 안에만)
@@ -482,6 +485,7 @@ jobs:
         timeout-minutes: 15
         continue-on-error: true
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           PLAN_2027_JSON: ${{ secrets.PLAN_2027_JSON }}   # 2027 경영계획(관리 탭 암호문 안에만)
