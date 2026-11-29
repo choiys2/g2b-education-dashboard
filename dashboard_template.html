@@ -12158,7 +12158,9 @@ window.renderBranchScore = function(tab){
    탭 화면은 하나 - 바뀌는 건 '목차'뿐(activateTab 그대로 사용). 선택은 이 브라우저에만 기억, '초기화'로 기본으로 */
 /* CP 앱 홈 '🌱 비바샘 텃밭 마을'(아이소메트릭 게임풍). farm3d(host, C)
    C = {groups:[[이름,색,[탭]]], name(t), go(t), fresh(t)→{state,at}|null, icon:{탭:이모지}, agents:[[이모지,이름,탭]], wx:{cond,icon,tmax,tmin}|null, hour?} */
-/* 🎵 텃밭 배경음(사용자 요청 2026-11-24) — 외부 음원 없이 브라우저에서 즉석 합성(Web Audio). 기본은 꺼짐, 누를 때만 소리.
+/* 🎵 텃밭 배경음(사용자 요청 2026-11-24) — 외부 음원 없이 브라우저에서 즉석 합성(Web Audio).
+   2026-11-30: 텃밭의 유일한 배경음 엔진(예전 오르골 배경음과 겹쳐 두 곡이 함께 들리던 문제 해소). 기본 켜짐 + '날씨 맞춤'(날씨·시간대에 맞춰 자동 선택),
+   브라우저 자동 재생 제한 때문에 첫 클릭·키 입력 때 시작. 직접 끈 사람은 꺼진 채로 기억.
    스타일 10종 + 🎲 랜덤 + 🌦️ 날씨 맞춤. 텃밭 보기(gd-skin)를 벗어나거나 창을 숨기면 자동으로 멈춘다. 선택은 이 브라우저에만 기억. */
 window.fmBgm = (function () {
   const KEY = 'farmBgm.v1';
@@ -12173,7 +12175,7 @@ window.fmBgm = (function () {
     {id: 'star', n: '🌙 별밤 자장가', root: 523.25, sc: [0, 2, 4, 7, 9, 12], bpm: 60, v: 'box', d: .55, pad: [[0, 4, 7], [5, 9, 12], [0, 4, 7], [7, 11, 14]], nz: ['brown', .04], crickets: .4},
     {id: 'fest', n: '🎉 수확 축제', root: 220, sc: [0, 2, 4, 7, 9, 12], bpm: 120, v: 'marimba', d: .75, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .15},
     {id: 'focus', n: '🎧 집중 lo-fi', root: 130.81, sc: [0, 3, 5, 7, 10], bpm: 72, v: 'pad', d: .22, pad: [[0, 3, 7, 10], [5, 8, 12, 15], [3, 7, 10, 14], [7, 10, 14, 17]], nz: ['brown', .07]}];
-  const load = () => { try { return Object.assign({on: false, pick: 'weather', vol: .5}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {on: false, pick: 'weather', vol: .5}; } };
+  const load = () => { try { return Object.assign({on: true, pick: 'weather', vol: .5}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {on: true, pick: 'weather', vol: .5}; } };
   const S = load(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 불가 */ } };
   let ac = null, out = null, nzSrc = null, timer = null, cur = null, step = 0, nextT = 0, ctx = {cond: '', night: false, dusk: false}, randomPick = null;
   const hz = (st, semi) => st.root * Math.pow(2, semi / 12);
@@ -12214,13 +12216,23 @@ window.fmBgm = (function () {
     out.gain.value = .25 * S.vol; cur = ST.find(x => x.id === resolve()) || ST[0]; step = 0; nextT = ac.currentTime + .15; noiseBed(cur); if (ac.state === 'suspended') ac.resume();
     if (!timer) timer = setInterval(tick, 150); return true; }
   function stop() { if (timer) { clearInterval(timer); timer = null; } if (nzSrc) { try { nzSrc.stop(); } catch (e) { /* 이미 멈춤 */ } nzSrc = null; } if (ac) ac.suspend(); cur = null; }
+  const emit = () => { try { window.dispatchEvent(new CustomEvent('fmbgm')); } catch (e) { /* 무시 */ } };
+  // 곡을 바꿀 때는 이전 곡을 완전히 끄고(이미 예약된 음까지) 새로 시작 - 두 곡이 겹쳐 들리지 않게
+  const restart = () => { if (ac && out) { try { out.disconnect(); } catch (e) { /* 무시 */ } out = ac.createGain(); const comp = ac.createDynamicsCompressor(); out.connect(comp); comp.connect(ac.destination); } stop(); return start(); };
+  const live = () => document.documentElement.classList.contains('gd-skin');
+  const ensure = () => { if (S.on && live() && !cur) start(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.on && cur) tick(); });
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => ensure(), {passive: true}));  // 첫 상호작용 때 기본 배경음 시작(자동 재생 제한)
+  new MutationObserver(() => { if (!live()) return; try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) ensure(); } catch (e) { /* 무시 */ } })
+    .observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
   return {
     styles: ST, state: S, current: () => cur, weatherId: () => weatherId(ctx),
-    setContext(c) { ctx = Object.assign(ctx, c || {}); if (S.on && S.pick === 'weather' && cur && cur.id !== weatherId(ctx)) start(); },
-    toggle() { S.on = !S.on; save(); if (S.on) start(); else stop(); return S.on; },
-    pick(id) { S.pick = id; if (id === 'random') randomPick = null; save(); if (S.on) start(); },
-    shuffle() { randomPick = null; if (S.pick !== 'random') S.pick = 'random'; save(); if (S.on) start(); },
+    setContext(c) { ctx = Object.assign(ctx, c || {}); if (S.on && S.pick === 'weather' && cur && cur.id !== weatherId(ctx)) restart(); },
+    setOn(v) { S.on = !!v; save(); if (S.on) restart(); else stop(); emit(); return S.on; },
+    toggle() { return this.setOn(!S.on); },
+    pick(id) { S.pick = id; if (id === 'random') randomPick = null; save(); if (S.on) restart(); emit(); },
+    shuffle() { randomPick = null; if (S.pick !== 'random') S.pick = 'random'; save(); if (S.on) restart(); emit(); },
+    ensure, pause: stop,
     volume(v) { S.vol = Math.max(0, Math.min(1, +v)); save(); if (out) out.gain.value = .25 * S.vol; },
     stop };
 })();
@@ -12641,7 +12653,7 @@ window.farm3d = function (host, C) {
   pick.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) C.go(g.dataset.go); else if (e.target.closest('[data-x]')) choose(null); });
   let zk = 1; const B0 = host.clientWidth && host.clientWidth < 760 ? [150, 150, 1100, 600] : [0, 0, VW, VH];
   const zoomTo = k => { zk = Math.max(1, Math.min(2.6, k)); const w = B0[2] / zk, hh = B0[3] / zk; svg.setAttribute('viewBox', `${(B0[0] + (B0[2] - w) / 2).toFixed(1)} ${(B0[1] + (B0[3] - hh) / 2).toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}`); zl.textContent = Math.round(zk * 100) + '%'; };
-  if (window.fmBgm) {  // 🎵 배경음 조절(텃밭 전용) — 기본 꺼짐, 누를 때만 소리
+  if (window.fmBgm) {  // 🎵 배경음 조절(텃밭 전용) — 기본 켜짐·날씨 맞춤, 끄면 꺼진 채로 기억
     const M = window.fmBgm, S0 = M.state; M.setContext({cond, night, dusk});
     const nm = () => { const c = M.current(); const id = S0.pick === 'weather' ? M.weatherId() : S0.pick; const st = M.styles.find(x => x.id === (c ? c.id : id)); return st ? st.n : ''; };
     const bg = ov('fm-bgm', `<button type="button" class="fm-bgm-on" aria-pressed="${S0.on}" title="배경음 켜기/끄기">${S0.on ? '🔊' : '🔇'}</button><span class="fm-bgm-nm"></span><button type="button" class="fm-bgm-more" aria-expanded="false" title="스타일 고르기">🎵</button>
@@ -12657,6 +12669,7 @@ window.farm3d = function (host, C) {
       else if (b.dataset.bp) { if (b.dataset.bp === 'random' && S0.pick === 'random') M.shuffle(); else M.pick(b.dataset.bp); if (!S0.on) M.toggle(); }
       sync(); });
     bg.querySelector('input[type=range]').addEventListener('input', e => M.volume(e.target.value)); sync();
+    window.addEventListener('fmbgm', () => { if (bg.isConnected) sync(); });
   }
   const zb = ov('fm-zoom', '<button type="button" data-z="1" aria-label="확대">＋</button><span>100%</span><button type="button" data-z="-1" aria-label="축소">－</button><button type="button" data-z="0" aria-label="원래 크기">⟲</button>'), zl = zb.querySelector('span');
   zb.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; const d = +b.dataset.z; zoomTo(d ? zk * (d > 0 ? 1.25 : .8) : 1); });
@@ -12981,22 +12994,12 @@ window.farm3d = function (host, C) {
     seq.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.12, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + .02); t0 += d * .8; }); } catch (e) { /* 소리 불가 */ } };
   const SND = {plink: [[880, .12], [1320, .16]], water: [[660, .1], [990, .1], [1320, .14]], fanfare: [[523, .14], [659, .14], [784, .14], [1047, .32]]};
   // 잔잔한 배경음(텃밭 화면에서만 · 소리 켠 사람만): 부드러운 화음 + 오르골 멜로디, 파일 없이 만들어 재생
-  const BGM = (() => { let on = false, timer = null, master = null, step = 0, nextT = 0;
-    const CHORDS = [[261.6, 329.6, 392.0, 493.9], [220.0, 261.6, 329.6, 392.0], [174.6, 220.0, 261.6, 329.6], [196.0, 246.9, 293.7, 392.0]];
-    const PENTA = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5];
-    const note = (f, t, d, type, vol) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (type === 'sine' ? .8 : .02)); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .05); };
-    const tick = () => { if (!on) return; while (nextT < AC.currentTime + .6) { const beat = step % 16, bar = Math.floor(step / 16) % 4;
-        if (beat === 0) CHORDS[bar].forEach((f, i) => note(f / 2, nextT, 3.6, 'sine', i ? .05 : .07));
-        if (beat % 2 === 0 && Math.random() < .55) note(PENTA[(bar * 2 + Math.floor(Math.random() * 4)) % PENTA.length], nextT, 1.1, 'triangle', .06);
-        nextT += .25; step++; } };
-    return {start(){ if (on || !soundOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
-        master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination); master.gain.linearRampToValueAtTime(.55, AC.currentTime + 2.5); on = true; nextT = AC.currentTime + .1; timer = setInterval(tick, 200); } catch (e) { /* 소리 불가 */ } },
-      stop(){ if (!on) return; on = false; clearInterval(timer); try { const m = master; m.gain.linearRampToValueAtTime(0, AC.currentTime + .8); setTimeout(() => m.disconnect(), 1000); } catch (e) { /* 이미 멈춤 */ } },
-      get on(){ return on; }}; })();
-  const toggleSound = () => { const v = !soundOn(); LS.set('gd.sound.v1', v); if (v) { tone(SND.plink); BGM.start(); } else BGM.stop(); document.querySelectorAll('[data-gd=snd]').forEach(b => { b.textContent = v ? '🔊' : '🔇'; }); return v; };
+  // 배경음은 텃밭 배경음 엔진(fmBgm) 하나만 쓴다(2026-11-30: 두 곡이 겹쳐 들리던 문제). 여기서는 켜기·끄기만 위임.
+  const BGM = {start(){ if (window.fmBgm) window.fmBgm.ensure(); }, stop(){ if (window.fmBgm) window.fmBgm.pause(); },
+    get on(){ return !!(window.fmBgm && window.fmBgm.current()); }};
+  const toggleSound = () => { const v = !soundOn(); LS.set('gd.sound.v1', v); if (v) tone(SND.plink); if (window.fmBgm) window.fmBgm.setOn(v); document.querySelectorAll('[data-gd=snd]').forEach(b => { b.textContent = v ? '🔊' : '🔇'; }); return v; };
   window.gdBgm = {start: () => BGM.start(), stop: () => BGM.stop()};
   // 소리를 켜 둔 사람은 화면을 처음 누를 때 배경음이 이어짐(브라우저 자동 재생 제한)
-  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (document.documentElement.classList.contains('gd-skin') && soundOn()) BGM.start(); }, {once: true, passive: true}));
   document.addEventListener('visibilitychange', () => { try { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); } catch (e) { /* 무시 */ } });
   // 캐릭터 성장(밭별 방문 수) · 마을 레벨(누적 돌봄) · 작물 도감
   const STAGE_AT = [5, 15];
@@ -13076,7 +13079,7 @@ window.farm3d = function (host, C) {
       field(sc, {items: S.items, crop: S.crop, gi: C.gi, mood: S.mood, newSet, favSet, stage: stageOf(growN(C.gi % 5)), target: S.items.findIndex(it => it.dd === 0), onPick: pick});
       sc.querySelectorAll('.gd-char').forEach(cg => cg.addEventListener('click', ev => { ev.stopPropagation(); const inner = cg.querySelector('.gd-bob'); if (!inner) return; inner.classList.remove('gd-jump'); void inner.getBBox(); inner.classList.add('gd-jump'); tone([[784, .1], [1047, .14]]);
         const R = sc.getBoundingClientRect(), r = cg.getBoundingClientRect(), hrt = document.createElement('span'); hrt.className = 'gd-heart'; hrt.textContent = ['💚', '💛', '🧡', '💖'][Math.floor(Math.random() * 4)]; hrt.style.left = (r.left - R.left + r.width / 2) + 'px'; hrt.style.top = (r.top - R.top) + 'px'; sc.appendChild(hrt); setTimeout(() => hrt.remove(), 1200); }));
-      if (soundOn()) BGM.start();
+      BGM.start();  // 기본 배경음(꺼 둔 사람은 그대로 꺼짐)
     }
     panel.prepend(wrap);
     wrap.addEventListener('click', e => { const b = e.target.closest('[data-gd],[data-go]'); if (!b) { const pk = wrap.querySelector('.gd-pick'); if (pk && !e.target.closest('.gd-crop')) pk.remove(); return; }
@@ -14580,9 +14583,12 @@ window.farm3d = function (host, C) {
     return out; };
   const panes = () => [...B.querySelectorAll('.adm-pane[data-pane]')].filter(p => p.dataset.pane !== 'home');
   const N = {};
-  function count(){ panes().forEach(p => { const k = p.dataset.pane, it = items(p);
-      if (!S[k]) { if (it.size) S[k] = [...it.keys()].slice(0, 900); return; }
-      const prev = new Set(S[k]); N[k] = [...it.keys()].filter(x => !prev.has(x)).length; });
+  // 서버 비교(어제 대비 새 줄 수, 해석 카드 data-new) - 이 브라우저에서 처음 보는 칸도 CP 처럼 NEW 가 뜨게(2026-11-30). 그날 한 번 열면 사라짐.
+  let SD = {}; try { SD = JSON.parse(localStorage.getItem('vsNewAdm.day.v1') || '{}') || {}; } catch (e) { SD = {}; }
+  const srvNew = p => { const g = p.querySelector('.adm-guide[data-new]'); if (!g) return 0; const n = +g.dataset.new || 0; return n && SD[p.dataset.pane] !== g.dataset.day ? n : 0; };
+  function count(){ panes().forEach(p => { const k = p.dataset.pane, it = items(p), sv = srvNew(p);
+      if (!S[k]) { if (it.size) S[k] = [...it.keys()].slice(0, 900); N[k] = sv; return; }
+      const prev = new Set(S[k]); N[k] = Math.max([...it.keys()].filter(x => !prev.has(x)).length, sv); });
     save(); deco(); const vis = panes().find(p => !p.hidden); if (vis) visit(vis.dataset.pane); }
   function deco(){
     B.querySelectorAll('.adm-sub button[data-pane]').forEach(b => { const n = N[b.dataset.pane] || 0; let s = b.querySelector(':scope > .vs-newb');
@@ -14599,6 +14605,11 @@ window.farm3d = function (host, C) {
       if (n) { bar = document.createElement('div'); bar.className = 'vs-new-bar'; bar.setAttribute('role', 'status'); bar.innerHTML = `<b>🆕 지난번 본 뒤</b><span>새 항목 <b>${n}</b>개</span><button type="button" data-ok>확인</button>`;
         const g = p.querySelector(':scope > .adm-guide'); if (g) g.after(bar); else p.prepend(bar);
         bar.querySelector('[data-ok]').addEventListener('click', () => { bar.remove(); p.querySelectorAll('.vs-new-row').forEach(e => e.classList.remove('vs-new-row')); p.querySelectorAll('.vs-new-pill').forEach(e => e.remove()); }); } }
+    const sv = srvNew(p), g = p.querySelector('.adm-guide[data-new]');
+    if (sv && !p.querySelector(':scope > .vs-new-bar')) { const bar = document.createElement('div'); bar.className = 'vs-new-bar'; bar.setAttribute('role', 'status');
+      bar.innerHTML = `<b>🆕 어제 대비</b><span>새로 생긴 줄 <b>${sv}</b>개 — 위 '이 칸 해석'의 '무엇이 바뀌었나'에서 확인</span><button type="button" data-ok>확인</button>`;
+      if (g) g.after(bar); else p.prepend(bar); bar.querySelector('[data-ok]').addEventListener('click', () => bar.remove()); }
+    if (g) { SD[k] = g.dataset.day; try { localStorage.setItem('vsNewAdm.day.v1', JSON.stringify(SD)); } catch (e) { /* 저장 불가 */ } }
     S[k] = [...it.keys()].slice(0, 900); N[k] = 0; save(); deco(); }
   let started = false;
   const start = () => { if (started || !B.querySelector('.adm-pane')) return; started = true;

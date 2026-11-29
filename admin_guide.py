@@ -215,6 +215,7 @@ def cards(bodies, labels):
             add, rm = _diff(prev.get(k), t)
             out[k] = _rule(k, add, rm, k in prev)
             out[k]["src"] = "규칙"
+            out[k]["n_add"] = len(add) if k in prev else 0  # 관리 탭 NEW 배지(어제 대비 새 줄 수)
             if k in prev and (add or rm):
                 out[k]["nums"] = _nums(add, rm)
                 w = _why(add, news)
@@ -223,7 +224,7 @@ def cards(bodies, labels):
                 batch[k] = {"칸": labels.get(k, k), "today": t[:1500], "added": add[:15], "removed": rm[:8]}
         ai = _ai(batch, today, base or "기준 없음")
         for k, v in (ai or {}).items():
-            out[k] = {**v, "src": "AI 초안", "added": out[k].get("added", []), "nums": out[k].get("nums", [])}
+            out[k] = {**v, "src": "AI 초안", "added": out[k].get("added", []), "nums": out[k].get("nums", []), "n_add": out[k].get("n_add", 0)}
         if os.environ.get("STRATEGY_KEY"):  # 키가 있어야 다음에 다시 읽을 수 있다
             _save({"date": today, "base": base, "texts": texts, "out": out})
     html = {}
@@ -233,7 +234,8 @@ def cards(bodies, labels):
         ch = h(o.get("changed", "")) + ("".join(f"<li>{h(x)}</li>" for x in o.get("added", [])) and
                                         "<ul class='ag-add'>" + "".join(f"<li>{h(x)}</li>" for x in o.get("added", [])) + "</ul>")
         tag = f"{h(o.get('src', '규칙'))} · 기준 {h(today[5:].replace('-', '.'))}" + (f" (비교 {h(base[5:].replace('-', '.'))})" if base else "")
-        html[k] = ("<section class='adm-guide'><div class='ag-h'><b>🧭 이 칸 해석</b><span>" + tag + "</span></div>"
+        html[k] = (f"<section class='adm-guide' data-new='{int(o.get('n_add') or 0)}' data-day='{h(today)}'><div class='ag-h'>"
+                   + "<b>🧭 이 칸 해석</b><span>" + tag + "</span></div>"
                    + (f"<p class='ag-now'>{h(o['now'])}</p>" if o.get("now") else "")
                    + "<div class='ag-g'>"
                    + f"<div><i>이 데이터는</i><p>{h(what)}</p><p class='ag-m'>읽는 법 — {h(how)}</p></div>"
