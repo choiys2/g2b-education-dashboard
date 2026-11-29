@@ -90,9 +90,9 @@ jobs:
     outputs:
       data_healthy: ${{ steps.healthcheck.outputs.healthy }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 
@@ -104,7 +104,7 @@ jobs:
       - name: 마지막 전체 수집 묶음 복원(빠른 배포)
         if: steps.mode.outputs.candidate == 'true'
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: live
           key: full-live-latest
@@ -125,7 +125,7 @@ jobs:
       - name: 지난 수집 묶음 복원(주간 자료 재사용)
         if: steps.q.outputs.quick != 'true'
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: live
           key: full-live-latest
@@ -199,14 +199,14 @@ jobs:
       - name: 정상 수집분 보관(장애 대비)
         if: steps.q.outputs.quick != 'true' && (steps.fresh.outputs.healthy == 'true')
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: live
           key: g2b-live-${{ github.run_id }}
       - name: 장애 시 마지막 정상 수집분 복원
         if: steps.fresh.outputs.healthy != 'true'
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: live
           key: g2b-live-latest
@@ -505,7 +505,7 @@ jobs:
       - name: 전체 수집 묶음 보관(빠른 배포용)
         if: steps.q.outputs.quick != 'true' && steps.healthcheck.outputs.healthy == 'true' && steps.combine.outcome == 'success'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: live
           key: full-live-${{ github.run_id }}
@@ -651,7 +651,7 @@ jobs:
           B=$(git rev-parse --abbrev-ref HEAD)
           for i in 1 2 3; do git push -q origin "$B" 2>/dev/null && { echo "푸시 완료"; exit 0; }; sleep $((i*3)); git pull -q --rebase origin "$B" 2>/dev/null || true; done
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _gh
 
@@ -664,4 +664,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
