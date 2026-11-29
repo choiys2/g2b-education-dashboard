@@ -190,7 +190,25 @@
   function versus(b) {
     return '<div class="xvs"><div class="a"><b>' + esc(b.left_title || "일반적 방식") + "</b><ul>" + (b.left || []).map(function (x) { return "<li>" + m(x) + "</li>"; }).join("") + '</ul></div><div class="mid">▶</div><div class="b"><b>' + esc(b.right_title || "본 제안") + "</b><ul>" + (b.right || []).map(function (x) { return "<li>" + m(x) + "</li>"; }).join("") + "</ul></div></div>" + (b.result ? band({ text: b.result }) : "");
   }
-  var X = { band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
+
+  // 지붕형(2024 비상 '사업 이해'): 꼭대기 목표 → 기둥 3~4개(각 제목·밑받침) → 바닥 띠(기반)
+  function arch(b) {
+    var it = b.pillars || b.items || [];
+    return '<div class="xarch"><div class="roof"><span>' + m(b.top || b.title || "") + '</span></div>' + (b.mid ? '<div class="mid">' + (b.mid_left ? '<span class="side">' + m(b.mid_left) + '</span>' : "") + '<b>' + m(b.mid) + '</b>' + (b.mid_right ? '<span class="side">' + m(b.mid_right) + '</span>' : "") + "</div>" : "") +
+      '<div class="cols" style="grid-template-columns:repeat(' + Math.max(1, it.length) + ',1fr)">' + it.map(function (p) {
+        return '<div class="pil"><div class="cap">' + ic(p.icon, 16) + "<b>" + m(p.title) + '</b></div><div class="foot">' + m(p.body || "") + "</div></div>";
+      }).join("") + "</div>" + (b.base ? '<div class="base">' + m(b.base) + "</div>" : "") + "</div>";
+  }
+  // 협업 쌍(2024 비상 '전제조건'): 두 주체 머리 + 가운데 원 + 행마다 [왼쪽 약속 | 오른쪽 약속]
+  function pair(b) {
+    var rows = b.rows || [];
+    return '<div class="xpair"><div class="heads"><span class="l">' + m(b.left || "") + '</span><span class="c">' + m(b.center || "협력") + '</span><span class="r">' + m(b.right || "") + "</span></div>" +
+      rows.map(function (r) {
+        var cell = function (x, side) { x = x || {}; return '<div class="cell ' + side + '"><b>' + m(x.title || "") + "</b>" + ((x.items || []).length ? "<ul>" + x.items.map(function (i) { return "<li>" + m(i) + "</li>"; }).join("") + "</ul>" : "") + "</div>"; };
+        return '<div class="prow">' + cell(r[0], "l") + cell(r[1], "r") + "</div>";
+      }).join("") + "</div>" + (b.result ? band({ text: b.result }) : "");
+  }
+  var X = { arch: arch, pair: pair, band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
   var R = { cycle: cycle, pyramid: pyramid, venn: venn, roadmap: roadmap, funnel: funnel, hub: hub, bars: bars, donut: donut };
   function render(b) {
     var x = X[b && b.type];

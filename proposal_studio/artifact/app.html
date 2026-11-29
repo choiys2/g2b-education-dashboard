@@ -205,16 +205,18 @@ function block(b){
   if(t==="spacer")return `<div style="height:${h(b.h||"4mm")}"></div>`;
   return "";
 }
-function bodyPages(doc){
-  const pages=[{kind:"cover"},{kind:"toc"}];let xref=null;
+function bodyPages(doc,style){
+  const pages=[{kind:"cover"},{kind:"toc"}];let xref=null;const chp={},lab={};
   if((doc.crossref||[]).length){xref={kind:"content",sno:"",stitle:"제안사항 조견표",chlabel:"평가항목별 대응",heading:"제안요청 평가항목 ↔ 본 제안 요지 ↔ 쪽",icon:"⇄",sid:"xref",blocks:[]};pages.push(xref);xref.pno=pages.length}
   const toc=[],first={};
   doc.chapters.forEach((ch,ci)=>{const no=ch.no||ROMAN[ci];pages.push({kind:"divider",no,title:ch.title,sections:ch.sections});const ts=[];
     ch.sections.forEach((sec,si)=>{const sno=sec.no||String(si+1).padStart(2,"0"),sid=sec.id||`${ci+1}.${si+1}`;let f=null;
-      (sec.pages||[]).forEach(pg=>{const p=Object.assign({},pg,{kind:"content",sno,stitle:sec.title,chlabel:`${no}. ${ch.title}`,sid});pages.push(p);p.pno=pages.length;f=f||p.pno});
-      ts.push({no:sno,title:sec.title,page:f});first[sid]=[f,pages.length]});
+      (sec.pages||[]).forEach((pg,pi)=>{chp[ci]=(chp[ci]||0)+1;const p=Object.assign({},pg,{kind:"content",sno,stitle:sec.title,chlabel:`${no}. ${ch.title}`,sid,chno:no,chtitle:ch.title,snum:si+1,spi:pi+1,plabel:`${no}-${chp[ci]}`});pages.push(p);p.pno=pages.length;lab[p.pno]=p.plabel;f=f||p.pno});
+      ts.push({no:sno,title:sec.title,page:style==="v24"?lab[f]:f});first[sid]=[f,pages.length]});
     toc.push({no,title:ch.title,sections:ts})});
   pages[1].chapters=toc;
+  if(xref&&style==="v24"){let prev=null;xref.stitle="제안서 평가를 위한 조견표";xref.heading=null;xref.chlabel="";
+    xref.blocks=[{type:"table",head:["평가부문","평가항목","배점","해당 페이지"],widths:["22%","38%","14%","26%"],center:[0,2,3],rows:doc.crossref.map(x=>{const g=x.group||"";const r=(x.sections||[]).map(s=>first[s]).filter(v=>v&&v[0]).map(([a,b])=>b>a?(lab[a].split("-")[0]===lab[b].split("-")[0]?`${lab[a]}~${lab[b].split("-")[1]}`:`${lab[a]}~${lab[b]}`):lab[a]).join(", ")||"-";const row=[g!==prev?g:"",x.item,String(x.points??"-"),r];prev=g;return row})}];return pages}
   if(xref){xref.blocks=[{type:"table",head:["평가항목(배점)","본 제안 요지","쪽"],rows:doc.crossref.map(x=>{const r=(x.sections||[]).map(s=>first[s]).filter(v=>v&&v[0]).map(([a,b])=>b>a?`${a}~${b}`:`${a}`).join(", ")||"-";return [`${x.item} (${x.points??"-"}점)`,x.answer||"",r]}),widths:["24%","62%","14%"],center:[2]},{type:"callout",title:"읽는 법",text:"각 절 머리의 **평가항목** 표시와 이 표의 쪽 번호가 일치합니다."}]}
   return pages;
 }
@@ -222,8 +224,8 @@ function autoPick(doc,kind){
   const out=[];doc.chapters.forEach(ch=>ch.sections.forEach(sec=>{const bl=(sec.pages||[]).flatMap(p=>p.blocks||[]);
     let pick=kind==="summary"?bl.filter(b=>["lead","kpis","cards","process","bullets"].includes(b.type)).slice(0,2):[...bl.filter(b=>b.type==="lead").slice(0,1),...bl.filter(b=>["kpis","cards","process"].includes(b.type)).slice(0,1)];
     if(pick.length)out.push({stitle:sec.title,title:sec.title,chlabel:ch.title,blocks:pick})}));return out}
-function pagesFor(doc,mode){
-  if(mode==="body")return bodyPages(doc);
+function pagesFor(doc,mode,style){
+  if(mode==="body")return bodyPages(doc,style);
   const src=(mode==="summary"?doc.summary:doc.slides)||autoPick(doc,mode);
   return [{kind:"cover"},...src.map((s,i)=>({kind:"content",sno:s.sno||String(i+1).padStart(2,"0"),stitle:s.stitle||s.title,chlabel:s.chlabel||"",heading:s.heading,icon:s.icon,blocks:s.blocks||[],sid:"S"+(i+1),pno:i+2}))];
 }
@@ -232,14 +234,18 @@ function isDark(hex){const x=hex.replace("#","");const [r,g,b]=[0,2,4].map(i=>pa
 function renderDoc(doc,mode,tid){
   const t=themeOf(tid),m=doc.meta||{},deco=decoSvg(t),dark=isDark(t.vars["cover-bg"]||"#ffffff"),showEval=mode==="body";
   const label=mode==="summary"?"제안요약서":(m.cover_label||"제안서");
-  const html=pagesFor(doc,mode).map(p=>{
+  const v24=t.style==="v24"&&mode!=="slides",lg=t.logos==="visang"&&LOGOS.length?LOGOS:[];
+  const ft=p=>v24?`<div class="ft v24"><span class="cl">${h(m.client)}</span><span class="pn">${h(p.plabel||p.pno)}</span><span class="lg">${lg.length?`<img src="${lg[0]}" alt="">`:h(m.bidder)}</span></div>`:`<div class="ft"><span>${h(m.short||m.title)}</span><span>${p.pno}</span></div>`;
+  const html=pagesFor(doc,mode,t.style).map(p=>{
+    if(p.kind==="cover"&&v24)return `<section class="pg cover v24"><div class="top"><span class="cl">${h(m.client)}</span>${lg.length?`<span class="lgs">${lg.map(l=>`<img src="${l}" alt="">`).join("")}</span>`:""}</div><div class="card"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}<div class="date">${mode==="summary"?"제안요약서":"제/안/서"} &nbsp;${h(m.date)}</div><div class="who">${h(m.bidder)}</div></div><div class="art">${deco}</div></section>`;
+    if(p.kind==="content"&&v24&&p.chno)return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd v24"><span class="hex">${h(p.chno)}</span><h1>${h(p.chtitle)}</h1><span class="pill">${h(m.short||m.title)}</span></div><div class="body"><div class="sect">${p.snum}. ${h(p.stitle)}</div>${p.heading?`<div class="ph v24">${p.snum}.${p.spi} ${md(p.heading)}${p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div>${ft(p)}</section>`;
     if(p.kind==="cover")return `<section class="pg cover ${dark?"dark":""}"><div class="top"><span>${h(m.client)}</span><span>${h(label)}</span></div><div class="title"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}</div><div class="date">${h(m.date)}</div><div class="who">${h(m.bidder)}</div>${t.logos==="visang"&&LOGOS.length?`<div class="logos">${LOGOS.map(l=>`<img src="${l}" alt="">`).join("")}</div>`:""}<div class="art">${deco}</div></section>`;
     if(p.kind==="toc")return `<section class="pg toc"><div class="tocband"><h1>목차</h1><p>${h(String(m.title||"").replace(/\n/g," "))}</p></div><div class="body" style="padding-top:8mm">${p.chapters.map(ch=>`<div><div class="chp">${h(ch.no)}. ${h(ch.title)}</div>${ch.sections.map(s=>`<div class="row"><span>${h(s.no)}. ${h(s.title)}</span><span class="dots"></span><span>${s.page||""}</span></div>`).join("")}</div>`).join("")}</div></section>`;
-    if(p.kind==="divider")return `<section class="pg divider"><div class="deco">${deco}</div><div class="no">${h(p.no)}</div><h2>${h(p.title)}</h2><ol>${p.sections.map((s,i)=>`<li><span>${i+1}</span>${h(s.title)}</li>`).join("")}</ol></section>`;
-    return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd"><h1><b>${h(p.sno)}</b>${h(p.stitle)}</h1><span class="ch">${h(p.chlabel)}</span></div><div class="hd-line"></div><div class="body">${p.heading?`<div class="ph"><i>${h(p.icon||"■")}</i>${md(p.heading)}${p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div><div class="ft"><span>${h(m.short||m.title)}</span><span>${p.pno}</span></div></section>`;
+    if(p.kind==="divider")return `<section class="pg divider ${v24?"v24":""}"><div class="deco">${deco}</div><div class="no">${h(p.no)}</div><h2>${h(p.title)}</h2><ol>${p.sections.map((s,i)=>`<li><span>${i+1}</span>${h(s.title)}</li>`).join("")}</ol></section>`;
+    return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd"><h1><b>${h(p.sno)}</b>${h(p.stitle)}</h1><span class="ch">${h(p.chlabel)}</span></div><div class="hd-line"></div><div class="body">${p.heading?`<div class="ph"><i>${h(p.icon||"■")}</i>${md(p.heading)}${p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div>${ft(p)}</section>`;
   }).join("");
   const vars=Object.entries(t.vars).map(([k,v])=>`--${k}:${v}`).join(";");
-  return {html:`<div class="root ${mode==="slides"?"slides":""}" style="${h(vars)}">${html}</div>`,size:mode==="slides"?"297mm 167.06mm":"A4"};
+  return {html:`<div class="root ${mode==="slides"?"slides":""} ${t.style?"st-"+h(t.style):""}" style="${h(vars)}">${html}</div>`,size:mode==="slides"?"297mm 167.06mm":"A4"};
 }
 function exportHtml(doc,mode,tid){
   const r=renderDoc(doc,mode,tid);
@@ -287,7 +293,7 @@ function assemble(){
   const chs=(p.chapters||[]).map(ch=>({no:ch.no,title:ch.title,sections:ch.sections.map(id=>by[id]).filter(Boolean)}));
   const ans=(S.plan&&S.plan.answers)||{};
   return {meta:{title:p.docTitle||String(rfp.title||p.title||"제안서").split("-")[0].trim(),subtitle:p.docSubtitle||"",client:rfp.client||"",bidder:lib.name||p.bidder||"[확인] 제안사",date:p.submitDate||"",short:rfp.title||p.title||""},
-    chapters:chs,crossref:(sp.eval||[]).filter(e=>(e.sections||[]).length).map(e=>({item:e.item,points:e.points,answer:ans[e.item]||"[작성] 본 제안 요지",sections:e.sections})),
+    chapters:chs,crossref:(sp.eval||[]).filter(e=>(e.sections||[]).length).map(e=>({group:e.group||"",item:e.item,points:e.points,answer:ans[e.item]||"[작성] 본 제안 요지",sections:e.sections})),
     summary:p.summary||null,slides:p.slides||null};
 }
 
@@ -350,7 +356,7 @@ const SPEC_PROMPT=rfp=>`너는 공공 입찰 제안서 전문가다. 아래 제�
  "page_limit":숫자,"vague_banned":true|false,"presentation":"발표 시간","qualify_pct":85,
  "chapters":[{"no":"Ⅰ","title":"장 제목"}],
  "toc":[{"id":"1.1","title":"RFP '제안서 작성 목차'의 절 제목 그대로","must":["그 절에 반드시 쓸 핵심어 2~4개(RFP 세부 작성내용에서)"]}],
- "eval":[{"item":"평가항목명","points":숫자,"criteria":["심사기준 문장 요약"],"sections":["이 항목을 답하는 toc id들"]}],
+ "eval":[{"group":"평가부문(배점표에 대분류가 있으면)","item":"평가항목명","points":숫자,"criteria":["심사기준 문장 요약"],"sections":["이 항목을 답하는 toc id들"]}],
  "must":[{"id":"M1","text":"반드시 반영할 요구(과업·운영 조건)","keywords":["확인용 핵심어 1~3개"],"sections":["toc id"]}],
  "numbers":[{"label":"사업 규모 핵심 수치","value":숫자,"unit":"단위","pattern":"총량 표현만 잡는 정규식, 숫자는 괄호 그룹 1개 예: (?:총|전국|규모)\\\\s*[^\\\\d\\\\n]{0,8}?(\\\\d[\\\\d,]*)\\\\s*개교"}],
  "forbid":[{"pattern":"정규식","why":"금지 사유(하도급 불허 등)"}],
@@ -371,7 +377,7 @@ const PLAN_PROMPT=(spec,rfp,lib)=>`너는 공공 제안서 전략가다. 아래 
 spec: ${JSON.stringify(spec).slice(0,40000)}
 제안사 정보: ${JSON.stringify(lib||{}).slice(0,8000)}
 RFP 앞부분: """${rfpForPrompt(rfp).slice(0,25000)}"""`;
-const BLOCK_DOC=`쪽 = {"heading":"쪽 제목","icon":"비움","eval":"평가항목(배점) — 그대로 유지","blocks":[...]}. 블록 type: lead{text}·headbar{text}·pill{text}·bullets{title?,items:[문자열|{text,sub}]}·table{title?,head:[],rows:[[]],widths?,center?:[열번호],note?}·kv{rows:[[키,값,키,값]]}·cards{cols,items:[{icon,tag,title,body}]}·kpis{items:[{value,unit,label,note}]}·process{steps:[{title,body}]}·gantt{cols:[],rows:[{label,on:[열번호1부터],alt?}],note?}·lesson{meta:[[키,값,키,값]],sessions:[{title,goal,rows:[[단계,시간,활동,키워드]]}]}·callout{title,text}·org{root,root_sub,teams:[{title,body}]}·images{cols,height,items:[{caption}]}·note{items:[문자열]}(※ 기준·출처·한계)·stats{items:[{title,body}]}·summary{text}(표 아래 명사형 한 줄)·도식: cycle{center,items:[{title,body,icon}]}(PDCA·환류) · hub{center,items:[{title,body}]}(추진체계) · roadmap{now?,items:[{when,title,body,key?}]}(일정 흐름) · pyramid{items:[{title,body}]}(위계, 첫 항목이 꼭대기) · venn{center,items:[{title,body}] 2~3개}(결합 효과) · funnel{items:[{title,value,body}]}(모집·선정 규모) · bars{title,unit,items:[{label,value,hi?}]}(실적·수치 비교, 실제 값만) · donut{center,items:[{label,value}]}(구성비) · 수주작 레이아웃: steps{title,premise?,items:[{title,en?,icon,sub?,checks:[],hi?,badge?}],result}(단계 카드열) · vflow{title,items:[{step,title,owner,chips?,body,icon,hi?,badge?}],result}(수직 개발·검토 흐름) · numcards{title,items:[{title,body,icon,hi?,badge?}]}(차별성 4~6개) · tracks{head,items:[{title,steps:[{role,when,title}]}],result}(병렬 추진 트랙) · members{items:[{name,lead?,summary,points:[]}]}(컨소시엄) · versus{left_title,left:[],right_title,right:[],result?}(기존 대비) · band{text,tone?}(결론 띠). 도식 제목은 핵심어만 ==강조==, 도식 아래 결론 띠 1줄, 강조 카드(hi)는 도식당 1개, 본문 핵심 구는 __밑줄 굵게__. 도식은 한 쪽에 1~2개, 큰 도식(cycle·hub·venn)은 전폭. 카드·도식 icon 은 아이콘 이름만: ${ICON_NAMES}. 이모지 금지. 글자 안 **굵게**, ==형광펜== 가능. A4 한 쪽 = 블록 4~6개, 표 행 12개 이하.`;
+const BLOCK_DOC=`쪽 = {"heading":"쪽 제목","icon":"비움","eval":"평가항목(배점) — 그대로 유지","blocks":[...]}. 블록 type: lead{text}·headbar{text}·pill{text}·bullets{title?,items:[문자열|{text,sub}]}·table{title?,head:[],rows:[[]],widths?,center?:[열번호],note?}·kv{rows:[[키,값,키,값]]}·cards{cols,items:[{icon,tag,title,body}]}·kpis{items:[{value,unit,label,note}]}·process{steps:[{title,body}]}·gantt{cols:[],rows:[{label,on:[열번호1부터],alt?}],note?}·lesson{meta:[[키,값,키,값]],sessions:[{title,goal,rows:[[단계,시간,활동,키워드]]}]}·callout{title,text}·org{root,root_sub,teams:[{title,body}]}·images{cols,height,items:[{caption}]}·note{items:[문자열]}(※ 기준·출처·한계)·stats{items:[{title,body}]}·summary{text}(표 아래 명사형 한 줄)·도식: cycle{center,items:[{title,body,icon}]}(PDCA·환류) · hub{center,items:[{title,body}]}(추진체계) · roadmap{now?,items:[{when,title,body,key?}]}(일정 흐름) · pyramid{items:[{title,body}]}(위계, 첫 항목이 꼭대기) · venn{center,items:[{title,body}] 2~3개}(결합 효과) · funnel{items:[{title,value,body}]}(모집·선정 규모) · bars{title,unit,items:[{label,value,hi?}]}(실적·수치 비교, 실제 값만) · donut{center,items:[{label,value}]}(구성비) · 수주작 레이아웃: steps{title,premise?,items:[{title,en?,icon,sub?,checks:[],hi?,badge?}],result}(단계 카드열) · vflow{title,items:[{step,title,owner,chips?,body,icon,hi?,badge?}],result}(수직 개발·검토 흐름) · numcards{title,items:[{title,body,icon,hi?,badge?}]}(차별성 4~6개) · tracks{head,items:[{title,steps:[{role,when,title}]}],result}(병렬 추진 트랙) · members{items:[{name,lead?,summary,points:[]}]}(컨소시엄) · versus{left_title,left:[],right_title,right:[],result?}(기존 대비) · band{text,tone?}(결론 띠) · arch{top,mid_left?,mid,mid_right?,pillars:[{title,body,icon}],base}(지붕형: 사업 이해·목표 체계) · pair{left,center,right,rows:[[{title,items:[]},{title,items:[]}]]}(발주기관↔제안사 협업 약속). 도식 제목은 핵심어만 ==강조==, 도식 아래 결론 띠 1줄, 강조 카드(hi)는 도식당 1개, 본문 핵심 구는 __밑줄 굵게__. 도식은 한 쪽에 1~2개, 큰 도식(cycle·hub·venn)은 전폭. 카드·도식 icon 은 아이콘 이름만: ${ICON_NAMES}. 이모지 금지. 글자 안 **굵게**, ==형광펜== 가능. A4 한 쪽 = 블록 4~6개, 표 행 12개 이하.`;
 const SECTION_PROMPT=(sec,range,ctx)=>`너는 공공 제안서 집필가다. 아래 절의 ${range[0]+1}~${range[1]}번째 쪽을 완성해 {"pages":[쪽...]} JSON 하나로 답하라(정확히 ${range[1]-range[0]}쪽).
 집필 원칙: ${PLAYBOOK}
 추가 규칙: 모든 쪽은 heading + 첫 블록 lead(이 쪽의 주장 한 문장) + 근거 블록(표·수치·도식) 1개 이상. 개조식(~함/~임). 모호표현 금지. 숫자는 RFP 기준값과 일치. 회사 실적·인력·강사 실명은 제안사 정보에 있는 것만, 없으면 '[확인] 항목명'으로 남긴다. 절마다 callout(title "Key Point") 1개(이 묶음에 아직 없으면). 이미 쓴 쪽 제목과 겹치지 말 것.

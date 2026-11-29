@@ -26,6 +26,32 @@
    "logos": "visang"
   },
   {
+   "id": "visang24",
+   "name": "비상 2024 표준",
+   "desc": "하늘색 표지 카드·육각 장 배지·남색 사선 절 띠·장별 쪽 번호(Ⅰ-3)·바닥글 발주처/비상 로고",
+   "best_for": "KERIS·교육부 연수 공모, 비상교육 주관 제안",
+   "vars": {
+    "primary": "#1F5FA8",
+    "primary-dark": "#14284B",
+    "secondary": "#2BB5EC",
+    "secondary-soft": "#E5F4FC",
+    "accent": "#2BB5EC",
+    "ink": "#1A1D23",
+    "muted": "#5A6470",
+    "line": "#C9D3DE",
+    "soft": "#F2F6FA",
+    "table-head": "#14284B",
+    "table-head-ink": "#ffffff",
+    "cover-bg": "#2BC0EE",
+    "cover-band": "#14284B",
+    "radius": "2px"
+   },
+   "deco": "waves",
+   "style": "v24",
+   "logos": "visang",
+   "ref": "2024 비상교육 교실혁명 선도교사 양성 연수 제안서 분석"
+  },
+  {
    "id": "gov",
    "name": "공공 블루",
    "desc": "신뢰형 블루 + 네이비 + 하늘색, 정부·공공기관 제안 기본",

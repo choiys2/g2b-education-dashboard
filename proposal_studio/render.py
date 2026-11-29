@@ -83,7 +83,7 @@ def _env():
     return env
 
 
-def body_pages(doc):
+def body_pages(doc, style=None):
     """본문: 표지 → 목차 → (장 간지 → 내용 페이지)*. 목차 쪽 번호는 각 절의 첫 쪽."""
     pages = [{"kind": "cover"}, {"kind": "toc"}]
     xref = None
@@ -93,6 +93,7 @@ def body_pages(doc):
         xref["pno"] = len(pages)
     toc = []
     first_of = {}
+    chpage, lab = {}, {}
     for ci, ch in enumerate(doc["chapters"]):
         chno = ch.get("no") or ROMAN[ci]
         pages.append({"kind": "divider", "no": chno, "title": ch["title"], "sections": ch["sections"]})
@@ -101,12 +102,15 @@ def body_pages(doc):
             sno = sec.get("no") or f"{si + 1:02d}"
             sid = sec.get("id") or f"{ci + 1}.{si + 1}"
             first = None
-            for pg in sec.get("pages", []):
-                p = dict(pg, kind="content", sno=sno, stitle=sec["title"], chlabel=f"{chno}. {ch['title']}", sid=sid)
+            for pi, pg in enumerate(sec.get("pages", [])):
+                chpage[ci] = chpage.get(ci, 0) + 1
+                p = dict(pg, kind="content", sno=sno, stitle=sec["title"], chlabel=f"{chno}. {ch['title']}", sid=sid,
+                         chno=chno, chtitle=ch["title"], snum=si + 1, spi=pi + 1, plabel=f"{chno}-{chpage[ci]}")
                 pages.append(p)
                 p["pno"] = len(pages)
                 first = first or p["pno"]
-            tsec.append({"no": sno, "title": sec["title"], "page": first})
+                lab[p["pno"]] = p["plabel"]
+            tsec.append({"no": sno, "title": sec["title"], "page": (lab.get(first) if style == "v24" else first)})
             first_of[sid] = (first, len(pages))
         toc.append({"no": chno, "title": ch["title"], "sections": tsec})
     pages[1]["chapters"] = toc
@@ -114,8 +118,21 @@ def body_pages(doc):
         rows = []
         for x in doc["crossref"]:
             rng = [first_of[s] for s in x.get("sections", []) if s in first_of and first_of[s][0]]
-            pg = ", ".join(f"{a}~{b}" if b > a else str(a) for a, b in rng) or "-"
-            rows.append([f"{x['item']} ({x.get('points', '-')}점)", x.get("answer", ""), pg])
+            if style == "v24":
+                pg = ", ".join(f"{lab[a]}~{lab[b].split('-')[1]}" if b > a and lab[a].split('-')[0] == lab[b].split('-')[0] else (f"{lab[a]}~{lab[b]}" if b > a else lab[a]) for a, b in rng) or "-"
+            else:
+                pg = ", ".join(f"{a}~{b}" if b > a else str(a) for a, b in rng) or "-"
+            rows.append([f"{x['item']} ({x.get('points', '-')}점)", x.get("answer", ""), pg, x.get("group") or "", x])
+        if style == "v24":  # 2024 비상 조견표: 평가부문 | 평가항목 | 배점 | 해당 페이지
+            prev, vrows = None, []
+            for r_ in rows:
+                g = r_[3]
+                vrows.append([g if g != prev else "", r_[4]["item"], str(r_[4].get("points", "-")), r_[2]])
+                prev = g
+            xref.update(stitle="제안서 평가를 위한 조견표", heading=None, chlabel="")
+            xref["blocks"] = [{"type": "table", "head": ["평가부문", "평가항목", "배점", "해당 페이지"], "rows": vrows, "widths": ["22%", "38%", "14%", "26%"], "center": [0, 2, 3]}]
+            return pages
+        rows = [r_[:3] for r_ in rows]
         xref["blocks"] = [{"type": "table", "head": ["평가항목(배점)", "본 제안 요지", "쪽"], "rows": rows, "widths": ["24%", "62%", "14%"], "center": [2]},
                           {"type": "callout", "title": "읽는 법", "text": "각 절 머리의 **평가항목** 표시와 이 표의 쪽 번호가 일치합니다."}]
     return pages
@@ -164,7 +181,7 @@ def slide_pages(doc):
 
 
 DIAGRAM_TYPES = {"cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut",
-                 "band", "steps", "vflow", "numcards", "tracks", "members", "versus"}
+                 "band", "steps", "vflow", "numcards", "tracks", "members", "versus", "arch", "pair"}
 
 
 def _icons():
@@ -221,7 +238,7 @@ def render_html(doc, mode, tid, show_eval=None):
     show_eval = (mode == "body") if show_eval is None else show_eval
     t = theme(tid)
     doc = prerender_diagrams(doc)
-    pages = {"body": body_pages, "summary": summary_pages, "slides": slide_pages}[mode](doc)
+    pages = body_pages(doc, t.get("style")) if mode == "body" else {"summary": summary_pages, "slides": slide_pages}[mode](doc)
     meta = dict(doc["meta"])
     if t.get("logos") == "visang" and not meta.get("logos"):
         import base64

@@ -128,7 +128,7 @@ def build(spec, lib=None, plan=None, theme=None):
             "client": rfp.get("client", "[확인] 발주기관"), "bidder": lib.get("name", "[확인] 제안사"), "date": rfp.get("submit_date", "[확인] 제출일"),
             "short": rfp.get("title", ""), "theme": theme or plan.get("theme") or "story"}
     doc = {"meta": meta, "chapters": [chapters[k] for k in sorted(chapters)],
-           "crossref": [{"item": e["item"], "points": e["points"], "answer": (plan.get("answers") or {}).get(e["item"], "[작성] 이 항목에 대한 본 제안 요지 1~2문장"),
+           "crossref": [{"item": e["item"], "points": e["points"], "group": e.get("group", ""), "answer": (plan.get("answers") or {}).get(e["item"], "[작성] 이 항목에 대한 본 제안 요지 1~2문장"),
                          "sections": e.get("sections", [])} for e in spec.get("eval", []) if e.get("sections")]}
     if plan.get("summary"):
         doc["summary"] = plan["summary"]
