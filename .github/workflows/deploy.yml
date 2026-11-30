@@ -352,7 +352,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -467,11 +467,12 @@ jobs:
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python secret_status.py
 
       - name: 통합 대시보드 조합
@@ -480,7 +481,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -505,7 +506,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -662,7 +663,7 @@ jobs:
           python pipeline_watch.py
           if [ "$QUICK" != "true" ]; then
             git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add history/pipeline_watch.jsonl history/edu_office_signals.jsonl 2>/dev/null || true
+            git add history/pipeline_watch.jsonl history/edu_office_signals.jsonl history/ai_status.json 2>/dev/null || true
             git diff --cached --quiet || git commit -q -m "chore: 수집 감시·교육청 신호 $(TZ=Asia/Seoul date +%F)"
             for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 5; done || true
           fi

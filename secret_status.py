@@ -30,3 +30,25 @@ try:
         print("사용 분석 조회: 성공, 탭", len(u["rows"]), "개")
 except Exception as e:  # noqa: BLE001
     print("사용 분석 조회: 오류", type(e).__name__)
+
+# AI 연결 상태 기록(값 없음) - 전체 수집 때 history/ai_status.json 으로 커밋돼 배포 기록 없이도 확인 가능
+try:
+    import json
+    from datetime import datetime, timedelta, timezone
+    pres = lambda k: bool(os.environ.get(k, "").strip())
+    exa = {"key": pres("EXAONE_API_KEY"), "url": pres("EXAONE_BASE_URL"), "model": pres("EXAONE_MODEL"), "test": "건너뜀(설정 부족)"}
+    if exa["key"] and exa["url"] and exa["model"]:
+        try:
+            import gemini_client as g
+            r = g.exaone_chat('다음 문장의 핵심어 2개를 JSON {"k": [..]} 로: "교육청 서·논술형 평가 연수가 늘고 있다"')
+            exa["test"] = "성공" if r is not None else "실패(응답 없음)"
+        except Exception as e:  # noqa: BLE001
+            exa["test"] = "실패: " + type(e).__name__
+    out = {"at": datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
+           "exaone": exa, "gemini_key": pres("GEMINI_API_KEY"), "cf_key": pres("CLOUDFLARE_API_TOKEN"), "openai_key": pres("OPENAI_API_KEY")}
+    os.makedirs("history", exist_ok=True)
+    with open("history/ai_status.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print("AI 연결 상태:", json.dumps(out, ensure_ascii=False))
+except Exception as e:  # noqa: BLE001
+    print("AI 연결 상태 기록 실패:", type(e).__name__)
