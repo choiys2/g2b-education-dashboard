@@ -156,8 +156,8 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
     """LG EXAONE(2순위, 무료) -> JSON 또는 원문. 키·주소·모델·상한이 없거나 실패하면 None.
     무료 한도: 초당 1회·분당 60회·하루 86,400회 → 호출 간격 1.2초, 429면 retry-after 만큼 한 번 기다렸다 재시도."""
     tok = os.environ.get("EXAONE_API_KEY")
-    base = (os.environ.get("EXAONE_BASE_URL") or "").rstrip("/")
-    mdl = os.environ.get("EXAONE_MODEL") or ""
+    base = (os.environ.get("EXAONE_BASE_URL") or "https://api.exaone.ai/v1").rstrip("/")  # 공식 문서: OpenAI 호환 /v1/chat/completions
+    mdl = os.environ.get("EXAONE_MODEL") or "k-exaone_v2.5"
     cap = int(os.environ.get("EXAONE_MAX_CALLS", "20") or 20)
     if not (tok and base.startswith("https://") and mdl) or _exa_calls[0] >= cap:
         return None

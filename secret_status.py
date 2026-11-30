@@ -19,7 +19,7 @@ print("POSTHOG_PERSONAL_API_KEY:", st("POSTHOG_PERSONAL_API_KEY", r"^phx_\w+$"))
 print("POSTHOG_PROJECT_ID:", st("POSTHOG_PROJECT_ID", r"^\d+$"))
 print("FIRECRAWL_API_KEY:", st("FIRECRAWL_API_KEY", r"^fc-\w+$"))
 print("OPENAI_API_KEY:", st("OPENAI_API_KEY", r"^sk-[\w-]+$"))
-print("EXAONE_API_KEY:", "설정됨" if os.environ.get("EXAONE_API_KEY") else "미설정", "· 주소", "설정됨" if os.environ.get("EXAONE_BASE_URL") else "미설정", "· 모델", "설정됨" if os.environ.get("EXAONE_MODEL") else "미설정")
+print("EXAONE_API_KEY:", "설정됨" if os.environ.get("EXAONE_API_KEY") else "미설정", "(주소·모델은 기본값 api.exaone.ai · k-exaone_v2.5)")
 try:
     u = __import__("dashboard_usage").load()
     if u is None:
@@ -36,8 +36,8 @@ try:
     import json
     from datetime import datetime, timedelta, timezone
     pres = lambda k: bool(os.environ.get(k, "").strip())
-    exa = {"key": pres("EXAONE_API_KEY"), "url": pres("EXAONE_BASE_URL"), "model": pres("EXAONE_MODEL"), "test": "건너뜀(설정 부족)"}
-    if exa["key"] and exa["url"] and exa["model"]:
+    exa = {"key": pres("EXAONE_API_KEY"), "test": "건너뜀(키 없음)"}
+    if exa["key"]:
         try:
             import gemini_client as g
             r = g.exaone_chat('다음 문장의 핵심어 2개를 JSON {"k": [..]} 로: "교육청 서·논술형 평가 연수가 늘고 있다"')
