@@ -27,6 +27,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
       if (prompt.includes('제안요청서(RFP) 원문만 근거로')) return spec;
       if (prompt.includes('1차 기획(plan)')) return JSON.parse(JSON.stringify(plan));
       if (prompt.includes('공공 제안서 집필가')) { const m = prompt.match(/정확히 (\d+)쪽/); const n = m ? +m[1] : 1; return { pages: Array.from({ length: n }, (_, i) => page(`쪽 제목 ${i + 1}`, i)) } }
+      if (prompt.includes('공공 제안서 검수 책임자')) return { score: 62, fixes: ['평가 기준 문장 반영', '[자사 자료] 채움'], pages: { '0': page('검수된 쪽', 1) } };
       if (prompt.includes('평가위원 3명')) return { items: (spec.eval || []).filter(e => !/가격/.test(e.item)).map(e => ({ item: e.item, points: e.points, scores: [e.points * .8, e.points * .7, e.points * .75], why: '근거 수치 보강', fix: '수치 추가' })), top_fixes: ['a', 'b', 'c'] };
       if (prompt.includes('제출 서류와 형식 규정')) return { docs: [{ name: '입찰참가신청서', form: '별지 제1호', copies: '1부', sign: true, note: '' }, { name: '제안서', form: '', copies: 'PDF', sign: false, note: '' }], format: ['A4'], deadline: '2026-12-08 10:00', how: '전자' };
       if (prompt.includes('발표(')) return { slides: [{ title: '요약', points: ['핵심'], script: '대본' }], qa: [{ q: '질문', a: '답', cat: '기타' }] };
@@ -85,6 +86,18 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await C(`[data-view="${ids[1]}"]`); await pg.waitForTimeout(500);
   ok('절 보기(미리보기)', ((await pg.innerHTML('#secView').catch(() => '')) || '').length > 200);
   const lk = await pg.$('#doLock'); if (lk) { await lk.click(); await pg.waitForTimeout(500); ok('수치 고정', (await txt('#lockNote')).length > 0, await txt('#lockNote')); }
+
+  // 6-1 토큰 절약 집필: 요청 → (무료 AI 결과 흉내) 가져오기 → Claude 검수
+  const reqTxt = await pg.$eval('#seedReq', e => e.value);
+  const req = JSON.parse(reqTxt);
+  ok('초벌 요청: 골격 절만·공개 정보만', req.kind === 'studio-seed-request' && req.sections.length > 0 && !/visang|비상교육 회사|ceo/i.test(JSON.stringify(Object.keys(req))) && !reqTxt.includes(JSON.stringify(lib.name)) && !('plan' in req) && !('lib' in req), `${req.sections.length}개 절 · ${reqTxt.length}자`);
+  const seed = { kind: 'studio-seed', v: 1, sections: req.sections.slice(0, 2).map(x => ({ id: x.id, pages: x.pages.map((p, i) => ({ heading: 'AI', blocks: [{ type: 'lead', text: '초벌 ' + p.heading }, { type: 'bullets', items: ['[자사 자료]'] }] })) })).concat([{ id: ids[0], pages: [{ heading: 'x', blocks: [{ type: 'lead', text: '덮으면 안 됨' }] }] }]) };
+  fs.writeFileSync(OUT + '/seed_test.json', JSON.stringify(seed));
+  await (await pg.$('#seedCard')).screenshot({ path: OUT + '/seedcard.png' });
+  await pg.setInputFiles('#seedFile', OUT + '/seed_test.json'); await pg.waitForTimeout(800);
+  ok('초벌 가져오기(골격 절만)', await pg.evaluate(([a, b]) => S.sections.find(s => s.id === a)?.status === '초벌' && S.sections.find(s => s.id === b)?.status !== '초벌', [req.sections[0].id, ids[0]]), await txt('#seedNote'));
+  await C('#checkAll'); await pg.waitForFunction(() => !S.sections.some(s => s.status === '초벌') && !S.busy, null, { timeout: 15000 }).catch(() => {});
+  ok('Claude 검수(고친 쪽만 반영)', await pg.evaluate(id => { const s = S.sections.find(x => x.id === id); return s.status === '초안' && s.review?.changed === 1 && s.pages[0].heading === '검수된 쪽' && s.pages.length > 1 && (s.pages[1].blocks[0].text || '').startsWith('초벌') }, req.sections[0].id));
   await shot('4_write');
   await step('strategy'); { const rv = await pg.$('#doReview'); const dis = rv && await rv.isDisabled(); if (rv && !dis) { await rv.click(); await pg.waitForTimeout(800); ok('평가위원 3인 채점', await pg.evaluate(() => !!S.review), await pg.evaluate(() => S.review ? S.review.pct + '%' : S.err)); } else ok('평가위원 채점 단추', false, rv ? '비활성' : '없음'); }
   // 7 디자인

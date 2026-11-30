@@ -894,9 +894,10 @@ write(){const se=S.sections;
   <div class="row"><button class="btn ${se.length?"":"pri"}" id="doScaffold" ${!S.spec||S.busy?"disabled":""}>${se.length?"골격 다시 만들기(기존 내용 삭제)":"골격 만들기"}</button>${!S.plan?.approved?`<span class="note">1차 기획을 승인하면 기획 내용이 골격에 들어갑니다.</span>`:""}</div></div>
   ${se.length?`<div class="card"><h2>절 목록</h2><div class="sub">쪽 ${se.reduce((a,s)=>a+s.pages.length,0)} · 승인 ${se.filter(s=>s.status==="승인").length}/${se.length}</div>
   ${se.map(s=>`<div class="secrow"><span class="id">${h(s.id)}</span><div style="min-width:0"><b>${h(s.title)}</b><div class="note">${s.pages.length}쪽 · 패턴 ${h(s.pattern||"-")}${s.updated?` · ${h(s.updated.slice(5,16).replace("T"," "))}`:""}</div></div>
-  <span class="chip ${s.status==="승인"?"ok":s.status==="초안"?"warn":""}">${h(s.status||"골격")}</span>
-  <div class="row"><button class="btn" data-draft="${h(s.id)}" ${S.busy?"disabled":""}>AI 초안</button><button class="btn ghost" data-view="${h(s.id)}">보기</button><button class="btn ghost" data-ok="${h(s.id)}">${s.status==="승인"?"승인 취소":"승인"}</button></div></div>`).join("")}</div>`:""}
+  <span class="chip ${s.status==="승인"?"ok":s.status==="초안"?"warn":s.status==="초벌"?"acc":""}" ${s.review?`title="검수: 초벌 ${h(s.review.score??"-")}점 · 고친 쪽 ${h(s.review.changed)} · ${h((s.review.fixes||[]).join(" / "))}"`:""}>${h(s.status||"골격")}${s.review?" ✓검수":""}</span>
+  <div class="row">${s.status==="초벌"?`<button class="btn pri" data-check="${h(s.id)}" ${S.busy?"disabled":""}>Claude 검수</button>`:""}<button class="btn" data-draft="${h(s.id)}" ${S.busy?"disabled":""}>AI 초안</button><button class="btn ghost" data-view="${h(s.id)}">보기</button><button class="btn ghost" data-ok="${h(s.id)}">${s.status==="승인"?"승인 취소":"승인"}</button></div></div>`).join("")}</div>`:""}
   ${(S.spec?.numbers||[]).length&&se.length?`<div class="card"><h2>사업 규모 수치 고정 <span class="tag">RFP 기준</span></h2><div class="sub">본문·요약·발표의 모든 총량 표현을 RFP 값 하나로 맞춥니다.</div><div class="row">${S.spec.numbers.map(n=>`<span class="chip acc">${h(n.label)} ${h(Number(n.value).toLocaleString())}${h(n.unit||"")}</span>`).join("")}<span class="spacer"></span><button class="btn" id="doLock" ${S.busy?"disabled":""}>본문 수치 맞추기</button></div><div class="note" id="lockNote"></div></div>`:""}
+  ${seedCard()}
   <div id="secView"></div>`},
 design(){const t=S.p.theme||"brand";
   return `<div class="card"><h2>디자인·내보내기</h2><div class="sub">테마를 고르면 본문·요약서·발표가 같은 테마로 바뀝니다. 내보낸 HTML을 브라우저로 열고 인쇄(PDF로 저장)하면 제출용 PDF가 됩니다.</div>
@@ -996,6 +997,7 @@ write(){
   document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{const s=S.sections.find(x=>x.id===b.dataset.ok);await save(P("sections",s.id),{status:s.status==="승인"?"초안":"승인",updated:new Date().toISOString()},true)});
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>viewSection(b.dataset.view));
   document.querySelectorAll("[data-draft]").forEach(b=>b.onclick=()=>draftSection(b.dataset.draft));
+  bindSeed();
 },
 design(){
   const sp=$("#doSplit");if(sp)sp.onclick=async()=>{S.busy="넘친 쪽 나누기";S.msg="측정 중";paint();let moved=0;
@@ -1060,6 +1062,54 @@ function excerptFor(sec){
   const lines=t.split("\n"),hit=new Set();lines.forEach((l,i)=>{if(keys.some(k=>l.includes(k)))for(let j=Math.max(0,i-2);j<Math.min(lines.length,i+6);j++)hit.add(j)});
   return [...hit].sort((a,b)=>a-b).map(i=>lines[i]).join("\n").slice(0,14000);
 }
+
+/* ───────── 토큰 절약형 집필: 무료 AI(EXAONE 등) 초벌 → Claude 검수 ─────────
+   요청에는 공개 RFP 내용(사업명·목차·필수 요구·평가 기준·쪽 제목)만 담는다. 자사 실적·인력·기획은 넣지 않는다. */
+const SEED_WF="https://github.com/choiys2/g2b-education-dashboard/actions/workflows/proposal_seed.yml";
+function seedRequest(){const sp=S.spec||{};return {kind:"studio-seed-request",v:1,title:sp.rfp?.title||S.p.title||"",client:sp.rfp?.client||S.p.client||"",
+  sections:S.sections.filter(s=>!s.status||s.status==="골격").map(s=>{const t=(sp.toc||[]).find(x=>x.id===s.id)||{};
+    return {id:s.id,title:s.title,must:[...(t.must||[]),...(sp.must||[]).filter(m=>(m.sections||[]).includes(s.id)).map(m=>m.text)].slice(0,12),
+      eval:(sp.eval||[]).filter(e=>(e.sections||[]).includes(s.id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; ").slice(0,600),
+      pages:(s.pages||[]).map(pg=>({heading:pg.heading||"",eval:pg.eval||""}))}})}}
+const CHECK_PROMPT=(s,ctx)=>`너는 공공 제안서 검수 책임자다. 아래 절은 다른 AI가 공개 RFP만 보고 쓴 1차 초벌이다. 평가 기준에 맞게 '고칠 쪽만' 다시 써라. 잘 된 쪽은 건드리지 마라(토큰 절약).
+고칠 기준: 평가 기준·필수 요구에 직접 답하는가 / 사실 오류·지어낸 수치 / '[자사 자료]' 자리는 제안사 정보로 채우고 없으면 '[확인] 항목명' / 근거 블록(표·도식) 1개 이상 / 우리 기획의 승부 메시지 반영 / 집필 원칙 위반.
+집필 원칙: ${PLAYBOOK.slice(0,2500)}
+${BLOCK_DOC}
+JSON 하나로: {"score":0~100(고치기 전 초벌 점수),"fixes":["고친 점 한 줄씩"],"pages":{"쪽 번호(0부터)":쪽}} — 고칠 필요 없는 쪽은 pages 에 넣지 않는다.
+절: ${s.id} ${s.title} (평가: ${ctx.evals||"-"}) / 반드시 다룰 것: ${ctx.must||"-"}
+초벌: ${JSON.stringify(s.pages).slice(0,20000)}
+기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,answers:ctx.plan.answers}).slice(0,5000)}
+RFP 명세: ${JSON.stringify({rfp:ctx.spec.rfp,numbers:ctx.spec.numbers,forbid:ctx.spec.forbid}).slice(0,3000)}
+제안사 정보: ${JSON.stringify(ctx.lib||{}).slice(0,5000)}`;
+async function checkSection(id){const s=clone(S.sections.find(x=>x.id===id));if(!s||!S.spec)return;
+  const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),
+    must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
+  try{const r=await ask(`${id} 검수`,CHECK_PROMPT(s,ctx));if(!r||typeof r!=="object")throw {code:"invalid_json"};
+    const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
+    await save(P("sections",id),{pages,status:"초안",review:{score:+r.score||null,fixes:(r.fixes||[]).slice(0,12).map(String),changed:n,at:new Date().toISOString()},updated:new Date().toISOString()},true);await touch({stage:"집필"})}
+  catch(e){S.err=errText(e)}paint()}
+function seedCard(){if(!S.sections.length)return "";const req=seedRequest(),n=req.sections.length,seeded=S.sections.filter(s=>s.status==="초벌").length,rv=S.sections.filter(s=>s.review);
+  const json=JSON.stringify(req);
+  return `<div class="card" id="seedCard"><h2>토큰 절약 집필 <span class="tag">무료 AI 초벌 → Claude 검수</span></h2>
+  <div class="sub">골격 상태인 절을 무료 AI가 먼저 쓰고, Claude는 고칠 쪽만 다시 씁니다. 보내는 내용은 <b>RFP 공개 정보(목차·필수 요구·평가 기준·쪽 제목)</b>뿐이고 자사 실적·인력·기획은 보내지 않습니다.</div>
+  <ol style="margin:6px 0 10px;padding-left:20px;line-height:1.9">
+  <li>요청 복사 (골격 절 <b>${n}</b>개 · ${json.length.toLocaleString()}자${json.length>60000?` <span class="chip bad">너무 큼 — 절을 나눠 보내세요</span>`:""})
+    <div class="row" style="margin-top:4px"><button class="btn" id="seedCopy" ${!n?"disabled":""}>요청 복사</button><button class="btn ghost" id="seedDl" ${!n?"disabled":""}>파일로 내려받기</button><span class="note" id="seedNote"></span></div>
+    <textarea id="seedReq" readonly style="min-height:54px;margin-top:6px;font-size:11.5px" aria-label="초벌 요청">${h(json)}</textarea></li>
+  <li><a href="${SEED_WF}" target="_blank" rel="noopener noreferrer">초벌 실행 화면 열기 ↗</a> → Run workflow → 저장 이름과 요청을 붙여 넣고 실행 (몇 분)</li>
+  <li>결과 파일(비공개 저장소 proposals/seed/이름.json)을 내려받아 가져오기 <input type="file" id="seedFile" accept=".json" style="width:auto"></li>
+  <li>절 목록에서 '초벌' 절마다 <b>Claude 검수</b> → 고친 쪽만 바뀌고 '초안'이 됩니다</li></ol>
+  <div class="row">${seeded?`<span class="chip warn">초벌 ${seeded}개 검수 대기</span><button class="btn pri" id="checkAll" ${S.busy?"disabled":""}>초벌 모두 검수(${seeded}개)</button>`:""}${rv.length?`<span class="chip ok">검수 완료 ${rv.length}개 · 고친 쪽 ${rv.reduce((a,s)=>a+(s.review.changed||0),0)}</span>`:""}</div></div>`}
+function bindSeed(){const t=$("#seedReq");
+  const cp=$("#seedCopy");if(cp)cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand("copy")}catch(x){}}$("#seedNote").textContent=ok?"복사했습니다.":"복사가 막혀 있습니다. 아래 칸을 직접 선택해 복사하세요."};
+  const dl=$("#seedDl");if(dl)dl.onclick=async()=>{if(!C.dl)return;try{await C.dl.save({filename:`${slug(S.p.title||"seed")}_초벌요청.json`,data:t.value})}catch(e){}};
+  const f=$("#seedFile");if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.kind!=="studio-seed"||!Array.isArray(d.sections))throw new Error("초벌 결과 파일이 아닙니다.");
+      let n=0,skip=0;for(const x of d.sections){const s=S.sections.find(y=>y.id===x.id);if(!s||!Array.isArray(x.pages)||!x.pages.length)continue;if(s.status&&s.status!=="골격"){skip++;continue}
+        const pages=s.pages.map((pg,i)=>x.pages[i]&&Array.isArray(x.pages[i].blocks)?Object.assign({},x.pages[i],{heading:pg.heading||x.pages[i].heading,eval:pg.eval||x.pages[i].eval}):pg);
+        await save(P("sections",s.id),{pages,status:"초벌",updated:new Date().toISOString()},true);n++}
+      $("#seedNote").textContent=`초벌 ${n}개 절을 넣었습니다${skip?` · 이미 쓴 절 ${skip}개는 건드리지 않음`:""}.`}catch(e){S.err=e.message||"파일을 읽지 못했습니다.";paint()}};
+  const ca=$("#checkAll");if(ca)ca.onclick=async()=>{for(const s of S.sections.filter(x=>x.status==="초벌")){if(S.err)break;await checkSection(s.id)}};
+  document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>checkSection(b.dataset.check))}
 async function draftSection(id){
   const s=clone(S.sections.find(x=>x.id===id));if(!s||!S.spec)return;
   const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,excerpt:excerptFor(s),evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),

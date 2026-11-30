@@ -1,0 +1,72 @@
+name: 제안서 절 초벌(무료 AI, 버튼 실행)
+
+# 제안서 스튜디오 '집필' 단계의 "무료 AI 초벌 요청"을 붙여 넣고 실행 → 무료 AI(LG EXAONE 1순위 → Gemini → Workers AI)가 절마다 1차 초벌을 쓴다.
+# Claude 는 스튜디오에서 '검수'(고칠 쪽만 다시 씀)만 해서 토큰을 아낀다. 정기 실행 없음(누를 때만).
+# 요청에는 공개 RFP 내용(사업명·목차·필수 요구·평가 기준)만 담긴다. 결과는 비공개 저장소 proposals/seed/ 에만 저장한다.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "저장 이름(영문·숫자, 예: keris-reading-2026)"
+        required: true
+      request:
+        description: "스튜디오에서 복사한 초벌 요청(JSON 한 줄)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proposal-seed
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: 비공개 저장소 가져오기
+        env:
+          PRIVATE_DATA_TOKEN: ${{ secrets.PRIVATE_DATA_TOKEN }}
+          PRIVATE_DATA_REPO: ${{ vars.PRIVATE_DATA_REPO || 'choiys2/vs-insight-private' }}
+        run: |
+          if [ -z "$PRIVATE_DATA_TOKEN" ]; then echo "::error::PRIVATE_DATA_TOKEN 없음 - 결과를 저장할 곳이 없습니다"; exit 1; fi
+          git clone --depth 1 -q "https://x-access-token:${PRIVATE_DATA_TOKEN}@github.com/${PRIVATE_DATA_REPO}.git" _private
+      - name: 절 초벌 쓰기
+        env:
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
+          EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
+          EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
+          EXAONE_MAX_CALLS: "30"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NAME: ${{ inputs.name }}
+          REQ: ${{ inputs.request }}
+        run: |
+          N="${NAME//[^A-Za-z0-9-]/}"; [ -n "$N" ] || N="seed"
+          printf '%s' "$REQ" > /tmp/req.json
+          python -m proposal_studio.exaone_draft /tmp/req.json "_private/proposals/seed/$N.json" --max-calls 30 | tee /tmp/out.txt
+      - name: 비공개 저장소에 저장
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          N="${NAME//[^A-Za-z0-9-]/}"; [ -n "$N" ] || N="seed"
+          cd _private
+          git config user.name "vs-insight-bot"; git config user.email "actions@users.noreply.github.com"
+          git add proposals/seed
+          git diff --cached --quiet && { echo "변경 없음"; exit 0; }
+          MSG="proposal seed: $(TZ=Asia/Seoul date +%F) $N"
+          if python "$GITHUB_WORKSPACE/bot_commit.py" "$MSG"; then echo "푸시 완료(서명 커밋)"; else
+          git commit -q -m "$MSG"
+          B=$(git rev-parse --abbrev-ref HEAD)
+          for i in 1 2 3; do git push -q origin "$B" && break; sleep $((i*3)); git pull -q --rebase origin "$B" || true; done
+          fi
+          echo "### 제안서 절 초벌" >> "$GITHUB_STEP_SUMMARY"
+          tail -1 /tmp/out.txt >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "비공개 저장소 proposals/seed/$N.json 을 내려받아 스튜디오 '초벌 가져오기'로 읽으세요." >> "$GITHUB_STEP_SUMMARY"
