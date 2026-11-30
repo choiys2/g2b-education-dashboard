@@ -2,9 +2,39 @@
  "at": "2026-11-30 19:38",
  "exaone": {
   "key": true,
-  "test": "성공"
+  "test": "실패: The read operation timed out",
+  "at": "2026-12-01 05:36"
  },
  "gemini_key": true,
  "cf_key": true,
- "openai_key": true
+ "openai_key": true,
+ "briefing": {
+  "at": "2026-12-01 05:36",
+  "made": [
+   "조간",
+   "전략"
+  ],
+  "ai": [
+   {
+    "n": "Gemini",
+    "ok": false,
+    "m": "HTTP 503: b'{\\n  \"error\": {\\n    \"code\":"
+   },
+   {
+    "n": "EXAONE",
+    "ok": false,
+    "m": "The read operation timed out"
+   },
+   {
+    "n": "Cloudflare Workers AI",
+    "ok": true,
+    "m": ""
+   },
+   {
+    "n": "Gemini",
+    "ok": true,
+    "m": ""
+   }
+  ]
+ }
 }
