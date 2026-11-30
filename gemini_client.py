@@ -105,7 +105,7 @@ OAI_API = "https://api.openai.com/v1/chat/completions"
 _oai_calls = [0]
 
 
-def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None):
+def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None, timeout=90):
     body = {"model": model_name, "temperature": temperature,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
     if not as_text:
@@ -113,7 +113,7 @@ def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None):
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
                                                                "Authorization": f"Bearer {tok}", **(extra or {})})
     try:
-        with urlopen(req, timeout=90) as r:
+        with urlopen(req, timeout=timeout) as r:
             raw = r.read().decode("utf-8", "replace")
     except HTTPError as e:  # 오류 종류만 남긴다(본문의 code/type, 키는 없음)
         try:
@@ -169,7 +169,8 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
             time.sleep(wait)
         _exa_last[0] = time.time()
         try:
-            text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력."), temperature, True)
+            text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력."), temperature, True,
+                         timeout=int(os.environ.get("EXAONE_TIMEOUT", "90") or 90))  # 긴 글(제안서 절)은 워크플로에서 늘림
             print(f"[AI 2순위] EXAONE 사용 ({_exa_calls[0]}/{cap})")
             if as_text:
                 return text

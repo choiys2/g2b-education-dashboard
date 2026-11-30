@@ -23,7 +23,7 @@ concurrency:
 jobs:
   seed:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
@@ -42,6 +42,7 @@ jobs:
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           EXAONE_MAX_CALLS: "30"
+          EXAONE_TIMEOUT: "300"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
