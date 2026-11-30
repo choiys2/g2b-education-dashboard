@@ -107,8 +107,10 @@ def _store_tiles(apps):
 
 
 def store_section(apps, link=True):
-    head = ('<h4 onclick="admPane(\'apps\')" title="개인 앱스토어 열기">⭐ 개인 앱스토어 <span>— 나만의 웹 앱 연결 공간 · 새 창으로 열림</span></h4>' if link
-            else '<h4>⭐ 개인 앱스토어 <span>— 나만의 웹 앱 연결 공간 · 새 창으로 열림</span></h4>')
+    from datetime import datetime, timedelta
+    stamp = f"{len(apps)}개 · 갱신 {(datetime.utcnow() + timedelta(hours=9)).strftime('%m-%d %H:%M')}"
+    head = (f'<h4 onclick="admPane(\'apps\')" title="개인 앱스토어 열기">⭐ 개인 앱스토어 <span>— 나만의 웹 앱 연결 공간 · 새 창으로 열림 · {stamp}</span></h4>' if link
+            else f'<h4>⭐ 개인 앱스토어 <span>— 나만의 웹 앱 연결 공간 · 새 창으로 열림 · {stamp}</span></h4>')
     return f'<section class="ah-me">{head}{_store_tiles(apps)}</section>'
 
 
