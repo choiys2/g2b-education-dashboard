@@ -7,4 +7,4 @@ workers_dev = false
 REPO = "choiys2/g2b-education-dashboard"
 
 [triggers]
-crons = ["0 21 * * *"]   # 매일 06:00 KST (UTC 21:00 전날)
+crons = ["0 21 * * *", "25 20 * * *"]   # 06:00 KST 전체 배포 · 05:25 KST 레이더+브리핑 초벌

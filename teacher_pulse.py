@@ -333,9 +333,7 @@ def rule_message(cur, tr):
 
 def ai_message(cur, tr, items, today):
     try:
-        import gemini_client as g
-        if not g.key():
-            return None
+        import gemini_client as g  # Gemini 키가 없어도 public=True 라 EXAONE 등 무료 예비로 이어진다
         name = {k: n for k, n, *_ in TARGETS}
         sample = [{"단체": name[i["tg"]], "날짜": i["d"], "종류": {"news": "기사", "blog": "글", "cafe": "커뮤니티 글", "video": "영상"}[i["kind"]], "제목": i["t"][:90]}
                   for i in sorted(items, key=lambda i: i["d"] or "", reverse=True)[:40]]
@@ -346,13 +344,17 @@ def ai_message(cur, tr, items, today):
                   "규칙: 한국어, 사실은 데이터에 있는 것만. 개인 실명 쓰지 말 것(단체명은 써도 됨). 데이터 출처·수집 방법·서비스 이름(네이버·유튜브·인스타 등)은 쓰지 말 것. "
                   "숫자는 데이터 그대로.\n"
                   '출력 JSON: {"head": "오늘의 핵심 한 문장(40자 안팎)", "lines": ["흐름 1문장", "흐름 1문장", "연수원이 할 일 1문장"], '
-                  '"by_org": {"단체명": "그 단체 이번 주 한 줄(없으면 생략)"}}\n\n' + json.dumps(data, ensure_ascii=False))
+                  '"by_org": {"단체명": "그 단체 이번 주 한 줄(없으면 생략)"}, '
+                  '"want": [{"t": "교사가 지금 원하는 연수 주제(15자 안팎)", "why": "근거가 된 제목 흐름 한 줄", "mood": "요구|불만|관심 중 하나"}] (최대 5개, 데이터에서 근거가 보이는 것만, 많이 언급된 순)}\n\n'
+                  + json.dumps(data, ensure_ascii=False))
         r = g.generate_json(prompt, temperature=0.3, retries=2, public=True)  # 공개 출처 글 제목만
         lines = [str(x)[:160] for x in (r.get("lines") or [])][:3]
         if not r.get("head") or not lines:
             return None
         by_org = {str(k)[:20]: str(v)[:120] for k, v in (r.get("by_org") or {}).items() if k in name.values()}
-        return {"head": str(r["head"])[:80], "lines": lines, "by_org": by_org, "by": "ai"}
+        want = [{"t": str(w.get("t", ""))[:40], "why": str(w.get("why", ""))[:120], "mood": str(w.get("mood", ""))[:4]}
+                for w in (r.get("want") or []) if isinstance(w, dict) and w.get("t")][:5]
+        return {"head": str(r["head"])[:80], "lines": lines, "by_org": by_org, "want": want, "by": "ai"}
     except Exception as e:  # noqa: BLE001
         print(f"  AI 메시지 실패 → 규칙 문장 ({type(e).__name__})", file=sys.stderr)
         return None

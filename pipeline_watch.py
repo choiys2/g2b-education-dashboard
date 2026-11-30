@@ -43,6 +43,14 @@ def checks():
     out.append(("교육청 수의계약", bool(ec.get("total")), f"{ec.get('total', 0)}건", False))
     ai = _j("history/ai_insights_status.json", {}) or {}
     out.append(("AI 해석(Gemini)", bool(ai.get("ok")), "실패 시 이전 해석본 사용", False))
+    # 2026-11-30 토큰 절약형: 무료 AI 상태·브리핑 초벌을 매일 감시 → 이상이면 비공개 저장소 알림(source_alert)으로 미리 안내
+    st = _j("history/ai_status.json", {}) or {}
+    ex = st.get("exaone") or {}
+    out.append(("무료 AI(EXAONE)", ex.get("test") == "성공", f"{ex.get('test', '기록 없음')} · {st.get('at', '')}", False))
+    today = datetime.now(KST).date().isoformat()
+    b = _j(f"briefings/{today}.json", {}) or {}
+    dr = b.get("draft") or {}
+    out.append(("브리핑 AI 초벌", bool(b), ("AI 초벌" + (" · 검토됨" if dr.get("reviewed") else " · 검토 전")) if dr else ("직접 작성본" if b else "오늘 초벌 없음 → 07:00 루틴이 직접 작성"), False))
     return out
 
 

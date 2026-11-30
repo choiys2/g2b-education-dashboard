@@ -152,10 +152,42 @@ def radar(limit=15):
                    f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
+def rfp_brief(limit=8):
+    """RFP 요약본(⑥, 2026-11-30) - 공개 제안요청서를 무료 AI로 미리 읽어 둔 결과. 스튜디오 시작 때 그대로 붙여 쓴다."""
+    try:
+        rows = [json.loads(l) for l in (HERE / "history" / "rfp_analysis.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    except (OSError, ValueError):
+        rows = []
+    rows = [r for r in rows if isinstance(r.get("ai"), dict)]
+    rows.sort(key=lambda r: r.get("d") or "", reverse=True)
+    if not rows:
+        return '<p style="color:var(--muted);font-size:13px">데이터 준비 중</p>'
+    def li(v):
+        if isinstance(v, list):
+            v = " · ".join(str(x) for x in v[:5])
+        return h(str(v or "")[:220]) or "-"
+    out = []
+    for r in rows[:limit]:
+        a = r["ai"]
+        u = r.get("u") or ""
+        t = h(r.get("t", ""))
+        if u.startswith("https://"):
+            t = f'<a href="{h(u)}" target="_blank" rel="noopener noreferrer">{t}</a>'
+        out.append("<details style='margin:6px 0;padding:8px 12px;border:1px solid var(--border);border-radius:10px'>"
+                   f"<summary style='cursor:pointer'><b>{t}</b> <span style='font-size:12px;color:var(--muted)'>{h(r.get('o', ''))} · 공고 {h(r.get('d', ''))} · 분석 {h(r.get('at', ''))}</span></summary>"
+                   "<table class='tbl' style='font-size:12.5px;margin-top:6px'><tbody>"
+                   + "".join(f"<tr><th style='white-space:nowrap'>{k}</th><td>{li(a.get(f))}</td></tr>" for k, f in
+                             [("대상", "target"), ("규모·인원", "headcount"), ("방식", "format"), ("기간·시수", "period"), ("예산", "budget"),
+                              ("과업 요구", "requirements"), ("참가 자격", "qualifications"), ("평가 기준", "evaluation"), ("산출물", "deliverables"), ("승부 포인트", "pitch")])
+                   + "</tbody></table><p style='font-size:12px;color:var(--muted);margin:4px 0 0'>스튜디오 시작 때 이 요약을 그대로 붙여 넣으면 분석 단계를 건너뛸 수 있습니다(AI 초안 — 원문 확인 후 사용).</p></details>")
+    return "".join(out)
+
+
 def build(sec):
     d = _load()
     runs, idea = d.get("runs", []), d.get("ideas", [])
     return (sec("제안서 스튜디오 — 실행 방법", "RFP를 올리면 분석·기획·집필·디자인·점검까지 장별 승인으로 완성합니다.", guide())
+            + sec("RFP 요약본 (자동)", "새 연수 제안요청서를 매일 미리 읽어 과업·평가 기준·필수 요건을 정리해 둡니다. 펼쳐서 확인하세요.", rfp_brief())
             + sec("입찰 레이더", "최근 공고를 입찰 판단 점수 순으로. 공고를 골라 스튜디오에서 프로젝트를 시작하면 이 전략 묶음이 함께 들어갑니다.", radar())
             + sec("점검 점수판", "형식 요건 준비도(목차·필수 요구·쪽수·빈칸·모호표현·수치). 90점 이상 + 필수 수정 0건이 제출 기준.", scoreboard(runs))
             + sec("생성 이력·내려받기", "버전(테마·형식)별 결과 파일. 링크는 비공개 저장소로 연결됩니다(로그인 필요).", history(runs))

@@ -848,6 +848,7 @@ details.tvz-fold > summary{list-style:none;cursor:pointer;}details.tvz-fold > su
 details.tvz-fold:not([open]){padding-bottom:0;}details.tvz-fold .tvz-tg{font-style:normal;font-size:12px;font-weight:700;color:var(--accent,#4f8cff);margin-left:auto;}
 details.tvz-fold:not([open]) .tvz-go{display:none;}
 /* 🆕 새 데이터 표시 */
+.tp-want{margin:10px 0;padding:10px 14px;border-radius:12px;background:var(--surface-2,#f4f6fa);font-size:13px}.tp-want h5{margin:0 0 6px;font-size:13.5px}.tp-want ol{margin:0;padding-left:20px}.tp-want li{margin:3px 0}.tp-want small{display:block;color:var(--muted);font-size:12px}.tp-mood{font-size:10.5px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--accent,#2563eb) 12%,transparent);color:var(--accent,#2563eb)}
 .vs-newb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:var(--r-pill);background:color-mix(in srgb,#ef4444 12%,transparent);color:#dc2626;font-size:9px;font-weight:700;line-height:14px;letter-spacing:.4px;vertical-align:1px;}
 .vs-new-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 10px;padding:4px 10px;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,#ef4444 18%,transparent);background:color-mix(in srgb,#ef4444 4%,var(--surface,#fff));font-size:12px;width:fit-content;max-width:100%;}
 .vs-new-bar small{color:var(--muted);}.vs-new-bar button{all:unset;cursor:pointer;padding:1px 8px;border-radius:var(--r-pill);border:1px solid var(--border,#d1d5db);background:var(--surface,#fff);font-weight:600;font-size:11px;}
@@ -14105,6 +14106,7 @@ window.farm3d = function (host, C) {
       + `${o.links.length ? `<ul>${o.links.map(l => `<li><small>${h(l.k)} ${h((l.d || '').slice(5))}</small> <a href="${h(l.u)}" target="_blank" rel="noopener noreferrer">${h(l.t)}</a></li>`).join('')}</ul>` : ''}</div>`;
     box.innerHTML = head(`기준 ${h(D.date)} · 최근 7일 ${D.n}건 · 매일 갱신${M.by === 'ai' ? ' · AI 초안' : ''}`)
       + `<div class="tp-msg"><b>${h(M.head)}</b><ol>${(M.lines || []).map(l => `<li>${h(l)}</li>`).join('')}</ol></div>`
+      + ((M.want || []).length ? `<div class="tp-want"><h5>🎯 교사가 원하는 연수 Top ${M.want.length}</h5><ol>${M.want.map(w => `<li><b>${h(w.t)}</b>${w.mood ? ` <span class="tp-mood">${h(w.mood)}</span>` : ''}${w.why ? `<small>${h(w.why)}</small>` : ''}</li>`).join('')}</ol></div>` : '')
       + `<div class="tp-g"><div><h5>🔥 주제 흐름 (최근 7일)</h5>${tps.length ? tps.map((t, i) => `<div class="tp-bar"><span>${h(t.k)}${t.new ? ' <em>NEW</em>' : ''}</span><i><b style="width:${(t.n / mx * 100).toFixed(0)}%;background:${TC[i % TC.length]}"></b></i><span>${t.n}</span></div>`).join('') : '<p class="tp-one tp-mute">데이터 준비 중</p>'}`
       + `${(D.w || []).length ? `<p class="tp-w">자주 보인 말 · ${D.w.map(h).join(' · ')}</p>` : ''}${D.base < 21 ? '<p class="tp-note">평소 대비 급상승 판정은 기록이 3주 이상 쌓이면 정확해집니다.</p>' : ''}</div>`
       + `<div><h5>🏛️ 단체별 이번 주</h5><div class="tp-orgs">${(D.orgs || []).map(org).join('')}</div></div></div>`

@@ -9,6 +9,7 @@
 - 무료 등급을 고려해 1회 실행당 MAX_PER_RUN 건만 새로 분석한다.
 """
 import json
+import os
 import re
 import sys
 from datetime import date, timedelta
@@ -118,14 +119,14 @@ def analyze(row):
         if kind == "file":
             res = gc.generate_json(prompt, files=[(mime, payload)])
         else:
-            res = gc.generate_json(prompt + "\n\n문서 본문:\n" + payload[:40000])
+            res = gc.generate_json(prompt + "\n\n문서 본문:\n" + payload[:40000], public=True)  # 공개 공고 문서 → 무료 예비(EXAONE 등) 허용
         return res, name, tried
     return None, None, tried
 
 
 def main():
-    if not gc.key():
-        print("[경고] GEMINI_API_KEY 없음 - 제안요청서 분석 건너뜀", file=sys.stderr)
+    if not (gc.key() or os.environ.get("EXAONE_API_KEY")):
+        print("[경고] AI 키 없음 - 제안요청서 분석 건너뜀", file=sys.stderr)
         return
     cache = {k: v for k, v in load_cache().items() if relevant(v)}  # 판정 규칙이 바뀌면(예: 국제교류 제외) 기존 결과도 정리
     todo = candidates(cache)[:MAX_PER_RUN]

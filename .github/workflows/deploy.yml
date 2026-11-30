@@ -434,6 +434,7 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
         run: python rfp_analysis.py
 
       # 대표 전용 주간보고(콘텐츠Company)는 비공개 저장소에만 둔다. 배포 때만 내려받아 관리 탭 암호문 안에 싣는다.

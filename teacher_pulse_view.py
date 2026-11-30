@@ -40,7 +40,7 @@ def cp():
                      "one": (D["msg"].get("by_org") or {}).get(name.get(k, k), ""), "links": links})
     orgs.sort(key=lambda o: -o["n"])
     tr = D.get("trend") or {}
-    return {"date": D["generated"], "msg": {k: D["msg"].get(k) for k in ("head", "lines", "by")}, "n": cur.get("n", 0),
+    return {"date": D["generated"], "msg": {k: D["msg"].get(k) for k in ("head", "lines", "by", "want")}, "n": cur.get("n", 0),
             "tp": tr.get("tp") or [], "w": [w["k"] for w in (tr.get("w") or [])[:10]], "base": tr.get("base_days", 0), "orgs": orgs}
 
 
@@ -68,6 +68,12 @@ def build(sec=None):
         tp = ", ".join(f"{h(a)} {b}" for a, b in sorted((v.get("tp") or {}).items(), key=lambda x: -x[1])[:3])
         act = ("활발 → 공동 연수·콘텐츠 협업 제안 타이밍" if v["n"] >= 5 else "관망" if v["n"] else "이번 주 공개 활동 적음")
         rows.append(f"<tr><td><b>{h(name.get(k, k))}</b></td><td>{v['n']}</td><td>{kd.get('news', 0)}</td><td>{kd.get('blog', 0)}</td><td>{kd.get('cafe', 0)}</td><td>{kd.get('video', 0)}</td><td>{tp}</td><td>{h(act)}</td></tr>")
+    W = M.get("want") or []
+    if W:
+        out.append('<h4>🎯 교사가 원하는 연수 Top 5 (AI 초안)</h4><div class="w"><table><tr><th>#</th><th>주제</th><th>성격</th><th>근거</th><th>연수원 대응</th></tr>'
+                   + "".join(f"<tr><td>{i}</td><td><b>{h(w['t'])}</b></td><td>{h(w.get('mood', ''))}</td><td>{h(w.get('why', ''))}</td><td>"
+                             + h({"불만": "불편 해소형 실습 과정·Q&A 콘텐츠", "요구": "신규 과정 기획 후보(27 전략실 검토)"}.get(w.get("mood"), "콘텐츠·이벤트로 관심 확인")) + "</td></tr>" for i, w in enumerate(W, 1))
+                   + "</table></div>")
     out.append('<h4>단체별 7일 활동</h4><div class="w"><table><tr><th>단체</th><th>합계</th><th>기사</th><th>블로그</th><th>카페</th><th>영상</th><th>주요 주제</th><th>다음 행동</th></tr>' + "".join(rows) + "</table></div>")
     T = "".join(f"<tr><td>{h(t['k'])}</td><td>{t['n']}</td><td>{t['base']}</td><td class='up'>{'NEW' if t.get('new') else ('+%.1f' % (t['n'] - t['base']))}</td></tr>" for t in tr.get("tp") or [])
     out.append('<h4>주제 흐름(7일 vs 직전 3주 평균)</h4><div class="w"><table><tr><th>주제</th><th>7일</th><th>평소</th><th>차이</th></tr>' + (T or "<tr><td>없음</td></tr>") + "</table></div>")
