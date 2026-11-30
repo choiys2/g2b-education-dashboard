@@ -42,6 +42,7 @@ jobs:
         env:
           STRATEGY_KEY: ${{ secrets.STRATEGY_KEY }}
           GEMINI_API_KEY: ${{ inputs.use_ai && secrets.GEMINI_API_KEY || '' }}
+          EXAONE_API_KEY: ${{ inputs.use_ai && (secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY) || '' }}
           BID: ${{ inputs.bid }}
         run: |
           python proposal_draft.py "$BID" _private/proposals ${{ inputs.use_ai && '--ai' || '' }} | tee /tmp/out.txt
