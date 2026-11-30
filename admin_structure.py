@@ -442,6 +442,11 @@ def build_html(exec_sources=None):
     except Exception as e:  # 한 섹션 오류가 관리 탭 전체를 막지 않게
         print(f"[경고] 수행기관 분석 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
         ow_html = ""
+    try:  # 2027 지사 전략·KPI(권역별 지사장 회의) - 관리 탭 '총판 성적표' 아래, 원자료는 비공개 저장소
+        bs27_html = __import__("branch_strategy27").build(sec)
+    except Exception as e:  # 한 섹션 오류가 관리 탭 전체를 막지 않게
+        print(f"[경고] 2027 지사 전략 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
+        bs27_html = ""
     try:  # 3년차 교과서(고등 선택과목 채택 결과·연수원 연계) - 관리 탭 전용, 원자료는 비공개 저장소
         tb3_html = __import__("textbook_y3").build(sec)
     except Exception as e:  # 한 섹션 오류가 관리 탭 전체를 막지 않게
@@ -531,7 +536,7 @@ def build_html(exec_sources=None):
             + pane("strat", ga["delay"] + strat_html)
             + pane("samall", samall_html)
             + pane("b2c", b2c_html + ga["hot"] + ga["price"])
-            + pane("branch", '<div id="admBranchScore"><p style="color:var(--muted);font-size:13px;">총판 성적표를 불러오는 중입니다.</p></div>')
+            + pane("branch", '<div id="admBranchScore"><p style="color:var(--muted);font-size:13px;">총판 성적표를 불러오는 중입니다.</p></div>' + bs27_html)
             + pane("tb3", tb3_html)
             + pane("sales", sales_html)
             + pane("mkt", _safe_build("mkt_trends", sec) + ob_mkt)

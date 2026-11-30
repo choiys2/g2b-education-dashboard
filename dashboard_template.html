@@ -6457,12 +6457,27 @@ function renderCompWatch(el, C){
       if (act && window.renderAdminActions) { try { window.renderAdminActions(act); } catch (e) { console.warn('admin actions', e); } }
       const bsc = body.querySelector('#admBranchScore');
       if (bsc && window.renderBranchScore) { try { window.renderBranchScore(bsc); } catch (e) { console.warn('branch score', e); } }
-      ['tpSimInit', 'tpQuoteInit', 'aiOpsInit', 'tbAuthorsInit', 'bmAdminInit', 'siInit'].forEach(f => { if (window[f]) { try { window[f](body); } catch (e) { console.warn(f, e); } } });
+      ['tpSimInit', 'tpQuoteInit', 'aiOpsInit', 'tbAuthorsInit', 'bmAdminInit', 'siInit', 'bs27Init'].forEach(f => { if (window[f]) { try { window[f](body); } catch (e) { console.warn(f, e); } } });
     } catch (ex) {
       err.textContent = '비밀번호가 맞지 않습니다.';
     } finally { go.disabled = false; document.getElementById('adminPw').value = ''; }
   });
 })();
+
+// 관리 탭 '총판 성적표' > 2027 지사 전략: 평가 점수 시뮬레이터(가중치 × min(달성률,100%))
+window.bs27Init = function (root) {
+  root.querySelectorAll('.bs27-sim').forEach(box => {
+    const calc = () => {
+      let t = 0;
+      box.querySelectorAll('input[data-bs27]').forEach(i => {
+        const r = Math.max(0, Math.min(100, parseFloat(i.value) || 0)), v = (+i.dataset.w) * r / 100;
+        t += v; const o = box.querySelector('[data-bs27o="' + i.dataset.bs27 + '"]'); if (o) o.textContent = v.toFixed(1);
+      });
+      const T = box.querySelector('[data-bs27t]'); if (T) T.textContent = t.toFixed(1);
+    };
+    box.addEventListener('input', calc); calc();
+  });
+};
 
 // 관리 탭 '교과서 저자': 명단은 암호화된 관리 탭 안(data-p)에만 있고, 여기에는 검색·보기 전환만 둔다
 /* 관리 앱 홈 '🐄 비바샘 농장 작업장'(아이소메트릭). ranch3d(host, D) - D = system_status() + {hour?, month?}
