@@ -6,7 +6,8 @@ Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_K
 - JSON 응답 강제(responseMimeType), 파일(PDF 등)은 inline_data 로 첨부
 - 무료 등급 분당 호출 제한을 넘지 않게 호출 사이 간격을 둔다(MIN_INTERVAL)
 - 예비 순서(2026-11-29): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
-  2순위 Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 8) → 3순위 OpenAI(OPENAI_API_KEY, 실행당 OPENAI_MAX_CALLS 기본 5) → 4순위 GitHub Models(무료, 워크플로 토큰, GH_MODELS_MAX_CALLS 기본 8).
+  2순위 LG EXAONE(K-EXAONE, 무료·초당 1회, EXAONE_MAX_CALLS 기본 20, 주소·모델은 저장소 변수 EXAONE_BASE_URL·EXAONE_MODEL)
+  → Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 8) → OpenAI(OPENAI_API_KEY, 실행당 OPENAI_MAX_CALLS 기본 5) → 4순위 GitHub Models(무료, 워크플로 토큰, GH_MODELS_MAX_CALLS 기본 8).
   내부 자료 호출(public=False 기본)은 절대 넘기지 않는다. 키는 로그에 찍지 않는다.
 """
 import base64
@@ -147,6 +148,41 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
         return None
 
 
+_exa_calls = [0]
+_exa_last = [0.0]
+
+
+def exaone_chat(prompt, temperature=0.3, as_text=False):
+    """LG EXAONE(2순위, 무료) -> JSON 또는 원문. 키·주소·모델·상한이 없거나 실패하면 None.
+    무료 한도: 초당 1회·분당 60회·하루 86,400회 → 호출 간격 1.2초, 429면 retry-after 만큼 한 번 기다렸다 재시도."""
+    tok = os.environ.get("EXAONE_API_KEY")
+    base = (os.environ.get("EXAONE_BASE_URL") or "").rstrip("/")
+    mdl = os.environ.get("EXAONE_MODEL") or ""
+    cap = int(os.environ.get("EXAONE_MAX_CALLS", "20") or 20)
+    if not (tok and base.startswith("https://") and mdl) or _exa_calls[0] >= cap:
+        return None
+    url = base if base.endswith("/chat/completions") else base + "/chat/completions"
+    _exa_calls[0] += 1
+    for attempt in (1, 2):
+        wait = 1.2 - (time.time() - _exa_last[0])
+        if wait > 0:
+            time.sleep(wait)
+        _exa_last[0] = time.time()
+        try:
+            text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력."), temperature, True)
+            print(f"[AI 2순위] EXAONE 사용 ({_exa_calls[0]}/{cap})")
+            if as_text:
+                return text
+            m = re.search(r"\{.*\}", text or "", re.S)
+            return json.loads(m.group(0) if m else text)
+        except Exception as e:  # noqa: BLE001
+            if attempt == 1 and str(e).startswith("429"):
+                time.sleep(2)
+                continue
+            print(f"[AI 2순위] EXAONE 실패: {mask(str(e))[:120]}")
+            return None
+
+
 GHM_API = "https://models.github.ai/inference/chat/completions"
 GHM_OLD = "https://models.inference.ai.azure.com/chat/completions"
 _ghm_calls = [0]
@@ -174,14 +210,14 @@ def gh_models(prompt, temperature=0.3, as_text=False):
 
 def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False):
     """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
-    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 Cloudflare Workers AI → OpenAI → GitHub Models 순서로 한 번씩 더(파일 첨부 호출은 제외)."""
+    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 EXAONE → Cloudflare Workers AI → OpenAI → GitHub Models 순서로 한 번씩 더(파일 첨부 호출은 제외)."""
     try:
         if not key():
             raise RuntimeError("GEMINI_API_KEY 없음")
         return _gemini(prompt, files, temperature, retries, as_text)
     except Exception as e:
         if public and not files:
-            for fb in (cf_ai, openai_chat, gh_models):  # 2순위 Cloudflare Workers AI(무료) → OpenAI(크레딧 있을 때) → GitHub Models
+            for fb in (exaone_chat, cf_ai, openai_chat, gh_models):  # 2순위 EXAONE(무료) → Cloudflare Workers AI(무료) → OpenAI(크레딧 있을 때) → GitHub Models
                 r = fb(prompt, temperature, as_text)
                 if r is not None:
                     return r

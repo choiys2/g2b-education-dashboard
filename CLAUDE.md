@@ -14,7 +14,7 @@
 
 ## 비용 — 연결 커넥터·외부 API는 무료 사용량 안에서만 (사용자 지시 2026-11-15)
 1. **모든 커넥터·API는 무료 요금제 한도 안에서만** 쓴다. 유료 결제·유료 요금제가 필요해지면 **실행 전에** 사용자에게 예상 비용과 대안을 말하고 승인을 받는다.
-2. 과금형 도구(Firecrawl·WebSearch extended·Gemini·OpenAI 등)는 호출 상한을 코드에 둔다. AI 예비 순서(2026-11-29): Gemini → Cloudflare Workers AI(무료, 실행당 `CF_AI_MAX_CALLS`=8) → OpenAI(크레딧 있을 때, 실행당 5) → GitHub Models(실행당 8). 예비는 공개 자료 호출만. Firecrawl: 실행당 `FIRECRAWL_MAX_CALLS`, 자동 수집 월 `FIRECRAWL_MONTH_CAP`=500(무료 1,000의 절반, 나머지는 수동 확인 여유), 사용량은 `history/firecrawl_usage.json`.
+2. 과금형 도구(Firecrawl·WebSearch extended·Gemini·OpenAI 등)는 호출 상한을 코드에 둔다. AI 예비 순서(2026-11-30): Gemini → LG EXAONE(무료, 초당 1회, 실행당 `EXAONE_MAX_CALLS`=20, 주소·모델은 저장소 변수 `EXAONE_BASE_URL`·`EXAONE_MODEL`) → Cloudflare Workers AI(무료, 실행당 `CF_AI_MAX_CALLS`=8) → OpenAI(크레딧 있을 때, 실행당 5) → GitHub Models(실행당 8). 예비는 공개 자료 호출만. Firecrawl: 실행당 `FIRECRAWL_MAX_CALLS`, 자동 수집 월 `FIRECRAWL_MONTH_CAP`=500(무료 1,000의 절반, 나머지는 수동 확인 여유), 사용량은 `history/firecrawl_usage.json`.
 3. 대화 중 수동 확인도 아껴 쓴다(추측성 주소 반복 시도 금지). 한도의 80%에 닿으면 사용자에게 알린다.
 4. 새 커넥터를 붙일 때 무료 범위(월 한도)를 먼저 확인해 보고에 함께 적는다.
 

@@ -352,6 +352,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
+          EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -464,6 +467,9 @@ jobs:
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
+          EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python secret_status.py
@@ -474,6 +480,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
+          EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}   # 관리 탭 별도 암호화(값은 시크릿에만)
@@ -496,6 +505,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY }}
+          EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
+          EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
