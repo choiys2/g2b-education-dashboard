@@ -99,7 +99,28 @@
 .rdetail h3{font-size:17px;line-height:1.45;margin:6px 0 4px}
 .parts{display:grid;gap:6px;margin:10px 0}.parts .meter{grid-template-columns:96px 1fr 48px}
 .dl{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:13.5px;margin:10px 0}.dl dt{color:var(--muted)}.dl dd{margin:0}
-.home{display:flex;flex-direction:column}@media (max-width:820px){.home #radarCard{order:-1;margin-bottom:16px}}
+.home{display:flex;flex-direction:column}
+.mascot-s{width:72px;height:auto;display:block;margin:0 auto 6px}
+/* 좁은 화면: 위쪽 제목 줄이 도구 단추에 밀려 한 글자씩 세로로 쌓이지 않게 두 줄로 나눈다 */
+.top>div:first-child{min-width:0;flex:1 1 auto}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:820px){
+ .top{flex-wrap:wrap;gap:8px;padding:10px 16px;position:static}
+ .top>div:first-child{flex:1 1 100%}
+ .top .tools{margin-left:0;flex-wrap:wrap;gap:6px;width:100%}
+ .top .tools .btn{padding:5px 10px;font-size:12px}
+ .crumbs{font-size:12px;gap:4px}.crumbs button{padding:1px 4px}
+ .crumbs>span:nth-of-type(n+4){display:none}
+ .flow{position:static;padding:8px;gap:0}.flow button{flex:0 0 76px}.flow .l{font-size:11.5px}.flow .s{display:none}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .pager{flex-wrap:wrap}.pager .btn{flex:1 1 140px;white-space:normal}
+ .secrow{grid-template-columns:40px minmax(0,1fr)!important}.secrow>.chip,.secrow>.row{grid-column:2}
+ .mgr td .row{flex-wrap:wrap}
+ .secrow>.chip{justify-self:start}
+ .drop img,.mascot-s{max-width:96px;height:auto}
+ body.inproj .side nav{display:none}
+ img,svg,video{max-width:100%}
+}@media (max-width:820px){.home #radarCard{order:-1;margin-bottom:16px}}
 .newbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:10px 12px;background:var(--panel);border:1px dashed var(--line);border-radius:10px}
 .newbar b{white-space:nowrap}.newbar input{flex:1 1 260px;min-width:0}
 
@@ -212,6 +233,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 .meter{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:12.5px;padding:4px 0}
 .meter b{font-variant-numeric:tabular-nums;text-align:right}
 .verdict{display:flex;align-items:center;gap:16px}
+.verdict .big{white-space:nowrap;flex:0 0 auto}.verdict>div{min-width:0}
 .verdict .lab{font-size:15px;font-weight:800}
 .v-go{color:var(--good)}.v-cond{color:var(--warn)}.v-no{color:var(--bad)}
 .chk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line2);font-size:12.5px}
@@ -580,6 +602,7 @@ function paint(){
   document.querySelectorAll("#nav [data-np]").forEach(b=>b.onclick=()=>openProject(b.dataset.np));
   document.querySelectorAll("#nav [data-step]").forEach(b=>b.onclick=()=>{S.step=b.dataset.step;S.err="";paint();scrollTo(0,0)});
   if(!C.db){app.innerHTML=`<div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div>`;return}
+  document.body.classList.toggle("inproj",!!S.pid);
   if(!S.pid){app.innerHTML=homeView();bindHome();return}
   if(!S.p){app.innerHTML=`<div class="card"><h2>프로젝트를 불러오는 중</h2><div class="sub">잠시만 기다려 주세요.</div></div>`;return}
   const busy=S.busy?`<div class="status" role="status"><b>${h(S.busy)}</b> · <span id="busyMsg">${h(S.msg)}</span> <button class="btn ghost" id="btnStop">멈추기</button></div>`:"";
