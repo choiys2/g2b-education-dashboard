@@ -9,6 +9,12 @@ if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; th
   exit 0
 fi
 PROJECT="${CF_PAGES_PROJECT:-vs-insight}"
+# 권한 자가 진단(값은 출력 안 함): 키 유효성 · Pages 읽기 가능 여부를 HTTP 코드로만 남긴다
+API="https://api.cloudflare.com/client/v4"
+V=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/user/tokens/verify" || echo 000)
+PR=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" || echo 000)
+AI=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/models/search?per_page=1" || echo 000)
+echo "키 점검: 키 유효 $V · Pages 조회 $PR · Workers AI $AI (200=가능, 403=권한 없음)"
 # 프로젝트가 없으면 만든다(이미 있으면 오류 무시)
 npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main >/dev/null 2>&1 || true
 # Cloudflare 주소의 첫 화면을 메인 대시보드(/full/)로: 첫 화면(/)만 /full/ 로 넘기고,
