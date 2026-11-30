@@ -118,6 +118,6 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
   - 기관별 필수서류(기관 × 서류 상태), 비상 입찰 증빙 유효기간(발급일 → 마감 기준 만료 확인), 오프라인(집합) 연수 실행 체크(관리 탭 업무 플로우 5단계를 연수 시작일 기준 D-60~D+14 로).
 
 ## 토큰 절약형 집필 (2026-11-30)
-- 골격이 깔리면 절 본문 1차 초벌은 **무료 AI(LG EXAONE → Gemini → Workers AI)** 가 쓴다: `python -m proposal_studio.exaone_draft <request.json> <out.json>` (GitHub 버튼: 제안서 절 초벌 `proposal_seed.yml`, 결과는 비공개 저장소 proposals/seed/).
+- 골격이 깔리면 절 본문 1차 초벌은 **무료 AI(Gemini → Workers AI → LG EXAONE)** 가 쓴다: `python -m proposal_studio.exaone_draft <request.json> <out.json>` (GitHub 버튼: 제안서 절 초벌 `proposal_seed.yml`, 결과는 비공개 저장소 proposals/seed/).
 - 요청에는 RFP 공개 정보(목차·필수 요구·평가 기준·쪽 제목)만 넣는다. 자사 실적·인력·단가·기획은 외부 AI 로 보내지 않는다.
 - Claude 는 **검수만**: 평가 기준 대응·사실 오류·[자사 자료] 채우기·근거 블록을 보고 고칠 쪽만 다시 쓴다(스튜디오 'Claude 검수' = 같은 원칙).

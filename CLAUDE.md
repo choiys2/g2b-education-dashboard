@@ -14,7 +14,7 @@
 
 ## 비용 — 연결 커넥터·외부 API는 무료 사용량 안에서만 (사용자 지시 2026-11-15)
 1. **모든 커넥터·API는 무료 요금제 한도 안에서만** 쓴다. 유료 결제·유료 요금제가 필요해지면 **실행 전에** 사용자에게 예상 비용과 대안을 말하고 승인을 받는다.
-2. 과금형 도구(Firecrawl·WebSearch extended·Gemini·OpenAI 등)는 호출 상한을 코드에 둔다. AI 예비 순서(2026-11-30): Gemini → LG EXAONE(무료, 초당 1회, 실행당 `EXAONE_MAX_CALLS`=20, 기본 api.exaone.ai·k-exaone_v2.5, 저장소 변수 `EXAONE_BASE_URL`·`EXAONE_MODEL`로 바꿀 수 있음) → Cloudflare Workers AI(무료, 실행당 `CF_AI_MAX_CALLS`=8) → OpenAI(크레딧 있을 때, 실행당 5) → GitHub Models(실행당 8). 예비는 공개 자료 호출만. Firecrawl: 실행당 `FIRECRAWL_MAX_CALLS`, 자동 수집 월 `FIRECRAWL_MONTH_CAP`=500(무료 1,000의 절반, 나머지는 수동 확인 여유), 사용량은 `history/firecrawl_usage.json`.
+2. 과금형 도구(Firecrawl·WebSearch extended·Gemini·OpenAI 등)는 호출 상한을 코드에 둔다. AI 예비 순서(2026-12-01 변경, EXAONE 은 느려서 1·2순위 금지): Gemini → Cloudflare Workers AI(무료, 실행당 `CF_AI_MAX_CALLS`=8) → LG EXAONE(무료, 초당 1회, 실행당 `EXAONE_MAX_CALLS`=20, 기본 api.exaone.ai·k-exaone_v2.5, 저장소 변수 `EXAONE_BASE_URL`·`EXAONE_MODEL`로 바꿀 수 있음) → OpenAI(크레딧 있을 때, 실행당 5) → GitHub Models(실행당 8). 예비는 공개 자료 호출만. Firecrawl: 실행당 `FIRECRAWL_MAX_CALLS`, 자동 수집 월 `FIRECRAWL_MONTH_CAP`=500(무료 1,000의 절반, 나머지는 수동 확인 여유), 사용량은 `history/firecrawl_usage.json`.
 3. 대화 중 수동 확인도 아껴 쓴다(추측성 주소 반복 시도 금지). 한도의 80%에 닿으면 사용자에게 알린다.
 4. 새 커넥터를 붙일 때 무료 범위(월 한도)를 먼저 확인해 보고에 함께 적는다.
 
@@ -34,9 +34,9 @@
 - 수집 스크립트·워크플로를 바꾼 경우만 전체 수집(약 1시간). 앞 배포가 돌고 있으면 대기가 붙으니, 큰 변경은 묶어서 한 번에 올린다.
 
 ## 토큰 절약형 루틴 (사용자 지시 2026-11-30)
-- 매일·반복 작업의 초벌·대량 처리는 GitHub 의 무료 AI(Gemini → EXAONE → Workers AI)가 하고, Claude 루틴은 **검토·최소 수정만** 한다(조간·전략 브리핑: radar.yml → briefing_draft.py, 07:00 루틴은 검토 모드).
+- 매일·반복 작업의 초벌·대량 처리는 GitHub 의 무료 AI(Gemini → Workers AI → EXAONE)가 하고, Claude 루틴은 **검토·최소 수정만** 한다(조간·전략 브리핑: radar.yml → briefing_draft.py, 07:00 루틴은 검토 모드).
 - 무료 AI 실패·한도·정책 변경·수집 지연은 pipeline_watch(무료 AI·브리핑 초벌 항목) → source_alert 알림, 07:00 루틴 보고 ⑤ 로 **사전에 안내**한다.
-- 제안서 스튜디오 집필도 같은 원칙: 공개 RFP 기반 절 초벌은 무료 AI(EXAONE 1순위, proposal_seed.yml → proposal_studio/exaone_draft.py), Claude 는 'Claude 검수'(고칠 쪽만)로 품질 관리.
+- 제안서 스튜디오 집필도 같은 원칙: 공개 RFP 기반 절 초벌은 무료 AI(Gemini → Workers AI → EXAONE, proposal_seed.yml → proposal_studio/exaone_draft.py), Claude 는 'Claude 검수'(고칠 쪽만)로 품질 관리.
 - 내부 자료가 들어가는 작업(주간보고·가상 이사회·경영계획)은 외부 AI 로 넘기지 않는다(Claude 유지).
 
 ## 도구·스킬 제안 (사용자 지시 2026-11-29)

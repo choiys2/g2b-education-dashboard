@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-제안서 절 1차 초벌 — 무료 AI(LG EXAONE 1순위 → Gemini → Workers AI …)가 쓰고, Claude 는 검수·최소 수정만 한다(토큰 절약형).
+제안서 절 1차 초벌 — 무료 AI(Gemini → Workers AI → LG EXAONE …, EXAONE 은 느려서 1순위에서 뺌 2026-12-01)가 쓰고, Claude 는 검수·최소 수정만 한다(토큰 절약형).
 
   python -m proposal_studio.exaone_draft <request.json> <out.json> [--max-calls 20]
 
@@ -59,12 +59,11 @@ def valid_pages(res, want):
 
 def ask(prompt, log):
     import gemini_client as g
-    r = g.exaone_chat(prompt, 0.4)
-    if r is not None:
-        log.append("EXAONE"); return r
-    try:
+    try:  # Gemini → Workers AI → EXAONE … 순서(공개 RFP 만 담긴 호출)
+        n0 = len(g.USED)
         r = g.generate_json(prompt, temperature=0.4, public=True)
-        log.append("예비 AI"); return r
+        ok = [u[0] for u in g.USED[n0:] if u[1]]
+        log.append(ok[-1] if ok else "예비 AI"); return r
     except Exception as e:  # noqa: BLE001
         log.append(f"실패:{type(e).__name__}"); return None
 
