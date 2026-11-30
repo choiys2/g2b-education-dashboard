@@ -47,8 +47,12 @@ try:
     out = {"at": datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
            "exaone": exa, "gemini_key": pres("GEMINI_API_KEY"), "cf_key": pres("CLOUDFLARE_API_TOKEN"), "openai_key": pres("OPENAI_API_KEY")}
     os.makedirs("history", exist_ok=True)
+    try:  # 브리핑 초벌 기록 등 기존 항목은 유지
+        old = json.load(open("history/ai_status.json", encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        old = {}
     with open("history/ai_status.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
+        json.dump({**old, **out}, f, ensure_ascii=False, indent=1)
     print("AI 연결 상태:", json.dumps(out, ensure_ascii=False))
 except Exception as e:  # noqa: BLE001
     print("AI 연결 상태 기록 실패:", type(e).__name__)

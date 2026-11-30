@@ -21,6 +21,7 @@ from urllib.request import Request, urlopen
 API = "https://generativelanguage.googleapis.com/v1beta"
 MIN_INTERVAL = 6.5  # 초. 무료 등급(분당 약 10회) 여유
 _last = [0.0]
+USED = []  # 이번 실행에서 실제로 응답한 AI 기록(값 없음, 상태 파일용): [(이름, 성공여부, 메모)]
 _model = [None]
 _fallbacks = []  # 과부하(503) 때 차례로 넘어갈 다른 flash 모델
 
@@ -95,9 +96,11 @@ def cf_ai(prompt, temperature=0.3, as_text=False):
             raise RuntimeError("빈 응답")
         r2 = text if as_text else json.loads((re.search(r"\{.*\}", text, re.S) or [text])[0])
         print(f"[AI 2순위] Cloudflare Workers AI 사용 ({_cf_calls[0]}/{cap})")
+        USED.append(("Cloudflare Workers AI", True, ""))
         return r2
     except Exception as e:  # noqa: BLE001
         print(f"[AI 2순위] Cloudflare Workers AI 실패: {str(e)[:120]}")
+        USED.append(("Cloudflare Workers AI", False, str(e)[:40]))
         return None
 
 
@@ -142,9 +145,11 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
     try:
         r = _chat(OAI_API, tok, os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), prompt, temperature, as_text)
         print(f"[AI 3순위] OpenAI 사용 ({_oai_calls[0]}/{cap})")
+        USED.append(("OpenAI", True, ""))
         return r
     except Exception as e:  # noqa: BLE001
         print(f"[AI 3순위] OpenAI 실패: {str(e)[:120]}")
+        USED.append(("OpenAI", False, str(e)[:40]))
         return None
 
 
@@ -172,6 +177,7 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
             text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력."), temperature, True,
                          timeout=int(os.environ.get("EXAONE_TIMEOUT", "90") or 90))  # 긴 글(제안서 절)은 워크플로에서 늘림
             print(f"[AI 2순위] EXAONE 사용 ({_exa_calls[0]}/{cap})")
+            USED.append(("EXAONE", True, ""))
             if as_text:
                 return text
             m = re.search(r"\{.*\}", text or "", re.S)
@@ -181,6 +187,7 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
                 time.sleep(2)
                 continue
             print(f"[AI 2순위] EXAONE 실패: {mask(str(e))[:120]}")
+            USED.append(("EXAONE", False, str(e)[:40]))
             return None
 
 
@@ -203,9 +210,11 @@ def gh_models(prompt, temperature=0.3, as_text=False):
         except Exception:  # noqa: BLE001  - 예전 주소(같은 토큰)로 한 번 더
             r = _chat(GHM_OLD, tok, "gpt-4o-mini", prompt, temperature, as_text)
         print(f"[AI 4순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
+        USED.append(("GitHub Models", True, ""))
         return r
     except Exception as e:  # noqa: BLE001
         print(f"[AI 4순위] GitHub Models 실패: {str(e)[:120]}")
+        USED.append(("GitHub Models", False, str(e)[:40]))
         return None
 
 
@@ -215,8 +224,11 @@ def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False,
     try:
         if not key():
             raise RuntimeError("GEMINI_API_KEY 없음")
-        return _gemini(prompt, files, temperature, retries, as_text)
+        r = _gemini(prompt, files, temperature, retries, as_text)
+        USED.append(("Gemini", True, ""))
+        return r
     except Exception as e:
+        USED.append(("Gemini", False, mask(str(e))[:40]))
         if public and not files:
             for fb in (exaone_chat, cf_ai, openai_chat, gh_models):  # 2순위 EXAONE(무료) → Cloudflare Workers AI(무료) → OpenAI(크레딧 있을 때) → GitHub Models
                 r = fb(prompt, temperature, as_text)

@@ -152,6 +152,18 @@ def main():
         except Exception as e:  # noqa: BLE001
             print(f"전략 초벌 실패: {g.mask(str(e))[:160]}")
     print("초벌:", ", ".join(made) or "없음(이미 있거나 실패)")
+    # 상태 기록(값 없음) - 어떤 AI 가 실제로 답했는지 → history/ai_status.json(레이더 커밋에 포함, 07:00 루틴·감시가 읽음)
+    try:
+        f = HERE / "history" / "ai_status.json"
+        st = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        st["briefing"] = {"at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "made": made,
+                          "ai": [{"n": n, "ok": ok, "m": m} for n, ok, m in g.USED]}
+        ex = [u for u in g.USED if u[0] == "EXAONE"]
+        if ex:
+            st["exaone"] = {**(st.get("exaone") or {}), "key": True, "test": "성공" if any(u[1] for u in ex) else "실패: " + ex[-1][2], "at": st["briefing"]["at"]}
+        f.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception as e:  # noqa: BLE001
+        print("상태 기록 실패:", type(e).__name__)
     return 0
 
 
