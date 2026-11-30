@@ -15,10 +15,18 @@ npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main >/
 # 원래 첫 화면이던 나라장터 요약은 /summary/ 에서 연다
 if [ -f "$DIR/index.html" ]; then mkdir -p "$DIR/summary" && cp "$DIR/index.html" "$DIR/summary/index.html"; fi
 printf '/ /full/ 302\n' > "$DIR/_redirects"
-npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true 2>&1 \
-  | grep -v -i "token" | tail -5 > /tmp/cf_deploy.txt
+npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true > /tmp/cf_deploy_full.txt 2>&1
+RC=$?
+grep -v -i "token" /tmp/cf_deploy_full.txt | tail -5 > /tmp/cf_deploy.txt
 # 미리보기 주소는 공개 로그에 남기지 않는다(해시 부분 가림)
 sed -E 's#https://[a-z0-9]+\.([a-z0-9-]+)\.pages\.dev#https://********.\1.pages.dev#g' /tmp/cf_deploy.txt
+# 2026-11-30: 배포가 실패해도 성공으로 보이던 문제 - 완료 문구가 없으면 오류 요약(키·계정 ID 가림)을 남기고 단계를 실패로 끝낸다
+if [ "$RC" -ne 0 ] || ! grep -q -E "Deployment complete|Success! Uploaded|✨" /tmp/cf_deploy_full.txt; then
+  echo "::error::Cloudflare Pages 배포 실패(종료 코드 $RC) - 아래 오류 요약 확인"
+  grep -i -E "error|✘|authentication|permission|not found|forbidden|10000|8000" /tmp/cf_deploy_full.txt \
+    | grep -v -i "token" | sed -E 's#[0-9a-f]{32}#<가림>#g; s#https://[a-z0-9]+\.([a-z0-9-]+)\.pages\.dev#https://********.\1.pages.dev#g' | head -15
+  exit 1
+fi
 echo "Cloudflare Pages: https://$PROJECT.pages.dev"
 # 보안 실측: 로그인 없이 열면 Cloudflare Access 로그인으로 넘어가야 한다(본 주소·배포별 미리보기 주소 모두)
 probe() {
