@@ -96,6 +96,27 @@ def public_draft(today, rows, prev):
             "draft": {"by": "ai", "at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "reviewed": False}}
 
 
+MAKER = re.compile(r"교사\s?메이커|바이브\s?코딩|교사가 (?:직접 )?만든|교사 개발자|노코드|AI 에이전트|에이전트|MCP|앱\s?스토어|틸더스|도름스|티픽스|tuilders|dorms|tpicks")
+
+
+def maker_notes(rows):
+    """교사 메이커·에이전트 기사 → '그라운드 시사점' 한 줄(규칙 기반, AI 에 내부 자료를 보내지 않음). 2026-12-01"""
+    out = []
+    for x in rows:
+        if MAKER.search(x["t"]) and len(out) < 2:
+            out.append({"area": "교사·강사 생태계", "fact": f"{x['t']} ({x['src']}, {x['d']})",
+                        "interpretation": "그라운드 시사점: 교사가 만들고 유통하는 흐름 — 그라운드 앱스·교사 메이커를 강사·연수 상품으로 묶을 기회인지 점검(규칙 기반 메모)"})
+    try:
+        S = json.loads((HERE / "history" / "teacher_makers.json").read_text(encoding="utf-8")).get("sites") or {}
+        for s in S.values():
+            if s.get("comp") and len(out) < 3:
+                out.append({"area": "교사·강사 생태계", "fact": f"{s.get('name')} 연수 신호: " + (s.get("signals") or [""])[0][:90],
+                            "interpretation": f"그라운드 시사점: 교사 메이커가 {', '.join(s['comp'])} 쪽 연수로 연결되는 중 — 자사 메이커 연계 연수 선점 필요(규칙 기반 메모)"})
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def strategy_draft(today, R, rows):
     data = [{"i": r["i"], "제목": r["t"], "매체": r["src"], "분류": r["cat"], "날짜": r["d"]} for r in rows]
     prompt = ("너는 " + BIZ + " 전략 비서다. 아래 공개 기사 목록(최근 72시간)으로 오늘의 에듀테크 전략 브리핑 초안을 만든다. " + RULES + "\n"
@@ -122,6 +143,7 @@ def strategy_draft(today, R, rows):
            "limited": bool(r.get("limited")), "summary": [str(x)[:300] for x in r["summary"]][:5], "top_news": top}
     for k in ("changes", "impact", "opportunities", "watch"):
         out[k] = [x for x in (r.get(k) or []) if isinstance(x, dict)][:8]
+    out["changes"] = (out["changes"] + maker_notes(rows))[:10]
     out["sources"] = f"레이더 {R.get('collected_at', '')} 수집본 {len(rows)}건(최근 72시간) · 원문 확인 {res.get('ok', '?')}/{res.get('tried', '?')} · AI 초안(검토 전)"
     out["draft"] = {"by": "ai", "at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "reviewed": False}
     return out

@@ -32,10 +32,15 @@ jobs:
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}   # 없으면 한국 경유 재시도 생략(직접 접속 실패 사이트는 실패로 기록)
           FIRECRAWL_MAX_CALLS: "20"
         run: python teacher_ecosystem.py
+      - name: 교사 메이커 플랫폼(도름스·티픽스·틸더스)
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          FIRECRAWL_MAX_CALLS: "6"
+        run: python teacher_makers.py || echo "::warning::교사 메이커 수집 실패 - 지난 값 유지"
       - name: 결과 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add history/teacher_ecosystem.json history/teacher_ecosystem_people.enc.json history/teacher_eco_changes.jsonl history/teacher_eco_scores.json history/firecrawl_usage.json 2>/dev/null || true
+          git add history/teacher_ecosystem.json history/teacher_ecosystem_people.enc.json history/teacher_eco_changes.jsonl history/teacher_eco_scores.json history/teacher_makers.json history/firecrawl_usage.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "chore: 교사 생태계 비교 수집 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

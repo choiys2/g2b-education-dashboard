@@ -357,6 +357,10 @@ def candidates(M, C):
         out.append((f"{s}교육청 2027 사업 대응 제안서 착수", f"최근 30일 '계획 신호' 기사 {n}건(시행계획·예산·정책연구)", "2셀", 21, "제안 미팅 1회"))
     for n, a, b in C["gaps"][:2]:
         out.append((f"'{n}' 신규 과정 개발 착수 여부", f"경쟁사 {a}개 대비 자사 {b}개", "1셀", 30, "기획안 승인"))
+    try:  # 교사 메이커 플랫폼(도름스·티픽스·틸더스) → 연수 상품 후보 (2026-12-01)
+        out += __import__("teacher_makers_view").candidates()
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 교사 메이커 후보 실패: {type(e).__name__}")
     return out
 
 
