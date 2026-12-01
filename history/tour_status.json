@@ -1,9 +1,9 @@
 {
- "at": "2026-12-01 06:24",
- "places": 359,
+ "at": "2026-12-02 06:22",
+ "places": 357,
  "by_region": {
   "서울": 26,
-  "부산": 12,
+  "부산": 11,
   "대구": 4,
   "인천": 4,
   "광주": 2,
@@ -12,7 +12,7 @@
   "세종": 0,
   "경기": 39,
   "강원": 38,
-  "충북": 33,
+  "충북": 32,
   "충남": 36,
   "전북": 34,
   "전남": 0,
@@ -21,8 +21,6 @@
   "제주": 32
  },
  "errors": [
-  "서울 교육원: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "광주 연수원: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "전남 수련원: <urlopen error _ssl.c:994: The handshake operation timed out>"
+  "충북 교육원: <urlopen error _ssl.c:994: The handshake operation timed out>"
  ]
 }
