@@ -30,7 +30,7 @@ YT = "https://www.googleapis.com/youtube/v3/"
 TARGETS = [
     ("quoka", "쿼카", ["쿼카 교사", "쿼카 선생님", "QUOKA 교사"], r"쿼카|quoka"),
     ("tripod", "트라이팟", ["트라이팟 교사", "트라이팟 선생님"], r"트라이팟|tripod"),
-    ("tilders", "틸더스", ["틸더스", "틸더스 교사"], r"틸더스|tilders"),
+    ("tilders", "틸더스", ["틸더스", "틸더스 교사", "tuilders"], r"틸더스|tilders|tuilders"),  # 공식 주소 tuilders.com(2026-12-01 정정)
     ("chamsaem", "참샘스쿨", ["참샘스쿨"], r"참샘\s?스쿨"),
     ("kcta", "교크협", ["교사크리에이터협회", "교크협"], r"교사\s?크리에이터\s?협회|교크협"),
     ("mdbf", "몽당분필", ["몽당분필"], r"몽당분필|mdbf"),
