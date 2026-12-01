@@ -8,32 +8,8 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-01 05:36",
-  "made": [
-   "조간",
-   "전략"
-  ],
-  "ai": [
-   {
-    "n": "Gemini",
-    "ok": false,
-    "m": "HTTP 503: b'{\\n  \"error\": {\\n    \"code\":"
-   },
-   {
-    "n": "EXAONE",
-    "ok": false,
-    "m": "The read operation timed out"
-   },
-   {
-    "n": "Cloudflare Workers AI",
-    "ok": true,
-    "m": ""
-   },
-   {
-    "n": "Gemini",
-    "ok": true,
-    "m": ""
-   }
-  ]
+  "at": "2026-12-01 18:31",
+  "made": [],
+  "ai": []
  }
 }
