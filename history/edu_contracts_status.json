@@ -1,5 +1,5 @@
 {
- "date": "2026-12-01",
+ "date": "2026-12-02",
  "jbe": {
   "pages": 24,
   "rows": 225,
@@ -33,7 +33,7 @@
  },
  "pen": {
   "pages": 16,
-  "rows": 2,
+  "rows": 4,
   "months": 2,
   "diag": {
    "first_text": "('data-nm'); var paramUrl = $(this).attr('data-url'); $(\"#paramVal\").val(paramVal); $(\"#paramNm\").val(paramNm); setTrimMenuId(); $(\"#mainMenuForm\").attr('action', paramUrl).submit(); }); }); //파라미터 페이지 이동 function goParamPage( setVal, setNm, setUrl ) { $(\"#paramNm\").val(setNm); $(\"#paramVal\").val(setVal); setTrimMenuId(); $(\"#mainMenuForm\").attr('action', setUrl).submit(); }; //메뉴 아이디 공백제거 function setTrimMenuId(){ var nowMenuId = $.trim($(\"#nowMenuId\").val()); $(\"nowMenuId\").val(nowMenuId); }; "
@@ -49,8 +49,8 @@
    "계약대상자"
   ]
  },
- "fetched": 327,
- "training": 153,
- "new": 6,
- "total": 831
+ "fetched": 329,
+ "training": 146,
+ "new": 4,
+ "total": 835
 }
