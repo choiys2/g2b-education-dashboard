@@ -5,15 +5,15 @@
   "티처빌": {
    "crno": "1101112163907",
    "available": true,
-   "biz_year": 2023,
+   "biz_year": 2024,
    "standalone": {
-    "sales": 24908000000,
-    "operating_profit": 379000000,
-    "net_profit": 104000000,
-    "total_assets": 10089000000,
-    "total_debt": 7492000000,
-    "total_capital": 2597000000,
-    "debt_ratio": "288.49"
+    "sales": 29668477000,
+    "operating_profit": 866869000,
+    "net_profit": 79933000,
+    "total_assets": 13258130000,
+    "total_debt": 10581525000,
+    "total_capital": 2676605000,
+    "debt_ratio": "395.3338277407"
    },
    "consolidated": null,
    "history": [
@@ -63,8 +63,8 @@
     }
    ],
    "next_disclosure": {
-    "expected_year": 2024,
-    "expected_by": "2025-03-31",
+    "expected_year": 2025,
+    "expected_by": "2026-03-31",
     "status": "법정기한 경과(공시 지연 또는 곧 반영 예정)"
    }
   },
@@ -203,5 +203,5 @@
    "history": []
   }
  },
- "captured": "2026-12-02"
+ "captured": "2026-12-03"
 }
