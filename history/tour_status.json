@@ -1,6 +1,6 @@
 {
- "at": "2026-12-04 06:08",
- "places": 325,
+ "at": "2026-12-05 06:24",
+ "places": 357,
  "by_region": {
   "서울": 26,
   "부산": 10,
@@ -8,10 +8,10 @@
   "인천": 4,
   "광주": 1,
   "대전": 2,
-  "울산": 29,
+  "울산": 31,
   "세종": 0,
   "경기": 40,
-  "강원": 8,
+  "강원": 38,
   "충북": 33,
   "충남": 36,
   "전북": 34,
@@ -21,6 +21,7 @@
   "제주": 32
  },
  "errors": [
-  "강원 숙박: <urlopen error _ssl.c:994: The handshake operation timed out>"
+  "인천 컨벤션: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "세종 연수원: <urlopen error _ssl.c:994: The handshake operation timed out>"
  ]
 }

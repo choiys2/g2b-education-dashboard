@@ -1,21 +1,7 @@
 {
- "date": "2026-12-03",
+ "date": "2026-12-04",
  "jbe": {
-  "pages": 24,
-  "rows": 225,
-  "per_variant": {
-   "base": 112,
-   "school": 113
-  },
-  "head": [
-   "No.",
-   "회계연도",
-   "계약기관",
-   "계약기관계약명",
-   "계약일자",
-   "계약금액",
-   "상대자"
-  ]
+  "error": "Remote end closed connection without response"
  },
  "gne": {
   "skipped": "robots"
@@ -49,8 +35,8 @@
    "계약대상자"
   ]
  },
- "fetched": 329,
- "training": 148,
- "new": 2,
- "total": 837
+ "fetched": 104,
+ "training": 63,
+ "new": 1,
+ "total": 838
 }
