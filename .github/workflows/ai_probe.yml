@@ -42,4 +42,16 @@ jobs:
           run("5) GitHub Models", lambda: g.gh_models(P))
           run("6) Groq", lambda: g.groq_chat(P))
           print("사용 모델(Gemini):", g.model())
+          # GitHub Models 응답 형식 점검(본문 앞부분만, 토큰은 찍지 않음)
+          import json as _j, urllib.request as _u
+          for acc in ("application/json", "application/vnd.github+json"):
+              for mdl in ("openai/gpt-4.1-mini", "openai/gpt-4o-mini"):
+                  try:
+                      rq = _u.Request("https://models.github.ai/inference/chat/completions", data=_j.dumps({"model": mdl, "messages": [{"role": "user", "content": "say hi"}]}).encode(),
+                                      headers={"Content-Type": "application/json", "Accept": acc, "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "X-GitHub-Api-Version": "2022-11-28"})
+                      with _u.urlopen(rq, timeout=40) as rr:
+                          print("GHM", acc, mdl, rr.status, rr.headers.get("Content-Type"), rr.read()[:90])
+                  except Exception as e:
+                      body = e.read()[:120] if hasattr(e, "read") else b""
+                      print("GHM", acc, mdl, "오류", str(e)[:60], body)
           PY
