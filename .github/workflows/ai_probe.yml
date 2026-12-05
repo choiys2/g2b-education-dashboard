@@ -1,5 +1,5 @@
 name: AI 연결 시험(수동)
-# Gemini·Cloudflare Workers AI·OpenAI·GitHub Models 각각에 공개 문장 1개로 한 번씩 호출해 응답 여부만 찍는다(키 값은 찍지 않음).
+# Gemini·Cloudflare Workers AI·OpenAI·GitHub Models·Groq 각각에 공개 문장 1개로 한 번씩 호출해 응답 여부만 찍는다(키 값은 찍지 않음).
 on:
   workflow_dispatch:
 permissions:
@@ -40,4 +40,6 @@ jobs:
           run("3) Cloudflare Workers AI", lambda: g.cf_ai(P))
           run("4) OpenAI", lambda: g.openai_chat(P))
           run("5) GitHub Models", lambda: g.gh_models(P))
+          run("6) Groq", lambda: g.groq_chat(P))
+          print("사용 모델(Gemini):", g.model())
           PY
