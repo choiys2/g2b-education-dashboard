@@ -39,7 +39,7 @@ jobs:
       - name: 절 초벌 쓰기
         env:
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           EXAONE_MAX_CALLS: "30"

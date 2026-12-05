@@ -20,7 +20,7 @@ print("POSTHOG_PROJECT_ID:", st("POSTHOG_PROJECT_ID", r"^\d+$"))
 print("FIRECRAWL_API_KEY:", st("FIRECRAWL_API_KEY", r"^fc-\w+$"))
 print("OPENAI_API_KEY:", st("OPENAI_API_KEY", r"^sk-[\w-]+$"))
 print("EXAONE_API_KEY:", "설정됨" if os.environ.get("EXAONE_API_KEY") else "미설정", "(주소·모델은 기본값 api.exaone.ai · k-exaone_v2.5)")
-print("GROQ_API_KEY:", "설정됨" if os.environ.get("GROQ_API_KEY") else "미설정", "(무료 예비 4순위)")
+print("GROQ_API_KEY:", "설정됨" if os.environ.get("GROQ_API_KEY") else "미설정", "(무료 예비 3순위)")
 try:
     u = __import__("dashboard_usage").load()
     if u is None:

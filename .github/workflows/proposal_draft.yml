@@ -43,7 +43,7 @@ jobs:
           STRATEGY_KEY: ${{ secrets.STRATEGY_KEY }}
           GEMINI_API_KEY: ${{ inputs.use_ai && secrets.GEMINI_API_KEY || '' }}
           EXAONE_API_KEY: ${{ inputs.use_ai && (secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY) || '' }}
-          GROQ_API_KEY: ${{ inputs.use_ai && secrets.GROQ_API_KEY || '' }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ inputs.use_ai && secrets.GROQ_API_KEY || '' }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           BID: ${{ inputs.bid }}
         run: |
           python proposal_draft.py "$BID" _private/proposals ${{ inputs.use_ai && '--ai' || '' }} | tee /tmp/out.txt

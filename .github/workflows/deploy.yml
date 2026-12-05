@@ -353,7 +353,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -436,7 +436,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
         run: python rfp_analysis.py
 
       # 대표 전용 주간보고(콘텐츠Company)는 비공개 저장소에만 둔다. 배포 때만 내려받아 관리 탭 암호문 안에 싣는다.
@@ -471,7 +471,7 @@ jobs:
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -486,7 +486,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -512,7 +512,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 4순위(공개 자료 호출만)
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
