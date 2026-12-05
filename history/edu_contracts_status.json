@@ -1,5 +1,5 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-05",
  "jbe": {
   "error": "Remote end closed connection without response"
  },
@@ -18,25 +18,10 @@
   ]
  },
  "pen": {
-  "pages": 16,
-  "rows": 4,
-  "months": 2,
-  "diag": {
-   "first_text": "('data-nm'); var paramUrl = $(this).attr('data-url'); $(\"#paramVal\").val(paramVal); $(\"#paramNm\").val(paramNm); setTrimMenuId(); $(\"#mainMenuForm\").attr('action', paramUrl).submit(); }); }); //파라미터 페이지 이동 function goParamPage( setVal, setNm, setUrl ) { $(\"#paramNm\").val(setNm); $(\"#paramVal\").val(setVal); setTrimMenuId(); $(\"#mainMenuForm\").attr('action', setUrl).submit(); }; //메뉴 아이디 공백제거 function setTrimMenuId(){ var nowMenuId = $.trim($(\"#nowMenuId\").val()); $(\"nowMenuId\").val(nowMenuId); }; "
-  },
-  "head": [
-   "번호",
-   "회계년도",
-   "계약기관",
-   "계약방법구분",
-   "계약명",
-   "계약일자",
-   "계약금액",
-   "계약대상자"
-  ]
+  "error": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
  },
- "fetched": 104,
- "training": 63,
- "new": 1,
+ "fetched": 100,
+ "training": 62,
+ "new": 0,
  "total": 838
 }
