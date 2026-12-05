@@ -239,8 +239,11 @@ def gh_models(prompt, temperature=0.3, as_text=False):
         try:
             r = _chat(GHM_API, tok, os.environ.get("GH_MODELS_MODEL", "openai/gpt-4.1-mini"), prompt, temperature, as_text,
                       {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
-        except Exception:  # noqa: BLE001  - 예전 주소(같은 토큰)로 한 번 더
-            r = _chat(GHM_OLD, tok, "gpt-4o-mini", prompt, temperature, as_text)
+        except Exception as e1:  # noqa: BLE001  - 예전 주소(같은 토큰)로 한 번 더
+            try:
+                r = _chat(GHM_OLD, tok, "gpt-4o-mini", prompt, temperature, as_text)
+            except Exception:  # noqa: BLE001  - 예전 주소가 없어졌으면 새 주소 오류를 남긴다
+                raise RuntimeError(f"{str(e1)[:80]}") from None
         print(f"[AI 3순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
         USED.append(("GitHub Models", True, ""))
         return r
