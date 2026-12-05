@@ -68,6 +68,8 @@ def main():
         print("[경고] GEMINI_API_KEY 없음 - AI 브리핑 건너뜀", file=sys.stderr)
         return
     status = {"date": date.today().isoformat()}
+    # 2026-12-05: 워크플로 시간 상한(timeout)으로 끊기면 상태가 안 남아 며칠 전 실패가 계속 보였다 → 먼저 '시간 초과'로 적어 둔다
+    STATUS.write_text(json.dumps({**status, "ok": False, "error": "시간 초과(응답 지연)"}, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
         data = compact_inputs()
         status["model"] = gc.model()

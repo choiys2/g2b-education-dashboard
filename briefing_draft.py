@@ -178,6 +178,9 @@ def main():
     try:
         f = HERE / "history" / "ai_status.json"
         st = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        if not made and not g.USED and (pub.exists() or enc.exists()):
+            print("오늘 초벌이 이미 있어 상태 기록 유지")  # 2026-12-05: 낮 재수집이 아침 성공 기록을 '없음'으로 덮어쓰던 오경보 방지
+            return 0
         st["briefing"] = {"at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "made": made,
                           "ai": [{"n": n, "ok": ok, "m": m} for n, ok, m in g.USED]}
         ex = [u for u in g.USED if u[0] == "EXAONE"]

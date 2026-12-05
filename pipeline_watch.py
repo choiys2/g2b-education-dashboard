@@ -42,7 +42,11 @@ def checks():
     ec = _j("history/edu_contracts_status.json", {}) or {}
     out.append(("교육청 수의계약", bool(ec.get("total")), f"{ec.get('total', 0)}건", False))
     ai = _j("history/ai_insights_status.json", {}) or {}
-    out.append(("AI 해석(Gemini)", bool(ai.get("ok")), "실패 시 이전 해석본 사용", False))
+    _ad = ai.get("date", "")
+    _today = datetime.now(KST).date().isoformat()
+    _am = ("오늘 해석 정상" if ai.get("ok") else f"오늘 실패({str(ai.get('error', ''))[:30]}) → 이전 해석본 사용") if _ad == _today \
+        else f"오늘 실행 기록 없음(마지막 {_ad or '-'}) → 이전 해석본 사용"
+    out.append(("AI 해석(Gemini)", bool(ai.get("ok")) and _ad == _today, _am, False))
     # 2026-11-30 토큰 절약형: 무료 AI 상태·브리핑 초벌을 매일 감시 → 이상이면 비공개 저장소 알림(source_alert)으로 미리 안내
     st = _j("history/ai_status.json", {}) or {}
     ex = st.get("exaone") or {}

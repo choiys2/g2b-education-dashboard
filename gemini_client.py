@@ -2,12 +2,15 @@
 """
 Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_KEY).
 
-- 최신 flash 계열 모델을 자동 선택(모델명이 바뀌어도 동작)
+- 안정판 flash(GEMINI_MODEL, 기본 gemini-2.5-flash)를 먼저 쓰고, 최신 flash 는 예비로(2026-12-05: 최신 모델이 가장 혼잡해 503 잦음)
 - JSON 응답 강제(responseMimeType), 파일(PDF 등)은 inline_data 로 첨부
 - 무료 등급 분당 호출 제한을 넘지 않게 호출 사이 간격을 둔다(MIN_INTERVAL)
-- 예비 순서(2026-11-29): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
+- 예비 순서(2026-12-05 사용자 승인 변경): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
   2순위 Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 8)
-  → 3순위 LG EXAONE(K-EXAONE, 무료·초당 1회·응답 느림 — 2026-12-01 사용자 결정으로 1·2순위에서 뺌, EXAONE_MAX_CALLS 기본 20, 주소·모델은 저장소 변수 EXAONE_BASE_URL·EXAONE_MODEL) → OpenAI(OPENAI_API_KEY, 실행당 OPENAI_MAX_CALLS 기본 5) → 4순위 GitHub Models(무료, 워크플로 토큰, GH_MODELS_MAX_CALLS 기본 8).
+  → 3순위 GitHub Models(무료, 워크플로 토큰 + permissions models: read, GH_MODELS_MAX_CALLS 기본 8)
+  → 4순위 Groq(무료 등급, GROQ_API_KEY 있을 때만, GROQ_MAX_CALLS 기본 8)
+  → 5순위 LG EXAONE(무료·느림, EXAONE_MAX_CALLS 기본 20, 대기 EXAONE_TIMEOUT 기본 30초, 한 번 시간 초과면 그 실행에선 건너뜀)
+  → 6순위 OpenAI(크레딧 있을 때, OPENAI_MAX_CALLS 기본 5).
   내부 자료 호출(public=False 기본)은 절대 넘기지 않는다. 키는 로그에 찍지 않는다.
 """
 import base64
@@ -44,7 +47,8 @@ def _http(url, body=None, timeout=120):
 def model():
     if _model[0]:
         return _model[0]
-    name = "models/gemini-2.5-flash"
+    pin = os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    name = pin if pin.startswith("models/") else "models/" + pin
     try:
         ms = _http(f"{API}/models?key={key()}&pageSize=200").get("models", [])
         cands = [m["name"] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])
@@ -52,8 +56,11 @@ def model():
         ver = lambda n: float((re.search(r"gemini-(\d+(?:\.\d+)?)", n) or [0, 0])[1] or 0)
         if cands:
             ranked = sorted(set(cands), key=ver, reverse=True)
-            name = ranked[0]
-            _fallbacks[:] = ranked[1:4]
+            if name in ranked:  # 안정판 우선, 최신 flash 들은 예비(과부하·한도 때 차례로)
+                _fallbacks[:] = [m for m in ranked if m != name][:3]
+            else:
+                name = ranked[0]
+                _fallbacks[:] = ranked[1:4]
     except Exception:
         pass
     _model[0] = name
@@ -144,17 +151,18 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
     _oai_calls[0] += 1
     try:
         r = _chat(OAI_API, tok, os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), prompt, temperature, as_text)
-        print(f"[AI 3순위] OpenAI 사용 ({_oai_calls[0]}/{cap})")
+        print(f"[AI 6순위] OpenAI 사용 ({_oai_calls[0]}/{cap})")
         USED.append(("OpenAI", True, ""))
         return r
     except Exception as e:  # noqa: BLE001
-        print(f"[AI 3순위] OpenAI 실패: {str(e)[:120]}")
+        print(f"[AI 6순위] OpenAI 실패: {str(e)[:120]}")
         USED.append(("OpenAI", False, str(e)[:40]))
         return None
 
 
 _exa_calls = [0]
 _exa_last = [0.0]
+_exa_dead = [False]  # 2026-12-05: 시간 초과가 매일 반복 → 한 번 막히면 그 실행에선 더 기다리지 않는다
 
 
 def exaone_chat(prompt, temperature=0.3, as_text=False):
@@ -164,7 +172,7 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
     base = (os.environ.get("EXAONE_BASE_URL") or "https://api.exaone.ai/v1").rstrip("/")  # 공식 문서: OpenAI 호환 /v1/chat/completions
     mdl = os.environ.get("EXAONE_MODEL") or "k-exaone_v2.5"
     cap = int(os.environ.get("EXAONE_MAX_CALLS", "20") or 20)
-    if not (tok and base.startswith("https://") and mdl) or _exa_calls[0] >= cap:
+    if not (tok and base.startswith("https://") and mdl) or _exa_calls[0] >= cap or _exa_dead[0]:
         return None
     url = base if base.endswith("/chat/completions") else base + "/chat/completions"
     _exa_calls[0] += 1
@@ -175,8 +183,8 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
         _exa_last[0] = time.time()
         try:
             text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력."), temperature, True,
-                         timeout=int(os.environ.get("EXAONE_TIMEOUT", "90") or 90))  # 긴 글(제안서 절)은 워크플로에서 늘림
-            print(f"[AI 3순위] EXAONE 사용 ({_exa_calls[0]}/{cap})")
+                         timeout=int(os.environ.get("EXAONE_TIMEOUT", "30") or 30))  # 긴 글(제안서 절)은 워크플로에서 늘림
+            print(f"[AI 5순위] EXAONE 사용 ({_exa_calls[0]}/{cap})")
             USED.append(("EXAONE", True, ""))
             if as_text:
                 return text
@@ -186,9 +194,33 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
             if attempt == 1 and str(e).startswith("429"):
                 time.sleep(2)
                 continue
-            print(f"[AI 3순위] EXAONE 실패: {mask(str(e))[:120]}")
+            if "timed out" in str(e).lower() or isinstance(e, TimeoutError):
+                _exa_dead[0] = True
+            print(f"[AI 5순위] EXAONE 실패: {mask(str(e))[:120]}")
             USED.append(("EXAONE", False, str(e)[:40]))
             return None
+
+
+GROQ_API = "https://api.groq.com/openai/v1/chat/completions"
+_groq_calls = [0]
+
+
+def groq_chat(prompt, temperature=0.3, as_text=False):
+    """Groq(4순위, 무료 등급) -> JSON 또는 원문. 키(GROQ_API_KEY)·상한이 없거나 실패하면 None. 공개 자료 호출에서만 불린다."""
+    tok = os.environ.get("GROQ_API_KEY")
+    cap = int(os.environ.get("GROQ_MAX_CALLS", "8") or 8)
+    if not tok or _groq_calls[0] >= cap:
+        return None
+    _groq_calls[0] += 1
+    try:
+        r = _chat(GROQ_API, tok, os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"), prompt, temperature, as_text, timeout=60)
+        print(f"[AI 4순위] Groq 사용 ({_groq_calls[0]}/{cap})")
+        USED.append(("Groq", True, ""))
+        return r
+    except Exception as e:  # noqa: BLE001
+        print(f"[AI 4순위] Groq 실패: {mask(str(e))[:120]}")
+        USED.append(("Groq", False, str(e)[:40]))
+        return None
 
 
 GHM_API = "https://models.github.ai/inference/chat/completions"
@@ -209,18 +241,18 @@ def gh_models(prompt, temperature=0.3, as_text=False):
                       {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
         except Exception:  # noqa: BLE001  - 예전 주소(같은 토큰)로 한 번 더
             r = _chat(GHM_OLD, tok, "gpt-4o-mini", prompt, temperature, as_text)
-        print(f"[AI 4순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
+        print(f"[AI 3순위] GitHub Models 사용 ({_ghm_calls[0]}/{cap})")
         USED.append(("GitHub Models", True, ""))
         return r
     except Exception as e:  # noqa: BLE001
-        print(f"[AI 4순위] GitHub Models 실패: {str(e)[:120]}")
+        print(f"[AI 3순위] GitHub Models 실패: {str(e)[:120]}")
         USED.append(("GitHub Models", False, str(e)[:40]))
         return None
 
 
 def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False):
     """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
-    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 Cloudflare Workers AI → EXAONE → OpenAI → GitHub Models 순서로 한 번씩 더(파일 첨부 호출은 제외)."""
+    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 Cloudflare Workers AI → GitHub Models → Groq → EXAONE → OpenAI 순서로 한 번씩 더(파일 첨부 호출은 제외)."""
     try:
         if not key():
             raise RuntimeError("GEMINI_API_KEY 없음")
@@ -230,7 +262,7 @@ def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False,
     except Exception as e:
         USED.append(("Gemini", False, mask(str(e))[:40]))
         if public and not files:
-            for fb in (cf_ai, exaone_chat, openai_chat, gh_models):  # 2순위 Cloudflare Workers AI(무료) → 3순위 EXAONE(무료·느림) → OpenAI(크레딧 있을 때) → GitHub Models
+            for fb in (cf_ai, gh_models, groq_chat, exaone_chat, openai_chat):  # 2026-12-05 순서: Workers AI → GitHub Models → Groq → EXAONE(느림) → OpenAI(크레딧)
                 r = fb(prompt, temperature, as_text)
                 if r is not None:
                     return r
