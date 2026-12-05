@@ -8,8 +8,27 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-05 11:36",
-  "made": [],
-  "ai": []
+  "at": "2026-12-06 05:29",
+  "made": [
+   "조간",
+   "전략"
+  ],
+  "ai": [
+   {
+    "n": "Gemini",
+    "ok": true,
+    "m": ""
+   },
+   {
+    "n": "Gemini",
+    "ok": true,
+    "m": ""
+   }
+  ],
+  "auto_check": {
+   "day": "2026-12-06",
+   "fixed": 0,
+   "at": "2026-12-06 05:29"
+  }
  }
 }
