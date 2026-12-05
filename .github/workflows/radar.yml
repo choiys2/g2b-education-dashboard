@@ -43,6 +43,7 @@ jobs:
           pip install -q cryptography
           python briefing_draft.py
           f=briefings/$(TZ=Asia/Seoul date +%F).json
+          python briefing_autocheck.py || echo "::warning::자동 1차 검수 실패 - 초벌 그대로 유지"
           if [ -f "$f" ]; then python build_news_briefing.py briefings /tmp/nc >/dev/null || { echo "지면 검증 실패 - 초벌 삭제"; rm -f "$f"; }; fi
       - name: 결과 커밋
         run: |

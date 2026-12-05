@@ -51,6 +51,20 @@ def checks():
     b = _j(f"briefings/{today}.json", {}) or {}
     dr = b.get("draft") or {}
     out.append(("브리핑 AI 초벌", bool(b), ("AI 초벌" + (" · 검토됨" if dr.get("reviewed") else " · 검토 전")) if dr else ("직접 작성본" if b else "오늘 초벌 없음 → 07:00 루틴이 직접 작성"), False))
+    # 2026-12-05: Claude 정기 작업 미실행 감시(토큰 한도·세션 정지로 밀리는 경우 바로 알림)
+    from datetime import timedelta as _td
+    td = datetime.now(KST).date()
+    unrev = [d for d in (td - _td(days=1), td - _td(days=2))
+             if not ((_j(f"briefings/{d.isoformat()}.json", {}) or {}).get("draft") or {}).get("reviewed")]
+    out.append(("Claude 조간 검토", len(unrev) < 2, "최근 이틀 검토 누락" if len(unrev) >= 2 else "정상", False))
+    priv = next((Path(x) for x in (os.environ.get("PRIVATE_DATA_DIR", ""), "_private", "private.local") if x and Path(x).is_dir()), None)
+    if priv:
+        bd = priv / "reports" / "board" / f"{td:%Y-%m}.json"
+        out.append(("Claude 가상 이사회", td.day < 4 or bd.exists(), "이번 달 회의록 " + ("있음" if bd.exists() else "없음(2일 예정)"), False))
+        wk = sorted((priv / "weekly_data").glob("20??-??-W?.json"))
+        age = (datetime.now().timestamp() - wk[-1].stat().st_mtime) / 86400 if wk else 99
+        last = wk[-1].stem if wk else "없음"
+        out.append(("Claude 주간보고", bool(wk), f"마지막 {last}", False))
     return out
 
 
