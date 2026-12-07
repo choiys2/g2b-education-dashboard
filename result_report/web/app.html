@@ -290,6 +290,7 @@ footer ul{margin:0;padding-left:18px}
           </div>
           <p class="hint">ZIP: 공문(.hwpx) · 붙임1 결과보고서(.hwpx) · 붙임2 명단 · 붙임3 청구서 · 붙임4 사업자등록증 · 붙임5 통장사본 · 내부용(분석·점검·검증결과). 공문·결과보고서는 ZIP 안에서만 받을 수 있습니다(브라우저가 .hwpx 단독 저장을 허용하지 않음).</p>
           <div class="banner" id="outMsg" hidden></div>
+          <p class="hint" id="dlDiag"></p>
         </div>
         <div class="card" style="background:var(--bg)">
           <h3>붙임4·5 고정 서류</h3>
@@ -354,8 +355,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.4 · 2026-10-28";
+const VERSION = "v1.4.1 · 2026-12-07";
 const CHANGELOG = [
+  "v1.4.1 (2026-12-07) 공유받은 사용자가 파일을 받지 못할 때 원인(권한 꺼짐·이 화면 미지원)과 해결 방법을 바로 보여 주고, [권한 설정 열기] 버튼과 파일 저장 상태 표시를 추가",
   "v1.4 (2026-10-28) 공문 1페이지 고정(고정 줄간격·긴 칸 글자 자동 축소·여백 흡수)과 A4 미리보기, 밝게/어둡게 선택·색 테마는 머리 영역에만, 공문 붙여넣기·본문 칸 확대, 교육청별 설정 저장·불러오기, B2G 정산 현황판(ZIP 받을 때 자동 기록·교육청별 합계·엑셀 받기)",
   "v1.3 (2026-10-28) 결과보고 공문(VS-2026-965 형식) 한글 파일 자동 생성·그룹웨어 공문 붙여넣기로 칸 채우기, 붙임4·5 기본 내장(ZIP 자동 포함), 검증 버튼(서류를 다시 읽어 금액·수치·명단·첨부 교차 확인), 나이스번호 누락자 휴대폰 일괄 복사·문자 초안, 색 테마 6종, 5단계 화면 구성·할 일 목록",
   "v1.2 (2026-10-18) 완주 자료 기준: 표준 결과보고서를 최신 완주 양식으로 교체(직급 2분류·Top5 그래프·그래프 그림 자동 생성), 1학점 미만 과정과 단가, 과정 정보표(대상·시간) 팀 공유, 공문 본문 자동 작성, 청구서 양식 칸을 라벨로 찾기",
@@ -1241,13 +1243,46 @@ const NAMES={
 const ATT={biz:{no:4,label:"사업자등록증",tpl:"att4"},bank:{no:5,label:"통장사본",tpl:"att5"}};
 let ATT_STATE={}, ATT_LOCAL={}, ASSETS=null, DB=null;
 
+// 파일 저장: claude.ai 안에서는 downloads 기능으로만 저장된다(바로 받기 링크는 막힘).
+// 권한이 꺼졌거나 이 화면에서 지원되지 않으면 이유와 해결 방법을 그대로 보여 준다.
+async function openPermissions(){
+  const p=window.claude?await window.claude.use("permissions").catch(()=>null):null;
+  if(!p){ return false; }
+  try{ await p.manage(); await diagDownloads(); return true; }catch(e){ return false; }
+}
+function dlHelp(msg,code){
+  const off=["not_granted","capability_disabled","denied"].includes(code);
+  msg.className="banner err";
+  msg.textContent=off
+    ? `파일 저장 권한이 꺼져 있습니다(${code}). 아래 [권한 설정 열기]에서 '다운로드(downloads)'를 허용한 뒤 다시 눌러 주세요.`
+    : `이 화면에서는 파일 저장을 쓸 수 없습니다(${code||"unavailable"}). PC의 크롬·엣지에서 claude.ai에 로그인해 이 주소를 직접 열고 다시 시도해 주세요. 계속 안 되면 이 메시지를 캡처해 담당자에게 보내 주세요.`;
+  const b=document.createElement("button"); b.type="button"; b.className="btn ghost small"; b.style.marginLeft="8px"; b.textContent="권한 설정 열기";
+  b.addEventListener("click",async()=>{ if(!(await openPermissions())) b.textContent="화면 오른쪽 위 ⋯ 메뉴 → 권한(Permissions)에서 켜 주세요"; });
+  msg.appendChild(b);
+}
+async function diagDownloads(){
+  const el=$("dlDiag"); if(!el) return;
+  if(!window.claude){ el.textContent="파일 저장: 이 브라우저에서 바로 받기"; return; }
+  const dl=await window.claude.use("downloads").catch(()=>null);
+  const p=await window.claude.use("permissions").catch(()=>null);
+  let st="unknown"; if(p){ try{ st=await p.state("downloads"); }catch(e){} }
+  el.textContent=!dl?"파일 저장 상태: 이 화면에서 지원되지 않음 — PC 크롬·엣지에서 claude.ai로 직접 열어 주세요"
+    :st==="denied"?"파일 저장 상태: 권한 꺼짐 — 받기 버튼을 누른 뒤 [권한 설정 열기]로 켜 주세요"
+    :st==="granted"?"파일 저장 상태: 사용 가능":"파일 저장 상태: 사용 가능(처음 받을 때 확인 창이 뜹니다 — '허용'을 눌러 주세요)";
+}
 async function offer(filename,blob){
-  const msg=$("outMsg");
-  const dl=window.claude?await window.claude.use("downloads").catch(()=>null):null;
-  if(dl){ try{ await dl.save({filename,data:blob}); msg.className="banner ok"; msg.textContent=`${filename} 저장을 요청했습니다.`; }
-    catch(e){ msg.className="banner"+(e&&e.code==="declined"?"":" err"); msg.textContent=e&&e.code==="declined"?"저장을 취소했습니다.":`저장하지 못했습니다(${e&&e.code||"오류"}).`; }
-  } else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); msg.className="banner ok"; msg.textContent=`${filename} 을(를) 내려받았습니다.`; }
-  msg.hidden=false;
+  const msg=$("outMsg"); msg.hidden=false;
+  if(!window.claude){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); msg.className="banner ok"; msg.textContent=`${filename} 을(를) 내려받았습니다.`; return; }
+  const dl=await window.claude.use("downloads").catch(()=>null);
+  if(!dl){ dlHelp(msg,"unavailable"); return; }
+  try{ await dl.save({filename,data:blob}); msg.className="banner ok"; msg.textContent=`${filename} 저장을 요청했습니다. 브라우저의 다운로드 목록을 확인하세요.`; }
+  catch(e){ const c=e&&e.code;
+    if(c==="declined"){ msg.className="banner"; msg.textContent="저장 확인 창에서 취소되었습니다. 다시 누른 뒤 '저장(허용)'을 눌러 주세요."; }
+    else if(c==="rate_limited"){ msg.className="banner"; msg.textContent="저장 확인 창이 이미 떠 있거나 너무 자주 눌렸습니다. 열린 창을 확인하거나 잠시 뒤 다시 눌러 주세요."; }
+    else if(c==="rejected_extension"||c==="extension_not_enabled"){ msg.className="banner err"; msg.textContent=`이 화면에서는 이 파일 형식을 저장할 수 없습니다(${c}). 'ZIP 한 번에 받기'를 이용해 주세요.`; }
+    else dlHelp(msg,c);
+  }
+  diagDownloads();
 }
 function guard(){ const miss=missingInputs(cfg());
   if(miss.length){ const m=$("outMsg"); m.hidden=false; m.className="banner err"; m.textContent=`먼저 입력하세요: ${miss.join(", ")}`; location.hash="#s2"; return false; } return true; }
@@ -1373,7 +1408,7 @@ async function init(){
     try{ const {key,fmt:lf,unknown}=await importListFormat(f); store.set("listFmt",key); renderListFmt(key);
       m.hidden=false; m.className="banner ok"; m.textContent=`명단 형식을 저장했습니다: ${lf.cols.join(" · ")}${unknown.length?` (모르는 열 ${unknown.join("·")}은 빈칸)`:""}`; }
     catch(err){ m.hidden=false; m.className="banner err"; m.textContent=`명단 형식을 읽지 못했습니다: ${err.message}`; } });
-  initAtt();
+  initAtt(); diagDownloads();
   $("copyLetter").addEventListener("click",e=>copyText($("letter").value,e.currentTarget));
   $("parseLetter").addEventListener("click",()=>{ const got=parseLetter($("letterPaste").value), keys=Object.keys(got);
     keys.forEach(k=>{ const el=$("f_"+k); if(el) el.value=got[k]; });
