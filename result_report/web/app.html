@@ -355,8 +355,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.4.1 · 2026-12-07";
+const VERSION = "v1.4.2 · 2026-12-07";
 const CHANGELOG = [
+  "v1.4.2 (2026-12-07) 파일 받기: Claude 저장 우선, 권한이 꺼져 있으면 한 번 요청 후 재시도, 그래도 막히면 브라우저 다운로드·새 창 열기로 자동 전환(공유받은 사용자용)",
   "v1.4.1 (2026-12-07) 공유받은 사용자가 파일을 받지 못할 때 원인(권한 꺼짐·이 화면 미지원)과 해결 방법을 바로 보여 주고, [권한 설정 열기] 버튼과 파일 저장 상태 표시를 추가",
   "v1.4 (2026-10-28) 공문 1페이지 고정(고정 줄간격·긴 칸 글자 자동 축소·여백 흡수)과 A4 미리보기, 밝게/어둡게 선택·색 테마는 머리 영역에만, 공문 붙여넣기·본문 칸 확대, 교육청별 설정 저장·불러오기, B2G 정산 현황판(ZIP 받을 때 자동 기록·교육청별 합계·엑셀 받기)",
   "v1.3 (2026-10-28) 결과보고 공문(VS-2026-965 형식) 한글 파일 자동 생성·그룹웨어 공문 붙여넣기로 칸 채우기, 붙임4·5 기본 내장(ZIP 자동 포함), 검증 버튼(서류를 다시 읽어 금액·수치·명단·첨부 교차 확인), 나이스번호 누락자 휴대폰 일괄 복사·문자 초안, 색 테마 6종, 5단계 화면 구성·할 일 목록",
@@ -1270,17 +1271,43 @@ async function diagDownloads(){
     :st==="denied"?"파일 저장 상태: 권한 꺼짐 — 받기 버튼을 누른 뒤 [권한 설정 열기]로 켜 주세요"
     :st==="granted"?"파일 저장 상태: 사용 가능":"파일 저장 상태: 사용 가능(처음 받을 때 확인 창이 뜹니다 — '허용'을 눌러 주세요)";
 }
+// 예비 받기: Claude 저장이 막힌 화면(공유받은 사용자·앱 등)에서 브라우저 다운로드로 받는다.
+let LAST_URL=null;
+function browserSave(filename,blob){
+  if(LAST_URL) URL.revokeObjectURL(LAST_URL);
+  LAST_URL=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=LAST_URL; a.download=filename; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+}
+function fallbackOffer(msg,filename,blob,code){
+  browserSave(filename,blob);   // 자동으로 한 번 시도
+  msg.className="banner";
+  msg.textContent=`Claude 저장이 이 화면에서 막혀(${code}) 예비 방법으로 ${filename} 받기를 시도했습니다. 다운로드가 안 보이면 아래 버튼을 눌러 주세요.`;
+  const row=document.createElement("div"); row.className="row3"; row.style.marginTop="8px";
+  const mk=(t,fn,cls)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(cls?" "+cls:""); b.textContent=t; b.addEventListener("click",fn); row.appendChild(b); return b; };
+  mk("브라우저로 바로 받기",()=>browserSave(filename,blob));
+  const w=mk("새 창에서 열기",()=>{ if(!LAST_URL) LAST_URL=URL.createObjectURL(blob); const win=window.open(LAST_URL,"_blank","noopener"); if(!win) w.textContent="새 창이 막혔습니다 — 권한 설정을 켜 주세요"; },"ghost");
+  if(["not_granted","capability_disabled","denied"].includes(code)) mk("권한 설정 열기",async e=>{ if(!(await openPermissions())) e.currentTarget.textContent="⋯ 메뉴 → 권한(Permissions)에서 다운로드를 켜 주세요"; },"ghost");
+  const tip=document.createElement("p"); tip.className="hint"; tip.style.margin="6px 0 0";
+  tip.textContent="그래도 안 되면 PC 크롬·엣지에서 claude.ai에 로그인해 이 주소를 직접 열어 주세요.";
+  msg.appendChild(row); msg.appendChild(tip);
+}
+// 파일 받기 순서: ① Claude 저장(downloads) → ② 권한이 꺼져 있으면 한 번 요청 후 재시도 → ③ 예비 받기(브라우저)
 async function offer(filename,blob){
   const msg=$("outMsg"); msg.hidden=false;
-  if(!window.claude){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); msg.className="banner ok"; msg.textContent=`${filename} 을(를) 내려받았습니다.`; return; }
+  if(!window.claude){ browserSave(filename,blob); msg.className="banner ok"; msg.textContent=`${filename} 을(를) 내려받았습니다.`; return; }
   const dl=await window.claude.use("downloads").catch(()=>null);
-  if(!dl){ dlHelp(msg,"unavailable"); return; }
-  try{ await dl.save({filename,data:blob}); msg.className="banner ok"; msg.textContent=`${filename} 저장을 요청했습니다. 브라우저의 다운로드 목록을 확인하세요.`; }
-  catch(e){ const c=e&&e.code;
+  if(!dl){ fallbackOffer(msg,filename,blob,"unavailable"); diagDownloads(); return; }
+  const save=()=>dl.save({filename,data:blob});
+  try{ await save(); msg.className="banner ok"; msg.textContent=`${filename} 저장을 요청했습니다. 브라우저의 다운로드 목록을 확인하세요.`; }
+  catch(e){ let c=e&&e.code;
+    if(c==="not_granted"){   // 권한을 한 번 요청하고 다시 저장
+      const p=await window.claude.use("permissions").catch(()=>null);
+      const st=p?await p.request(["downloads"]).catch(()=>({})):{};
+      if(st.downloads==="granted"){ try{ await save(); msg.className="banner ok"; msg.textContent=`${filename} 저장을 요청했습니다.`; diagDownloads(); return; }catch(e2){ c=e2&&e2.code; } }
+    }
     if(c==="declined"){ msg.className="banner"; msg.textContent="저장 확인 창에서 취소되었습니다. 다시 누른 뒤 '저장(허용)'을 눌러 주세요."; }
     else if(c==="rate_limited"){ msg.className="banner"; msg.textContent="저장 확인 창이 이미 떠 있거나 너무 자주 눌렸습니다. 열린 창을 확인하거나 잠시 뒤 다시 눌러 주세요."; }
-    else if(c==="rejected_extension"||c==="extension_not_enabled"){ msg.className="banner err"; msg.textContent=`이 화면에서는 이 파일 형식을 저장할 수 없습니다(${c}). 'ZIP 한 번에 받기'를 이용해 주세요.`; }
-    else dlHelp(msg,c);
+    else fallbackOffer(msg,filename,blob,c||"unavailable");
   }
   diagDownloads();
 }
