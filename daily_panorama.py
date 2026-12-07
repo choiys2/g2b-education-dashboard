@@ -1,7 +1,7 @@
 """🗞️ 오늘의 판세 — 관리 탭 전용(사용자 요청 2026-12-07).
 
 각 칸을 다 열지 않아도 그날의 흐름을 한 장으로 읽게 한다.
- 글로벌 AI → 교육부 → 교육청·지역 → 대학 → 경쟁사 → 학교·교사 현장 6층을 같은 틀(무슨 일 · 숫자 · 더 볼 칸)로 놓고,
+ 글로벌 AI → 교육부 → 교육청·지역 → 대학 → 경쟁사 → 교재·교과서 출판사 → 학교·교사 현장 7층을 같은 틀(무슨 일 · 숫자 · 더 볼 칸)로 놓고,
  여러 층에 동시에 나타나는 주제를 '교차 신호'로 묶어 맥락을 만든다.
 규칙 기반 조립만 한다(AI 호출 0회·토큰 0). 이미 만들어진 공개 자료 요약(조간 초벌 등)은 그대로 인용한다.
 내부 자료(매출·회원·영업·경영계획)는 쓰지 않는다.
@@ -217,6 +217,34 @@ def gather(td=None):
                   "rise": [w for w in ((tpulse.get("trend") or {}).get("w") or []) if w.get("n", 0) >= 2 * max(w.get("base") or 0, 1)][:4],
                   "want": (tpulse.get("msg") or {}).get("want") or [], "share": op.get("share") or [], "gen": tpulse.get("generated", "")}
 
+    # 📚 교재·교과서 출판사
+    PUB = r"비상교육|비바샘|천재교육|천재교과서|T셀파|미래엔|엠티처|동아출판|두클래스|지학사|YBM|아이스크림미디어|창비교육|금성출판|좋은책신사고|신사고|NE능률|능률|해냄|교학사|씨마스|발행기관|검정|교과서\s?(채택|선정|개발|발행)|AI\s?교과서|디지털교과서|참고서|문제집"
+    pub = _dedupe(sorted([r for r in radar if r["d"] >= s7 and (r["c"] in ("교과서", "AIDT") or re.search(PUB, r["t"]))
+                          and not re.search(r"리트 만점|구치소|교도소|태극기", r["t"])], key=lambda r: r["d"], reverse=True))
+    pub += _dedupe(sorted([dict(x, org=k) for k, v in P.items() if k in ("천재교육", "창비교육", "아이스크림미디어") for x in (v.get("items") or [])
+                           if (x.get("d") or "") >= s7], key=lambda r: r.get("d", ""), reverse=True))[:2]
+    wk = (op.get("weekly") or {}) if (op := _json(H / "opinion_radar.json", {}) or {}) else {}
+    mom = []
+    for br, ser in wk.items():
+        v = [n for _, n in sorted(ser.items())]
+        if len(v) >= 3:  # 마지막 주는 진행 중이라 그 앞 두 주를 비교
+            mom.append((br, v[-2], v[-2] - v[-3]))
+    eco = (_jsonl("teacher_eco_changes.jsonl") or [{}])[-1]
+    portal = [(i.get("co"), i.get("svc"), (i.get("new_titles") or [""])[0]) for i in eco.get("items") or []
+              if i.get("co") in ("비상", "미래엔", "천재", "동아", "지학사", "아이스크림") and i.get("new_titles")]
+    L["pub"] = {"n": len(pub), "items": pub[:5], "mom": sorted(mom, key=lambda x: -x[1]), "portal": portal[:4], "eco_d": eco.get("d", ""), "unit": "7일"}
+
+    # 🌱 나의 성장 — 교육부 정책 2주 공부거리(주제별)
+    moe14 = _dedupe(sorted([r for r in radar if re.search(r"교육부|국가교육위|교육부총리|국무회의|시행령|법\s?개정|국정과제", r["t"]) and r["d"] >= (td - timedelta(days=14)).isoformat()
+                            and not re.search(r"장관상|표창|수상|우수\s?사례|공모전|경진대회", r["t"])],
+                           key=lambda r: r["d"], reverse=True))
+    grow = {}
+    for r in moe14:
+        name = ("예산·제도" if re.search(r"예산|교부금|재정|법\s?개정|개정안|시행령|조직", r["t"]) else
+                next((n for n, rx in TOPICS if re.search(rx, r["t"])), "기타 정책"))
+        grow.setdefault(name, []).append(r)
+    L["grow"] = {"n": len(moe14), "by": sorted(grow.items(), key=lambda x: -len(x[1]))}
+
     # 교차 신호: 주제가 몇 개 층에 동시에 나오는가
     layer_txt = {
         "글로벌": [r["t"] for r in gg],
@@ -224,6 +252,7 @@ def gather(td=None):
         "교육청": [r.get("t", "") for r in sig3] + [r.get("t", "") for r in bids],
         "대학": [r.get("t", "") for r in uni],
         "경쟁사": [r.get("title", "") for r in nc] + [r.get("title", "") for r in ev] + [r.get("t", "") for r in ow] + [r.get("t", "") for r in biz],
+        "출판사": [r.get("t", "") for r in pub] + [x[2] for x in portal],
         "현장": [L["field"]["head"]] + L["field"]["lines"] + [w.get("t", "") for w in L["field"]["want"]] + [w.get("k", "") for w in L["field"]["rise"]],
     }
     cross = []
@@ -301,7 +330,36 @@ def build(sec=None):
                (("<b>급상승</b> " + E(", ".join(w.get("k", "") for w in fi["rise"]))) if fi["rise"] else "")
                + ((" | <b>교과서 언급 점유</b> " + E(" · ".join(f"{s.get('brand')} {s.get('pct')}%" for s in fi["share"][:3]))) if fi["share"] else ""), "pulse"),
     ]
+    pb = L["pub"]
+    cards.insert(5, _layer("📚", "교재·교과서 출판사", "#9333ea", f"{pb['n']}건 · {pb['unit']}",
+               ("교사 언급(지난주) " + E(" · ".join(f"{b} {n}({'+' if d >= 0 else ''}{d})" for b, n, d in pb["mom"]))) if pb["mom"] else "",
+               [_li(r.get("t", ""), r.get("u"), (r.get("d") or "")[5:]) for r in pb["items"]],
+               ("<b>교사 포털 새 메뉴·배너</b>(" + E(pb["eco_d"][5:]) + ") " + E(" / ".join(f"{s}: {t[:22]}" for _, s, t in pb["portal"]))) if pb["portal"] else "", "tb3"))
     layers = "<div class='pano-l'>" + "".join(cards) + "</div>"
+
+    # 🌱 나의 성장 — 교육부 정책 공부(2주)
+    WHY = {"AI·디지털": "AI 교과서·디지털 자료 정책은 교원연수 수요의 가장 큰 축입니다. 예산·보급 일정이 곧 연수 발주 일정입니다.",
+           "평가 혁신": "평가 제도 변화는 교사가 '당장 써야 하는' 역량이라 수강 전환이 빠릅니다. 시행 시점과 대상 학교급을 확인하세요.",
+           "학교 안전·생활지도": "법정 의무연수로 이어지는지가 핵심입니다. 의무화 여부·이수 시간 규정을 확인하세요.",
+           "기초학력·문해": "국가 책임 기초학력 정책은 지역 교육청 사업으로 내려옵니다. 시도별 예산 편성과 함께 보세요.",
+           "진로·진학": "대입·고교학점제 변화는 고교 교사 연수 수요를 만듭니다. 적용 학년도를 확인하세요.",
+           "늘봄·돌봄": "늘봄 인력·프로그램 연수는 B2G 위탁 발주로 이어집니다. 운영 주체(교육청·지자체)를 확인하세요.",
+           "독서·인문": "인문·독서 정책은 비상의 강점 분야와 맞닿습니다. 연계 과정 기획 근거로 씁니다.",
+           "예산·제도": "교육 예산과 교부금·법 개정은 1년 뒤 발주 규모를 정합니다. 증감 항목이 연수·디지털 사업인지 확인하세요.",
+           "기타 정책": "직접 연수 수요가 보이지 않아도 조직·예산·제도 흐름을 이해하는 배경지식입니다."}
+    gw = L["grow"]
+    if gw["by"]:
+        gcards = "".join(
+            f"<div class='c' style='--lc:#15803d'><div class='h'><b>{E(name)}</b><em>{len(rows)}건</em></div>"
+            f"<div class='m'>{E(WHY.get(name, WHY['기타 정책']))}</div><ul>"
+            + "".join(_li(r["t"], r.get("u"), r["d"][5:]) for r in rows[:4]) + "</ul></div>" for name, rows in gw["by"][:6])
+        pick = gw["by"][0][1][0]
+        q = ("<div class='pano-top' style='margin-bottom:12px'><div class='k'>이번 주 꼭 읽을 1건</div>"
+             f"<h3 style='font-size:16px'>{E(pick['t'])}</h3>"
+             "<p><b>스스로 묻기</b> ① 이 정책의 예산·시행 시점은? ② 어느 학교급·교사가 대상인가? ③ 우리 연수원이 6개월 안에 낼 수 있는 과정·제안은?</p></div>")
+        grow_html = q + "<div class='pano-l'>" + gcards + "</div>"
+    else:
+        grow_html = "<p class='pano-empty'>데이터 준비 중</p>"
 
     # 오늘 할 일(규칙)
     todo = []
@@ -318,9 +376,10 @@ def build(sec=None):
     do = "<div class='pano-do'><ol>" + "".join(f"<li>{t}</li>" for t in todo[:4]) + "</ol></div>" if todo else "<p class='pano-empty'>데이터 준비 중</p>"
 
     return (CSS + "<div class='pano'>" + top
-            + sec("🔗 교차 신호 — 오늘 여러 층에 함께 나온 주제", "글로벌·교육부·교육청·대학·경쟁사·현장 6층 가운데 몇 층에서 같은 주제가 보이는지. 칸 하나가 한 층입니다.", cx_lead + cx)
-            + sec("🧭 층별 판세", "위에서 아래로 — 글로벌 흐름 → 정책 → 교육청 발주 → 대학 → 경쟁사 대응 → 교실 현장. '자세히'를 누르면 해당 칸으로 이동합니다.", layers)
+            + sec("🔗 교차 신호 — 오늘 여러 층에 함께 나온 주제", "글로벌·교육부·교육청·대학·경쟁사·출판사·현장 7층 가운데 몇 층에서 같은 주제가 보이는지. 칸 하나가 한 층입니다.", cx_lead + cx)
+            + sec("🧭 층별 판세", "위에서 아래로 — 글로벌 흐름 → 정책 → 교육청 발주 → 대학 → 경쟁사 대응 → 교재·교과서 출판사 → 교실 현장. '자세히'를 누르면 해당 칸으로 이동합니다.", layers)
             + sec("✅ 오늘 볼 것 3~4가지", "위 판세에서 바로 움직일 일만 골랐습니다.", do)
+            + sec("🌱 나의 성장 — 교육부 정책 공부(최근 2주)", "정책을 주제별로 묶고, 연수원 경영자가 왜 알아야 하는지 한 줄씩 붙였습니다. 하루 한 묶음씩 읽으면 2주에 한 바퀴 돕니다.", grow_html)
             + "</div>")
 
 
