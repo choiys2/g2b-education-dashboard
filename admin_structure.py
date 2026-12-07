@@ -346,10 +346,10 @@ def build_html(exec_sources=None):
     except Exception as e:  # 계획 섹션 오류가 관리 탭 전체를 막지 않게
         print(f"[경고] 2027 경영계획 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
         plan_html = ""
-    panes = [("home", "🏠 앱 홈"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어")]
+    panes = [("home", "🏠 앱 홈"), ("pano", "🗞️ 오늘의 판세"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어")]
     # 두 단계 메뉴(사용자 결정 2026-11-24: A 업무 흐름형 · 왼쪽 세로 메뉴 · 연계 바로가기) — 묶음(1단) → 칸(2단)
     # 메뉴(사용자 결정 2026-11-24 수정: CP 그룹 보기와 같은 구조) — 위 줄 묶음 카드(1단) → 아래 줄 칸 버튼(2단) + 홈 '메뉴 구조도'
-    ADM_GROUPS = [("☀️", "오늘", "#d97706", ["actions", "schedule", "weekly"]),
+    ADM_GROUPS = [("☀️", "오늘", "#d97706", ["pano", "actions", "schedule", "weekly"]),
                   ("🧭", "경영 판단", "#0f6cbd", ["exec", "decide", "plan", "bud27", "board", "vizx"]),
                   ("🔭", "시장·정책", "#4f8cff", ["sido1", "intel", "edu", "vizm", "strat", "comp"]),
                   ("🤝", "B2G·B2S 영업", "#10b981", ["sales", "studio", "salesx", "branch", "tb3", "authors"]),
@@ -526,6 +526,7 @@ def build_html(exec_sources=None):
         home_html = store_html = ""
     out_html = (css + '<div class="adm adm-2d">' + nav + '<div class="adm-main">' + links_bar
             + pane("home", adm_map + home_html, True)
+            + pane("pano", _safe_build("daily_panorama", sec))
             + pane("exec", tp_html + blocks["targets"] + mg_exec + extra["weekly"] + extra["budget"] + '<div id="admExec"><p style="color:var(--muted);font-size:13px;">경영 종합을 불러오는 중입니다.</p></div>')
             + pane("decide", blocks["decide"] + cand_html + ob_hand)
             + pane("weekly", weekly_html)
