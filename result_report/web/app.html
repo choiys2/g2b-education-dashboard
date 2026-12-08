@@ -355,8 +355,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.4.2 · 2026-12-07";
+const VERSION = "v1.4.3 · 2026-12-08";
 const CHANGELOG = [
+  "v1.4.3 (2026-12-08) 다른 조직 계정은 아티팩트 다운로드가 막힌다는 원인을 안내하고, 동작하지 않는 예비 버튼(브라우저로 받기·새 창)을 없앰음. 오프라인 버전(HTML 파일)에서는 브라우저로 바로 받기",
   "v1.4.2 (2026-12-07) 파일 받기: Claude 저장 우선, 권한이 꺼져 있으면 한 번 요청 후 재시도, 그래도 막히면 브라우저 다운로드·새 창 열기로 자동 전환(공유받은 사용자용)",
   "v1.4.1 (2026-12-07) 공유받은 사용자가 파일을 받지 못할 때 원인(권한 꺼짐·이 화면 미지원)과 해결 방법을 바로 보여 주고, [권한 설정 열기] 버튼과 파일 저장 상태 표시를 추가",
   "v1.4 (2026-10-28) 공문 1페이지 고정(고정 줄간격·긴 칸 글자 자동 축소·여백 흡수)과 A4 미리보기, 밝게/어둡게 선택·색 테마는 머리 영역에만, 공문 붙여넣기·본문 칸 확대, 교육청별 설정 저장·불러오기, B2G 정산 현황판(ZIP 받을 때 자동 기록·교육청별 합계·엑셀 받기)",
@@ -1267,7 +1268,7 @@ async function diagDownloads(){
   const dl=await window.claude.use("downloads").catch(()=>null);
   const p=await window.claude.use("permissions").catch(()=>null);
   let st="unknown"; if(p){ try{ st=await p.state("downloads"); }catch(e){} }
-  el.textContent=!dl?"파일 저장 상태: 이 화면에서 지원되지 않음 — PC 크롬·엣지에서 claude.ai로 직접 열어 주세요"
+  el.textContent=!dl?"파일 저장 상태: 이 계정에서는 받기 불가(다른 조직 계정) — 담당자에게 오프라인 버전(HTML 파일)을 받아 쓰세요"
     :st==="denied"?"파일 저장 상태: 권한 꺼짐 — 받기 버튼을 누른 뒤 [권한 설정 열기]로 켜 주세요"
     :st==="granted"?"파일 저장 상태: 사용 가능":"파일 저장 상태: 사용 가능(처음 받을 때 확인 창이 뜹니다 — '허용'을 눌러 주세요)";
 }
@@ -1278,18 +1279,16 @@ function browserSave(filename,blob){
   LAST_URL=URL.createObjectURL(blob);
   const a=document.createElement("a"); a.href=LAST_URL; a.download=filename; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
 }
+// Claude 화면 안에서는 브라우저 직접 다운로드·새 창이 막힌다. 저장이 안 되는 이유와 쓸 수 있는 방법만 알려 준다.
+// unavailable: 아티팩트 다운로드는 아티팩트가 속한 조직의 멤버만 쓸 수 있다(다른 조직에서 초대받은 계정은 막힘).
 function fallbackOffer(msg,filename,blob,code){
-  browserSave(filename,blob);   // 자동으로 한 번 시도
-  msg.className="banner";
-  msg.textContent=`Claude 저장이 이 화면에서 막혀(${code}) 예비 방법으로 ${filename} 받기를 시도했습니다. 다운로드가 안 보이면 아래 버튼을 눌러 주세요.`;
-  const row=document.createElement("div"); row.className="row3"; row.style.marginTop="8px";
-  const mk=(t,fn,cls)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn small"+(cls?" "+cls:""); b.textContent=t; b.addEventListener("click",fn); row.appendChild(b); return b; };
-  mk("브라우저로 바로 받기",()=>browserSave(filename,blob));
-  const w=mk("새 창에서 열기",()=>{ if(!LAST_URL) LAST_URL=URL.createObjectURL(blob); const win=window.open(LAST_URL,"_blank","noopener"); if(!win) w.textContent="새 창이 막혔습니다 — 권한 설정을 켜 주세요"; },"ghost");
-  if(["not_granted","capability_disabled","denied"].includes(code)) mk("권한 설정 열기",async e=>{ if(!(await openPermissions())) e.currentTarget.textContent="⋯ 메뉴 → 권한(Permissions)에서 다운로드를 켜 주세요"; },"ghost");
-  const tip=document.createElement("p"); tip.className="hint"; tip.style.margin="6px 0 0";
-  tip.textContent="그래도 안 되면 PC 크롬·엣지에서 claude.ai에 로그인해 이 주소를 직접 열어 주세요.";
-  msg.appendChild(row); msg.appendChild(tip);
+  const off=["not_granted","capability_disabled","denied"].includes(code);
+  msg.className="banner err";
+  msg.textContent=off
+    ? `파일 저장 권한이 꺼져 있습니다(${code}). [권한 설정 열기]에서 '다운로드'를 허용한 뒤 다시 눌러 주세요.`
+    : `이 계정에서는 파일을 받을 수 없습니다(${code}). Claude 아티팩트의 다운로드는 만든 사람과 같은 조직 계정만 쓸 수 있습니다. 담당자에게 받은 '오프라인 버전(HTML 파일)'을 PC 크롬·엣지에서 열면 같은 기능으로 바로 받을 수 있습니다.`;
+  if(off){ const b=document.createElement("button"); b.type="button"; b.className="btn ghost small"; b.style.marginLeft="8px"; b.textContent="권한 설정 열기";
+    b.addEventListener("click",async()=>{ if(!(await openPermissions())) b.textContent="⋯ 메뉴 → 권한(Permissions)에서 다운로드를 켜 주세요"; }); msg.appendChild(b); }
 }
 // 파일 받기 순서: ① Claude 저장(downloads) → ② 권한이 꺼져 있으면 한 번 요청 후 재시도 → ③ 예비 받기(브라우저)
 async function offer(filename,blob){
