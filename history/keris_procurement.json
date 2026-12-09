@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -17331,6 +17331,16 @@
    "first": "",
    "first_amt": null,
    "first_rate": ""
+  },
+  "R26BK01841383-000": {
+   "t": "디지털 대응 독서교육 활성화 지원 위탁운영 사업-「찾아가는 독서·인문 프로그램」",
+   "kind": "용역",
+   "d": "2026-11-30",
+   "n": 13,
+   "status": "개찰완료",
+   "first": "주식회사 교보문고",
+   "first_amt": null,
+   "first_rate": ""
   }
  },
  "awards": {
@@ -25897,7 +25907,100 @@
     "co": ""
    }
   ],
-  "R26BK01839984-000": []
+  "R26BK01839984-000": [],
+  "R26BK01841383-000": [
+   {
+    "corp": "주식회사 교보문고",
+    "rank": 1,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 오픈놀",
+    "rank": 2,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "(사)한국능률협회",
+    "rank": 3,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 잇플 (ITPLE)",
+    "rank": 4,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "(주)알파코",
+    "rank": 5,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 라티에프홀딩스",
+    "rank": 6,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 캐럿글로벌",
+    "rank": 7,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "(주)엔이에스랩",
+    "rank": 8,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 스토리메이커",
+    "rank": null,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 프로젝트이안",
+    "rank": null,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "사단법인 전국독서새물결모임",
+    "rank": null,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "주식회사 에이엑스",
+    "rank": null,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   },
+   {
+    "corp": "(주)피카소",
+    "rank": null,
+    "amt": null,
+    "rate": "",
+    "co": ""
+   }
+  ]
  },
  "status": {
   "covered_days": 1095,
