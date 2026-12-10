@@ -173,6 +173,37 @@ CSS = """<style>
 TAGC = {"수요 있음·우리 과정 없음": "#b91c1c", "수요 있음·경쟁사 우세": "#c2410c", "수요 큼": "#0f6cbd", "관심 상승": "#0e7a6e", "탐색": "#64748b"}
 
 
+def needs():
+    d = _private()
+    j = _json(d / "strategy_room" / "needs_ideas.json", {}) if d else {}
+    return j if isinstance(j, dict) else {}
+
+
+def _needs_html(O):
+    j = needs()
+    rows = [r for r in j.get("items") or [] if isinstance(r, dict) and r.get("need")]
+    if not rows:
+        return "<p style='color:var(--muted);font-size:13px'>데이터 준비 중</p>"
+    tag = {r["name"]: r["tag"] for r in O}
+    rows.sort(key=lambda r: (r.get("prio", "Z"), r.get("who", "")))
+    tr = []
+    for r in rows:
+        u = _https(r.get("url"))
+        ev = E(r.get("evidence", "")) + (f" <a href='{E(u)}' target='_blank' rel='noopener noreferrer'>원문</a>" if u else "")
+        t = tag.get(r.get("opp"))
+        tg = (f"<span class='om-tag' style='color:{TAGC[t]};background:color-mix(in srgb,{TAGC[t]} 12%,transparent)'>{E(t)}</span>") if t in TAGC else ""
+        pc = "#b91c1c" if r.get("prio") == "A" else "#64748b"
+        tr.append(f"<tr><td><b style='color:{pc}'>{E(r.get('prio', ''))}</b></td><td><b>{E(r.get('who', ''))}</b></td>"
+                  f"<td>{E(r.get('need', ''))}<div style='font-size:11.5px;color:var(--muted);margin-top:3px'>{ev}</div></td>"
+                  f"<td>{E(r.get('idea', ''))}</td><td>{E(r.get('opp', ''))}<div style='margin-top:3px'>{tg}</div></td></tr>")
+    na = sum(1 for r in rows if r.get("prio") == "A")
+    return (f"<p style='font-size:13px;margin:0 0 8px'>외부 니즈 <b>{len(rows)}건</b> · 우선 검토(A) <b>{na}건</b> · 기준일 {E(j.get('updated', ''))}</p>"
+            "<div class='tbl-wrap'><table class='om-t'><thead><tr><th>등급</th><th>대상</th><th>니즈·근거</th><th>교원 대상 교육사업 아이디어</th><th>기회 유형·지도 신호</th></tr></thead><tbody>"
+            + "".join(tr) + "</tbody></table></div>"
+            "<p style='font-size:12px;color:var(--muted);margin:8px 0 0'>공개 보도·조사 수치를 인용했습니다. 조사 주체·표본은 원문을 확인하세요. "
+            "오른쪽 신호는 위 사업 기회 지도의 같은 유형 판정입니다 — 'A + 수요 있음·우리 과정 없음'이 첫 기획 대상입니다.</p>")
+
+
 def _li(d, t, u, a):
     u = _https(u)
     body = f"<a href='{E(u)}' target='_blank' rel='noopener noreferrer'>{E(t[:60])}</a>" if u else E(t[:60])
@@ -215,7 +246,8 @@ def build(sec=None):
                 "<p style='font-size:12px;color:var(--muted);margin:8px 0 0'>최근 1년 누적 자료의 제목을 유형별 핵심어로 분류한 근거 수입니다. 한 건이 여러 유형에 들 수 있고, 금액은 입찰·발주계획만 합산합니다. "
                 "'수요 있음·우리 과정 없음'이 사업 기획자의 첫 검토 대상입니다.</p>")
     return (CSS + sec("📌 받은 지시·방향", f"채팅으로 전달한 메시지를 날짜순으로 쌓고, 핵심어로 누적 자료에서 관련 근거를 붙입니다. {len(M)}건", msg_html)
-            + sec("🗺️ 사업 기회 지도 — '교원 대상 교육사업'으로 넓혀 보기", "연수 콘텐츠 밖으로 사업 범위를 넓혔을 때 유형별 수요(입찰·발주)·경쟁사 움직임·정책 신호와 우리·경쟁사 과정 수를 나란히 봅니다.", opp_html))
+            + sec("🗺️ 사업 기회 지도 — '교원 대상 교육사업'으로 넓혀 보기", "연수 콘텐츠 밖으로 사업 범위를 넓혔을 때 유형별 수요(입찰·발주)·경쟁사 움직임·정책 신호와 우리·경쟁사 과정 수를 나란히 봅니다.", opp_html)
+            + sec("🌐 사회 니즈 → 아이디어 — 예비교사·학교·학부모·수험생·사회", "우리 데이터 밖, 사회 전반에서 드러난 니즈를 교원 대상 교육사업 아이디어로 바꿔 사업 기회 유형에 연결했습니다.", _needs_html(O)))
 
 
 if __name__ == "__main__":
