@@ -146,6 +146,65 @@ def _news_ai():
     return rows[-1] if rows else {}
 
 
+DL_KO = {"ai": "AI", "credit": "학점·연수", "career": "진로", "humanities": "인문", "history": "역사", "science": "과학", "math": "수학", "rights": "교권",
+         "care": "돌봄", "basic": "기초학력", "lesson": "수업", "neulbom": "늘봄", "inclusive": "통합·특수", "safety": "안전", "citizen": "시민",
+         "leader": "리더십", "subject": "교과", "parent": "학부모"}
+
+
+def field30(td):
+    """최근 30일 교사 반응 — 여러 출처를 한 판으로 합쳐 '오르는 것·내리는 것·하는 말'을 본다(2026-12-10)."""
+    out = {}
+    # ① 검색 관심: 마지막 주 vs 앞 3주 평균
+    tp = ((_json(H / "teacher_interest_trends.json", {}) or {}).get("datalab") or {}).get("topics") or {}
+    mv = []
+    for k, ser in tp.items():
+        v = [x[1] for x in ser[-4:] if isinstance(x, list) and len(x) == 2]
+        if len(v) == 4 and min(v) >= 2 and v[-1] >= 5:
+            base = sum(v[:3]) / 3
+            mv.append((DL_KO.get(k, k), v[-1], (v[-1] - base) / base * 100 if base else 0))
+    out["up"] = sorted([m for m in mv if m[2] >= 10], key=lambda m: -m[2])[:4]
+    out["down"] = sorted([m for m in mv if m[2] <= -10], key=lambda m: m[2])[:3]
+    # ② 커뮤니티 화제: 최근 7일 하루 평균 vs 그 앞(30일 안) 하루 평균
+    days = (_json(H / "teacher_pulse.json", {}) or {}).get("days") or {}
+    d7, d30 = (td - timedelta(days=7)).isoformat(), (td - timedelta(days=30)).isoformat()
+    rec, old = Counter(), Counter()
+    nr = no = 0
+    for d, v in days.items():
+        if d < d30:
+            continue
+        c = rec if d >= d7 else old
+        c.update(v.get("tp") or {})
+        if d >= d7:
+            nr += 1
+        else:
+            no += 1
+    hot = []
+    for k, n in rec.items():
+        a, b = n / max(nr, 1), old.get(k, 0) / max(no, 1)
+        if n >= 3:
+            hot.append((k, n, a / b if b else 9.9))
+    out["hot"] = sorted(hot, key=lambda h: (-h[2], -h[1]))[:4]
+    out["pulse_days"] = nr + no
+    # ③ 교사 포털에 대해 하는 말(긍·부정 표현)
+    op = _json(H / "opinion_radar.json", {}) or {}
+    kind = op.get("phrase_kind") or {}
+    says = []
+    for pf, v in (op.get("platforms") or {}).items():
+        ph = v.get("phrases") or {}
+        pos = max(((k, n) for k, n in ph.items() if kind.get(k) == "pos"), key=lambda x: x[1], default=None)
+        neg = max(((k, n) for k, n in ph.items() if kind.get(k) == "neg"), key=lambda x: x[1], default=None)
+        says.append((pf, v.get("n", 0), v.get("pos", 0), v.get("neg", 0), pos, neg))
+    out["says"] = sorted(says, key=lambda x: -x[1])
+    out["tone"] = op.get("tone") or {}
+    out["tags"] = op.get("tags") or []
+    out["recent"] = [r for r in op.get("recent") or [] if (r.get("d") or "") >= d30][:3]
+    # ④ 교사 크리에이터 영상(30일, 조회수 순)
+    ch = ((_json(H / "teacher_creator_trends.json", {}) or {}).get("youtube") or {}).get("channels") or []
+    vids = [(c.get("title", ""), r.get("t", ""), r.get("v") or 0, r.get("id", "")) for c in ch for r in c.get("recent") or [] if (r.get("d") or "") >= d30]
+    out["vids"] = sorted(vids, key=lambda x: -x[2])[:3]
+    return out
+
+
 def gather(td=None):
     td = td or today()
     d3, d7 = td - timedelta(days=3), td - timedelta(days=7)
@@ -262,6 +321,7 @@ def gather(td=None):
         if len(on) >= 2:
             cross.append({"topic": name, "layers": on, "hits": hits, "total": sum(hits.values())})
     cross.sort(key=lambda c: (len(c["layers"]), c["total"]), reverse=True)
+    L["f30"] = field30(td)
     return {"td": td, "brief": _briefing(td), "ai": _news_ai(), "L": L, "cross": cross[:6], "layers": list(layer_txt)}
 
 
@@ -361,6 +421,38 @@ def build(sec=None):
     else:
         grow_html = "<p class='pano-empty'>데이터 준비 중</p>"
 
+
+    # 📣 최근 30일 교사 반응(여러 출처를 한 판으로)
+    f = L["f30"]
+    pct = lambda x: f"{'+' if x >= 0 else ''}{x:.0f}%"
+    col = []
+    col.append("<div class='c' style='--lc:#0e7a6e'><div class='h'><b>🔎 관심이 오르내리는 주제</b><em>검색 관심 · 4주</em></div>"
+               + ("<ul>" + "".join(f"<li><b>▲ {E(n)}</b> {pct(c)}</li>" for n, _, c in f["up"]) + "".join(f"<li>▼ {E(n)} {pct(c)}</li>" for n, _, c in f["down"]) + "</ul>"
+                  if f["up"] or f["down"] else "<p class='pano-empty'>큰 변화 없음</p>")
+               + "<div class='m'>마지막 주를 앞 3주 평균과 비교했습니다(±10% 이상만).</div></div>")
+    col.append("<div class='c' style='--lc:#c2410c'><div class='h'><b>💬 교사 커뮤니티 화제</b><em>" + E(f"최근 7일 · {f['pulse_days']}일 자료") + "</em></div>"
+               + ("<ul>" + "".join(f"<li><b>{E(k)}</b> {n}건 · 평소의 {r:.1f}배</li>" if r < 9 else f"<li><b>{E(k)}</b> {n}건 · 새로 등장</li>" for k, n, r in f["hot"]) + "</ul>"
+                  if f["hot"] else "<p class='pano-empty'>데이터 준비 중</p>") + "</div>")
+    tone = f["tone"]
+    tsum = (tone.get("긍정", 0) or 0) + (tone.get("부정", 0) or 0)
+    col.append("<div class='c' style='--lc:#9333ea'><div class='h'><b>🗣️ 교사들이 포털에 대해 하는 말</b><em>30일"
+               + (f" · 긍정 {round(100 * tone.get('긍정', 0) / tsum)}%" if tsum else "") + "</em></div><ul>"
+               + "".join(f"<li><b>{E(pf)}</b> {n}건"
+                         + (f" · 👍 {E(pos[0])}" if pos else "") + (f" · 👎 {E(neg[0])}" if neg else "") + "</li>"
+                         for pf, n, _, _, pos, neg in f["says"][:6]) + "</ul>"
+               + (("<div class='m'>많이 나온 말: " + E(", ".join(f"{t} {n}" for t, n in f["tags"][:4])) + "</div>") if f["tags"] else "") + "</div>")
+    col.append("<div class='c' style='--lc:#7c3aed'><div class='h'><b>▶️ 많이 본 교사 크리에이터 영상</b><em>30일 · 조회수 순</em></div>"
+               + ("<ul>" + "".join(_li(f"{t[:46]}", f"https://www.youtube.com/watch?v={vid}" if re.fullmatch(r"[\w-]{6,20}", vid or "") else "", f"{c[:12]} · {v:,}회")
+                                   for c, t, v, vid in f["vids"]) + "</ul>" if f["vids"] else "<p class='pano-empty'>데이터 준비 중</p>")
+               + (("<div class='m'>화제 글: " + " / ".join(_li(r.get("t", "")[:50], r.get("u"))[4:-5] for r in f["recent"][:2]) + "</div>") if f["recent"] else "") + "</div>")
+    so = []
+    if f["up"]:
+        so.append(f"검색 관심은 <b>{E(f['up'][0][0])}</b>({pct(f['up'][0][2])})가 가장 많이 올랐고")
+    if f["hot"]:
+        so.append(f"커뮤니티에서는 <b>{E(f['hot'][0][0])}</b> 이야기가 늘었습니다")
+    f30_html = ((f"<p style='margin:0 0 10px;font-size:13.5px;line-height:1.6'>{', '.join(so)}. 둘이 같은 방향이면 다음 달 수강 수요로 이어질 가능성이 큽니다.</p>" if so else "")
+                + "<div class='pano-l'>" + "".join(col) + "</div>")
+
     # 오늘 할 일(규칙)
     todo = []
     if of["closing"]:
@@ -378,6 +470,7 @@ def build(sec=None):
     return (CSS + "<div class='pano'>" + top
             + sec("🔗 교차 신호 — 오늘 여러 층에 함께 나온 주제", "글로벌·교육부·교육청·대학·경쟁사·출판사·현장 7층 가운데 몇 층에서 같은 주제가 보이는지. 칸 하나가 한 층입니다.", cx_lead + cx)
             + sec("🧭 층별 판세", "위에서 아래로 — 글로벌 흐름 → 정책 → 교육청 발주 → 대학 → 경쟁사 대응 → 교재·교과서 출판사 → 교실 현장. '자세히'를 누르면 해당 칸으로 이동합니다.", layers)
+            + sec("📣 최근 30일 교사 반응", "검색 관심·교사 커뮤니티·교사 포털 후기·크리에이터 영상을 한 판으로 합쳐, 오르는 것·내리는 것·교사들이 하는 말을 봅니다.", f30_html)
             + sec("✅ 오늘 볼 것 3~4가지", "위 판세에서 바로 움직일 일만 골랐습니다.", do)
             + sec("🌱 나의 성장 — 교육부 정책 공부(최근 2주)", "정책을 주제별로 묶고, 연수원 경영자가 왜 알아야 하는지 한 줄씩 붙였습니다. 하루 한 묶음씩 읽으면 2주에 한 바퀴 돕니다.", grow_html)
             + "</div>")
