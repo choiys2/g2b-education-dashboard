@@ -6603,8 +6603,31 @@ window.notesInit = async function (root, base) {
       `<li><b>${v.next < t ? '⏰ 기한 지남' : '📝 곧 다가옴'}</b> — [${KL[k]}] ${h((v.title || '').slice(0, 34))} ${h(v.next.slice(5))}${v.todo ? ': ' + h(v.todo.slice(0, 40)) : ''} <button type="button" class="sm" data-nbgo style="font-size:11.5px;padding:1px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;cursor:pointer">기록장</button></li>`).join('') + '</ol></div>' : '';
     host.querySelectorAll('[data-nbgo]').forEach(b => b.onclick = () => { if (window.admPane) window.admPane('notes'); });
   };
+  // 재구매 후보 '이번 주 접촉 10곳': 접촉 기록 버튼 → 기록장 영업 칸(기관명 채움), 최근 14일 접촉한 곳은 ✅ 후 아래로
+  const toSales = async org => {
+    if (window.admPane) window.admPane('notes');
+    const sb = box.querySelector('.nb-top [data-k="sales"]');
+    if (S.k !== 'sales' && sb) { S.k = 'sales'; box.querySelectorAll('.nb-top [data-k]').forEach(x => x.setAttribute('aria-pressed', x === sb)); try { await load(); } catch (e) { say(err(e)); } }
+    S.edit = null; drawForm();
+    const ti = form.querySelector('[name="title"]'); if (ti) { ti.value = org; }
+    const tt = form.querySelector('[name="todo"]'); if (tt) tt.focus();
+  };
+  root.querySelectorAll('#rbWeek .rb-log').forEach(b => b.onclick = () => toSales(b.dataset.org));
+  const rbMark = async () => {
+    const ol = root.querySelector('#rbWeek'); if (!ol) return;
+    let d; try { d = await api('GET', '?kind=sales'); } catch (e) { return; }
+    const lim = new Date(Date.now() + 9 * 36e5 - 14 * 864e5).toISOString().slice(0, 10), last = {};
+    for (const it of d.items || []) {
+      try { const v = JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub(it.iv)}, key, ub(it.ct))));
+        const day = v.date || ''; const ti = String(v.title || '').replace(/\s/g, '');
+        if (ti && day >= lim) ol.querySelectorAll('li[data-org]').forEach(li => { const o = li.dataset.org.replace(/\s/g, '');
+          if ((ti.includes(o) || o.includes(ti)) && (!last[o] || last[o] < day)) last[o] = day; }); } catch (e) {}
+    }
+    ol.querySelectorAll('li[data-org]').forEach(li => { const day = last[li.dataset.org.replace(/\s/g, '')]; if (!day) return;
+      const s = li.querySelector('.rb-done'); if (s) { s.textContent = '✅ ' + day.slice(5) + ' 접촉'; s.hidden = false; } li.classList.add('rb-ok'); ol.appendChild(li); });
+  };
   drawForm();
-  try { await load(); panoDue(); } catch (e) { say(err(e)); form.querySelector('[type=submit]').disabled = true; }
+  try { await load(); panoDue(); rbMark(); } catch (e) { say(err(e)); form.querySelector('[type=submit]').disabled = true; }
 };
 
 // 관리 탭 '총판 성적표' > 2027 지사 전략: 평가 점수 시뮬레이터(가중치 × min(달성률,100%))
