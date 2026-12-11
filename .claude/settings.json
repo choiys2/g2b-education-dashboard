@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "egm": {
+      "source": { "source": "directory", "path": "./.claude/plugins/egm" }
+    }
+  },
+  "enabledPlugins": {
+    "egm@egm": true
+  }
+}

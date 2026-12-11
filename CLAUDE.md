@@ -69,3 +69,8 @@
 - 비공개 Claude 페이지 'VS 인사이트 AI 공간'(본인만 보기): 대시보드·비공개 저장소 자료를 묶어(`ai_space_bundle.py`) 올리고, 페이지가 사용자 본인의 Claude 구독으로 검색·추론해 답한다(추가 비용 없음, 외부 AI 미사용).
 - 코드(`ai_space_bundle.py`, `ai_space/index.html`)만 저장소에 둔다. 묶음 결과(corpus.json·meta.json)는 내부 자료라 **절대 커밋하지 않는다**.
 - 매일 07:00 브리핑 검토 루틴 6)단계가 자료를 다시 올린다. 페이지 공유 범위를 바꾸지 않는다.
+
+## 엘리펀트 골드피쉬(EGM) (사용자 결정 2026-12-11)
+- google/elephant-goldfish-model(Apache-2.0)을 `.claude/plugins/egm` 에 문서·스킬만 설치(훅·스크립트·외부 연결 없음), `.claude/settings.json` 로 이 저장소 세션에서 자동 활성화.
+- 쓰임: 제안서·1쪽 기획서·설계 문서를 맥락 없는 '금붕어' 검토자들이 처음 읽듯 점검(`/egm-review`, `/egm-review-loop`), 아이디어 정리(`/egm-brainstorm`), 작은 수정(`/egm-lite`). 코드 리뷰·테스트를 대신하지 않는다.
+- claude.ai 채팅용은 스킬 zip(egm-review·egm-review-loop·egm-brainstorm·egm-lite)을 사용자가 설정 › 기능 › 스킬에 올려 쓴다. 내부 자료 검토는 Claude 안에서만(외부 AI 금지 규칙 그대로).
