@@ -120,7 +120,7 @@ MANUAL_ASOF = {  # 날짜 키가 없는 수동 파일: (기준일, 내용 지문
 }
 LIVE = ("*live", None)
 TAB_SOURCES = {
-    "market": [("2027 교육부 예산안", "_private/strategy_room/budget_2027.json", "as_of", "m"), ("교육재정 통계", "history/eduinfo_status.json", "date", "d"), ("학교 시장 정보", "history/schoolinfo_status.json", "date", "w"), ("공고 집계", *LIVE, "d")],
+    "market": [("2027 교육부 예산안", "_private/strategy_room/budget_2027.json", "as_of", "y"), ("교육재정 통계", "history/eduinfo_status.json", "date", "d"), ("학교 시장 정보", "history/schoolinfo_status.json", "date", "w"), ("공고 집계", *LIVE, "d")],
     "strategy": [("에듀테크 뉴스", "history/edutech_radar.json", "collected_at", "d"), ("전략 브리핑", "strategy_briefings", "*enc", "d"), ("조간", "briefings", "*json", "d")],
     "keris": [("KERIS 공고·낙찰", "history/keris_procurement.json", "updated", "d")],
     "g2bfull": [("자사 강점 프로필", "static_data/own_profile.json", "", "m"), ("입찰·계약 공고", *LIVE, "d"), ("연수 공고(최근 건)", "history/training_bids.jsonl", "d", "r"),
@@ -137,11 +137,11 @@ TAB_SOURCES = {
     "biz2027": [("기업·대학 동향 정리", "static_data/industry_trend_2027.json", "", "m"), ("협력 후보 소식", "history/partner_news.json", "generated", "w"),
                 ("기업 협력 메모", "static_data/industry_trend_private.enc.json", "", "m")],
     "aiep": [("AIEP 조달", "history/aiep_market.json", "updated", "d"), ("시도 플랫폼 정리", "static_data/aiep_platforms.json", "", "m"), ("시도 협력 메모", "static_data/aiep_private.enc.json", "", "m")],
-    "pipeline": [("2027 교부금 기준선", "_private/strategy_room/budget_2027.json", "as_of", "m"), ("영업 파이프라인", "history/pipeline_status.json", "date", "d"), ("입찰 운영 현황", "history/sheets_ops_status.json", "date", "d")],
+    "pipeline": [("2027 교부금 기준선", "_private/strategy_room/budget_2027.json", "as_of", "y"), ("영업 파이프라인", "history/pipeline_status.json", "date", "d"), ("입찰 운영 현황", "history/sheets_ops_status.json", "date", "d")],
     "branch": [("총판 현황", "static_data/branch_summary.json", "as_of", "m"), ("총판 지역망", "static_data/branch_network.enc.json", "", "m")],
     "adopt": [("교과서 채택 현황", "static_data/textbook_adoption.enc.json", "", "m")],
     "b2s": [("학교 시장 정보", "history/schoolinfo_status.json", "date", "w"), ("학사일정 표본", "history/neis_schedule.json", "generated", "w"),
-            ("경기 시군 통계", "history/gg_b2s.json", "generated", "w"), ("2025 학교 구매 실적", "static_data/school_contract_national_2025.json", "generated_at", "m"),
+            ("경기 시군 통계", "history/gg_b2s.json", "generated", "w"), ("2025 학교 구매 실적", "static_data/school_contract_national_2025.json", "generated_at", "y"),
             ("샘몰 트렌드 HOT 10", "static_data/samall_trend.json", "as_of", "w"), ("샘메이드 추천", "static_data/sammade.json", "as_of", "w")],
     "content": [("과정 매출·인증", "_private/content_pl/course_pl.json", "as_of", "m"), ("경쟁사 강좌", "history/competitor_course_catalog.json", "captured_date", "w")],
     "eco": [("교사 생태계 변화", "history/teacher_ecosystem.json", "generated", "w"), ("생태계 정리표", "static_data/teacher_ecosystem.json", "as_of", "m"), ("생태계 과제", "static_data/eco_tasks.json", "", "m")],
@@ -152,7 +152,7 @@ TAB_SOURCES = {
     "member": [("회원 이수 집계", "_private/strategy_room/member_analysis.json", "as_of", "m")],
     "beta": [("경쟁사 낙찰(최근 건)", "history/competitor_wins.jsonl", "date", "r")],
 }
-CAD = {"d": ("매일", 2, 4), "w": ("매주", 8, 15), "m": ("수시", 90, 10 ** 6), "r": ("발생 시", 45, 10 ** 6)}  # (표시, 1단계 기준일, 2단계 기준일)
+CAD = {"d": ("매일", 2, 4), "w": ("매주", 8, 15), "m": ("수시", 90, 10 ** 6), "r": ("발생 시", 45, 10 ** 6), "y": ("매년", 400, 10 ** 6)}  # y: 연 1회 확정 자료(예산·학교회계 결산) — 2026-12-11  # (표시, 1단계 기준일, 2단계 기준일)
 # 상태: d·w = 정상/지연/중단(수집이 멈춤), m = 정상/오래됨(사람이 고칠 때가 됨), r = 정상/새 자료 없음(수집은 되지만 새 건이 안 생김)
 
 
@@ -207,7 +207,7 @@ def tabs(full_live=None, now=None):
             ds = m.group(1) if len(m.group(1)) == 10 else m.group(1) + "-01"
             age = (today - date.fromisoformat(ds)).days
             at = m.group(1) + (" " + m.group(2) if m.lastindex and m.lastindex >= 2 and m.group(2) else "")
-            st = "정상" if age <= CAD[cad][1] else {"m": "오래됨", "r": "새 자료 없음"}.get(cad) or ("지연" if age <= CAD[cad][2] else "중단")
+            st = "정상" if age <= CAD[cad][1] else {"m": "오래됨", "y": "오래됨", "r": "새 자료 없음"}.get(cad) or ("지연" if age <= CAD[cad][2] else "중단")
             if path == "*live" and g.get("_fallback"):
                 st = "대체본"
             items.append({"l": lab, "at": at, "age": max(age, 0), "cad": CAD[cad][0], "state": st, "in": path.startswith("_private/") or ".enc." in path})
