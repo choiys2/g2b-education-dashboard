@@ -14,7 +14,7 @@
    LAYOUT: PC 3단(대화 목록 · 대화 · 자료 서가), 860px 이하 1단 + 서랍 */
 :root{color-scheme:light dark;
  --bg:light-dark(#F4F4F4,#0f1220);--card:light-dark(#FFFFFF,#171b2e);--ink:light-dark(#111111,#eef0f8);--ink2:light-dark(#3D3D3D,#c9cde0);--mut:light-dark(#6E6E76,#9399b3);
- --rule:light-dark(#E3E3E8,#262b44);--blue:light-dark(#2C4DD6,#7f97ff);--blue2:light-dark(#2140bd,#9aaeff);--pur:light-dark(#8A4CE6,#b99cf2);--lav:light-dark(#DEDEFE,#252b52);--lav2:light-dark(#EEEEFF,#1d2242);--shade:rgb(0 0 0/.15);--shade-s:rgb(0 0 0/.08);--scrim:rgb(0 0 0/.3);
+ --rule:light-dark(#E3E3E8,#262b44);--blue:light-dark(#2C4DD6,#7f97ff);--blue2:light-dark(#2140bd,#9aaeff);--pur:light-dark(#8A4CE6,#b99cf2);--lav:light-dark(#DEDEFE,#252b52);--lav2:light-dark(#EEEEFF,#1d2242);--shade:rgb(0 0 0/.15);--shade-s:rgb(0 0 0/.08);--scrim:rgb(0 0 0/.3);--warn:light-dark(#b45309,#f5b544);--warnbg:light-dark(#FFF4E0,#3a2a10);
  --cyan:#51D2E1;--on:#fff;--r:14px;--sh:0 1px 2px rgb(17 17 17/.05),0 6px 20px rgb(44 77 214/.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -43,6 +43,7 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;gap:10px;padding:12px clamp(14px,3vw,32px);border-bottom:1px solid var(--rule);background:var(--bg)}
 .top h1{text-wrap:balance;font-size:17px;font-weight:800;margin:0;letter-spacing:-.02em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .meta{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.stale{margin:0;padding:10px clamp(14px,3vw,32px);background:var(--warnbg);color:var(--ink);font-size:13.5px;border-bottom:1px solid var(--rule)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-right:6px;vertical-align:1px}
 .iconbtn{display:none;border:1px solid var(--rule);background:var(--card);border-radius:9px;width:40px;height:40px;font-size:17px}
 #bar{height:3px;background:linear-gradient(90deg,var(--blue),var(--pur));width:100%;transform:scaleX(0);transform-origin:left;transition:transform .2s}
@@ -142,7 +143,7 @@ button{cursor:pointer}
  <div class="sidefoot"><button class="ghost" id="theme" type="button">화면 밝기</button><button class="ghost" id="clr" type="button">기록 비우기</button></div>
 </nav>
 <section class="center">
- <div class="top"><button class="iconbtn" id="bMenu" type="button" aria-label="대화 목록 열기">☰</button><h1 id="ttl">VS 인사이트 AI 공간</h1><span class="meta" id="info"><span class="dot"></span>자료를 불러오는 중…</span><button class="iconbtn" id="bSrc" type="button" aria-label="자료 서가 열기">▤</button></div>
+ <div class="top"><button class="iconbtn" id="bMenu" type="button" aria-label="대화 목록 열기">☰</button><h1 id="ttl">VS 인사이트 AI 공간</h1><span class="meta" id="info"><span class="dot"></span>자료를 불러오는 중…</span><button class="iconbtn" id="bSrc" type="button" aria-label="자료 서가 열기">▤</button></div><div id="stale" class="stale" role="status" hidden></div>
  <div id="bar"></div>
  <div id="scroll"><div class="wrap" id="log" aria-live="polite"></div></div>
  <div class="composer">
@@ -192,6 +193,7 @@ async function load(){
   D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));H=D.map(d=>(d.title+' '+d.text).toLowerCase());
   META=await (await fetch('meta.json')).json();$('#bar').style.transform='scaleX(0)';
   $('#info').innerHTML=`<span class="dot"></span>자료 ${D.length.toLocaleString()}조각 · 기준 ${esc(META.built)}`;
+  {const age=Math.round((new Date(today)-new Date(META.built))/864e5);if(age>=2){const s=$('#stale');s.hidden=false;s.textContent=`자료 기준일이 ${META.built}로 ${age}일 지났습니다. 최근 변화는 빠져 있을 수 있으니 날짜에 민감한 판단은 대시보드에서 다시 확인하세요.`;$('#info').innerHTML=`<span class="dot" style="background:var(--warn)"></span>자료 ${age}일 지남 · 기준 ${esc(META.built)}`}}
   renderSrcs();setBusy();
 }
 function renderSrcs(){if(!META)return;const mx=Math.max(...META.sources.map(s=>s.n));

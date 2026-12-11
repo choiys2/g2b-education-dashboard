@@ -23,6 +23,19 @@ EDU_RE = re.compile(r"교육청|교육감|교육지원청|교육연구정보원|
 PLAN_RE = re.compile(r"2027|내년|시행계획|업무계획|정책연구|예산|중장기|대전환|로드맵")
 
 
+def _day(s):
+    """날짜 문자열 → YYYY-MM-DD. RSS 형식(Thu, 03 Dec 2026 …)·점 구분도 받는다. 모르면 ''(2026-12-11 U1: 잘린 날짜 수정)."""
+    s = str(s or "").strip()
+    m = re.match(r"(\d{4})[-./](\d{1,2})[-./](\d{1,2})", s)
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    try:
+        from email.utils import parsedate_to_datetime
+        return parsedate_to_datetime(s).date().isoformat()
+    except (TypeError, ValueError, IndexError):
+        return ""
+
+
 def sido_of(t):
     for name, rx in SIDO:
         if re.search(rx, t):
@@ -41,6 +54,7 @@ def main():
         for line in OUT.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
+                r["d"] = _day(r.get("d"))
                 rows.append(r)
                 seen.add(r.get("u") or r.get("t"))
     add = 0
@@ -58,7 +72,7 @@ def main():
         if key in seen:
             continue
         seen.add(key)
-        day = (it.get("orig_date") or it.get("date") or "")[:10]
+        day = _day(it.get("orig_date") or it.get("date"))
         tops = tt.classify_topics(t) if tt else []
         rows.append({"d": day, "s": s, "tp": tops, "plan": bool(PLAN_RE.search(t)), "t": t[:120], "u": u, "src": (it.get("src") or it.get("source") or "")[:20]})
         add += 1

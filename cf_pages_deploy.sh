@@ -45,6 +45,8 @@ if [ "$D1C" = "200" ]; then
   fi
 else
   echo "기록장 저장소(D1): 건너뜀 (조회 $D1C - 401·403 이면 Cloudflare 키에 'D1 편집' 권한 추가 필요)"
+  # 원인 진단: Cloudflare 오류 코드·문구만(키·ID 값 없음). 10000=인증(권한 없음·다른 토큰), 7003/7000=주소·계정 문제
+  python3 -c "import json;d=json.load(open('/tmp/d1_list.json'));print('  Cloudflare 응답:', '; '.join(f\"{e.get('code')} {str(e.get('message',''))[:80]}\" for e in d.get('errors') or []) or '오류 없음')" 2>/dev/null || true
 fi
 npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true > /tmp/cf_deploy_full.txt 2>&1
 RC=$?

@@ -84,6 +84,13 @@ def checks():
         age = (datetime.now().timestamp() - wk[-1].stat().st_mtime) / 86400 if wk else 99
         last = wk[-1].stem if wk else "없음"
         out.append(("Claude 주간보고", bool(wk), f"마지막 {last}", False))
+        # U2(2026-12-11): AI 공간 자료 신선도 — 07:00 루틴이 올린 날짜 표식(내용 없음)으로 2일 이상 밀림 감시
+        asj = _j(str(priv / "status" / "ai_space.json"), {}) or {}
+        try:
+            aage = (td - datetime.fromisoformat(asj.get("built", "")).date()).days
+        except ValueError:
+            aage = 99
+        out.append(("AI 공간 자료", aage < 2, f"기준 {asj.get('built') or '기록 없음'}" + (f" · {aage}일 밀림" if aage >= 2 else ""), False))
     return out
 
 

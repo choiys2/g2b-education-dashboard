@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SKIP = re.compile(r"(\.enc\.|_status\.json|_cache|usage|probe|_state|geo\.json|pipeline_|ai_drafts|daily_stats|\.rules$|cf_headers)")
-SKIP_DIR = {".git", ".github", "config", "tools", "images", "brand", "seed"}
+SKIP_DIR = {"status", ".git", ".github", "config", "tools", "images", "brand", "seed"}
 SECRET = re.compile(r"(api[_-]?key|token|password|secret|serviceKey)", re.I)
 CH = 900
 
@@ -143,6 +143,11 @@ def main(out_dir, priv):
         f.write("[\n" + ",\n".join(json.dumps(d, ensure_ascii=False) for d in out) + "\n]\n")
     (od / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"조각 {len(out)}개 · {(od / 'corpus.json').stat().st_size / 1e6:.1f}MB · 출처 {len(srcs)}개")
+    # 신선도 표식(U2, 2026-12-11): 날짜·조각 수만 — 내용 없음. 07:00 루틴이 올리기에 성공한 뒤 비공개 저장소에 커밋하면
+    # 배포 때 pipeline_watch 'AI 공간 자료' 항목이 이 날짜로 2일 이상 밀림을 알린다.
+    if priv and priv.is_dir():
+        (priv / "status").mkdir(exist_ok=True)
+        (priv / "status" / "ai_space.json").write_text(json.dumps({"built": meta["built"], "docs": len(out), "sources": len(srcs)}, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -47,8 +47,10 @@ def build(sec=None):
         out.append(f'<div class="c"><b class="h"><span class="t">{h(x.get("tag", ""))}</span>{h(x["h"])}</b>{h(x["b"])}'
                    f'<div class="a">▶ {h(x.get("act", ""))}</div></div>')
     out.append('<h4>추적 항목</h4><ul>' + "".join(f"<li>{h(w)}</li>" for w in D.get("watch") or []) + "</ul>")
-    out.append(f'<p class="n">원천: {h((D.get("source") or {}).get("t", ""))} — 정부안이라 국회 의결(12월) 뒤 확정치로 바꿔야 함. '
-               '수치는 비공개 저장소 strategy_room/budget_2027.json. 해석은 가설 표시.</p></div>')
+    fin = "확정" in str(D.get("status", ""))
+    out.append(f'<p class="n">원천: {h((D.get("source") or {}).get("t", ""))} — '
+               + ('국회 확정치 반영. 분야·사업별 세부는 교육부 설명자료가 나오면 보완. ' if fin else '정부안이라 국회 의결(12월) 뒤 확정치로 바꿔야 함. ')
+               + '수치는 비공개 저장소 strategy_room/budget_2027.json. 해석은 가설 표시.</p></div>')
     return "".join(out)
 
 

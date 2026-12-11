@@ -899,6 +899,10 @@ select.vs-seg-src{position:absolute!important;width:1px!important;height:1px!imp
 .adm-sub button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:700;color:var(--ink-2);background:var(--surface);border:1px solid var(--border,#e5e7eb);min-height:32px;display:inline-flex;align-items:center;}
 .adm-sub button:hover{border-color:var(--gc);color:var(--ink);}.adm-sub button:focus-visible{outline:2px solid var(--gc);outline-offset:1px;}
 .adm-sub button[aria-pressed="true"]{background:var(--gc);border-color:var(--gc);color:#fff;}
+.adm-in{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:4px;border-radius:var(--r-pill);background:var(--surface-2);width:fit-content;max-width:100%;}
+.adm-in button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:700;color:var(--ink-2);min-height:32px;display:inline-flex;align-items:center;}
+.adm-in button:hover{color:var(--ink);}.adm-in button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.adm-in button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);}
 .adm-crumb{margin:8px 2px 0;font-size:12px;color:var(--muted);font-weight:700;}
 .adm-map{margin:0 0 16px;padding:14px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--surface);}
 .adm-map-root{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:6px 14px;border-radius:var(--r-4);background:#0f172a;color:#fff;font-weight:800;font-size:14px;margin-bottom:14px;}.adm-map-root small{font-weight:600;color:#cbd5e1;font-size:11.5px;}
@@ -6398,15 +6402,18 @@ window.admGroup = function(gi){  // 묶음 카드: 그 묶음 칸 줄을 펴고 
 window.admPane = function(k){
   try { if (window.__phTab) window.__phTab('adm:' + k); } catch (e) {}  // 관리 칸 열람도 사용 KPI 에 포함(칸 이름만)
   document.querySelectorAll('#adminBody .adm-pane').forEach(p => p.hidden = p.dataset.pane !== k);
-  document.querySelectorAll('#adminBody .adm-tabs button[data-pane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === k));
-  { const cur = document.querySelector(`#adminBody .adm-tabs button[data-pane="${k}"]`), sub = cur && cur.closest('.adm-sub'), gi = sub ? sub.dataset.g : null;
+  // E1: 묶인 칸은 메뉴의 대표 칸 버튼을 켠다(옛 칸 이름으로 불러도 열림)
+  let HO = {}; try { HO = JSON.parse((document.querySelector('#adminBody .adm-tabs') || {}).dataset?.host || '{}'); } catch (e) { HO = {}; }
+  const nk = HO[k] || k;
+  document.querySelectorAll('#adminBody .adm-tabs button[data-pane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === nk));
+  { const cur = document.querySelector(`#adminBody .adm-tabs button[data-pane="${nk}"]`), sub = cur && cur.closest('.adm-sub'), gi = sub ? sub.dataset.g : null;
     document.querySelectorAll('#adminBody .adm-sub').forEach(x => x.hidden = x.dataset.g !== gi);
     document.querySelectorAll('#adminBody .adm-gc[data-g]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.g === gi)));
     const cr = document.getElementById('admCrumb'), gb = gi != null && document.querySelector(`#adminBody .adm-gc[data-g="${gi}"] b`);
-    if (cr) cr.textContent = '관리 › ' + (gb ? gb.textContent.replace(/^\d+\.\s*/, '') + ' › ' + cur.textContent.trim() : '🗺️ 메뉴 구조도');
+    if (cr) { const ib = nk !== k && document.querySelector(`#adminBody .adm-pane[data-pane="${k}"] .adm-in button[data-in="${k}"]`); cr.textContent = '관리 › ' + (gb ? gb.textContent.replace(/^\d+\.\s*/, '') + ' › ' + cur.textContent.trim() + (ib ? ' › ' + ib.textContent.trim() : '') : '🗺️ 메뉴 구조도'); }
     if (gi != null) { try { localStorage.setItem('admPane.g' + gi, k); } catch (e) { /* 저장 불가 */ } } }
   const bar = document.getElementById('admLinks');
-  if (bar) { const lab = x => { const b = document.querySelector(`#adminBody .adm-sub button[data-pane="${x}"]`); return b ? b.textContent.trim() : null; };
+  if (bar) { const lab = x => { const b = document.querySelector(`#adminBody .adm-sub button[data-pane="${x}"]`) || document.querySelector(`#adminBody .adm-in button[data-in="${x}"]`); return b ? b.textContent.trim() : null; };
     const rows = (window.ADM_LINKS || []).filter(r => r[1].includes(k)).map(r => `<span class="adm-lk-h">🔗 ${r[0]}</span>` + r[1].filter(x => x !== k && lab(x)).map(x => `<button type="button" onclick="admPane('${x}')">${lab(x).replace(/[<>&"]/g, '')}</button>`).join(''));
     bar.innerHTML = rows.join('<i class="adm-lk-sep"></i>'); bar.hidden = !rows.length; }
   try { localStorage.setItem('admPane.last', k); } catch (e) { /* 저장 불가 */ }
@@ -6505,10 +6512,11 @@ window.notesInit = async function (root, base) {
   const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
   const F = {
     decision: [['title', '결정 제목', 'text', 1], ['date', '결정일', 'date'], ['owner', '담당', 'text'], ['next', '다음 점검일', 'date'], ['status', '상태', ['진행', '보류', '완료', '취소']], ['body', '내용·근거', 'area']],
-    plan: [['title', '기획서 이름', 'text', 1], ['stage', '단계', ['구상', '검토', '착수', '진행', '완료', '중단']], ['owner', '담당', 'text'], ['next', '다음 날짜', 'date'], ['body', '진행 메모', 'area']],
+    plan: [['title', '기획서 이름', 'text', 1, 'nbIdeas'], ['stage', '단계', ['탐색', '기획', '제안', '수주', '중단']], ['owner', '담당', 'text'], ['next', '다음 날짜', 'date'], ['todo', '다음 할 일', 'text'], ['body', '진행 메모', 'area']],
     sales: [['title', '기관명', 'text', 1], ['date', '접촉일', 'date'], ['how', '방법', ['방문', '전화', '메일', '행사', '기타']], ['next', '다음 날짜', 'date'], ['todo', '다음 할 일', 'text'], ['body', '내용', 'area']]
   };
   const S = {k: 'decision', items: [], edit: null};
+  const DONE = /완료|취소|중단|수주/, KL = {decision: '결정', plan: '기획서', sales: '영업'};
   const api = async (method, qs, body) => {
     const r = await fetch('/api/notes' + (qs || ''), {method, credentials: 'same-origin', cache: 'no-store',
       headers: Object.assign({'X-VS-Req': '1'}, body ? {'Content-Type': 'application/json'} : {}), body: body ? JSON.stringify(body) : undefined});
@@ -6521,11 +6529,11 @@ window.notesInit = async function (root, base) {
   const err = e => MSG[e.message] || ('저장소 오류: ' + e.message);
   const drawForm = () => {
     const v = (S.edit && S.edit.v) || {};
-    form.innerHTML = F[S.k].map(([n, lab, t, req]) => {
+    form.innerHTML = F[S.k].map(([n, lab, t, req, dl]) => {
       const val = h(v[n] || ((t === 'date' && n === 'date') ? today() : ''));
       const inp = Array.isArray(t) ? `<select name="${n}">${t.map(o => `<option${v[n] === o ? ' selected' : ''}>${h(o)}</option>`).join('')}</select>`
         : t === 'area' ? `<textarea name="${n}" maxlength="4000">${val}</textarea>`
-        : `<input name="${n}" type="${t}" value="${val}" maxlength="200"${req ? ' required' : ''}>`;
+        : `<input name="${n}" type="${t}" value="${val}" maxlength="200"${req ? ' required' : ''}${dl ? ` list="${dl}"` : ''}>`;
       return `<label class="${t === 'area' ? 'w' : ''}">${h(lab)}${req ? ' *' : ''}${inp}</label>`;
     }).join('') + `<div class="nb-act"><button type="submit" class="sm">${S.edit ? '고친 내용 저장' : '저장'}</button>`
       + (S.edit ? '<button type="button" class="sm" data-cancel>취소</button>' : '') + '<button type="button" class="sm" data-export>내보내기(.json)</button></div>';
@@ -6538,9 +6546,9 @@ window.notesInit = async function (root, base) {
   const drawList = () => {
     const q = (box.querySelector('#nbQ').value || '').trim().toLowerCase(), due = box.querySelector('#nbDue').checked, t = today();
     const lab = Object.fromEntries(F[S.k].map(([n, l]) => [n, l]));
-    const xs = S.items.filter(x => (!q || JSON.stringify(x.v).toLowerCase().includes(q)) && (!due || (x.v.next && x.v.next < t && !/완료|취소|중단/.test(x.v.status || x.v.stage || ''))));
+    const xs = S.items.filter(x => (!q || JSON.stringify(x.v).toLowerCase().includes(q)) && (!due || (x.v.next && x.v.next < t && !DONE.test(x.v.status || x.v.stage || ''))));
     list.innerHTML = xs.map(x => {
-      const v = x.v, late = v.next && v.next < t && !/완료|취소|중단/.test(v.status || v.stage || '');
+      const v = x.v, late = v.next && v.next < t && !DONE.test(v.status || v.stage || '');
       const meta = F[S.k].filter(([n, , ty]) => n !== 'title' && ty !== 'area' && v[n]).map(([n]) => `${h(lab[n])} ${h(v[n])}`).join(' · ');
       return `<div class="nb-it"><h5>${h(v.title || '(제목 없음)')}</h5><div class="nb-meta">${meta}${late ? ' · <span class="nb-due">다음 날짜 지남</span>' : ''}</div>`
         + (v.body ? `<p>${h(v.body)}</p>` : '') + `<div class="nb-b"><button type="button" class="sm" data-ed="${h(x.id)}">고치기</button><button type="button" class="sm" data-del="${h(x.id)}">지우기</button></div></div>`;
@@ -6580,8 +6588,23 @@ window.notesInit = async function (root, base) {
   }));
   box.querySelector('#nbQ').addEventListener('input', drawList);
   box.querySelector('#nbDue').addEventListener('change', drawList);
+  const panoDue = async () => {
+    const host = root.querySelector('#panoNotes'); if (!host) return;
+    const t = today(), lim = new Date(Date.now() + 9 * 36e5 + 3 * 864e5).toISOString().slice(0, 10), due = [];
+    for (const k of Object.keys(F)) {
+      let d; try { d = await api('GET', '?kind=' + k); } catch (e) { return; }
+      for (const it of d.items || []) {
+        try { const v = JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub(it.iv)}, key, ub(it.ct))));
+          if (v.next && v.next <= lim && !DONE.test(v.status || v.stage || '')) due.push({k, v}); } catch (e) {}
+      }
+    }
+    due.sort((a, b) => a.v.next < b.v.next ? -1 : 1);
+    host.innerHTML = due.length ? '<div class="pano-do" style="margin-bottom:8px"><ol>' + due.slice(0, 5).map(({k, v}) =>
+      `<li><b>${v.next < t ? '⏰ 기한 지남' : '📝 곧 다가옴'}</b> — [${KL[k]}] ${h((v.title || '').slice(0, 34))} ${h(v.next.slice(5))}${v.todo ? ': ' + h(v.todo.slice(0, 40)) : ''} <button type="button" class="sm" data-nbgo style="font-size:11.5px;padding:1px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;cursor:pointer">기록장</button></li>`).join('') + '</ol></div>' : '';
+    host.querySelectorAll('[data-nbgo]').forEach(b => b.onclick = () => { if (window.admPane) window.admPane('notes'); });
+  };
   drawForm();
-  try { await load(); } catch (e) { say(err(e)); form.querySelector('[type=submit]').disabled = true; }
+  try { await load(); panoDue(); } catch (e) { say(err(e)); form.querySelector('[type=submit]').disabled = true; }
 };
 
 // 관리 탭 '총판 성적표' > 2027 지사 전략: 평가 점수 시뮬레이터(가중치 × min(달성률,100%))
@@ -14773,7 +14796,7 @@ window.farm3d = function (host, C) {
     if (r && !r.dataset.use) { r.dataset.use = 1; r.textContent += days >= 21 ? ' · 흐린 칸 = 30일 미열람(보관 후보)' : ` · 열람 기록 ${days}일째(21일부터 보관 후보 표시)`; } };
   let on = false;
   const start = () => { const B = document.getElementById('adminBody'); if (on || !B || !B.querySelector('.adm-map-i') || typeof window.admPane !== 'function') return; on = true;
-    const orig = window.admPane; window.admPane = function(k){ const D = load(); (D.v[k] = (D.v[k] || []).filter(t => now - t < 90 * DAY)).push(Date.now()); save(D); return orig.apply(this, arguments); };
+    const orig = window.admPane; window.admPane = function(k){ const D = load(); let HO = {}; try { HO = JSON.parse(document.querySelector('#adminBody .adm-tabs')?.dataset.host || '{}'); } catch (e) { HO = {}; } const vk = HO[k] || k; (D.v[vk] = (D.v[vk] || []).filter(t => now - t < 90 * DAY)).push(Date.now()); save(D); return orig.apply(this, arguments); };
     deco(); };
   const B = document.getElementById('adminBody'); if (B) new MutationObserver(() => { start(); if (on) deco(); }).observe(B, {childList: true}); start();
 })();

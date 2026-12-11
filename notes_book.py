@@ -7,8 +7,19 @@
 """
 
 
+def _ideas():
+    try:
+        import owner_messages as om
+        return [r.get("idea", "") for r in om.needs().get("items") or [] if isinstance(r, dict) and r.get("idea")][:40]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def build(sec):
+    import html as _h
+    ideas = "".join(f"<option value='{_h.escape(x[:80], quote=True)}'>" for x in _ideas())
     body = (
+        f"<datalist id='nbIdeas'>{ideas}</datalist>"
         "<div class='nb' id='notesBook'>"
         "<div class='nb-top'><div class='view-toggle' role='group' aria-label='기록 종류'>"
         "<button type='button' data-k='decision' aria-pressed='true'>결정 기록</button>"
