@@ -332,6 +332,34 @@ def _layer(icon, name, color, metric, meta, items, so, pane):
             + (f"<div class='m'>{meta}</div>" if meta else "") + ul + (f"<div class='so'>{so}</div>" if so else "") + go + "</div>")
 
 
+STALE_M = 30  # 수동 자료는 30일 넘으면 갱신 제안(신선도 표의 '오래됨' 90일보다 이르게)
+
+
+def refresh_suggest():
+    """신선도 표에서 갱신이 필요한 자료를 모아 할 일로 바꾼다(0 AI 호출, 2026-12-11 사용자 지시 '오래된 자료 최신화 자동 제안')."""
+    try:
+        import freshness
+        T = freshness.tabs()
+    except Exception:  # noqa: BLE001
+        return []
+    seen, out = set(), []
+    for _tab, items in T.get("tabs", {}).items():
+        for x in items:
+            lab, st, age, cad = x.get("l"), x.get("state"), x.get("age"), x.get("cad")
+            if lab in seen:
+                continue
+            if cad == "수시" and (age or 0) >= STALE_M:
+                act = "새 내부 자료(파일)를 채팅에 올리면 Claude 갱신" if x.get("in") else f"채팅에 '{lab} 최신화해줘' → Claude 가 공개 자료로 갱신"
+                lv = 1 if age < 90 else 2
+            elif st in ("지연", "중단", "없음"):
+                act, lv = "수집 점검 필요 — 다음 실행에서 자동 재시도, 이틀 넘으면 알림", 3 if st != "지연" else 2
+            else:
+                continue
+            seen.add(lab)
+            out.append((lv, age or 0, lab, x.get("at") or "-", cad, act))
+    return sorted(out, key=lambda r: (-r[0], -r[1]))
+
+
 def build(sec=None):
     sec = sec or (lambda t, d, b: f"<section class='panel'><p class='panel-title'>{t}</p><p class='panel-desc'>{d}</p>{b}</section>")
     G = gather()
@@ -467,11 +495,21 @@ def build(sec=None):
         todo.append(f"<b>영업 한 마디</b> — {E(ai['sales_brief'])}")
     do = "<div class='pano-do'><ol>" + "".join(f"<li>{t}</li>" for t in todo[:4]) + "</ol></div>" if todo else "<p class='pano-empty'>데이터 준비 중</p>"
 
+    RS = refresh_suggest()
+    rs_html = ("<div class='tbl-wrap'><table style='width:100%;border-collapse:collapse;font-size:12.8px'><thead><tr>"
+               + "".join(f"<th style='text-align:left;padding:5px 7px;border-bottom:1px solid var(--border)'>{c}</th>" for c in ("자료", "기준일", "경과", "주기", "제안"))
+               + "</tr></thead><tbody>"
+               + "".join(f"<tr><td style='padding:5px 7px;border-bottom:1px solid var(--border)'><b style='color:{('#64748b', '#0f6cbd', '#c2410c', '#b91c1c')[lv]}'>{E(lab)}</b></td>"
+                         f"<td style='padding:5px 7px;border-bottom:1px solid var(--border)'>{E(at)}</td><td style='padding:5px 7px;border-bottom:1px solid var(--border)'>{age}일</td>"
+                         f"<td style='padding:5px 7px;border-bottom:1px solid var(--border)'>{E(cad)}</td><td style='padding:5px 7px;border-bottom:1px solid var(--border)'>{E(act)}</td></tr>"
+                         for lv, age, lab, at, cad, act in RS[:12])
+               + "</tbody></table></div>" + (f"<p class='pano-empty'>외 {len(RS) - 12}건</p>" if len(RS) > 12 else "")) if RS else "<p class='pano-empty'>모든 자료가 주기 안에 있습니다.</p>"
     return (CSS + "<div class='pano'>" + top
             + sec("🔗 교차 신호 — 오늘 여러 층에 함께 나온 주제", "글로벌·교육부·교육청·대학·경쟁사·출판사·현장 7층 가운데 몇 층에서 같은 주제가 보이는지. 칸 하나가 한 층입니다.", cx_lead + cx)
             + sec("🧭 층별 판세", "위에서 아래로 — 글로벌 흐름 → 정책 → 교육청 발주 → 대학 → 경쟁사 대응 → 교재·교과서 출판사 → 교실 현장. '자세히'를 누르면 해당 칸으로 이동합니다.", layers)
             + sec("📣 최근 30일 교사 반응", "검색 관심·교사 커뮤니티·교사 포털 후기·크리에이터 영상을 한 판으로 합쳐, 오르는 것·내리는 것·교사들이 하는 말을 봅니다.", f30_html)
             + sec("✅ 오늘 볼 것 3~4가지", "위 판세에서 바로 움직일 일만 골랐습니다.", do)
+            + sec(f"🔄 갱신 제안 {len(RS)}건 — 오래된 자료", f"매일 자동 점검: 매일·매주 자료는 주기를 넘기면, 수시(사람이 정리한) 자료는 {STALE_M}일이 지나면 여기에 올라옵니다. 빨강·주황부터.", rs_html)
             + sec("🌱 나의 성장 — 교육부 정책 공부(최근 2주)", "정책을 주제별로 묶고, 연수원 경영자가 왜 알아야 하는지 한 줄씩 붙였습니다. 하루 한 묶음씩 읽으면 2주에 한 바퀴 돕니다.", grow_html)
             + "</div>")
 

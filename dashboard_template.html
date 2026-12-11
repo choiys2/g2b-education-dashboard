@@ -13898,6 +13898,7 @@ window.farm3d = function (host, C) {
   const T = __SAMALL_TREND_JSON__, P = document.getElementById('panel-b2s'); if (!T || !P || !(T.segments || []).length) return;
   const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lk = (u, t) => /^https:\/\//.test(u || '') ? `<a href="${h(u)}" target="_blank" rel="noopener noreferrer">${h(t)}</a>` : h(t);
+  const wk = W => W && (W.signals || []).length ? `<div class="st-plan"><b>🆕 이번 주 새 신호 <small>(${h(W.date)} · 매주 갱신)</small></b><ul>${W.signals.slice(0, 6).map(x => `<li>${lk(x.u, x.t)} <small>${h((x.d || '').slice(5))}</small></li>`).join('')}</ul>${(W.picks || []).length ? `<b>💡 이번 주 신규 후보 <span class="st-ev g">AI 초안</span></b><ul>${W.picks.map(x => `<li><b>${h(x.n)}</b> — ${h(x.why)} <small>${lk(x.u, '근거')}</small></li>`).join('')}</ul>` : ''}</div>` : '';
   const CH = (T.channels && T.channels.list) || [];
   const hits = n => CH.map(c => ({c, s: (c.signals || []).find(g => g.kw && new RegExp(g.kw).test(n))})).filter(x => x.s);
   const groups = T.segments.map(s => ({name: s.name, sub: s.sub, items: s.items})).concat(T.pc ? [{name: T.pc.name, sub: T.pc.sub, items: T.pc.items, note: T.pc.note}] : []);
@@ -13906,6 +13907,7 @@ window.farm3d = function (host, C) {
     <div class="st-kw">${(T.keywords || []).map(k => `<span title="${h(k.t)}">${lk(k.url, '#' + k.k)}</span>`).join('')}</div>
     <div class="st-tabs" role="tablist">${groups.map((s, i) => `<button type="button" role="tab" data-st="${i}" aria-selected="${i === 0}">${h(s.name)}<small>${h(s.sub)}</small></button>`).join('')}${CH.length ? `<button type="button" role="tab" data-st="ch" aria-selected="false">🛍️ 채널 대조<small>${h(CH.map(c => c.name).join('·'))}</small></button>` : ''}</div>
     <div class="st-body"></div>
+    ${wk(T.weekly)}
     <div class="st-plan"><b>샘몰 운영 제안</b><ul>${(T.plan || []).map(x => `<li>${h(x)}</li>`).join('')}</ul><p class="st-caution">⚠️ ${h(T.caution)}</p></div>`;
   const body = sec.querySelector('.st-body');
   const badges = n => hits(n).map(x => `<span class="st-ev c" title="${h(x.c.name)}: ${h(x.s.sig)}">${h(x.c.short)}✓</span>`).join(' ');
@@ -14200,6 +14202,7 @@ window.farm3d = function (host, C) {
   const D = __SAMMADE_JSON__, P = document.getElementById('panel-b2s'); if (!D || !P) return;
   const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lk = (u, t) => /^https:\/\//.test(u || '') ? `<a href="${h(u)}" target="_blank" rel="noopener noreferrer">${h(t)}</a>` : h(t);
+  const wk = W => W && (W.signals || []).length ? `<div class="st-plan"><b>🆕 이번 주 새 신호 <small>(${h(W.date)} · 매주 갱신)</small></b><ul>${W.signals.slice(0, 6).map(x => `<li>${lk(x.u, x.t)} <small>${h((x.d || '').slice(5))}</small></li>`).join('')}</ul>${(W.picks || []).length ? `<b>💡 이번 주 신규 후보 <span class="st-ev g">AI 초안</span></b><ul>${W.picks.map(x => `<li><b>${h(x.n)}</b> — ${h(x.why)} <small>${lk(x.u, '근거')}</small></li>`).join('')}</ul>` : ''}</div>` : '';
   const C = D.courses || {}, mx = Math.max(1, ...(D.tools || []).map(t => t.cnt));
   const pi = on => on ? '<span class="st-ev g" title="학생이 계정·이름으로 쓰면 학습지원 SW 기준 확인·학운위 심의 대상">학생 사용·심의 대상</span>' : '<span class="st-ev d" title="학생 정보를 넣지 않고 교사가 수업 준비·업무에 쓰는 용도(학생 이름·성적은 입력 금지)">교사 업무용</span>';
   const sec = document.createElement('section'); sec.className = 'panel st-panel'; sec.id = 'samMade';
@@ -14207,6 +14210,7 @@ window.farm3d = function (host, C) {
     <div class="sm-kpi"><div><b>${C.vibe || 0}개</b><small>바이브 코딩 연수 강좌</small></div><div><b>${C.vibe_own || 0}개</b><small>그중 비바샘 — ${C.vibe ? Math.round(C.vibe_own / C.vibe * 100) : 0}%</small></div><div><b>${(C.total || 0).toLocaleString()}개</b><small>분석한 연수 강좌 (${h(C.asof || '')})</small></div></div>
     <div class="st-tabs sm-tabs" role="tablist"><button type="button" data-sm="0" aria-selected="true">👩‍🏫 교사가 쓰는 에듀테크<small>연수 강좌 언급 순</small></button><button type="button" data-sm="1" aria-selected="false">🛠️ 바이브 코딩 HOT 10<small>교사가 직접 만드는 도구</small></button><button type="button" data-sm="2" aria-selected="false">💡 샘메이드 상품 기획<small>매출·명성</small></button></div>
     <div class="sm-body"></div>
+    ${wk(D.weekly)}
     <div class="st-plan"><p class="st-caution">⚠️ ${h(D.caution)}</p><small>${(D.sources || []).map(s => lk(s.url, s.t)).join(' · ')}</small></div>`;
   const body = sec.querySelector('.sm-body');
   const views = [

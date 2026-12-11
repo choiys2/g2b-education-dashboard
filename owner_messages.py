@@ -204,6 +204,25 @@ def _needs_html(O):
             "오른쪽 신호는 위 사업 기회 지도의 같은 유형 판정입니다 — 'A + 수요 있음·우리 과정 없음'이 첫 기획 대상입니다.</p>")
 
 
+PLAN_F = (("target", "🎯 대상·규모"), ("product", "📦 상품"), ("cost", "🧱 진입 비용"), ("channel", "🛣️ 판로"), ("timeline", "🗓️ 일정"), ("kpi", "📏 KPI"), ("risk", "⚠️ 리스크"))
+
+
+def _plans_html(O):
+    rows = [r for r in needs().get("items") or [] if isinstance(r, dict) and isinstance(r.get("plan"), dict)]
+    if not rows:
+        return "<p style='color:var(--muted);font-size:13px'>데이터 준비 중</p>"
+    M = {r["name"]: r for r in O}
+    cards = []
+    for r in rows:
+        pl, m = r["plan"], M.get(r.get("opp")) or {}
+        live = (f"지도 현황(매일 갱신) — 입찰·발주 {m.get('dem', 0)}건 · {_won(m['amt']) if m.get('amt') else '-'} · 우리 과정 {m.get('own', 0)} · 경쟁사 최다 {m.get('riv', 0)} · {m.get('tag', '')}") if m else ""
+        cards.append("<div class='om-c' style='border-left-color:#b91c1c'><div class='hd'><b>" + E(r.get("idea", "")) + "</b></div>"
+                     + f"<div style='font-size:12px;color:var(--muted);margin:4px 0'>{E(r.get('who', ''))} · {E(r.get('opp', ''))}" + (f" · {E(live)}" if live else "") + "</div>"
+                     + "<table class='om-t'>" + "".join(f"<tr><th style='width:110px'>{lab}</th><td>{E(pl.get(k, '-'))}</td></tr>" for k, lab in PLAN_F) + "</table></div>")
+    return ("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px'>" + "".join(cards) + "</div>"
+            "<p style='font-size:12px;color:var(--muted);margin:8px 0 0'>규모·비용 중 '추정'은 공개 수치 기반 가정입니다. 지도 현황 줄은 누적 자료로 매일 다시 계산됩니다.</p>")
+
+
 def _li(d, t, u, a):
     u = _https(u)
     body = f"<a href='{E(u)}' target='_blank' rel='noopener noreferrer'>{E(t[:60])}</a>" if u else E(t[:60])
@@ -247,7 +266,8 @@ def build(sec=None):
                 "'수요 있음·우리 과정 없음'이 사업 기획자의 첫 검토 대상입니다.</p>")
     return (CSS + sec("📌 받은 지시·방향", f"채팅으로 전달한 메시지를 날짜순으로 쌓고, 핵심어로 누적 자료에서 관련 근거를 붙입니다. {len(M)}건", msg_html)
             + sec("🗺️ 사업 기회 지도 — '교원 대상 교육사업'으로 넓혀 보기", "연수 콘텐츠 밖으로 사업 범위를 넓혔을 때 유형별 수요(입찰·발주)·경쟁사 움직임·정책 신호와 우리·경쟁사 과정 수를 나란히 봅니다.", opp_html)
-            + sec("🌐 사회 니즈 → 아이디어 — 예비교사·학교·학부모·수험생·사회", "우리 데이터 밖, 사회 전반에서 드러난 니즈를 교원 대상 교육사업 아이디어로 바꿔 사업 기회 유형에 연결했습니다.", _needs_html(O)))
+            + sec("🌐 사회 니즈 → 아이디어 — 예비교사·학교·학부모·수험생·사회", "우리 데이터 밖, 사회 전반에서 드러난 니즈를 교원 대상 교육사업 아이디어로 바꿔 사업 기회 유형에 연결했습니다.", _needs_html(O))
+            + sec("📄 1쪽 기획서 — 바로 기획할 4건", "A 등급 + '수요 있음·우리 과정 없음' 겹치는 아이디어의 대상·상품·비용·판로·일정·KPI·리스크.", _plans_html(O)))
 
 
 if __name__ == "__main__":

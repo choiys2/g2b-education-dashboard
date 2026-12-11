@@ -34,6 +34,7 @@ SOURCES = [
     ("교사 관심 검색어(데이터랩)", "history/teacher_interest_trends.json", "buzz_date", 8, "교사 트렌드 2027"),
     ("교사 크리에이터 유튜브", "history/teacher_creator_trends.json", "youtube.captured_date", 8, "교사 트렌드 2027"),
     ("일일 지표 누적", "history/daily_stats.jsonl", "date", 1, "경영 종합"),
+    ("샘메이드·샘몰 큐레이션(주 1회)", "static_data/sammade.json", "as_of", 8, "B2S"),
 ]
 DT = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?")
 
@@ -141,7 +142,7 @@ TAB_SOURCES = {
     "adopt": [("교과서 채택 현황", "static_data/textbook_adoption.enc.json", "", "m")],
     "b2s": [("학교 시장 정보", "history/schoolinfo_status.json", "date", "w"), ("학사일정 표본", "history/neis_schedule.json", "generated", "w"),
             ("경기 시군 통계", "history/gg_b2s.json", "generated", "w"), ("2025 학교 구매 실적", "static_data/school_contract_national_2025.json", "generated_at", "m"),
-            ("샘몰 트렌드 HOT 10", "static_data/samall_trend.json", "as_of", "m"), ("샘메이드 추천", "static_data/sammade.json", "as_of", "m")],
+            ("샘몰 트렌드 HOT 10", "static_data/samall_trend.json", "as_of", "w"), ("샘메이드 추천", "static_data/sammade.json", "as_of", "w")],
     "content": [("과정 매출·인증", "_private/content_pl/course_pl.json", "as_of", "m"), ("경쟁사 강좌", "history/competitor_course_catalog.json", "captured_date", "w")],
     "eco": [("교사 생태계 변화", "history/teacher_ecosystem.json", "generated", "w"), ("생태계 정리표", "static_data/teacher_ecosystem.json", "as_of", "m"), ("생태계 과제", "static_data/eco_tasks.json", "", "m")],
     "search": [("검색 대상 공고", *LIVE, "d")],
@@ -209,7 +210,7 @@ def tabs(full_live=None, now=None):
             st = "정상" if age <= CAD[cad][1] else {"m": "오래됨", "r": "새 자료 없음"}.get(cad) or ("지연" if age <= CAD[cad][2] else "중단")
             if path == "*live" and g.get("_fallback"):
                 st = "대체본"
-            items.append({"l": lab, "at": at, "age": max(age, 0), "cad": CAD[cad][0], "state": st})
+            items.append({"l": lab, "at": at, "age": max(age, 0), "cad": CAD[cad][0], "state": st, "in": path.startswith("_private/") or ".enc." in path})
         out[tab] = items
     return {"built": now.strftime("%Y-%m-%d %H:%M"), "tabs": out}
 
