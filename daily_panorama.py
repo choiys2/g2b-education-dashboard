@@ -493,7 +493,20 @@ def build(sec=None):
         todo.append(f"<b>경쟁사 신규 강좌</b> {E(co['ntopic'][0][0])} {co['ntopic'][0][1]}건 — 동일 주제 우리 과정 유무·가격 비교(경쟁사 변화 칸)")
     if ai.get("sales_brief"):
         todo.append(f"<b>영업 한 마디</b> — {E(ai['sales_brief'])}")
-    do = "<div class='pano-do'><ol>" + "".join(f"<li>{t}</li>" for t in todo[:4]) + "</ol></div>" if todo else "<p class='pano-empty'>데이터 준비 중</p>"
+    # 2026-12-11 컨설팅④: 기획서 다음 날짜가 지났거나 3일 안이면 맨 앞에
+    try:
+        import owner_messages as _om
+        for idea, st, ow, nx, act, left in _om.tracks(td):
+            if left <= 3:
+                todo.insert(0, f"<b>{'⏰ 기한 지남' if left < 0 else '📌 기획 다음 단계'}</b> — {E(idea[:34])} [{E(st)}] {E(nx[5:])}: {E(act)}")
+        # 컨설팅①: 매월 1~7일은 내부 자료 투입 주간
+        if td.day <= 7:
+            need = [x[2] for x in refresh_suggest() if "내부 자료" in x[5]]
+            if need:
+                todo.insert(0, f"<b>📥 이번 달 내부 자료 투입 주간</b> — {E(', '.join(need[:4]))}{' 외' if len(need) > 4 else ''} 파일을 채팅에 올리면 갱신(가상 이사회 전)")
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 판세 할 일 추가 실패: {type(e).__name__}")
+    do = "<div class='pano-do'><ol>" + "".join(f"<li>{t}</li>" for t in todo[:6]) + "</ol></div>" if todo else "<p class='pano-empty'>데이터 준비 중</p>"
 
     RS = refresh_suggest()
     rs_html = ("<div class='tbl-wrap'><table style='width:100%;border-collapse:collapse;font-size:12.8px'><thead><tr>"

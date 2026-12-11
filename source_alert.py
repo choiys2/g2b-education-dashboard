@@ -30,7 +30,7 @@ def collect():
         row = json.loads(last)
         fail = row.get("fail") or []
         # 무료 AI·브리핑 초벌 이상도 알림에 포함(2026-11-30: AI 정책 변경·수집 이상을 사전에 안내)
-        fail += [c["n"] for c in row.get("checks") or [] if not c.get("ok") and c.get("n") in ("무료 AI(EXAONE)", "브리핑 AI 초벌", "Claude 조간 검토", "Claude 가상 이사회")]
+        fail += [c["n"] for c in row.get("checks") or [] if not c.get("ok") and c.get("n") in ("무료 AI(EXAONE)", "브리핑 AI 초벌", "Claude 조간 검토", "Claude 가상 이사회", "주간 수집 결과 날짜")]
     except Exception:  # noqa: BLE001
         pass
     return bad, fail

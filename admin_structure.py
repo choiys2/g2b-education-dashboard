@@ -346,7 +346,7 @@ def build_html(exec_sources=None):
     except Exception as e:  # 계획 섹션 오류가 관리 탭 전체를 막지 않게
         print(f"[경고] 2027 경영계획 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
         plan_html = ""
-    panes = [("home", "🏠 앱 홈"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어")]
+    panes = [("home", "🏠 앱 홈"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판")]
     # 두 단계 메뉴(사용자 결정 2026-11-24: A 업무 흐름형 · 왼쪽 세로 메뉴 · 연계 바로가기) — 묶음(1단) → 칸(2단)
     # 메뉴(사용자 결정 2026-11-24 수정: CP 그룹 보기와 같은 구조) — 위 줄 묶음 카드(1단) → 아래 줄 칸 버튼(2단) + 홈 '메뉴 구조도'
     ADM_GROUPS = [("☀️", "오늘", "#d97706", ["pano", "actions", "schedule", "weekly"]),
@@ -355,7 +355,9 @@ def build_html(exec_sources=None):
                   ("🤝", "B2G·B2S 영업", "#10b981", ["sales", "studio", "salesx", "branch", "tb3", "authors"]),
                   ("👤", "회원·상품 B2C", "#8b5cf6", ["member", "tseg", "b2c", "cpl", "samall", "mkt"]),
                   ("🏛️", "교사 생태계", "#ef4444", ["pulse", "orgw", "snsw"]),
-                  ("⚙️", "운영", "#64748b", ["aiops", "qa", "usage", "sys", "apps"])]
+                  ("⚙️", "운영", "#64748b", ["aiops", "qa", "usage", "keys", "sys", "apps"])]
+    TIER = {"오늘": "매일", "시장·정책": "이번 주", "B2G·B2S 영업": "이번 주", "교사 생태계": "이번 주",
+            "경영 판단": "월·분기", "회원·상품 B2C": "월·분기", "운영": "월·분기"}  # 2026-12-11 컨설팅⑤: 읽는 주기 3층
     lab_of = dict(panes)
     grouped = {k for *_, ks in ADM_GROUPS for k in ks} | {"home"}
     rest = [k for k, _ in panes if k not in grouped]  # 새 칸이 생기면 '운영'에 자동 포함
@@ -364,7 +366,7 @@ def build_html(exec_sources=None):
         ADM_GROUPS[-1] = (ic, gn, gc, ks + rest)
     ADM_GROUPS = [(ic, gn, gc, [k for k in ks if k in lab_of]) for ic, gn, gc, ks in ADM_GROUPS]
     gbtn = "".join(f"<button type='button' class='adm-gc' data-g='{gi}' style='--gc:{gc}' aria-pressed='false' onclick='admGroup({gi})'>"
-                   f"<b>{gi + 1}. {ic} {gn}</b><small>{len(ks)}칸</small></button>"
+                   f"<b>{gi + 1}. {ic} {gn}</b><small>{len(ks)}칸 · {TIER.get(gn, '')}</small></button>"
                    for gi, (ic, gn, gc, ks) in enumerate(ADM_GROUPS))
     subs = "".join(f"<div class='adm-sub' data-g='{gi}' style='--gc:{gc}' hidden>"
                    + "".join(f"<button type='button' data-pane='{k}' aria-pressed='false' onclick='admPane(\"{k}\")'>{lab_of[k]}</button>" for k in ks)
@@ -376,7 +378,7 @@ def build_html(exec_sources=None):
     # 홈 맨 위 구조도: 묶음 → 칸 전체를 한 장에(누르면 그 칸으로)
     adm_map = ("<section class='adm-map' aria-label='관리 메뉴 구조도'><div class='adm-map-root'>🔒 관리 <small>%d묶음 · %d칸 — 칸 이름을 누르면 바로 열립니다</small></div><div class='adm-map-g'>"
                % (len(ADM_GROUPS), sum(len(g[3]) for g in ADM_GROUPS))
-               + "".join(f"<div class='adm-map-c' style='--gc:{gc}'><button type='button' class='adm-map-h' onclick='admGroup({gi})'>{gi + 1}. {ic} {gn}<small>{len(ks)}</small></button>"
+               + "".join(f"<div class='adm-map-c' style='--gc:{gc}'><button type='button' class='adm-map-h' onclick='admGroup({gi})'>{gi + 1}. {ic} {gn}<small>{len(ks)} · {TIER.get(gn, '')}</small></button>"
                          + "".join(f"<button type='button' class='adm-map-i' onclick='admPane(\"{k}\")'>{lab_of[k]}</button>" for k in ks) + "</div>"
                          for gi, (ic, gn, gc, ks) in enumerate(ADM_GROUPS))
                + "</div></section>")
@@ -553,6 +555,7 @@ def build_html(exec_sources=None):
             + pane("qa", _safe_build("quality_report", sec))
             + pane("board", _safe_build("board_room", sec))
             + pane("usage", _safe_build("usage_kpi", sec))
+            + pane("keys", _safe_build("key_status", sec))
             + pane("tseg", _safe_build("teacher_segments", sec))
             + pane("member", _safe_build("member_view", sec))
             + pane("orgw", _safe_build("teacher_org_view", sec))

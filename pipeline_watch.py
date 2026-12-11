@@ -61,6 +61,21 @@ def checks():
     unrev = [d for d in (td - _td(days=1), td - _td(days=2))
              if not ((_j(f"briefings/{d.isoformat()}.json", {}) or {}).get("draft") or {}).get("reviewed")]
     out.append(("Claude 조간 검토", len(unrev) < 2, "최근 이틀 검토 누락" if len(unrev) >= 2 else "정상", False))
+    # 2026-12-11 컨설팅②: 실행 '성공'이 아니라 결과 파일 날짜로 감시(교사단체 소식 19일 무증상 정지 재발 방지)
+    try:
+        import freshness as _fr
+        late = []
+        for n, f, k, cad, _tab in _fr.SOURCES:
+            if cad < 7:
+                continue
+            st = _fr._stamp(str(HERE / f) if not f.startswith("_private/") else f, k)
+            m = _fr.DT.search(str(st or ""))
+            age = (td - datetime.fromisoformat(m.group(1)).date()).days if m else 99
+            if age > cad + 1:
+                late.append(f"{n} {age}일")
+        out.append(("주간 수집 결과 날짜", not late, ", ".join(late) or "정상", False))
+    except Exception as e:  # noqa: BLE001
+        out.append(("주간 수집 결과 날짜", False, f"점검 실패({type(e).__name__})", False))
     priv = next((Path(x) for x in (os.environ.get("PRIVATE_DATA_DIR", ""), "_private", "private.local") if x and Path(x).is_dir()), None)
     if priv:
         bd = priv / "reports" / "board" / f"{td:%Y-%m}.json"

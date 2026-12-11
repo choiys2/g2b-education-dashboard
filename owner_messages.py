@@ -207,6 +207,32 @@ def _needs_html(O):
 PLAN_F = (("target", "🎯 대상·규모"), ("product", "📦 상품"), ("cost", "🧱 진입 비용"), ("channel", "🛣️ 판로"), ("timeline", "🗓️ 일정"), ("kpi", "📏 KPI"), ("risk", "⚠️ 리스크"))
 
 
+STAGES = ("탐색", "기획", "제안", "수주")
+
+
+def tracks(today=None):
+    """기획서 실행 추적: (아이디어, 단계, 담당, 다음 날짜, 다음 할 일, 남은 일수) — 판세 '오늘 볼 것'도 이걸 쓴다."""
+    from datetime import date as _d
+    today = today or _d.today()
+    out = []
+    for r in needs().get("items") or []:
+        t = r.get("track") if isinstance(r, dict) else None
+        if isinstance(t, dict) and t.get("next"):
+            try:
+                left = (_d.fromisoformat(t["next"]) - today).days
+            except ValueError:
+                continue
+            out.append((r.get("idea", ""), t.get("stage", ""), t.get("owner", ""), t["next"], t.get("next_action", ""), left))
+    return sorted(out, key=lambda x: x[5])
+
+
+def _stage_bar(st):
+    return "<div style='display:flex;gap:3px;margin:6px 0'>" + "".join(
+        f"<span style='flex:1;text-align:center;font-size:11px;padding:2px 0;border-radius:6px;"
+        + ("background:#b91c1c;color:#fff;font-weight:800" if s == st else ("background:color-mix(in srgb,#b91c1c 15%,transparent)" if STAGES.index(s) < (STAGES.index(st) if st in STAGES else 0) else "background:var(--border)"))
+        + f"'>{s}</span>" for s in STAGES) + "</div>"
+
+
 def _plans_html(O):
     rows = [r for r in needs().get("items") or [] if isinstance(r, dict) and isinstance(r.get("plan"), dict)]
     if not rows:
@@ -218,6 +244,7 @@ def _plans_html(O):
         live = (f"지도 현황(매일 갱신) — 입찰·발주 {m.get('dem', 0)}건 · {_won(m['amt']) if m.get('amt') else '-'} · 우리 과정 {m.get('own', 0)} · 경쟁사 최다 {m.get('riv', 0)} · {m.get('tag', '')}") if m else ""
         cards.append("<div class='om-c' style='border-left-color:#b91c1c'><div class='hd'><b>" + E(r.get("idea", "")) + "</b></div>"
                      + f"<div style='font-size:12px;color:var(--muted);margin:4px 0'>{E(r.get('who', ''))} · {E(r.get('opp', ''))}" + (f" · {E(live)}" if live else "") + "</div>"
+                     + (lambda t: (_stage_bar(t.get("stage")) + f"<div style='font-size:12.5px;margin-bottom:6px'><b>담당</b> {E(t.get('owner', '-'))} · <b>다음</b> {E(t.get('next', '-'))} — {E(t.get('next_action', ''))}</div>") if t else "")(r.get("track") if isinstance(r.get("track"), dict) else None)
                      + "<table class='om-t'>" + "".join(f"<tr><th style='width:110px'>{lab}</th><td>{E(pl.get(k, '-'))}</td></tr>" for k, lab in PLAN_F) + "</table></div>")
     return ("<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:10px'>" + "".join(cards) + "</div>"
             "<p style='font-size:12px;color:var(--muted);margin:8px 0 0'>규모·비용 중 '추정'은 공개 수치 기반 가정입니다. 지도 현황 줄은 누적 자료로 매일 다시 계산됩니다.</p>")

@@ -14639,6 +14639,25 @@ window.farm3d = function (host, C) {
   new MutationObserver(start).observe(B, {childList: true}); start();
 })();
 
+(function admUse(){  // 📊 관리 칸 열람 수(이 브라우저에만 저장, 외부 전송 없음) — 구조도에 30일 열람 수·'보관 후보' 표시(2026-12-11 컨설팅⑤)
+  const K = 'admUse.v1', DAY = 864e5, now = Date.now();
+  const load = () => { try { return JSON.parse(localStorage.getItem(K)) || {start: now, v: {}}; } catch (e) { return {start: now, v: {}}; } };
+  const save = U => { try { localStorage.setItem(K, JSON.stringify(U)); } catch (e) { /* 저장 불가 */ } };
+  const U = load(); if (!U.start) U.start = now; save(U);
+  const deco = () => { const D = load(), days = Math.floor((now - D.start) / DAY);
+    document.querySelectorAll('#adminBody .adm-map-i').forEach(b => { const m = (b.getAttribute('onclick') || '').match(/admPane\("([^"]+)"\)/); if (!m) return;
+      const n = (D.v[m[1]] || []).filter(t => now - t < 30 * DAY).length; let s = b.querySelector('.adm-use'); if (!s) { s = document.createElement('small'); s.className = 'adm-use'; b.appendChild(s); }
+      const cold = !n && days >= 21; s.textContent = n ? ` ${n}회` : (cold ? ' 보관 후보' : ''); s.style.cssText = 'margin-left:4px;font-size:10.5px;color:' + (cold ? '#b91c1c' : 'var(--muted)');
+      b.style.opacity = cold ? '.55' : ''; b.title = cold ? '최근 30일 열지 않은 칸 — 분기 정리 때 보관 후보' : `최근 30일 ${n}회 열람(이 브라우저 기준)`; });
+    const r = document.querySelector('#adminBody .adm-map-root small');
+    if (r && !r.dataset.use) { r.dataset.use = 1; r.textContent += days >= 21 ? ' · 흐린 칸 = 30일 미열람(보관 후보)' : ` · 열람 기록 ${days}일째(21일부터 보관 후보 표시)`; } };
+  let on = false;
+  const start = () => { const B = document.getElementById('adminBody'); if (on || !B || !B.querySelector('.adm-map-i') || typeof window.admPane !== 'function') return; on = true;
+    const orig = window.admPane; window.admPane = function(k){ const D = load(); (D.v[k] = (D.v[k] || []).filter(t => now - t < 90 * DAY)).push(Date.now()); save(D); return orig.apply(this, arguments); };
+    deco(); };
+  const B = document.getElementById('adminBody'); if (B) new MutationObserver(() => { start(); if (on) deco(); }).observe(B, {childList: true}); start();
+})();
+
 (function sidoOne(){  // 🗺️ 시도 한 장 보기(통합-1, 2026-11-28): CP = 공개 자료만, 관리 = 자사 실적·점유·총판·교과서 채택까지
   const SD = ['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
   const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
