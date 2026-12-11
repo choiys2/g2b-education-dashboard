@@ -21,6 +21,31 @@ npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main >/
 # 원래 첫 화면이던 나라장터 요약은 /summary/ 에서 연다
 if [ -f "$DIR/index.html" ]; then mkdir -p "$DIR/summary" && cp "$DIR/index.html" "$DIR/summary/index.html"; fi
 printf '/ /full/ 302\n' > "$DIR/_redirects"
+# 관리 탭 '📝 기록장' 저장소(D1, 무료 한도 안: 하루 읽기 500만·쓰기 10만 행, 넘으면 과금 없이 그날만 멈춤).
+# 키에 D1 편집 권한이 있을 때만: DB 를 찾거나 만들고 → 표를 만들고(있으면 그대로) → Pages 에 DB 바인딩을 붙인다.
+# 권한이 없으면 건너뛰고(기록장은 '저장소 준비 중' 표시), 나머지 배포는 그대로 진행한다. 키·ID 값은 출력하지 않는다.
+D1NAME="${D1_NOTES_DB:-vs-insight-notes}"
+D1C=$(curl -s -o /tmp/d1_list.json -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?name=$D1NAME" || echo 000)
+if [ "$D1C" = "200" ]; then
+  D1ID=$(python3 -c "import json,sys;d=json.load(open('/tmp/d1_list.json'));r=[x['uuid'] for x in d.get('result') or [] if x.get('name')==sys.argv[1]];print(r[0] if r else '')" "$D1NAME" 2>/dev/null)
+  if [ -z "$D1ID" ]; then
+    curl -s -o /tmp/d1_new.json -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+      -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database" --data "{\"name\":\"$D1NAME\"}" >/dev/null 2>&1 || true
+    D1ID=$(python3 -c "import json;print((json.load(open('/tmp/d1_new.json')).get('result') or {}).get('uuid',''))" 2>/dev/null)
+  fi
+  if [ -n "$D1ID" ]; then
+    SQL='CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, kind TEXT NOT NULL, ts INTEGER NOT NULL, upd INTEGER NOT NULL, del INTEGER NOT NULL DEFAULT 0, iv TEXT NOT NULL, ct TEXT NOT NULL); CREATE INDEX IF NOT EXISTS notes_kind ON notes (kind, del, upd); CREATE INDEX IF NOT EXISTS notes_upd ON notes (upd);'
+    QC=$(python3 -c "import json,sys;print(json.dumps({'sql':sys.argv[1]}))" "$SQL" | curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+      -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$D1ID/query" --data @- || echo 000)
+    BC=$(python3 -c "import json,sys;print(json.dumps({'deployment_configs':{'production':{'d1_databases':{'DB':{'id':sys.argv[1]}}}}}))" "$D1ID" | curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+      -X PATCH "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" --data @- || echo 000)
+    echo "기록장 저장소(D1): 준비 · 표 $QC · 연결 $BC (200=정상)"
+  else
+    echo "::warning::기록장 저장소(D1) 만들기 실패 - 키에 'D1 편집' 권한이 있는지 확인"
+  fi
+else
+  echo "기록장 저장소(D1): 건너뜀 (조회 $D1C - 403 이면 Cloudflare 키에 'D1 편집' 권한 추가 필요)"
+fi
 npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true > /tmp/cf_deploy_full.txt 2>&1
 RC=$?
 grep -v -i "token" /tmp/cf_deploy_full.txt | tail -5 > /tmp/cf_deploy.txt

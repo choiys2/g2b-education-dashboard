@@ -78,3 +78,10 @@
 ## UI 디자인 스킬 3종 (사용자 승인 2026-12-11)
 - `.claude/skills/ui-ux-pro-max`(MIT, 메인 스킬만 — 스타일·배색·글꼴·UX 지침 로컬 검색), `.claude/skills/hallmark`(MIT, AI 티 안 나는 디자인 지침 + `sloplint.mjs` 점검. 유료 이미지 생성·훅 설치 스크립트 제거), `.claude/skills/web-design-guidelines`(MIT, Vercel 접근성·UX 규칙, 네트워크 없음).
 - 화면을 새로 만들거나 고칠 때 비바샘 브랜드 토큰(덱 양식)을 우선하고, 이 스킬들은 점검·참고로 쓴다. UI/UX Pro Max 플러그인의 'design'·'banner-design' 처럼 유료 AI(Gemini 등)를 부르는 부속 기능은 쓰지 않는다(비용 규칙).
+
+## 기록장 DB — Cloudflare D1 (사용자 승인 2026-12-11 '2번')
+- 관리 › 경영 판단 › '📝 기록장'(notes_book.py + dashboard_template `notesInit` + functions/api/notes.js): 결정 기록·기획서 진행·영업 접촉 메모를 화면에서 저장.
+- 본문은 브라우저에서 관리 비밀번호(PBKDF2 → AES-GCM)로 암호화한 **암호문만** D1 에 저장. 이메일·평문 미저장. 관리 비밀번호를 바꾸면 이전 기록은 못 여니, 바꾸기 전 '내보내기' 안내.
+- 보호: Access 로그인 헤더 없으면 403, 사용자 지정 헤더(X-VS-Req) 필수, 미리보기 주소는 미들웨어 404. 하루 쓰기 300건·한 번 읽기 300건·본문 16KB 상한.
+- 무료 범위(공식 문서 확인): 하루 읽기 500만·쓰기 10만 행·저장 5GB, 넘으면 과금 없이 그날만 실패. DB 이름 vs-insight-notes, 바인딩 DB.
+- 준비는 cf_pages_deploy.sh 가 배포 때(키에 D1 편집 권한 있을 때만) DB 생성·표·바인딩. 권한 없으면 기록장은 '저장소 준비 중'.

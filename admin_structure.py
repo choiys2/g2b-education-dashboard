@@ -337,6 +337,7 @@ def build_html(exec_sources=None):
               ("개인 앱스토어", "개인 앱 주소는 비공개 저장소 config/personal_apps.json 에만 두고, https + 허용 도메인만 이 관리 탭 암호문 안에 새 창(noopener noreferrer) 링크로 실음"),
               ("주간보고·브리프 팩", "주간보고는 비공개 저장소(PRIVATE_DATA_REPO)에서 배포 때만 내려받아 이 관리 탭 암호문 안에만 싣고, 내 일정(my_schedule)·내 주간업무보고(my_weekly)도 같은 저장소에서 읽고, 경영 브리프 팩은 exec_pack/ 에만 씀(공개 저장소·사이트·history 미기록)"),
               ("경영 실적", "손익·이수자 합계는 Secret MGMT_JSON 에서만 읽어 이 관리 탭 암호문 안에만 실음(개인 정보 없음, 공개 화면 미기록)"),
+              ("기록장(D1)", "관리 탭 📝 기록장의 결정·기획서·영업 메모는 브라우저에서 관리 비밀번호로 암호화한 암호문만 Cloudflare D1 에 저장(이메일 로그인 뒤, 서버도 내용을 못 읽음). 무료 한도 안: 하루 쓰기 300건 상한"),
               ("접근 통제", "검색 차단(noindex) + 대시보드 비밀번호(AES-256-GCM) + 관리 탭 별도 비밀번호"),
               ("외부 사이트 예절", "robots.txt 확인 후 허용 경로만, 요청 간 0.6~1초 간격, S2B 는 자동 수집 안 함")]
     css = "<style>.adm table{width:100%;border-collapse:collapse;font-size:13px;} .adm th,.adm td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;} .adm th{color:var(--muted);font-weight:700;font-size:12px;} .adm .num{text-align:right;font-variant-numeric:tabular-nums;} .adm h4{margin:22px 0 8px;font-size:15px;} .adm code{font-size:11.5px;}</style>"
@@ -346,11 +347,11 @@ def build_html(exec_sources=None):
     except Exception as e:  # 계획 섹션 오류가 관리 탭 전체를 막지 않게
         print(f"[경고] 2027 경영계획 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
         plan_html = ""
-    panes = [("home", "🏠 앱 홈"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("cgplan", "🏢 CG 셀별 계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판")]
+    panes = [("home", "🏠 앱 홈"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("notes", "📝 기록장"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("cgplan", "🏢 CG 셀별 계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판")]
     # 두 단계 메뉴(사용자 결정 2026-11-24: A 업무 흐름형 · 왼쪽 세로 메뉴 · 연계 바로가기) — 묶음(1단) → 칸(2단)
     # 메뉴(사용자 결정 2026-11-24 수정: CP 그룹 보기와 같은 구조) — 위 줄 묶음 카드(1단) → 아래 줄 칸 버튼(2단) + 홈 '메뉴 구조도'
     ADM_GROUPS = [("☀️", "오늘", "#d97706", ["pano", "actions", "schedule", "weekly"]),
-                  ("🧭", "경영 판단", "#0f6cbd", ["msgs", "exec", "decide", "plan", "cgplan", "bud27", "board", "vizx"]),
+                  ("🧭", "경영 판단", "#0f6cbd", ["msgs", "notes", "exec", "decide", "plan", "cgplan", "bud27", "board", "vizx"]),
                   ("🔭", "시장·정책", "#4f8cff", ["sido1", "intel", "edu", "vizm", "strat", "comp"]),
                   ("🤝", "B2G·B2S 영업", "#10b981", ["sales", "studio", "salesx", "branch", "tb3", "authors"]),
                   ("👤", "회원·상품 B2C", "#8b5cf6", ["member", "tseg", "b2c", "cpl", "samall", "mkt"]),
@@ -530,6 +531,7 @@ def build_html(exec_sources=None):
             + pane("home", adm_map + home_html, True)
             + pane("pano", _safe_build("daily_panorama", sec))
             + pane("msgs", _safe_build("owner_messages", sec))
+            + pane("notes", _safe_build("notes_book", sec))
             + pane("exec", tp_html + blocks["targets"] + mg_exec + extra["weekly"] + extra["budget"] + '<div id="admExec"><p style="color:var(--muted);font-size:13px;">경영 종합을 불러오는 중입니다.</p></div>')
             + pane("decide", blocks["decide"] + cand_html + ob_hand)
             + pane("weekly", weekly_html)
