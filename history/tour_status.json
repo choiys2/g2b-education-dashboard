@@ -1,6 +1,6 @@
 {
- "at": "2026-12-11 18:57",
- "places": 355,
+ "at": "2026-12-11 20:52",
+ "places": 165,
  "by_region": {
   "서울": 26,
   "부산": 9,
@@ -8,17 +8,23 @@
   "인천": 3,
   "광주": 1,
   "대전": 2,
-  "울산": 31,
-  "세종": 0,
-  "경기": 40,
-  "강원": 38,
-  "충북": 33,
-  "충남": 36,
-  "전북": 34,
-  "전남": 0,
-  "경북": 37,
-  "경남": 30,
-  "제주": 32
+  "울산": 0,
+  "세종": 1,
+  "경기": 28,
+  "강원": 17,
+  "충북": 1,
+  "충남": 3,
+  "전북": 24,
+  "전남": 24,
+  "경북": 17,
+  "경남": 3,
+  "제주": 3
  },
- "errors": []
+ "errors": [
+  "부산 수련원: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
+  "광주 수련원: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
+  "대전 연수원: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "울산 숙박: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "경남 교육원: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+ ]
 }
