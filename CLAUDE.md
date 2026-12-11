@@ -74,3 +74,7 @@
 - google/elephant-goldfish-model(Apache-2.0)을 `.claude/plugins/egm` 에 문서·스킬만 설치(훅·스크립트·외부 연결 없음), `.claude/settings.json` 로 이 저장소 세션에서 자동 활성화.
 - 쓰임: 제안서·1쪽 기획서·설계 문서를 맥락 없는 '금붕어' 검토자들이 처음 읽듯 점검(`/egm-review`, `/egm-review-loop`), 아이디어 정리(`/egm-brainstorm`), 작은 수정(`/egm-lite`). 코드 리뷰·테스트를 대신하지 않는다.
 - claude.ai 채팅용은 스킬 zip(egm-review·egm-review-loop·egm-brainstorm·egm-lite)을 사용자가 설정 › 기능 › 스킬에 올려 쓴다. 내부 자료 검토는 Claude 안에서만(외부 AI 금지 규칙 그대로).
+
+## UI 디자인 스킬 3종 (사용자 승인 2026-12-11)
+- `.claude/skills/ui-ux-pro-max`(MIT, 메인 스킬만 — 스타일·배색·글꼴·UX 지침 로컬 검색), `.claude/skills/hallmark`(MIT, AI 티 안 나는 디자인 지침 + `sloplint.mjs` 점검. 유료 이미지 생성·훅 설치 스크립트 제거), `.claude/skills/web-design-guidelines`(MIT, Vercel 접근성·UX 규칙, 네트워크 없음).
+- 화면을 새로 만들거나 고칠 때 비바샘 브랜드 토큰(덱 양식)을 우선하고, 이 스킬들은 점검·참고로 쓴다. UI/UX Pro Max 플러그인의 'design'·'banner-design' 처럼 유료 AI(Gemini 등)를 부르는 부속 기능은 쓰지 않는다(비용 규칙).
