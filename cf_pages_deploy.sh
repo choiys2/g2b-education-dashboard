@@ -44,7 +44,7 @@ if [ "$D1C" = "200" ]; then
     echo "::warning::기록장 저장소(D1) 만들기 실패 - 키에 'D1 편집' 권한이 있는지 확인"
   fi
 else
-  echo "기록장 저장소(D1): 건너뜀 (조회 $D1C - 403 이면 Cloudflare 키에 'D1 편집' 권한 추가 필요)"
+  echo "기록장 저장소(D1): 건너뜀 (조회 $D1C - 401·403 이면 Cloudflare 키에 'D1 편집' 권한 추가 필요)"
 fi
 npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true > /tmp/cf_deploy_full.txt 2>&1
 RC=$?
