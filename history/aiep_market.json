@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "bids": {
   "R26BK01597241-000": {
    "t": "인공지능 맞춤형 교수학습 플랫폼(AIEP) 연계 통합 포털 임차 및 계정 관리 용역 사업",
@@ -46,7 +46,7 @@
    "d": "2026-11-03",
    "budget": 160500000,
    "method": "제한경쟁",
-   "kw": "AIEP",
+   "kw": "아이로",
    "u": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01802851&bidPbancOrd=000"
   },
   "R26BK01708034-000": {
@@ -422,8 +422,10 @@
    "하이러닝"
   ],
   "stop07": {},
-  "diag": [],
+  "diag": [
+   "getBidPblancListInfoServcPPSSrch SEN스쿨 11-11~11-17: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPbl"
+  ],
   "note": "완료",
-  "sec": 1701
+  "sec": 1702
  }
 }
