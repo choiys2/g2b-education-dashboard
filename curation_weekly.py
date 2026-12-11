@@ -16,21 +16,23 @@ HERE = Path(__file__).resolve().parent
 KST = timezone(timedelta(hours=9))
 AI_MAX = int(os.environ.get("CURATION_AI_MAX", "2"))
 JOBS = [
-    ("static_data/sammade.json", ["바이브 코딩 교사", "교사 에듀테크", "교사 AI 수업 도구", "학습지원 소프트웨어"],
+    ("static_data/sammade.json", ["바이브 코딩", "에듀테크", "AI 디지털교과서", "교사 AI", "수업 도구", "학습지원 소프트웨어"],
+     r"교사|학교|수업|교실|교육|학생|에듀",
      "교사가 수업·업무에 쓰거나 바이브 코딩으로 직접 만드는 도구, 이를 '샘메이드' 상품(키트·연수 묶음)으로 바꾸는 아이디어"),
-    ("static_data/samall_trend.json", ["교사 선물", "셀프 선물 트렌드", "스몰 럭셔리", "직장인 선물 트렌드"],
+    ("static_data/samall_trend.json", ["셀프 선물", "스몰 럭셔리", "연말 선물", "교사 선물", "직장인 선물", "소비 트렌드"],
+     r"선물|럭셔리|굿즈|소비|트렌드|구매|인기|판매|기획전",
      "교사 본인이 사는 5만~10만 원대 생활·업무 용품(셀프 선물). 학부모가 교사에게 주는 선물은 제외(청탁금지법)"),
 ]
 
 
-def signals(qs, today):
+def signals(qs, today, keep=None):
     from teacher_pulse import gnews
     seen, out = set(), []
     for q in qs:
         for r in gnews(q) or []:
             u, t = r.get("u") or "", (r.get("t") or "").strip()
             k = re.sub(r"\W", "", t)[:24]
-            if not (u.startswith("https://") and t) or k in seen or (r.get("d") or "") < (today - timedelta(days=8)).isoformat():
+            if not (u.startswith("https://") and t) or k in seen or (keep and not re.search(keep, t)) or re.search(r"여행|관광|무릉도원|부고|사망", t) or (r.get("d") or "") < (today - timedelta(days=8)).isoformat():
                 continue
             seen.add(k)
             out.append({"q": q, "t": t[:90], "u": u, "d": r.get("d")})
@@ -68,10 +70,10 @@ def picks(sig, topic, used):
 def main():
     today = datetime.now(KST).date()
     used = [0]
-    for path, qs, topic in JOBS:
+    for path, qs, keep, topic in JOBS:
         p = HERE / path
         d = json.loads(p.read_text(encoding="utf-8"))
-        sig = signals(qs, today)
+        sig = signals(qs, today, keep)
         if not sig:
             print(f"[알림] {path}: 이번 주 기사 신호 0건 — 기존 유지")
             continue
