@@ -513,6 +513,11 @@ function runQA(doc,spec,overflow){
     if(spec.vague_banned!==false)new Set(s.text.match(VAGUE)||[]).forEach(m=>add("M","표현",`모호한 표현 '${m}'`,s.id));
     const q=(s.text.match(QTY)||[]).length;if(s.pages&&q<3*Math.min(s.pages,3)&&!PH1.test(s.text))add("M","계량화",`근거 수치가 적음(${q}개)`,s.id)});
   (spec.forbid||[]).forEach(f=>secs.forEach(s=>{try{if(new RegExp(f.pattern).test(s.text))add("H","금지",`${f.why}`,s.id)}catch(e){}}));
+  {const EVB=new Set(["table","kpis","images","process","gantt","org","lesson","kv","stats",...DIAGRAMS.types]);let prev="",run=0;const bare={};
+    doc.chapters.forEach(ch=>ch.sections.forEach(sec=>(sec.pages||[]).filter(pg=>!pg.evidence).forEach((pg,i)=>{const ty=(pg.blocks||[]).map(b=>b.type);const sig=ty.join(">");
+      if(sig&&sig===prev){run++;if(run===2)add("M","레이아웃",`같은 블록 구성(${ty.slice(0,4).join("·")}…)이 3쪽 넘게 이어짐 — 표·사진·도식 쪽을 섞기`,sec.id)}else{run=0}prev=sig;
+      if(ty.length&&!ty.some(t=>EVB.has(t)))(bare[sec.id]=bare[sec.id]||[]).push(pg.heading||"")})));
+    Object.entries(bare).forEach(([sid,hs])=>add("L","근거",`표·수치·도식·사진 없는 쪽 ${hs.length}개(${hs.slice(0,3).join(", ")}${hs.length>3?"…":""})`,sid))}
   (spec.numbers||[]).forEach(n=>{const vals={};secs.forEach(s=>{try{for(const m of s.text.matchAll(new RegExp(n.pattern,"g"))){const v=(m[1]||"").replace(/,/g,"");(vals[v]=vals[v]||[]).push(s.id)}}catch(e){}});
     const bad=Object.entries(vals).filter(([v])=>v&&v!==String(n.value));if(bad.length)add("H","수치",`${n.label}: RFP 기준 ${n.value}${n.unit||""} — 다른 값 ${bad.map(([v,w])=>`${v}(${[...new Set(w)].join(",")})`).join("; ")}`)});
   const evs=(spec.eval||[]).filter(e=>(e.sections||[]).length),sp={};evs.forEach(e=>e.sections.forEach(i=>sp[i]=(sp[i]||0)+e.points/e.sections.length));
@@ -591,9 +596,9 @@ const P=(...a)=>["projects",S.pid,...a].join("/");
 async function save(path,data,merge=false){try{merge?await C.db.doc(path).update(data):await C.db.doc(path).set(data)}catch(e){S.err=`저장하지 못했습니다(${e.code||"오류"}).`;paint();throw e}}
 function stopSubs(){S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[]}
 function openProject(pid){
-  stopSubs();Object.assign(S,{pid,p:null,rfp:null,spec:null,plan:null,sections:[],lib:null,qa:null,exec:null,intel:null,strategy:null,review:null,submit:null,pitch:null,outcome:null,err:"",msg:""});
+  stopSubs();Object.assign(S,{pid,p:null,rfp:null,spec:null,plan:null,sections:[],lib:null,qa:null,exec:null,goldfish:null,intel:null,strategy:null,review:null,submit:null,pitch:null,outcome:null,err:"",msg:""});
   S.unsub.push(C.db.doc(`projects/${pid}`).onSnapshot(s=>{S.p=s.exists?s.data():null;if(S.p?.deletedAt&&S.pid===pid){goHome();return}loadLib();paint()},e=>{S.err="프로젝트를 읽지 못했습니다.";paint()}));
-  for(const k of ["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec"])S.unsub.push(C.db.doc(P("data",k)).onSnapshot(s=>{S[k]=s.exists?(k==="rfp"?s.data():s.data()[k]||s.data()):null;paint()},()=>{}));
+  for(const k of ["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec","goldfish"])S.unsub.push(C.db.doc(P("data",k)).onSnapshot(s=>{S[k]=s.exists?(k==="rfp"?s.data():s.data()[k]||s.data()):null;paint()},()=>{}));
   S.unsub.push(C.db.collection(P("sections")).onSnapshot(q=>{S.sections=q.docs.map(d=>d.data()).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));paint()},()=>{}));
   try{localStorage.setItem("ps:last",pid)}catch(e){}
   location.hash="p-"+pid;
@@ -665,7 +670,7 @@ function asideView(){
 /* ───────── 프로젝트 관리: 이름 바꾸기·복제·휴지통·되살리기·영구 삭제 ─────────
    기본 프로젝트(독서)는 어떤 경로로도 지우지 않는다: 화면에서 단추를 숨기고, 함수 안에서도 한 번 더 막는다. */
 const PROTECT=p=>!!p&&(p.protected===true||/독서/.test(String(p.title||"")));
-const DATA_KEYS=["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec"];
+const DATA_KEYS=["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec","goldfish"];
 function modal(html,bind){const bg=document.createElement("div");bg.className="modal-bg";bg.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
   const close=()=>{bg.remove();removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape")close()};addEventListener("keydown",esc);
   bg.onclick=e=>{if(e.target===bg)close()};document.body.appendChild(bg);bind(bg,close);bg.querySelector("input,button.pri,button")?.focus();return close}
@@ -961,11 +966,12 @@ design(){const t=S.p.theme||"brand";
   <div class="card"><h2>문서 색 직접 고르기 <span class="tag">${h(themeOf(t).name)}</span></h2><div class="sub">고른 테마의 색을 바꿉니다. 본문·요약서·발표·내보내기·운영 준비물에 같이 적용되고 이 프로젝트에만 저장됩니다.</div>
   <div class="ccols">${[["primary","주색"],["primary-dark","진한 주색"],["secondary","보조색"],["accent","강조색"],["soft","옅은 바탕"],["cover-bg","표지 바탕"],["table-head","표 머리"]].map(([k,l])=>`<label>${l}<input type="color" data-dc="${k}" value="${h(themeOf(t).vars[k]||"#000000")}"></label>`).join("")}</div>
   <div class="row" style="margin-top:10px"><button class="btn" id="dcReset" ${S.p.colors?.[t]?"":"disabled"}>이 테마 기본색으로</button><span class="note">${S.p.colors?.[t]?"직접 고른 색 적용 중":"테마 기본색"}</span></div></div>
-  ${photoCard()}
+  ${photoCard()}${libCard()}
   <div class="card"><h2>미리보기</h2><div class="sub" id="pvInfo">${S.sections.length?"그리는 중…":"골격을 먼저 만들어 주세요."}</div><div class="preview" id="pv"></div></div>`},
 qa(){const q=S.qa;
   return `<div class="card"><h2>점검</h2><div class="sub">RFP 목차·필수 요구·쪽수·빈칸·모호표현·수치·계량화·배점 대비 분량을 봅니다. 제출 기준: 90점 이상 + 높음 0건.</div>
   <div class="row"><button class="btn pri" id="doQA" ${!S.sections.length?"disabled":""}>점검하기</button></div></div>
+  ${fixCard()}${goldfishCard()}${deviceCard()}
   ${q?`<div class="card"><div class="kpis"><div class="kpi"><div class="v">${q.score}</div><div class="l">준비도 점수</div></div><div class="kpi"><div class="v">${q.progress}%</div><div class="l">작성 진행률(${q.done}/${q.total}쪽)</div></div><div class="kpi"><div class="v" style="color:var(--bad)">${q.count.H}</div><div class="l">높음 · 제출 전 필수</div></div><div class="kpi"><div class="v" style="color:var(--warn)">${q.count.M}</div><div class="l">중간 · 감점 위험</div></div><div class="kpi"><div class="v">${q.pages}/${q.page_limit??"-"}</div><div class="l">본문 쪽/한도</div></div></div></div>
   <div class="card"><h2>배점 대비 분량</h2><div class="tbl"><table class="t"><tr><th>평가항목</th><th>배점</th><th>현재 쪽</th><th>권장 쪽</th></tr>${q.alloc.map(a=>`<tr><td>${h(a[0])}</td><td class="num">${a[1]}</td><td class="num">${(+a[2]).toFixed(1)}</td><td class="num">${(+a[3]).toFixed(1)}</td></tr>`).join("")}</table></div></div>
   <div class="card"><h2>발견 사항 ${q.issues.length}건</h2>${q.issues.slice(0,200).map(i=>`<div class="issue"><span class="sev-${i.sev}">${{H:"높음",M:"중간",L:"낮음"}[i.sev]}</span><span>${h(i.cat)}</span><span>${h(i.msg)}</span><span class="note">${h(i.where)}</span></div>`).join("")}</div>`:""}`},
@@ -1066,7 +1072,7 @@ design(){
         await save(P("sections",sid),{pages:sec.pages,updated:new Date().toISOString()},true);S.sections=S.sections.map(x=>x.id===sid?sec:x)}}
     }catch(e){S.err=String(e?.message||e)}finally{S.busy="";paint()}
     const n2=$("#dlNote");if(n2)n2.textContent=moved?`${moved}개 블록을 다음 쪽으로 옮겼습니다. 쪽수 한도는 점검에서 확인하세요.`:"넘친 쪽이 없습니다."};
-  bindPhotos();
+  bindPhotos();bindLib();loadPhotoLib();
   document.querySelectorAll("button[data-th]").forEach(b=>b.onclick=()=>touch({theme:b.dataset.th}));
   const tid=(THEMES.find(x=>x.id===(S.p.theme||"brand"))||THEMES[0]).id;
   document.querySelectorAll("[data-dc]").forEach(i=>i.onchange=()=>{if(!HEX.test(i.value))return;const all=clone(S.p.colors||{});all[tid]=Object.assign({},all[tid],{[i.dataset.dc]:i.value});touch({colors:all})});
@@ -1078,7 +1084,7 @@ design(){
   $("#exJson").onclick=async()=>{if(!C.dl)return note("이 화면에서는 파일 저장을 쓸 수 없습니다.");try{await C.dl.save({filename:`${S.pid}.json`,data:JSON.stringify({spec:S.spec,plan:S.plan,proposal:assemble()},null,1)});note("저장했습니다.")}catch(e){note("저장을 취소했습니다.")}};
   drawPreview();
 },
-qa(){const b=$("#doQA");if(b)b.onclick=async()=>{const ov=await measureOverflow();const q=runQA(assemble(),S.spec||{},ov);await save(P("data","qa"),{qa:q});await touch({qaScore:q.score,qaProgress:q.progress})}},
+qa(){bindQAPlus();const b=$("#doQA");if(b)b.onclick=async()=>{const ov=await measureOverflow();const q=runQA(assemble(),S.spec||{},ov);await save(P("data","qa"),{qa:q});await touch({qaScore:q.score,qaProgress:q.progress})}},
 };
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g&&!g.onclick){S.step=g.dataset.go;paint()}});
 
@@ -1176,7 +1182,7 @@ async function until(fn,ms=600000){const t=Date.now();while(Date.now()-t<ms){if(
 async function go(step){S.step=step;S.err="";paint();await sleep(200)}
 async function press(id){const b=$("#"+id);if(!b||b.disabled)return false;b.click();await sleep(150);return true}
 function autoPlan(){const sp=S.spec,se=S.sections;const pages=se.length?se.filter(s=>!s.status||s.status==="골격").reduce((a,s)=>a+Math.ceil((s.pages||[]).length/4),0):Math.ceil((sp?.page_limit||80)*.85/4);
-  return {calls:(sp?0:1)+(S.plan?0:1)+pages+(S.submit?.docs?0:1),sections:se.length?se.filter(s=>!s.status||s.status==="골격").length:null}}
+  return {calls:(sp?0:1)+(S.plan?0:1)+pages+(S.submit?.docs?0:1)+1+Math.ceil(((se.length||12))/3),sections:se.length?se.filter(s=>!s.status||s.status==="골격").length:null}}
 function autoPanel(){let el=$("#autoPanel");if(!AUTO.steps.length){el?.remove();return}if(!el){el=document.createElement("div");el.id="autoPanel";el.className="auto";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
   const icon={ok:"✓",run:"…",err:"!",wait:"Ⅱ",skip:"–"};
   el.innerHTML=`<h3>▶ 전체 진행 <span class="chip ${AUTO.on?"acc":""}">${AUTO.on?"진행 중":"멈춤"}</span></h3>
@@ -1191,8 +1197,9 @@ function autoAsk(){const e=autoPlan();
   <div class="warnbox" style="background:var(--warn-soft);color:var(--warn)">예상 AI 작업 약 <b>${e.calls}회</b>(한 번에 1~2분). Claude 사용량이 많은 작업입니다. 아끼려면 '골격·집필'의 <b>무료 AI 초벌</b>을 먼저 쓰고, 여기서는 초벌이 없는 절만 씁니다.</div>
   <label class="f" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="aoApprove" style="width:auto"> 1차 기획을 자동 승인 (끄면 기획 뒤에 멈추고 검토를 기다림)</label>
   <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="aoCheck" checked style="width:auto"> 무료 AI 초벌이 들어온 절은 다시 쓰지 않고 'Claude 검수'만</label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="aoFix" checked style="width:auto"> 점검 뒤 처음 읽는 위원 검토 + 문제 절 고치기(90점까지 최대 2회)</label>
   <div class="acts"><button class="btn" data-x>취소</button><button class="btn run" data-ok>시작</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
-    m.querySelector("[data-ok]").onclick=()=>{const o={approve:m.querySelector("#aoApprove").checked,check:m.querySelector("#aoCheck").checked};c();runAll(o)}})}
+    m.querySelector("[data-ok]").onclick=()=>{const o={approve:m.querySelector("#aoApprove").checked,check:m.querySelector("#aoCheck").checked,fix:m.querySelector("#aoFix").checked};c();runAll(o)}})}
 async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;AUTO.stop=false;AUTO.note="";const pid=S.pid;
   const steps=[
     {name:"RFP",done:()=>!!S.rfp?.text,run:async()=>{await go("rfp");return "RFP를 먼저 올려 주세요"}},
@@ -1208,6 +1215,8 @@ async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;A
     {name:"넘친 쪽 나누기",done:()=>false,run:async()=>{await go("design");await sleep(800);if(await press("doSplit"))await until(()=>!S.busy,300000)}},
     {name:"수치 맞추기",done:()=>!(S.spec?.numbers||[]).length,run:async()=>{await go("write");if(await press("doLock"))await sleep(1200)}},
     {name:"점검",done:()=>false,run:async()=>{await go("qa");const prev=S.qa;if(!await press("doQA"))return;await until(()=>S.qa&&S.qa!==prev,30000);await sleep(300)}},
+    {name:"처음 읽는 위원 검토",done:()=>!opt.fix||!!S.goldfish,run:async()=>{await go("qa");await runGoldfish()}},
+    {name:"문제 절 고치기",done:()=>!opt.fix||(S.qa&&S.qa.score>=90&&!S.qa.count.H),run:async(st)=>{await go("qa");const q=await fixLoop(2,m=>{st.msg=m;autoPanel()});st.msg=`${q.score}점`}},
     {name:"제출 서류 목록",done:()=>!!S.submit?.docs,run:async()=>{await go("submit");await press("doSubmit");await until(()=>(!S.busy&&S.submit?.docs)||S.err)}}];
   AUTO.steps=steps.map(x=>({name:x.name,st:""}));autoPanel();
   for(let i=0;i<steps.length;i++){const st=AUTO.steps[i];
@@ -1241,7 +1250,7 @@ function photoCard(){const sl=photoSlots();if(!S.sections.length)return "";const
   <label class="btn" style="cursor:pointer">사진 묶음 가져오기<input type="file" id="phPack" accept=".json" hidden></label>${pack.length?`<span class="chip acc">묶음 ${pack.length}장</span>`:""}</div>
   ${sl.length?`<div class="phgrid">${sl.map((x,k)=>`<div class="phslot ${x.it.src?(x.it.src_kind==="참고"?"ref":"own"):""}"><div class="im">${x.it.src?`<img src="${h(x.it.src)}" alt="">`:h(x.it.placeholder||x.it.caption||"사진 자리")}</div>
     <div class="tx"><b title="${h(x.title)}">${h(x.sid)} ${h(x.title)}</b>${h(x.it.caption||"")}${x.it.src?`<div class="note">${x.it.src_kind==="참고"?"참고 사진 · "+h(x.it.credit||""):"우리 사진"}</div>`:""}</div>
-    <div class="row"><label class="btn" style="cursor:pointer">우리 사진<input type="file" accept="image/*" data-phup="${k}" hidden></label>${pack.length?`<button class="btn" data-phpick="${k}">참고 사진</button>`:""}${x.it.src?`<button class="btn ghost" data-phclr="${k}">비우기</button>`:""}</div></div>`).join("")}</div>`
+    <div class="row">${(S.photolib||[]).length?`<button class="btn" data-phlib="${k}">보관함</button>`:""}<label class="btn" style="cursor:pointer">새 사진<input type="file" accept="image/*" data-phup="${k}" hidden></label>${pack.length?`<button class="btn" data-phpick="${k}">참고 사진</button>`:""}${x.it.src?`<button class="btn ghost" data-phclr="${k}">비우기</button>`:""}</div></div>`).join("")}</div>`
     :`<div class="note">아직 사진 칸이 없습니다. 절에 images 블록이 있으면 여기 나타납니다(골격의 증빙·운영 사진 쪽).</div>`}</div>`}
 function bindPhotos(){const sl=photoSlots();
   const pk=$("#phPack");if(pk)pk.onchange=async()=>{try{const d=JSON.parse(await pk.files[0].text());if(d.kind!=="studio-photos"||!Array.isArray(d.photos))throw new Error("사진 묶음 파일이 아닙니다.");
@@ -1253,6 +1262,81 @@ function bindPhotos(){const sl=photoSlots();
       m.querySelectorAll("[data-i]").forEach(bt=>bt.onclick=()=>{const p=ph[+bt.dataset.i];const put=()=>{c();setPhoto(x,{src:p.data,src_kind:"참고",credit:`사진: ${p.creator} / ${p.license}`,src_url:p.source||null})};
         if(EVID.test((x.it.caption||"")+" "+(x.it.placeholder||"")+" "+x.title)){m.querySelector(".acts").innerHTML=`<div class="warnbox" style="flex:1">이 칸은 <b>실적·현장·증빙 사진</b> 칸으로 보입니다. 우리 사진이 아닌 사진을 넣으면 허위 기재가 될 수 있습니다. 분위기 참고용이 맞나요?</div><button class="btn" data-x2>아니오</button><button class="btn danger pri" data-y>참고용으로 넣기</button>`;
           m.querySelector("[data-x2]").onclick=c;m.querySelector("[data-y]").onclick=put}else put()})})})}
+
+/* ───────── ③ 점검 결과로 문제 절만 고치기 ───────── */
+const FIX_PROMPT=(s,ctx,probs)=>CHECK_PROMPT(s,ctx)+`
+반드시 고칠 문제(점검·검토 결과 — 해당 쪽만 고치고 나머지 쪽은 건드리지 마라):
+${probs.map((x,i)=>`${i+1}. [${x.cat}] ${x.msg}`).join("\n")}`;
+async function fixSection(id,probs){const s=clone(S.sections.find(x=>x.id===id));if(!s||!S.spec||!probs.length)return 0;
+  const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),
+    must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
+  try{const r=await ask(`${id} 고치기`,FIX_PROMPT(s,ctx,probs.slice(0,12)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
+    const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
+    await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
+  catch(e){S.err=errText(e);return 0}}
+function fixTargets(q){const by={};(q?.issues||[]).forEach(i=>{if(!i.where||!S.sections.find(x=>x.id===i.where))return;if(i.sev==="H"||(i.sev==="M"&&/문체|레이아웃|표현|계량화/.test(i.cat)))(by[i.where]=by[i.where]||[]).push(i)});
+  (S.goldfish?.reviewers||[]).forEach(r=>(r.issues||[]).forEach(x=>{if(x.sid&&S.sections.find(s=>s.id===x.sid)&&x.sev!=="L")(by[x.sid]=by[x.sid]||[]).push({cat:"처음 읽는 위원",msg:`${x.problem} → ${x.fix}`})}));return by}
+async function runQAOnce(){const ov=await measureOverflow().catch(()=>[]);const q=runQA(assemble(),S.spec||{},ov);await save(P("data","qa"),{qa:q});await touch({qaScore:q.score,qaProgress:q.progress});await until(()=>S.qa&&S.qa.score===q.score,8000);return q}
+async function fixLoop(rounds=2,onStep){let q=S.qa||await runQAOnce();
+  for(let r=0;r<rounds;r++){if(q.score>=90&&!q.count.H)break;const tg=fixTargets(q);const ids=Object.keys(tg);if(!ids.length)break;
+    let k=0;for(const id of ids){if(AUTO.stop||S.err)return q;k++;onStep&&onStep(`${r+1}회차 ${k}/${ids.length} · ${id}`);await fixSection(id,tg[id]);await sleep(200)}
+    q=await runQAOnce();S.goldfish=null}
+  return q}
+
+/* ───────── ② 처음 읽는 위원 3명(맥락 없이 읽는 검토) ───────── */
+const GOLDFISH_PROMPT=()=>`너희는 이 사업을 처음 보는 평가위원 3명이다(① 교육학 교수 ② 현장 교사 ③ 발주기관 실무 공무원). RFP도, 회사도, 앞선 대화도 모른다. 아래 제안서 본문만 처음부터 읽는다.
+각자 '처음 10분 동안' 읽으며 걸린 곳만 적어라: 무슨 말인지 모르겠는 문장, 근거 없이 큰 주장, 앞뒤가 안 맞는 숫자·용어, 갑자기 나오는 약어, 평가항목에 답하는지 안 보이는 절, AI가 쓴 듯한 상투 문장.
+칭찬·총평 금지. 같은 지적은 한 번만. 고칠 방법은 그 절에서 바로 할 수 있는 한 줄로.
+JSON 하나로: {"reviewers":[{"who":"교수|교사|공무원","summary":"10분 뒤 남은 인상 한 문장","issues":[{"sid":"절 번호","where":"쪽 제목이나 문장 앞부분","problem":"걸린 점","fix":"고칠 한 줄","sev":"H|M|L"}]}],"top":["가장 먼저 고칠 3가지"]}
+제안서 본문(절별): """${docDigest(60000)}"""`;
+async function runGoldfish(){try{const r=await ask("처음 읽는 위원 검토",GOLDFISH_PROMPT());if(!r||!Array.isArray(r.reviewers))throw {code:"invalid_json"};r.at=new Date().toISOString();
+  await save(P("data","goldfish"),{goldfish:r})}catch(e){S.err=errText(e)}paint()}
+
+/* ───────── ⑤ 고득점 장치 대비표(규칙 기반, 비용 0) ───────── */
+const DEVICES=[["위험관리",/위험\s*관리|리스크|비상\s*대응|비상\s*연락/],["품질관리",/품질\s*관리|PDCA|체크리스트|교차\s*검증/],["성과관리",/성과\s*관리|Kirkpatrick|CIPP|사전[·\s]*사후|현업\s*적용/],
+ ["만족도 관리",/만족도/],["강사관리",/강사\s*(관리|교체|워크숍|리허설)|예비\s*강사|리더\s*강사/],["이수율 관리",/이수율|출결|중간\s*독려/],["개인정보·초상권",/개인정보|초상권|동의서/],
+ ["안전·보건",/안전|응급|보건|보험/],["환류",/환류|피드백|개선\s*반영|다음\s*회차/],["산출물·보고",/산출물|결과\s*보고|중간\s*보고|최종\s*보고/],["추진 일정",/일정|로드맵|간트|추진\s*계획/],["조직·인력",/조직|인력|PM|책임자/]];
+function deviceRows(){const doc=assemble(),secs=doc.chapters.flatMap(c=>c.sections),rfp=S.rfp?.text||"",comp=(S.kb||[]).filter(c=>c.kind==="competitor"),own=(S.kb||[]).filter(c=>c.kind!=="competitor");
+  return DEVICES.map(([name,rx])=>{const where=secs.filter(s=>rx.test(texts(s.pages).join("\n"))).map(s=>s.id);
+    const c=comp.filter(k=>rx.test((k.heading||"")+" "+k.text)),o=own.filter(k=>rx.test((k.heading||"")+" "+k.text));
+    return {name,rfp:rx.test(rfp),where,comp:c.length,compEx:c[0]?(c[0].src||"")+" · "+(c[0].heading||"").slice(0,30):"",own:o.length}})}
+function deviceCard(){if(!S.sections.length)return "";const rows=deviceRows(),miss=rows.filter(r=>!r.where.length&&(r.rfp||r.comp));
+  return `<div class="card" id="devCard"><h2>고득점 장치 대비표 <span class="tag">${rows.length-rows.filter(r=>!r.where.length).length}/${rows.length} 갖춤</span></h2>
+  <div class="sub">연수·교육 운영 사업에서 점수가 나오는 장치를 우리 본문·RFP·경쟁 제안서 문단과 나란히 봅니다. 규칙 기반이라 AI 비용이 들지 않습니다.${miss.length?` <b style="color:var(--bad)">빠진 장치 ${miss.length}개</b>`:""}</div>
+  <div class="tbl"><table class="t"><tr><th>장치</th><th>RFP 언급</th><th>우리 본문</th><th>경쟁 제안서</th><th>자사 과거 제안서</th></tr>
+  ${rows.map(r=>`<tr class="${!r.where.length&&(r.rfp||r.comp)?"me":""}"><td><b>${h(r.name)}</b></td><td>${r.rfp?"있음":"-"}</td><td>${r.where.length?h(r.where.join(", ")):`<span style="color:var(--bad);font-weight:700">없음</span>`}</td><td>${r.comp?`${r.comp}곳<div class="note">${h(r.compEx)}</div>`:"-"}</td><td>${r.own?r.own+"곳":"-"}</td></tr>`).join("")}</table></div>
+  ${miss.length?`<div class="note" style="margin-top:6px">빠진 장치는 해당 절에서 'AI 초안'을 다시 쓰거나, 점검의 '문제 절 고치기'가 함께 넣도록 고칠 문제에 포함됩니다.</div>`:""}</div>`}
+function goldfishCard(){const g=S.goldfish;return `<div class="card" id="gfCard"><h2>처음 읽는 위원 3명 검토 <span class="tag">맥락 없이 읽기</span></h2>
+  <div class="sub">이 사업을 처음 보는 교수·교사·공무원이 본문만 읽고 '처음 10분'에 걸린 곳을 적습니다. AI 1회 호출. 결과는 '문제 절 고치기'에 함께 들어갑니다.</div>
+  <div class="row"><button class="btn pri" id="doGf" ${!S.sections.length||S.busy?"disabled":""}>${g?"다시 검토":"검토하기"}</button>${g?`<span class="note">${h(String(g.at||"").slice(0,16).replace("T"," "))}</span>`:""}</div>
+  ${g?`${(g.top||[]).length?`<ol style="margin:10px 0 4px;padding-left:20px">${g.top.map(t=>`<li>${h(t)}</li>`).join("")}</ol>`:""}
+  ${(g.reviewers||[]).map(r=>`<details style="margin-top:8px"><summary><b>${h(r.who)}</b> · ${h(r.summary||"")} <span class="note">(${(r.issues||[]).length}건)</span></summary><div class="tbl" style="margin-top:6px"><table class="t"><tr><th>절</th><th>걸린 점</th><th>고칠 한 줄</th></tr>${(r.issues||[]).map(x=>`<tr><td style="white-space:nowrap">${h(x.sid||"")} <span class="chip ${x.sev==="H"?"bad":x.sev==="M"?"warn":""}">${h(x.sev||"")}</span></td><td>${h(x.problem||"")}<div class="note">${h(x.where||"")}</div></td><td>${h(x.fix||"")}</td></tr>`).join("")}</table></div></details>`).join("")}`:""}</div>`}
+function fixCard(){const q=S.qa;if(!q)return "";const tg=fixTargets(q),ids=Object.keys(tg);
+  return `<div class="card" id="fixCard"><h2>문제 절 고치기 <span class="tag">점검 + 위원 검토 → 고칠 절만</span></h2>
+  <div class="sub">높음 항목, 문체·레이아웃·계량화 '중간' 항목, 처음 읽는 위원의 지적이 있는 절만 골라 Claude가 해당 쪽만 다시 씁니다. 다시 점검해 90점·높음 0건이 될 때까지 최대 2회 반복합니다.</div>
+  <div class="row"><button class="btn run" id="doFix" ${!ids.length||S.busy?"disabled":""}>문제 절 ${ids.length}개 고치기</button><span class="note" id="fixNote">${ids.map(i=>`${i}(${tg[i].length})`).join(" · ")}</span></div></div>`}
+function bindQAPlus(){const gf=$("#doGf");if(gf)gf.onclick=runGoldfish;
+  const fx=$("#doFix");if(fx)fx.onclick=async()=>{const n=$("#fixNote");const before=S.qa?.score;const q=await fixLoop(2,m=>{const e=$("#fixNote");if(e)e.textContent=m});paint();const e=$("#fixNote");if(e)e.textContent=`점검 ${before}점 → ${q.score}점 · 높음 ${q.count.H}건`}}
+
+/* ───────── ① 우리 사진 보관함(이 계정 저장소, 프로젝트끼리 같이 씀) ───────── */
+const SCENES=["강의","소그룹 활동","현장 전경","결과물·게시물","운영진·안내","기타"];
+async function loadPhotoLib(){if(S.photolib)return;S.photolib=[];try{const q=await C.db.collection("photolib").get();S.photolib=q.docs.map(d=>d.data()).filter(x=>x&&x.id&&/^data:image\//.test(x.data||"")).sort((a,b)=>String(b.at).localeCompare(String(a.at)))}catch(e){}paint()}
+function libScore(x,txt){const t=(txt||"").replace(/\s+/g,"");let s=0;[x.biz,x.scene,x.note].forEach(v=>{String(v||"").split(/[\s·,]+/).forEach(w=>{if(w.length>=2&&t.includes(w))s+=2})});return s+(x.consent?1:0)}
+function libCard(){const L=S.photolib||[];return `<details class="card" id="libCard" ${L.length?"":"open"}><summary><b>우리 사진 보관함</b> <span class="tag">${L.length}장</span> <span class="note">한 번 올려 두면 모든 제안서에서 골라 씀</span></summary>
+  <div class="sub" style="margin-top:8px">지난 운영 사진을 사업·연도·장면으로 표시해 올립니다(긴 변 1200px로 줄여 이 계정 저장소에만 보관, 공개 저장소·외부 AI로 가지 않음). 얼굴이 나온 사진은 게재 동의를 확인한 것만 '동의 확인'에 표시하세요.</div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px"><label class="f">사업명<input type="text" id="lbBiz" placeholder="예: 세종 디지털 교원 연수"></label><label class="f">연도<input type="text" id="lbYear" placeholder="2025"></label>
+  <label class="f">장면<select id="lbScene">${SCENES.map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:18px"><input type="checkbox" id="lbOk" style="width:auto"> 얼굴 게재 동의 확인</label></div>
+  <div class="row" style="margin-top:8px"><label class="btn pri" style="cursor:pointer">사진 올리기(여러 장)<input type="file" id="lbFiles" accept="image/*" multiple hidden></label><span class="note" id="lbNote"></span></div>
+  ${L.length?`<div class="phgrid" style="margin-top:10px">${L.slice(0,60).map(x=>`<div class="phslot own"><div class="im"><img src="${h(x.data)}" alt=""></div><div class="tx"><b>${h(x.biz||"-")}</b>${h(x.year||"")} · ${h(x.scene||"")}${x.consent?" · 동의":""}</div><div class="row"><button class="btn ghost" data-lbdel="${h(x.id)}">지우기</button></div></div>`).join("")}</div>`:""}</details>`}
+function bindLib(){const f=$("#lbFiles");if(f)f.onchange=async()=>{const files=[...f.files].slice(0,30);let n=0;const note=$("#lbNote");
+    for(const file of files){try{const data=await shrinkImg(file,1200,.78);const id="ph-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await save(`photolib/${id}`,{id,data,biz:$("#lbBiz").value.trim().slice(0,60),year:$("#lbYear").value.trim().slice(0,10),scene:$("#lbScene").value,consent:$("#lbOk").checked,note:file.name.slice(0,60),at:new Date().toISOString()});n++;if(note)note.textContent=`${n}/${files.length}장 올림`}catch(e){}}
+    S.photolib=null;await loadPhotoLib()};
+  document.querySelectorAll("[data-lbdel]").forEach(b=>b.onclick=()=>modal(`<h3>보관함에서 지울까요?</h3><div class="sub">이미 제안서에 넣은 사진은 그대로 남습니다. 보관함에서만 지워지며 되돌릴 수 없습니다.</div><div class="acts"><button class="btn" data-x>취소</button><button class="btn danger pri" data-ok>지우기</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
+    m.querySelector("[data-ok]").onclick=async()=>{await C.db.doc(`photolib/${b.dataset.lbdel}`).delete().catch(()=>{});c();S.photolib=null;await loadPhotoLib()}}));
+  document.querySelectorAll("[data-phlib]").forEach(b=>b.onclick=()=>{const x=photoSlots()[+b.dataset.phlib],L=(S.photolib||[]).slice().sort((a,c)=>libScore(c,(x.it.caption||"")+(x.it.placeholder||"")+x.title)-libScore(a,(x.it.caption||"")+(x.it.placeholder||"")+x.title));
+    modal(`<h3>우리 사진 보관함에서 고르기</h3><div class="sub">${h(x.it.caption||x.it.placeholder||"")} · 캡션과 맞는 사진이 앞에 옵니다.</div><div class="phpick">${L.map((p,i)=>`<button data-i="${i}"><img src="${h(p.data)}" alt=""><span>${h(p.biz||"")} ${h(p.year||"")} · ${h(p.scene||"")}${p.consent?"":" · 동의 미확인"}</span></button>`).join("")}</div><div class="acts"><button class="btn" data-x>닫기</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
+      m.querySelectorAll("[data-i]").forEach(bt=>bt.onclick=()=>{const p=L[+bt.dataset.i];c();setPhoto(x,{src:p.data,src_kind:"자사",credit:null,lib_id:p.id})})})})}
 async function draftSection(id){
   const s=clone(S.sections.find(x=>x.id===id));if(!s||!S.spec)return;
   const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,excerpt:excerptFor(s),evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),

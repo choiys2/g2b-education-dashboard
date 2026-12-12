@@ -27,6 +27,8 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
       if (prompt.includes('제안요청서(RFP) 원문만 근거로')) return spec;
       if (prompt.includes('1차 기획(plan)')) return JSON.parse(JSON.stringify(plan));
       if (prompt.includes('공공 제안서 집필가')) { const m = prompt.match(/정확히 (\d+)쪽/); const n = m ? +m[1] : 1; return { pages: Array.from({ length: n }, (_, i) => page(`쪽 제목 ${i + 1}`, i)) } }
+      if (prompt.includes('반드시 고칠 문제')) return { score: 70, fixes: ['문제 반영'], pages: { '0': page('고친 쪽', 0) } };
+      if (prompt.includes('처음 보는 평가위원 3명')) { const m = prompt.match(/\[(\d+\.\d+) /); return { reviewers: [{ who: '교사', summary: '흐름은 보이나 근거가 약함', issues: [{ sid: m ? m[1] : '1.1', where: '첫 쪽', problem: '용어 설명 없음', fix: '첫 등장 때 풀어 쓰기', sev: 'M' }] }], top: ['용어 풀기'] }; }
       if (prompt.includes('공공 제안서 검수 책임자')) return { score: 62, fixes: ['평가 기준 문장 반영', '[자사 자료] 채움'], pages: { '0': page('검수된 쪽', 1) } };
       if (prompt.includes('평가위원 3명')) return { items: (spec.eval || []).filter(e => !/가격/.test(e.item)).map(e => ({ item: e.item, points: e.points, scores: [e.points * .8, e.points * .7, e.points * .75], why: '근거 수치 보강', fix: '수치 추가' })), top_fixes: ['a', 'b', 'c'] };
       if (prompt.includes('제출 서류와 형식 규정')) return { docs: [{ name: '입찰참가신청서', form: '별지 제1호', copies: '1부', sign: true, note: '' }, { name: '제안서', form: '', copies: 'PDF', sign: false, note: '' }], format: ['A4'], deadline: '2026-12-08 10:00', how: '전자' };
@@ -126,6 +128,13 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
     await C(`[data-phpick="${k}"]`); await pg.waitForTimeout(300); await C('.phpick [data-i="0"]'); await pg.waitForTimeout(300);
     if (evi > 0) { ok('실적 칸에 웹 사진이면 경고', (await txt('.modal')).includes('허위 기재')); await C('.modal [data-y]'); await pg.waitForTimeout(800); }
     ok('참고 사진 + 출처 자동 표기', await pg.evaluate(k => { const x = photoSlots()[k].it; return x.src_kind === '참고' && x.credit === '사진: Kim / CC BY 4.0' }, k));
+
+    // 우리 사진 보관함
+    await pg.fill('#lbBiz', '세종 디지털 교원 연수'); await pg.fill('#lbYear', '2025'); await C('#lbOk');
+    await pg.setInputFiles('#lbFiles', [OUT + '/own.jpg', OUT + '/own.jpg']); await pg.waitForFunction(() => (S.photolib || []).length === 2, null, { timeout: 8000 }).catch(() => {});
+    ok('우리 사진 보관함 올리기(여러 장)', await pg.evaluate(() => (S.photolib || []).length === 2 && S.photolib[0].consent && S.photolib[0].biz.includes('세종')));
+    await C('[data-phlib="0"]'); await pg.waitForTimeout(300); await C('.phpick [data-i="0"]'); await pg.waitForTimeout(800);
+    ok('보관함에서 사진 칸 채우기', await pg.evaluate(() => { const x = photoSlots()[0].it; return x.src_kind === '자사' && !!x.lib_id }));
     ok('문서에 사진·출처 그림', await pg.evaluate(() => { const r = renderDoc(assemble(), 'body', S.p.theme || 'brand').html; return r.includes('class="credit"') && /<img src="data:image\/jpeg/.test(r) }));
   } else ok('사진 칸 존재', false, '골격에 images 블록 없음');
   ok('문체 점검 규칙', await pg.evaluate(() => { const t = '사업을 통해 혁신적 시너지를 극대화할 수 있음. 나아가 🚀'; return STYLE_RX.map(([k, r]) => (t.match(r) || []).length).join(',') === '1,3,1,1,1' }));
@@ -133,6 +142,15 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   // 8 점검
   await step('qa'); await C('#doQA'); await pg.waitForTimeout(1500);
   ok('점검 점수', await pg.evaluate(() => S.qa?.score != null), await pg.evaluate(() => `${S.qa?.score}점 높음 ${S.qa?.count?.H}`));
+
+  // 8-1 점검 고도화: 레이아웃 반복·장치표·처음 읽는 위원·문제 절 고치기
+  ok('레이아웃 반복 경고', await pg.evaluate(() => (S.qa?.issues || []).some(i => i.cat === '레이아웃')));
+  ok('고득점 장치 대비표', (await pg.$$('#devCard tr')).length >= 10, await txt('#devCard h2'));
+  await C('#doGf'); await pg.waitForFunction(() => !!S.goldfish && !S.busy, null, { timeout: 15000 }).catch(() => {});
+  ok('처음 읽는 위원 3명 검토', await pg.evaluate(() => (S.goldfish?.reviewers || []).length === 1), await pg.evaluate(() => S.err));
+  const before = await pg.evaluate(() => S.qa.score);
+  await C('#doFix'); await pg.waitForFunction(() => (document.querySelector('#fixNote')?.textContent || '').includes('→') && !S.busy, null, { timeout: 180000 }).catch(() => {}); await pg.waitForTimeout(500);
+  ok('문제 절 고치기(고칠 쪽만) + 다시 점검', await pg.evaluate(() => S.sections.filter(s => s.fixes?.n).length > 0 && S.sections.some(s => s.pages[0].heading === '고친 쪽')), `점검 ${before} → ${await pg.evaluate(() => S.qa.score)}`);
   await shot('6_qa');
   // 9 제출
   await step('submit'); const sd = await pg.$('#doSubmit') || await pg.$('#subAI'); if (sd) { await sd.click(); await pg.waitForTimeout(800) }
@@ -191,7 +209,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await C('#aoApprove'); await C('.modal [data-ok]');
   await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 120000 }).catch(() => {});
   const res = await pg.evaluate(() => ({ steps: AUTO.steps.map(x => x.name + ':' + x.st).join(' '), spec: !!S.spec, ok: S.plan?.approved, n: S.sections.length, left: S.sections.filter(s => !s.status || s.status === '골격').length, qa: S.qa?.score, sub: !!S.submit?.docs, note: AUTO.note }));
-  ok('전체 진행: 분석→기획 승인→골격→모든 절 초안→점검→제출 목록', res.spec && res.ok && res.n > 0 && res.left === 0 && res.qa != null && res.sub, JSON.stringify(res).slice(0, 260));
+  ok('전체 진행: 분석→기획 승인→골격→모든 절 초안→점검→제출 목록', res.spec && res.ok && res.n > 0 && res.left === 0 && res.qa != null && res.sub && !/:(err|wait)/.test(res.steps), JSON.stringify(res).slice(0, 260));
   await shot('10_auto');
   // 승인 대기에서 멈추는지
   await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '승인 대기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);

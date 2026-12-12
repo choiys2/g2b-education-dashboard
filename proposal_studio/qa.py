@@ -100,6 +100,22 @@ def check(doc, spec, rr=None):
             add("H", "규격", f"본문 {counted}쪽 > 한도 {spec['page_limit']}쪽(증빙 {ev_pages}쪽 제외 후)")
     for o in body.get("overflow", []):
         add("H", "디자인", f"{o['i']}쪽 내용이 페이지 밖으로 {o['px']}px 넘침", o.get("sid", ""))
+    # 3-1) 같은 블록 구성 반복·근거 없는 쪽(레이아웃, 2026-12-12)
+    from proposal_studio.render import DIAGRAM_TYPES
+    evb = {"table", "kpis", "images", "process", "gantt", "org", "lesson", "kv", "stats"} | set(DIAGRAM_TYPES)
+    prev, run_n = None, 0
+    for ch in doc.get("chapters", []):
+        for sec in ch.get("sections", []):
+            for pg in [x for x in sec.get("pages", []) if not x.get("evidence")]:
+                ty = [b.get("type") for b in pg.get("blocks", [])]
+                sig = ">".join(map(str, ty))
+                run_n = run_n + 1 if sig and sig == prev else 0
+                prev = sig
+                if run_n == 2:
+                    add("M", "레이아웃", f"같은 블록 구성({'·'.join(map(str, ty[:4]))}…)이 3쪽 넘게 이어짐 — 표·사진·도식 쪽을 섞기", sec.get("id", ""))
+            bare = [pg.get("heading") or "" for pg in sec.get("pages", []) if not pg.get("evidence") and pg.get("blocks") and not any(b.get("type") in evb for b in pg["blocks"])]
+            if bare:
+                add("L", "근거", f"표·수치·도식·사진 없는 쪽 {len(bare)}개({', '.join(bare[:3])}{'…' if len(bare) > 3 else ''})", sec.get("id", ""))
     # 4) 빈칸·금지·모호
     for s in secs:
         for m in set(PLACEHOLDER.findall(s["text"])):
