@@ -121,3 +121,15 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 - 골격이 깔리면 절 본문 1차 초벌은 **무료 AI(Gemini → Workers AI → LG EXAONE)** 가 쓴다: `python -m proposal_studio.exaone_draft <request.json> <out.json>` (GitHub 버튼: 제안서 절 초벌 `proposal_seed.yml`, 결과는 비공개 저장소 proposals/seed/).
 - 요청에는 RFP 공개 정보(목차·필수 요구·평가 기준·쪽 제목)만 넣는다. 자사 실적·인력·단가·기획은 외부 AI 로 보내지 않는다.
 - Claude 는 **검수만**: 평가 기준 대응·사실 오류·[자사 자료] 채우기·근거 블록을 보고 고칠 쪽만 다시 쓴다(스튜디오 'Claude 검수' = 같은 원칙).
+
+## 단계별로 함께 쓰는 스킬 (2026-12-13)
+| 단계 | 스킬 | 쓰는 법 |
+|---|---|---|
+| 공고 판단·과업 이해 | content-research-writer | 정책·통계·기사 같은 **공개 근거**만 찾아 출처와 함께 붙인다(내부 자료 금지). 지어낸 수치 금지 |
+| 1차 기획 | doc-coauthoring(사용자 스킬) · egm-brainstorm | 맥락 모으기 → 구조 다듬기. 승부 메시지 후보를 여러 개 낸 뒤 고른다 |
+| 집필 | humanize-korean(사용자 스킬) · 플레이북 8·12절 | AI 티 문체를 걷어내되 고유명사·수치는 그대로 |
+| 도식 | diagram-design | 제안서 도식(흐름·체계·일정) 초안, 결론 띠 1줄 |
+| 검토 | egm-review(맥락 없는 검토) · 스튜디오 '처음 읽는 위원 3명' | 위원이 처음 10분에 걸릴 곳을 잡는다 |
+| 디자인 | hallmark · ui-ux-pro-max · web-design-guidelines | 비바샘 토큰 우선, 공공 문서 단정형. 점검·참고로만 |
+| 한글 서식 제출 | hwpx 계열(사용자 스킬) · hwpx_export.py | 휴먼명조·쪽수 한도가 있는 서식형 공고는 HWPX 로 마무리 |
+| 새 기능이 필요할 때 | find-skills | 검색·추천만 자유, 설치는 승인 후 문서만 |
