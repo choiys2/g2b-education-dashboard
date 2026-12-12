@@ -166,6 +166,26 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await C(`#mgrCard [data-ren="${other}"]`); await pg.waitForTimeout(300); await pg.fill('#rnT', '이름 바꾼 사업'); await pg.press('#rnT', 'Enter'); await pg.waitForTimeout(500);
   ok('이름 바꾸기', await pg.evaluate(id => S.projects.find(p => p.id === id)?.title === '이름 바꾼 사업', other));
   await shot('9_manage');
+
+  // 14 ▶ 전체 진행: 새 프로젝트 + RFP 만 넣고 한 번에
+  await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '전체 진행 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
+  await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
+  await C('#btnAuto'); await pg.waitForTimeout(300);
+  ok('전체 진행: 시작 전 안내(예상 횟수)', (await txt('.modal')).includes('예상 AI 작업'));
+  await C('#aoApprove'); await C('.modal [data-ok]');
+  await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 120000 }).catch(() => {});
+  const res = await pg.evaluate(() => ({ steps: AUTO.steps.map(x => x.name + ':' + x.st).join(' '), spec: !!S.spec, ok: S.plan?.approved, n: S.sections.length, left: S.sections.filter(s => !s.status || s.status === '골격').length, qa: S.qa?.score, sub: !!S.submit?.docs, note: AUTO.note }));
+  ok('전체 진행: 분석→기획 승인→골격→모든 절 초안→점검→제출 목록', res.spec && res.ok && res.n > 0 && res.left === 0 && res.qa != null && res.sub, JSON.stringify(res).slice(0, 260));
+  await shot('10_auto');
+  // 승인 대기에서 멈추는지
+  await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '승인 대기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
+  await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
+  await C('#btnAuto'); await pg.waitForTimeout(300); await C('.modal [data-ok]');
+  await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 60000 }).catch(() => {});
+  ok('전체 진행: 자동 승인 끄면 기획 뒤 멈춤', await pg.evaluate(() => AUTO.steps.find(x => x.name === '기획 승인')?.st === 'wait' && S.sections.length === 0));
+  await C('#approve'); await pg.waitForTimeout(400); await C('#autoAgain');
+  await pg.waitForFunction(() => !AUTO.on, null, { timeout: 120000 }).catch(() => {});
+  ok('전체 진행: 이어서 진행', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok')));
   ok('페이지 오류 없음', errs.length === 0, errs.slice(0, 5).join(' | '));
   console.log(log.join('\n')); console.log(fail.join('\n')); console.log(`통과 ${log.length} / 실패 ${fail.length}`);
   await b.close();
