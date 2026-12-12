@@ -40,10 +40,18 @@ jobs:
         run: |
           pip install -q cryptography
           python sns_collect.py
+      - name: 크리에이터 생태계 움직임(대상·결과 암호화)
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          META_IG_TOKEN: ${{ secrets.META_IG_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          STRATEGY_KEY: ${{ secrets.STRATEGY_KEY }}
+        run: python creator_watch.py || echo "::warning::크리에이터 생태계 수집 실패(다른 결과는 저장)"
       - name: 결과 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in history/teacher_group_news.json history/teacher_org_watch.json history/sns_metrics.enc.json; do [ -e "$f" ] && git add "$f"; done; true  # 없는 파일이 있어도 나머지는 저장(2026-12-11)
+          for f in history/teacher_group_news.json history/teacher_org_watch.json history/sns_metrics.enc.json history/creator_watch.enc.json; do [ -e "$f" ] && git add "$f"; done; true  # 없는 파일이 있어도 나머지는 저장(2026-12-11)
           git diff --cached --quiet || git commit -m "chore: 교사단체 소식 $(TZ=Asia/Seoul date +%F)"
           for i in 1 2 3; do git pull --rebase --autostash origin main && git push && exit 0; sleep 5; done; echo "::error::결과 저장(push) 실패 — 3회 재시도 후 중단"; exit 1

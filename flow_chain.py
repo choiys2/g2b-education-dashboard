@@ -191,7 +191,7 @@ def nodes():
         evk = f" · 최근 {e0.get('name', '')} {e0.get('n', 0)}명(중·고 {round(sec_n / max(1, e0.get('n') or 1) * 100)}%)"
     out.append(dict(n="5", t="교사 네트워크", k=f"교사 단체 {tgs}/{len(tg)}곳 관계 중 이상{evk}", st="warn" if tgs < len(tg) / 2 else "ok",
                     why="아이디어를 가져가는 회사가 아니라 무대를 주는 회사로 — 공정한 보상과 공동 무대가 주도권을 만듭니다.",
-                    do="교사 단체 1곳과 공동 실시간 연수(기여 표기·수익 배분 명시)", go="pulse", q="교사 아이디어를 어떻게 보상할까?"))
+                    do="교사 단체 1곳과 공동 실시간 연수(기여 표기·수익 배분 명시)", go="cwatch", q="교사 아이디어를 어떻게 보상할까?"))
     by = {r["y"]: r for r in (M.get("by_year") or [])}
     if 2020 in by and 2025 in by:
         ch = (by[2025]["mem"] - by[2020]["mem"]) / by[2020]["mem"] * 100

@@ -275,6 +275,14 @@ def _safe_part(sec):
         return ""
 
 
+def _safe_cs(fn, sec):
+    try:
+        return getattr(__import__("creator_stage"), fn)(sec)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] creator_stage.{fn} 실패: {type(e).__name__}: {str(e)[:120]}")
+        return ""
+
+
 def _safe_comp(sec):
     try:
         return __import__("mkt_trends").comp_charts(sec)
@@ -364,7 +372,7 @@ def build_html(exec_sources=None):
     except Exception as e:  # 계획 섹션 오류가 관리 탭 전체를 막지 않게
         print(f"[경고] 2027 경영계획 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
         plan_html = ""
-    panes = [("home", "🏠 앱 홈"), ("flow", "🔗 연결고리 한 장"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("notes", "📝 기록장"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("rebuy", "🔁 재구매 후보"), ("partners", "🤝 컨소 파트너"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("cgplan", "🏢 CG 셀별 계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판")]
+    panes = [("home", "🏠 앱 홈"), ("flow", "🔗 연결고리 한 장"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("notes", "📝 기록장"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("rebuy", "🔁 재구매 후보"), ("partners", "🤝 컨소 파트너"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("cgplan", "🏢 CG 셀별 계획"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("cwatch", "🛰️ 크리에이터 생태계 움직임"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판")]
     # 두 단계 메뉴(사용자 결정 2026-11-24: A 업무 흐름형 · 왼쪽 세로 메뉴 · 연계 바로가기) — 묶음(1단) → 칸(2단)
     # 메뉴(사용자 결정 2026-11-24 수정: CP 그룹 보기와 같은 구조) — 위 줄 묶음 카드(1단) → 아래 줄 칸 버튼(2단) + 홈 '메뉴 구조도'
     ADM_GROUPS = [("☀️", "오늘", "#d97706", ["flow", "pano", "actions", "schedule", "weekly"]),
@@ -372,7 +380,7 @@ def build_html(exec_sources=None):
                   ("🔭", "시장·정책", "#4f8cff", ["sido1", "intel", "edu", "vizm", "strat", "comp"]),
                   ("🤝", "B2G·B2S 영업", "#10b981", ["rebuy", "partners", "sales", "studio", "salesx", "branch", "tb3", "authors"]),
                   ("👤", "회원·상품 B2C", "#8b5cf6", ["member", "tseg", "b2c", "cpl", "samall", "mkt"]),
-                  ("🏛️", "교사 생태계", "#ef4444", ["pulse", "orgw", "snsw"]),
+                  ("🏛️", "교사 생태계", "#ef4444", ["cwatch", "pulse", "orgw", "snsw"]),
                   ("⚙️", "운영", "#64748b", ["aiops", "qa", "usage", "keys", "sys", "apps"])]
     # E1(2026-12-11 승인 '모두 처리'): 비슷한 칸을 한 메뉴로 묶고 칸 안 탭으로 전환(41→27). 옛 칸 이름도 그대로 열린다.
     MERGE = {"actions": ("🗓️ 할 일·일정", ["actions", "schedule"]),
@@ -580,6 +588,7 @@ def build_html(exec_sources=None):
             + pane("comp", _safe_comp(sec) + mg_comp + comp)
             + pane("flow", _safe_build("flow_chain", sec))
             + pane("partners", _safe_part(sec))
+            + pane("cwatch", _safe_cs("build_watch", sec))
             + pane("edu", _safe_build("season_watch", sec) + ga["order"] + ow_html + ins_edu)
             + pane("strat", ga["delay"] + _safe_build("ground_view", sec) + strat_html)
             + pane("samall", samall_html)
@@ -591,7 +600,7 @@ def build_html(exec_sources=None):
             + pane("mkt", _safe_build("mkt_trends", sec) + ob_mkt)
             + pane("aiops", aiops_html)
             + pane("cpl", cpl_html)
-            + pane("plan", quick_links(plan=True) + extra["plan27"] + extra["long"] + f'<div id="admPlan">{plan_html}</div>')
+            + pane("plan", quick_links(plan=True) + _safe_cs("build_plan", sec) + extra["plan27"] + extra["long"] + f'<div id="admPlan">{plan_html}</div>')
             + pane("sys", f"<div id='admSys'></div>{ins_ops}{sys_html}")
             + pane("intel", _safe_build("strategy_intel", sec))
             + pane("vizm", _safe_build("cp_viz", sec))
