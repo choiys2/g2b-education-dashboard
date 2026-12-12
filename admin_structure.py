@@ -283,6 +283,14 @@ def _safe_cs(fn, sec):
         return ""
 
 
+def _safe_ip(fn, sec):
+    try:
+        return getattr(__import__("insight_plus"), fn)(sec)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] insight_plus.{fn} 실패: {type(e).__name__}: {str(e)[:120]}")
+        return ""
+
+
 def _safe_comp(sec):
     try:
         return __import__("mkt_trends").comp_charts(sec)
@@ -581,12 +589,12 @@ def build_html(exec_sources=None):
             + pane("msgs", _safe_build("owner_messages", sec))
             + pane("notes", _safe_build("notes_book", sec))
             + pane("exec", tp_html + blocks["targets"] + mg_exec + extra["weekly"] + extra["budget"] + '<div id="admExec"><p style="color:var(--muted);font-size:13px;">경영 종합을 불러오는 중입니다.</p></div>')
-            + pane("decide", blocks["decide"] + cand_html + ob_hand)
+            + pane("decide", _safe_ip("questions", sec) + blocks["decide"] + cand_html + ob_hand)
             + pane("weekly", weekly_html)
             + pane("schedule", schedule_html)
             + pane("actions", ob_act + aio_act + actions + extra["roles"] + mg_settle + quick_links())
-            + pane("comp", _safe_comp(sec) + mg_comp + comp)
-            + pane("flow", _safe_build("flow_chain", sec))
+            + pane("comp", _safe_ip("rival_next", sec) + _safe_comp(sec) + mg_comp + comp)
+            + pane("flow", _safe_ip("monday", sec) + _safe_build("flow_chain", sec))
             + pane("partners", _safe_part(sec))
             + pane("cwatch", _safe_cs("build_watch", sec))
             + pane("edu", _safe_build("season_watch", sec) + ga["order"] + ow_html + ins_edu)
@@ -594,9 +602,9 @@ def build_html(exec_sources=None):
             + pane("samall", samall_html)
             + pane("b2c", b2c_html + ga["hot"] + ga["price"])
             + pane("branch", '<div id="admBranchScore"><p style="color:var(--muted);font-size:13px;">총판 성적표를 불러오는 중입니다.</p></div>' + bs27_html)
-            + pane("tb3", tb3_html)
+            + pane("tb3", _safe_ip("stage_balance", sec) + tb3_html)
             + pane("sales", sales_html)
-            + pane("rebuy", _safe_radar(sec) + _safe_build("rebuy_candidates", sec))
+            + pane("rebuy", _safe_radar(sec) + _safe_build("rebuy_candidates", sec) + _safe_ip("contact_map", sec))
             + pane("mkt", _safe_build("mkt_trends", sec) + ob_mkt)
             + pane("aiops", aiops_html)
             + pane("cpl", cpl_html)
