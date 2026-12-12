@@ -273,6 +273,11 @@ footer ul{margin:0;padding-left:18px}
         <div class="tbl svy"><table id="svy"></table></div>
         <label class="f"><span>연수 후기 원문 (통계 8번 자유의견을 통째로 붙여넣기)</span><textarea id="reviewsRaw" placeholder="한 줄에 한 의견"></textarea></label>
         <div><p class="hint" id="rvHint"></p><div class="rv" id="rv"></div></div>
+        <fieldset><legend>총평 초안 (결과보고서 마지막 표)</legend>
+          <p class="hint">위 만족도 응답 수와 분류한 후기, 원본의 참여·이수 숫자로 총평 문장을 만듭니다. 누를 때마다 표현만 바뀌고 숫자는 그대로입니다. 확인·수정한 뒤 [총평에 적용]을 누르세요.</p>
+          <div class="row3"><button class="btn small" id="genSummary" type="button">총평 초안 만들기</button><button class="btn ghost small" id="applySummary" type="button" disabled>총평에 적용</button><span class="hint" id="sumMsg"></span></div>
+          <textarea id="summaryDraft" style="min-height:220px;font-size:13px" placeholder="[총평 초안 만들기]를 누르면 8줄(제목/연수 전/연수 후 …) 초안이 나옵니다"></textarea>
+        </fieldset>
       </section>
 
       <section class="step" id="s5">
@@ -356,8 +361,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.5 · 2026-12-12";
+const VERSION = "v1.6.1 · 2026-12-12";
 const CHANGELOG = [
+  "v1.6 (2026-12-12) 총평 초안 만들기: 원본·만족도·분류한 후기의 실제 수치로 결과보고서 총평 8줄 초안을 만들고(누를 때마다 표현만 바뀜), 확인 후 총평에 적용",
   "v1.5 (2026-12-12) 계약 1건에 기수가 여러 개일 때 기수별 원본 파일을 한꺼번에(또는 [기수 파일 추가]로) 합쳐 하나의 결과보고·청구서로 작성, 기수별 건수 표시",
   "v1.4.3 (2026-12-08) 다른 조직 계정은 아티팩트 다운로드가 막힌다는 원인을 안내하고, 동작하지 않는 예비 버튼(브라우저로 받기·새 창)을 없앰음. 오프라인 버전(HTML 파일)에서는 브라우저로 바로 받기",
   "v1.4.2 (2026-12-07) 파일 받기: Claude 저장 우선, 권한이 꺼져 있으면 한 번 요청 후 재시도, 그래도 막히면 브라우저 다운로드·새 창 열기로 자동 전환(공유받은 사용자용)",
@@ -1168,6 +1174,7 @@ async function runVerify(){
     // 입력
     const miss=missingInputs(c); miss.length?add("입력","bad",`필수 입력이 비어 있음: ${miss.join(", ")}`):add("입력","ok","필수 입력 모두 있음");
     const sin=surveyInput(); if(!sin.resp) add("입력","bad","만족도 조사 인원이 0입니다");
+    if(sin.resp>s.인원.이수인원) add("입력","warn",`만족도 조사 인원(${fmt(sin.resp)}명)이 이수 실인원(${fmt(s.인원.이수인원)}명)보다 많습니다 — RMS 통계와 대조하세요`);
     SURVEY_ITEMS.forEach(([n],i)=>{ const sum=sin.c[i].reduce((a,b)=>a+b,0); if(sin.resp&&sum!==sin.resp) add("입력","warn",`만족도 '${n}' 응답 합계 ${sum}명 ≠ 조사 인원 ${sin.resp}명`); });
     const end=(s.연수기간[0]||"").split("~").pop().trim(); if(c.청구일자&&end&&c.청구일자<end) add("입력","warn",`청구일자(${c.청구일자})가 연수 종료일(${end})보다 앞섭니다`);
     if(!c.문서번호) add("입력","warn","공문 문서번호가 비어 있어 '결재 시 자동생성'으로 들어갑니다");
@@ -1462,6 +1469,11 @@ async function init(){
   $("smsDraft").addEventListener("input",e=>store.set("smsDraft",e.target.value));
   $("resetSms").addEventListener("click",()=>{ store.set("smsDraft",null); $("smsDraft").value=defaultSms(cfg()); });
   $("runVerify").addEventListener("click",runVerify);
+  $("genSummary").addEventListener("click",()=>{ const t=draftSummary(); $("summaryDraft").value=t; $("applySummary").disabled=!t;
+    const N=+$("resp").value||0, done=ST&&ST.s?ST.s.인원.이수인원:0;
+    $("sumMsg").textContent=!t?"원본을 먼저 올리세요":SAMPLE?"예시 데이터 기준 초안입니다 — 원본을 올린 뒤 다시 만드세요"
+      :N>done?`확인: 조사 인원(${fmt(N)}명)이 이수 실인원(${fmt(done)}명)보다 많습니다 — 4단계 조사 인원을 RMS 통계와 맞춰 주세요`:"다시 누르면 다른 표현으로 바뀝니다(숫자는 같음)"; });
+  $("applySummary").addEventListener("click",()=>{ const el=$("f_총평"); el.value=$("summaryDraft").value; el.dispatchEvent(new Event("input")); $("sumMsg").textContent="총평에 적용했습니다 — 다음에 받는 결과보고서에 들어갑니다"; });
   renderProfSel(); $("profSel").addEventListener("change",e=>applyProfile(e.target.value)); $("profSave").addEventListener("click",saveProfile);
   renderBoard(); $("boardYear").addEventListener("change",renderBoard); $("boardAdd").addEventListener("click",()=>recordRun(false));
   $("boardCsv").addEventListener("click",e=>exportBoard(e.currentTarget));
@@ -1691,7 +1703,65 @@ async function exportBoard(btn){
   await offer(`B2G_정산현황_${$("boardYear").value||"전체"}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
 }
 
-window.__rr={fitPlan,recordRun,saveProfile,applyProfile,renderBoard,lfit:()=>LETTER_FIT,runs:()=>RUNS,profiles:()=>PROFILES,setMode,makeAll,runVerify,verifyText,parseLetter,letter:()=>buildLetter(cfg(),ST),setListFmt:(k,all)=>{$("f_listFmt").value=k;$("f_listAll").checked=all;},loadRaw:buf=>{ST={raw:readRaw(buf)};SAMPLE=false;recompute();return ST;},setReviews:t=>{const ta=$("reviewsRaw");ta.value=t;REVIEWS=classifyReviews(t);renderReviews();},state:()=>ST,neis:()=>neisPeople(ST),sms:()=>$("smsDraft").value};
+/* ── 총평 초안: 실제 원본·설문·후기 값으로 문장만 바꿔 쓴다(수치는 고정, 없는 사실은 넣지 않음) ──
+   결과보고서 총평 표와 같은 8줄 구조: 제목 / 연수 전 / 연수 후 · 제목 / 연수 후 · 제목 / 연수 중 / 연수 후 */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const POS_THEMES=[["현장 적용",/현장|수업|교실|적용|활용|바로/],["에듀테크·AI 도구",/에듀테크|AI|인공지능|도구|툴|앱|캔바|구글|챗GPT|chatgpt/i],
+  ["강사 설명",/강사|선생님.*설명|설명|강의/],["자료 구성",/자료|예시|사례|템플릿|콘텐츠/],["학습 편의",/편리|편하|언제|시간.*맞|이동|자유/]];
+const NEG_THEMES=[["학습 분량·시간",/분량|시간|길|많/],["난이도",/어렵|난이도|쉬/],["영상·시스템",/오류|영상|소리|화질|버퍼|접속|느리/],
+  ["현장 사례 보강",/사례|예시|실습|더 구체/],["자료 제공",/자료|파일|다운/]];
+function topThemes(texts,dict,n){
+  const c=dict.map(([k,re])=>[k,texts.filter(t=>re.test(t)).length]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  return c.slice(0,n).map(([k])=>k);
+}
+function draftSummary(){
+  if(!ST||!ST.s) return "";
+  const c=cfg(), s=ST.s, sv=ST.sv, tot=s.총, org=c.보고서기관명||c.수신처||"관내";
+  const N=sv.조사인원||0, score=sv.종합.점수.toFixed(2), sat=(sv.종합.만족비율*100).toFixed(1);
+  const items=sv.항목.map(x=>({n:x.구분,r:x.만족비율})).sort((a,b)=>b.r-a.r);
+  const fit=sv.항목.find(x=>x.구분==="현장 적용성"), fitR=fit?(fit.만족비율*100).toFixed(1):null;
+  const rate=pct(tot.이수율,1), topC=s.과정.slice().sort((a,b)=>b.참여-a.참여)[0], topN=topC?topC.과정명.trim():"";
+  const pos=REVIEWS.filter(r=>r.sel==="pos").map(r=>r.text), neg=REVIEWS.filter(r=>r.sel==="neg").map(r=>r.text);
+  const pt=topThemes(pos,POS_THEMES,2), nt=topThemes(neg,NEG_THEMES,2);
+  const respR=s.인원.이수인원?Math.round(N/s.인원.이수인원*100):0, q=t=>`'${t}'`;
+  const L=[];
+  L.push(pick([
+    `${org} 소속 교원 등 ${fmt(s.인원.신청인원)}명이 참여하여 이수율 ${rate}를 기록하였으며, 연수 만족도 또한 높게 나타남`,
+    `${org} 교원의 적극적인 참여(실인원 ${fmt(s.인원.신청인원)}명)로 이수율 ${rate}, 만족도 ${score}점을 달성함`,
+    `${fmt(s.과정.length)}개 과정에 ${fmt(s.인원.신청인원)}명이 참여해 높은 이수율(${rate})과 만족도를 보임`]));
+  L.push("연수 전 : "+pick([
+    `${fmt(s.과정.length)}개 과정에 ${fmt(tot.참여)}건이 신청되어 연수 주제에 대한 현장의 관심을 확인하였음.`,
+    `신청 ${fmt(tot.참여)}건(실인원 ${fmt(s.인원.신청인원)}명)으로, 특히 '${topN}' 과정에 신청이 많았음.`,
+    `${fmt(s.과정.length)}개 과정 중 '${topN}' 과정 신청이 가장 많아 해당 주제의 수요를 확인하였음.`]));
+  L.push("연수 후 : "+pick([
+    `참여자 이수율이 ${rate}(이수 ${fmt(tot.이수)}건)로 높았으며, 이와 함께 만족도 ${score}점(5점 만점)을 기록하였음.`,
+    `이수 ${fmt(tot.이수)}건, 이수율 ${rate}로 연수를 마쳤으며 만족 응답 비율은 ${sat}%였음.`,
+    `${fmt(tot.이수)}건이 이수(이수율 ${rate})하였고, 종합 만족도는 ${score}점으로 나타났음.`]));
+  L.push(pick([
+    fitR?`현장 적용성 만족 ${fitR}%로 현장 활용도가 높은 연수임을 확인`:`현장 활용도가 높은 연수로서 교육 성과 달성`,
+    `'${items[0].n}'(${(items[0].r*100).toFixed(1)}%) 등 주요 문항에서 높은 만족을 보인 연수`,
+    fitR?`학교 현장 적용 가능성에 대한 긍정 응답 ${fitR}%`:`수업 현장과 연계된 연수로 운영`]));
+  L.push("연수 후 : "+(pt.length
+    ? pick([`후기에서 ${pt.map(q).join("·")} 관련 긍정 의견이 가장 많았음(긍정 ${fmt(pos.length)}건).`,
+            `긍정 후기 ${fmt(pos.length)}건 가운데 ${pt.map(q).join("과 ")}에 대한 의견이 두드러졌음.`])
+    : pick([`'${items[0].n}'과 '${items[1].n}' 문항의 만족 응답이 가장 높았음.`,
+            `만족도 문항 중 '${items[0].n}'(${(items[0].r*100).toFixed(1)}%)의 만족 응답이 가장 높았음.`])));
+  L.push(pick([
+    `객관적인 만족도 조사로 콘텐츠 및 연수 운영의 품질 확인`,
+    `응답 ${fmt(N)}명 대상 만족도 조사로 연수 운영 성과 점검`,
+    `만족도 조사 결과를 바탕으로 콘텐츠·운영 품질 검증`]));
+  L.push("연수 중 : "+(N
+    ? pick([`${SURVEY_ITEMS.length}개 문항(${SURVEY_ITEMS.map(x=>x[0]).join("·")})으로 만족도 조사를 실시하여 ${fmt(N)}명이 응답하였음.`,
+            respR&&respR<=100?`원격 설문으로 만족도를 조사하여 ${fmt(N)}명이 응답하였음(이수자 대비 약 ${respR}%).`:`원격 설문으로 만족도를 조사하여 ${fmt(N)}명이 응답하였음.`])
+    : "만족도 조사 응답 자료가 없어 문항별 결과는 제외함."));
+  L.push("연수 후 : "+(neg.length
+    ? pick([`개선 의견 ${fmt(neg.length)}건은 ${nt.length?nt.map(q).join("·")+" 중심이며":"검토하여"}, 차기 연수 운영에 반영할 예정임.`,
+            `${nt.length?nt.map(q).join("·")+" 관련 ":""}개선 의견(${fmt(neg.length)}건)을 정리하여 콘텐츠·운영 개선에 반영할 계획임.`])
+    : pick([`접수된 개선 의견은 없었으며, 만족도가 가장 낮은 '${items[items.length-1].n}' 문항을 중심으로 운영을 점검할 예정임.`,
+            `별도 개선 의견은 없었으나 '${items[items.length-1].n}' 문항 결과를 참고하여 차기 운영을 보완할 계획임.`])));
+  return L.join("\n");
+}
+window.__rr={draftSummary,fitPlan,recordRun,saveProfile,applyProfile,renderBoard,lfit:()=>LETTER_FIT,runs:()=>RUNS,profiles:()=>PROFILES,setMode,makeAll,runVerify,verifyText,parseLetter,letter:()=>buildLetter(cfg(),ST),setListFmt:(k,all)=>{$("f_listFmt").value=k;$("f_listAll").checked=all;},loadRaw:buf=>{ST={raw:readRaw(buf)};SAMPLE=false;recompute();return ST;},setReviews:t=>{const ta=$("reviewsRaw");ta.value=t;REVIEWS=classifyReviews(t);renderReviews();},state:()=>ST,neis:()=>neisPeople(ST),sms:()=>$("smsDraft").value};
 init();
 </script>
 
