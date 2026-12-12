@@ -113,6 +113,22 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   const dl1 = await pg.evaluate(() => window.__dl.slice(-1)[0]);
   ok('HTML 내려받기', dl1 && dl1.size > 10000, dl1 && `${dl1.name} ${dl1.size}자`);
   const sp = await pg.$('#doSplit'); if (sp) { await sp.click(); await pg.waitForFunction(() => !S.busy, null, { timeout: 15000 }).catch(() => {}); ok('넘친 쪽 자동 나누기 실행', !(await pg.evaluate(() => S.err)), await pg.evaluate(() => S.err)); }
+
+  // 7-1 사진 넣기·문체 점검
+  const nslot = await pg.evaluate(() => photoSlots().length);
+  if (nslot) {
+    await pg.setInputFiles('[data-phup="0"]', OUT + '/own.jpg'); await pg.waitForTimeout(900);
+    ok('우리 사진 올리기(줄여서 저장)', await pg.evaluate(() => { const x = photoSlots()[0].it; return /^data:image\/jpeg/.test(x.src) && x.src_kind === '자사' && x.src.length < 400000 }));
+    await pg.setInputFiles('#phPack', OUT + '/pack.json'); await pg.waitForTimeout(500);
+    ok('사진 묶음 가져오기(위험한 주소 버림)', await pg.evaluate(() => S.photoPack.photos.length === 1));
+    const evi = await pg.evaluate(() => photoSlots().findIndex((x, i) => i > 0 && EVID.test((x.it.caption || '') + ' ' + (x.it.placeholder || '') + ' ' + x.title)));
+    const k = evi > 0 ? evi : (nslot > 1 ? 1 : 0);
+    await C(`[data-phpick="${k}"]`); await pg.waitForTimeout(300); await C('.phpick [data-i="0"]'); await pg.waitForTimeout(300);
+    if (evi > 0) { ok('실적 칸에 웹 사진이면 경고', (await txt('.modal')).includes('허위 기재')); await C('.modal [data-y]'); await pg.waitForTimeout(800); }
+    ok('참고 사진 + 출처 자동 표기', await pg.evaluate(k => { const x = photoSlots()[k].it; return x.src_kind === '참고' && x.credit === '사진: Kim / CC BY 4.0' }, k));
+    ok('문서에 사진·출처 그림', await pg.evaluate(() => { const r = renderDoc(assemble(), 'body', S.p.theme || 'brand').html; return r.includes('class="credit"') && /<img src="data:image\/jpeg/.test(r) }));
+  } else ok('사진 칸 존재', false, '골격에 images 블록 없음');
+  ok('문체 점검 규칙', await pg.evaluate(() => { const t = '사업을 통해 혁신적 시너지를 극대화할 수 있음. 나아가 🚀'; return STYLE_RX.map(([k, r]) => (t.match(r) || []).length).join(',') === '1,3,1,1,1' }));
   await shot('5_design');
   // 8 점검
   await step('qa'); await C('#doQA'); await pg.waitForTimeout(1500);

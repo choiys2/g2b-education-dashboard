@@ -16,6 +16,14 @@ from pathlib import Path
 from . import render
 
 PLACEHOLDER = re.compile(r"0000|○○|XX|TODO|TBD|\?\?|＊＊|미정\)|\[확인\]|\[작성\]")
+# AI 티 문체(한국어 윤문 규칙 중 제안서 개조식에 맞는 것만, 2026-12-12)
+STYLE = [
+    ("번역투", re.compile(r"에\s*대해서?|[을를]\s*통(해|하여)|에\s*있어서?|[와과]\s*관련하여|되어진|[을를]\s*가지고\s*있")),
+    ("과장어", re.compile(r"혁신적|획기적|압도적|파격적|극대화|시너지|패러다임|원스톱|초격차")),
+    ("AI 관용구", re.compile(r"결론적으로|시사하는\s*바|주목할\s*만|본질적으로|핵심적으로|지금이야말로|할\s*때다|이를\s*통해|나아가|아울러|더욱이")),
+    ("가능 표현", re.compile(r"할\s*수\s*있(음|다|습니다)")),
+    ("장식", re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]|—")),
+]
 VAGUE = re.compile(r"(할|될|있을)\s*수도\s*있|가능하다|가능할 것|고려하고\s*있|검토\s*(중|예정)|노력하겠|추진할 예정|최대한|가급적|필요시")
 SEV_W = {"H": 8, "M": 3, "L": 1}
 
@@ -97,6 +105,10 @@ def check(doc, spec, rr=None):
         for m in set(PLACEHOLDER.findall(s["text"])):
             add("H", "빈칸", f"자리표시 '{m}' 남아 있음", s["id"])
         if spec.get("vague_banned", True):
+            hits = {k: len(rx.findall(s["text"])) for k, rx in STYLE}
+            tot = sum(hits.values())
+            if tot:
+                add("M" if tot >= 5 else "L", "문체", "AI 티 표현 " + str(tot) + "건(" + ", ".join(f"{k} {v}" for k, v in hits.items() if v) + ") — 'Claude 검수' 또는 윤문 규칙(플레이북 12)으로 고침", s["id"])
             for m in sorted(set(x.group(0) for x in VAGUE.finditer(s["text"]))):
                 add("M", "표현", f"모호한 표현 '{m}' — RFP상 '불가능'으로 간주될 수 있음", s["id"])
         if s["noimg"]:

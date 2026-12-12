@@ -1,0 +1,77 @@
+name: 제안서 사진 찾기(버튼 실행)
+
+# 상업 이용·수정이 허용된 공개 라이선스(CC0·CC BY·CC BY-SA·공개 도메인) 사진만 찾아 작가·라이선스·원본 주소와 함께 묶는다.
+# 키·비용 없음. 결과는 비공개 저장소 proposals/photos/ 에만 저장 → 스튜디오 '디자인·내보내기 › 사진 넣기'에서 가져온다.
+# 운영 실적·증빙 사진 칸에는 쓰지 않는다(자사 실제 사진만). 정기 실행 없음.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "저장 이름(영문·숫자, 예: keris-reading-2026)"
+        required: true
+      queries:
+        description: "검색어를 ;; 로 구분(한글 가능). 예: 교사 연수 강의실 ;; 학생 독서 토론 ;; 학교 도서관"
+        required: true
+      per:
+        description: "검색어당 장수(1~5)"
+        required: false
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proposal-photos
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: 비공개 저장소 가져오기
+        env:
+          PRIVATE_DATA_TOKEN: ${{ secrets.PRIVATE_DATA_TOKEN }}
+          PRIVATE_DATA_REPO: ${{ vars.PRIVATE_DATA_REPO || 'choiys2/vs-insight-private' }}
+        run: |
+          if [ -z "$PRIVATE_DATA_TOKEN" ]; then echo "::error::PRIVATE_DATA_TOKEN 없음 - 결과를 저장할 곳이 없습니다"; exit 1; fi
+          git clone --depth 1 -q "https://x-access-token:${PRIVATE_DATA_TOKEN}@github.com/${PRIVATE_DATA_REPO}.git" _private
+      - name: 사진 찾기
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_AI_MAX_CALLS: "8"
+          NAME: ${{ inputs.name }}
+          QS: ${{ inputs.queries }}
+          PER: ${{ inputs.per }}
+        run: |
+          N="${NAME//[^A-Za-z0-9-]/}"; [ -n "$N" ] || N="photos"
+          P="${PER//[^0-9]/}"; [ -n "$P" ] || P=3; [ "$P" -gt 5 ] && P=5
+          printf '%s' "$QS" | sed 's/;;/\n/g' > /tmp/q.txt
+          python -m proposal_studio.photo_search /tmp/q.txt "_private/proposals/photos/$N.json" --per "$P" --max 12 | tee /tmp/out.txt
+      - name: 비공개 저장소에 저장
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          N="${NAME//[^A-Za-z0-9-]/}"; [ -n "$N" ] || N="photos"
+          cd _private
+          git config user.name "vs-insight-bot"; git config user.email "actions@users.noreply.github.com"
+          git add proposals/photos
+          git diff --cached --quiet && { echo "변경 없음"; exit 0; }
+          MSG="proposal photos: $(TZ=Asia/Seoul date +%F) $N"
+          if python "$GITHUB_WORKSPACE/bot_commit.py" "$MSG"; then echo "푸시 완료(서명 커밋)"; else
+          git commit -q -m "$MSG"
+          B=$(git rev-parse --abbrev-ref HEAD)
+          ok=0; for i in 1 2 3; do git push -q origin "$B" && { ok=1; break; }; sleep $((i*3)); git pull -q --rebase origin "$B" || true; done
+          [ "$ok" = 1 ] || { echo "::error::비공개 저장소 저장 실패"; exit 1; }
+          fi
+          echo "### 제안서 사진" >> "$GITHUB_STEP_SUMMARY"
+          tail -1 /tmp/out.txt >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "비공개 저장소 proposals/photos/$N.json 을 내려받아 스튜디오 '사진 넣기 › 사진 묶음 가져오기'로 읽으세요." >> "$GITHUB_STEP_SUMMARY"
