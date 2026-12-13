@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [static_data/instructor_pool_seed.json]
+    paths: [static_data/instructor_pool_seed.json, static_data/instructor_pool_extra.json]
 permissions:
   contents: read
 jobs:

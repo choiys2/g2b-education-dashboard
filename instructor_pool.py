@@ -25,6 +25,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SEED = HERE / "static_data" / "instructor_pool_seed.json"
+EXTRA = HERE / "static_data" / "instructor_pool_extra.json"  # 채팅으로 더한 강사(수상·집필·블로그 출신 등)·기존 강사 표시(tag)
 KST = timezone(timedelta(hours=9))
 E = html.escape
 SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원",
@@ -171,6 +172,19 @@ def load():
     gupd = ",".join(f"{c}=excluded.{c}" for c in GCOLS[1:])
     vals = ",".join("(" + ",".join(_q(g[c]) for c in GCOLS) + f",'{now}')" for g in d["groups"])
     _d1(f"INSERT INTO inst_group({','.join(GCOLS)},updated) VALUES {vals} ON CONFLICT(gid) DO UPDATE SET {gupd}")
+    try:
+        _d1("ALTER TABLE inst_pool ADD COLUMN tag TEXT")
+    except Exception:  # noqa: BLE001 — 이미 있으면 통과
+        pass
+    if EXTRA.exists():
+        x = json.loads(EXTRA.read_text(encoding="utf-8"))
+        xr = x.get("rows") or []
+        if xr:
+            vals = ",".join("(" + ",".join(_q(r.get(c)) for c in COLS) + f",'{now}')" for r in xr)
+            _d1(f"INSERT INTO inst_pool({','.join(COLS)},updated) VALUES {vals} ON CONFLICT(pid) DO UPDATE SET {upd}")
+        for t in (x.get("tags") or []) + [{"pid": r["pid"], "tag": r.get("tag", "")} for r in xr if r.get("tag")]:
+            _d1("UPDATE inst_pool SET tag=? WHERE pid=?", [t["tag"], t["pid"]])
+        print(f"[강사풀] 추가 강사 {len(xr)}명 · 표시 {len(x.get('tags') or [])}건")
     n = _d1("SELECT COUNT(*) n FROM inst_pool")[0]["n"]
     print(f"[강사풀] 강사 {n}명 · 연구회 {len(d['groups'])}곳 반영(상태·메모는 유지)")
     return 0
@@ -180,7 +194,7 @@ def load():
 def _data():
     key = os.environ.get("STRATEGY_KEY", "")
     try:
-        rows = _d1("SELECT pid,sido,lv,subj,tier,track,hi,school,total,main,y26,y25,src,status,enc FROM inst_pool")
+        rows = _d1("SELECT pid,sido,lv,subj,tier,track,hi,school,total,main,y26,y25,src,status,tag,enc FROM inst_pool")
         groups = _d1("SELECT gid,sido,tier,score,verify,theme,status,enc FROM inst_group")
     except Exception as e:  # noqa: BLE001
         print(f"[강사풀] DB 읽기 실패: {getattr(e, 'code', type(e).__name__)}")
@@ -188,6 +202,12 @@ def _data():
     if rows is None and SEED.exists():  # DB 가 아직 없으면 시드로 화면만
         d = json.loads(SEED.read_text(encoding="utf-8"))
         rows, groups = [dict(r, status="대기") for r in d["rows"]], [dict(g, status="대기") for g in d["groups"]]
+        if EXTRA.exists():
+            x = json.loads(EXTRA.read_text(encoding="utf-8"))
+            rows += [dict(r, status="대기") for r in x.get("rows") or []]
+            tg = {t["pid"]: t["tag"] for t in x.get("tags") or []}
+            for r in rows:
+                r["tag"] = r.get("tag") or tg.get(r["pid"], "")
     if not rows:
         return None
     for r in rows:
@@ -255,8 +275,9 @@ def build(sec):
     for s, l in gap[:24]:
         lvname = {"초": "초등", "중": "중등", "고": "고등"}[l]
         cand = sorted((r for r in rows if r["track"] == "육성 후보" and s in (r.get("sido") or "") and l in (r.get("lv") or "")),
-                      key=lambda r: (-r.get("y26", 0), -r.get("total", 0)))[:3]
-        cs = "".join(f"<span class='ip-c ip-n'>{E(r.get('n') or '이름 잠김')} <span class='ip-m'>{r.get('total', 0)}회</span></span>" for r in cand)
+                      key=lambda r: (not r.get("tag"), -r.get("y26", 0), -r.get("total", 0)))[:3]
+        cs = "".join(f"<span class='ip-c ip-n'>{'🏆 ' if r.get('tag') else ''}{E(r.get('n') or '이름 잠김')} "
+                     f"<span class='ip-m'>{E(r['tag']) if r.get('tag') else str(r.get('total', 0)) + '회'}</span></span>" for r in cand)
         bl = sorted((k for k in B if S[k]["region"] == s and S[k]["lv"] == lvname and S[k]["gen"] > 0 and B[k].get("com", 0) == 0 and k not in matched),
                     key=lambda k: (-S[k]["gen"], -S[k]["p60"]))[:3]
         bs = "".join(f"<span class='ip-c'><a href='{E(k)}' target='_blank' rel='noopener noreferrer'>{E(B[k].get('name') or '블로그')}</a></span>"
@@ -270,6 +291,15 @@ def build(sec):
                + (out or "<tr><td colspan=4 class='ip-m'>빈 칸 없음</td></tr>") + "</table></div>"
                + f"<p class='ip-m'>블로그와 강사풀이 겹치는 분 {len(matched)}명(블로그 이름에 강사 이름이 들어간 경우만 — 대부분 별명이라 실제 겹침은 더 많을 수 있음)."
                + ("" if named else " 이름은 잠겨 있습니다(복호화 키 없는 빌드).") + "</p>")
+    # ②-2 외부 검증 교사(수상·집필 등 — 채팅으로 추가)
+    tg = sorted((r for r in rows if r.get("tag")), key=lambda r: (r.get("track") != "육성 후보", r.get("sido") or "힣"))
+    tl = "".join(f"<tr><td>🏆 {E(r.get('n') or '이름 잠김')}</td><td>{E(r.get('a') or '')}</td><td>{E(r.get('sido') or '확인 필요')}</td>"
+                 f"<td>{E(r.get('lv') or '')}</td><td>{E(r['track'])}</td><td>{E(r['tag'])}</td><td class='ip-m'>{E(r.get('note') or '')}</td>"
+                 f"<td>{E(r.get('status') or '')}</td></tr>" for r in tg)
+    award = (sec("🏆 외부 검증 교사 — 신규 강사 1순위", "수상·집필 등 바깥에서 검증된 현장 교사. 빈 칸(시도×학교급)에 있으면 먼저 접촉. "
+                 "기존 우리 강사가 수상한 경우는 갈래를 그대로 두고 표시만 붙임.",
+                 "<div style='overflow:auto'><table class='ip-t'><tr><th>교사</th><th>소속</th><th>시도</th><th>학교급</th><th>갈래</th><th>근거</th><th>특기</th><th>상태</th></tr>"
+                 + tl + "</table></div>") if tl else "")
     # ③ 파트너 · 고경력 목록(따로 관리)
     pr = sorted((r for r in rows if r["track"] == "파트너" or (r.get("hi") and r["track"] != "1회")), key=lambda r: -r.get("total", 0))[:30]
     pl = "".join(f"<tr><td>{E(r.get('n') or '이름 잠김')}</td><td>{E(r.get('sido') or '')}</td><td>{E(r.get('lv') or '')}</td><td>{E(r['track'])}"
@@ -283,7 +313,7 @@ def build(sec):
                  for g in sorted(groups, key=lambda g: (SIDO.index(g['sido']) if g.get('sido') in SIDO else 99, -g.get('score', 0))))
     grp = sec("🏫 연구회(묶음 접촉 창구)", "검증 등급 A=공식 출처 확인·B=간접·C=약함. 연구회 대표에게 단일 제안 → 소속 교사를 '우리 강사'로 육성하는 경로.",
               "<div style='overflow:auto'><table class='ip-t'><tr><th>시도</th><th>연구회</th><th>주제</th><th>검증</th><th>점수</th><th>상태</th></tr>" + gl + "</table></div>")
-    return mapx + fill + part + grp
+    return mapx + award + fill + part + grp
 
 
 if __name__ == "__main__":
