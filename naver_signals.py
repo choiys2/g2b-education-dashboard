@@ -117,7 +117,8 @@ def collect_promo(api, td, prev):
                     continue
                 for it in items:
                     t, u, d = _clean(it.get("title")), it.get("originallink") or it.get("link") or "", _date_of(it, kind)
-                    if not (d and d >= since and _url_ok(u) and q.replace("연수원", "") in t and PROMO_RX.search(t)):
+                    tx = t + " " + _clean(it.get("description"))  # 제목+요약에 연수원 이름과 판촉어가 함께 있어야
+                    if not (d and d >= since and _url_ok(u) and q.replace("연수원", "") in tx and PROMO_RX.search(tx)):
                         continue
                     h = hashlib.sha1(u.encode()).hexdigest()[:12]
                     if h in seen:
@@ -133,16 +134,16 @@ def collect_sammade(api, td, prev):
     row, titles = {}, []
     for kind in ("news", "blog", "cafearticle"):
         try:
-            d = _search(api, kind, "샘메이드", 10)
+            d = _search(api, kind, '"샘메이드"', 30)  # 따옴표 = 정확히 그 말(없으면 '메이드' 등으로 흩어짐)
         except Exception as e:  # noqa: BLE001
             print(f"  [샘메이드] {kind} 실패: {getattr(e, 'code', type(e).__name__)}", file=sys.stderr)
             continue
         row[kind] = int(d.get("total") or 0)
-        for it in d.get("items", [])[:5]:
+        for it in d.get("items", []):
             u = it.get("originallink") or it.get("link") or ""
-            if _url_ok(u):
+            if _url_ok(u) and "샘메이드" in (_clean(it.get("title")) + _clean(it.get("description"))).replace(" ", ""):
                 titles.append({"k": kind, "t": _clean(it.get("title"))[:90], "d": _date_of(it, "news" if kind == "news" else kind), "u": u})
-    hist = dict(prev.get("sam_hist") or {})
+    hist = dict(prev.get("sam_hist") or {}) if prev.get("sam_v") == 2 else {}  # v2: 정확 일치 검색(첫날 흩어진 값 버림)
     if row:
         hist[td.isoformat()] = row
     hist = dict(sorted(hist.items())[-120:])
@@ -167,6 +168,7 @@ def main():
     dl = api._calls[0] - c0
     out["promo"], out["promo_seen"], new = collect_promo(api, td, prev)
     out["sam_hist"], out["sam_titles"] = collect_sammade(api, td, prev)
+    out["sam_v"] = 2
     calls = api._calls[0] - c0
     use = dict(prev.get("usage") or {})
     use[td.isoformat()] = {"datalab": dl, "search": calls - dl}
