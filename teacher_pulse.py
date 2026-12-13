@@ -74,7 +74,7 @@ def naver(kind, q):
     cid, sec = os.environ.get("NAVER_CLIENT_ID"), os.environ.get("NAVER_CLIENT_SECRET")
     if not (cid and sec) or not NAVER_OK[0]:
         return None
-    url = f"https://openapi.naver.com/v1/search/{kind}.json?" + urllib.parse.urlencode({"query": q, "display": 30, "sort": "date"})
+    url = f"https://openapi.naver.com/v1/search/{kind}.json?" + urllib.parse.urlencode({"query": q, "display": 100, "sort": "date"})  # 2026-12-13 30→100(호출 수 같음)
     try:
         import naver_api
         d = naver_api.fetch_json(url)

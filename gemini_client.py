@@ -6,9 +6,9 @@ Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_K
 - JSON 응답 강제(responseMimeType), 파일(PDF 등)은 inline_data 로 첨부
 - 무료 등급 분당 호출 제한을 넘지 않게 호출 사이 간격을 둔다(MIN_INTERVAL)
 - 예비 순서(2026-12-05 사용자 승인 변경): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
-  2순위 Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 8)
+  2순위 Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 15 — 2026-12-13 상향)
   (GitHub Models 는 2026-07-30 서비스 종료 — 호출해도 'OK' 만 돌아와 순서에서 뺐다. 함수는 시험용으로만 남김)
-  → 3순위 Groq(무료 등급, GROQ_API_KEY 있을 때만, GROQ_MAX_CALLS 기본 8)
+  → 3순위 Groq(무료 등급, GROQ_API_KEY 있을 때만, GROQ_MAX_CALLS 기본 30 — 2026-12-13 상향) → NVIDIA 라이트닝(예비, 5회)
   → 4순위 LG EXAONE(무료·느림, EXAONE_MAX_CALLS 기본 20, 대기 EXAONE_TIMEOUT 기본 30초, 한 번 시간 초과면 그 실행에선 건너뜀)
   → 5순위 OpenAI(크레딧 있을 때, OPENAI_MAX_CALLS 기본 5).
   내부 자료 호출(public=False 기본)은 절대 넘기지 않는다. 키는 로그에 찍지 않는다.
@@ -24,7 +24,18 @@ from urllib.request import Request, urlopen
 API = "https://generativelanguage.googleapis.com/v1beta"
 MIN_INTERVAL = 6.5  # 초. 무료 등급(분당 약 10회) 여유
 _last = [0.0]
-USED = []  # 이번 실행에서 실제로 응답한 AI 기록(값 없음, 상태 파일용): [(이름, 성공여부, 메모)]
+class _Used(list):
+    """이번 실행에서 실제로 응답한 AI 기록(값 없음, 상태 파일용): [(이름, 성공여부, 메모)].
+    2026-12-13: 추가될 때마다 사용량 기록(usage_log → D1, 주간 보고)에 횟수만 더한다."""
+    def append(self, x):
+        super().append(x)
+        try:
+            __import__("usage_log").add("AI:" + str(x[0]), bool(x[1]))
+        except Exception:  # noqa: BLE001
+            pass
+
+
+USED = _Used()
 _model = [None]
 _fallbacks = []  # 과부하(503) 때 차례로 넘어갈 다른 flash 모델
 
@@ -75,7 +86,7 @@ _cf_gw_off = [False]
 def cf_ai(prompt, temperature=0.3, as_text=False):
     """Cloudflare Workers AI(2순위, 무료 일일 사용량) -> JSON 또는 원문. 토큰·계정·상한이 없거나 실패하면 None."""
     tok, acc = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
-    cap = int(os.environ.get("CF_AI_MAX_CALLS", "8") or 8)
+    cap = int(os.environ.get("CF_AI_MAX_CALLS", "15") or 15)
     if not tok or not acc or _cf_calls[0] >= cap:
         return None
     _cf_calls[0] += 1
@@ -130,6 +141,9 @@ _oai_calls = [0]
 def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None, timeout=90):
     body = {"model": model_name, "temperature": temperature,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
+    if images:
+        body["messages"][0]["content"] = [{"type": "text", "text": body["messages"][0]["content"]}] + [
+            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b}} for b in images]
     if not as_text:
         body["response_format"] = {"type": "json_object"}
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
@@ -175,39 +189,63 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
 
 NV_API = "https://integrate.api.nvidia.com/v1/chat/completions"
 _nv_calls = [0]
+_nvl_calls = [0]
 
 
-def nvidia_chat(prompt, temperature=0.4, as_text=False):
-    """NVIDIA 무료 체험(build.nvidia.com, 개발·시험용) — 2026-12-13 사용자 승인 '실험용'.
-    예비 순서에 넣지 않고, 사람이 누르는 비교 초안(proposal_seed engine=nvidia)·연결 시험에서만 부른다.
-    공개 자료만. 상한 NVIDIA_MAX_CALLS(기본 3). 키·상한이 없거나 실패하면 None."""
+def _nv(prompt, temperature, as_text, model, cap, counter, thinking, label, timeout, images=None):
+    """NVIDIA 무료 체험(build.nvidia.com, 개발·시험용) 공통 호출. 공개 자료만. 실패하면 None.
+    images: JPEG base64 목록(공개 홍보 화면 캡처만) — 있으면 이미지+글 한 메시지로 보낸다."""
     tok = os.environ.get("NVIDIA_API_KEY")
-    cap = int(os.environ.get("NVIDIA_MAX_CALLS", "3") or 3)
-    if not tok or _nv_calls[0] >= cap:
+    if not tok or counter[0] >= cap:
         return None
-    _nv_calls[0] += 1
-    body = {"model": os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"), "temperature": temperature, "top_p": 0.95,
+    counter[0] += 1
+    body = {"model": model, "temperature": temperature, "top_p": 0.95,
             "max_tokens": int(os.environ.get("NVIDIA_MAX_TOKENS", "8192") or 8192),
-            "chat_template_kwargs": {"enable_thinking": os.environ.get("NVIDIA_THINKING", "1") == "1"},
+            "chat_template_kwargs": {"enable_thinking": thinking},
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
+    if images:
+        body["messages"][0]["content"] = [{"type": "text", "text": body["messages"][0]["content"]}] + [
+            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b}} for b in images]
     req = Request(NV_API, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
                                                                     "User-Agent": "vs-insight-dashboard/1.0", "Authorization": f"Bearer {tok}"})
     try:
-        with urlopen(req, timeout=int(os.environ.get("NVIDIA_TIMEOUT", "300") or 300)) as r:
+        with urlopen(req, timeout=timeout) as r:
             text = json.loads(r.read().decode("utf-8", "replace"))["choices"][0]["message"]["content"] or ""
-        print(f"[AI 실험] NVIDIA 사용 ({_nv_calls[0]}/{cap})")
-        USED.append(("NVIDIA", True, ""))
+        print(f"[AI] {label} 사용 ({counter[0]}/{cap})")
+        USED.append((label, True, ""))
         if as_text:
             return text
         m = re.search(r"\{.*\}", text, re.S)
         return json.loads(m.group(0) if m else text)
     except HTTPError as e:
-        print(f"[AI 실험] NVIDIA 실패: {e.code}")
-        USED.append(("NVIDIA", False, str(e.code)))
+        print(f"[AI] {label} 실패: {e.code}")
+        USED.append((label, False, str(e.code)))
     except Exception as e:  # noqa: BLE001
-        print(f"[AI 실험] NVIDIA 실패: {mask(str(e))[:120]}")
-        USED.append(("NVIDIA", False, type(e).__name__))
+        print(f"[AI] {label} 실패: {mask(str(e))[:120]}")
+        USED.append((label, False, type(e).__name__))
     return None
+
+
+def nvidia_chat(prompt, temperature=0.4, as_text=False):
+    """울트라-550B(깊은 추론) — 2026-12-13 승인 '실험용': 사람이 누르는 비교 초안·연결 시험에서만. 상한 NVIDIA_MAX_CALLS(기본 3)."""
+    return _nv(prompt, temperature, as_text, os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"),
+               int(os.environ.get("NVIDIA_MAX_CALLS", "3") or 3), _nv_calls, os.environ.get("NVIDIA_THINKING", "1") == "1",
+               "NVIDIA 울트라", int(os.environ.get("NVIDIA_TIMEOUT", "300") or 300))
+
+
+def nvidia_lite(prompt, temperature=0.3, as_text=False):
+    """라이트닝-30B(빠름) — 짧은 일의 4순위 예비(앞 AI 가 모두 실패할 때만). 상한 NV_LITE_MAX_CALLS(기본 5)."""
+    return _nv(prompt, temperature, as_text, os.environ.get("NV_LITE_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+               int(os.environ.get("NV_LITE_MAX_CALLS", "5") or 5), _nvl_calls, False, "NVIDIA 라이트닝", 60)
+
+
+_nvv_calls = [0]
+
+
+def nvidia_vl(prompt, images_b64, temperature=0.2, as_text=False):
+    """슈퍼-VL-120B(이미지 읽기) — 2026-12-13 승인: 경쟁사 공개 이벤트 배너 주 1회 판독. 상한 NV_VL_MAX_CALLS(기본 5)."""
+    return _nv(prompt, temperature, as_text, os.environ.get("NV_VL_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
+               int(os.environ.get("NV_VL_MAX_CALLS", "5") or 5), _nvv_calls, False, "NVIDIA 슈퍼VL", 180, images=images_b64)
 
 
 _exa_calls = [0]
@@ -258,7 +296,7 @@ _groq_calls = [0]
 def groq_chat(prompt, temperature=0.3, as_text=False):
     """Groq(3순위, 무료 등급) -> JSON 또는 원문. 키(GROQ_API_KEY)·상한이 없거나 실패하면 None. 공개 자료 호출에서만 불린다."""
     tok = os.environ.get("GROQ_API_KEY")
-    cap = int(os.environ.get("GROQ_MAX_CALLS", "8") or 8)
+    cap = int(os.environ.get("GROQ_MAX_CALLS", "30") or 30)
     if not tok or _groq_calls[0] >= cap:
         return None
     _groq_calls[0] += 1
@@ -303,9 +341,12 @@ def gh_models(prompt, temperature=0.3, as_text=False):
         return None
 
 
-def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False):
+def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False, long=None):
     """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
-    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 Cloudflare Workers AI → Groq → EXAONE → OpenAI 순서로 한 번씩 더(파일 첨부 호출은 제외)."""
+    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 예비 AI 로 한 번씩 더(파일 첨부 호출은 제외).
+    2026-12-13 배치(사용자 승인): 짧은 일 = Workers AI → Groq → NVIDIA 라이트닝 → EXAONE → OpenAI,
+    긴 한국어 글(as_text 또는 long=True) = EXAONE → Groq → Workers AI → NVIDIA 라이트닝 → OpenAI."""
+    long = as_text if long is None else long
     try:
         if not key():
             raise RuntimeError("GEMINI_API_KEY 없음")
@@ -315,7 +356,8 @@ def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False,
     except Exception as e:
         USED.append(("Gemini", False, mask(str(e))[:40]))
         if public and not files:
-            for fb in (cf_ai, groq_chat, exaone_chat, openai_chat):  # 2026-12-05 순서: Workers AI → Groq → EXAONE(느림) → OpenAI(크레딧). GitHub Models 는 서비스 종료
+            chain = (exaone_chat, groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, exaone_chat, openai_chat)
+            for fb in chain:
                 r = fb(prompt, temperature, as_text)
                 if r is not None:
                     return r

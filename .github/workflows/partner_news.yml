@@ -3,7 +3,7 @@ name: 협력 후보 스크랩(대학·기업·독서 인문학)
 # 기업·대학 트렌드 2027 탭: 초등 교원양성대학 13곳·검토 대학·협력 기업·주제의 최근 180일 뉴스 제목
 on:
   schedule:
-    - cron: "10 19 * * 0"   # 매주 월 04:10 KST
+    - cron: "10 19 * * *"   # 2026-12-13 매일 04:10 KST(주 1회 → 매일, 네이버 무료 한도 0.2%)
   workflow_dispatch: {}
 
 permissions:
@@ -26,6 +26,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # 사용량 기록(횟수만, D1)
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
           NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
         run: python partner_news.py

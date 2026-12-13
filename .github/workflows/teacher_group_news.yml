@@ -3,7 +3,8 @@ name: 교사단체 소식 수집
 # 교사 트렌드 2027 '교사단체·강사 공급' 패널: 전국 협회·연구회 최근 180일 뉴스 제목(네이버 검색 API, 없으면 구글 뉴스 RSS)
 on:
   schedule:
-    - cron: "50 18 * * 0"   # 매주 월요일 03:50 KST
+    - cron: "50 18 * * 0"   # 매주 월요일 03:50 KST(전체: SNS·크리에이터 포함)
+    - cron: "50 18 * * 1-6"   # 2026-12-13 화~일 03:50 KST: 단체 소식·분석만 매일(네이버 무료 한도 0.2%)
   workflow_dispatch: {}
 
 permissions:
@@ -26,6 +27,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # 사용량 기록(횟수만, D1)
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
           NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
         run: python teacher_group_news.py
@@ -33,10 +36,13 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # 사용량 기록(횟수만, D1)
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
           NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
         run: python teacher_org_watch.py
       - name: SNS 핵심 계정 지표(Meta 공식 API, 토큰 있을 때만)
+        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '50 18 * * 0' }}   # 주 1회만
         env:
           META_IG_TOKEN: ${{ secrets.META_IG_TOKEN }}
           META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
@@ -45,9 +51,12 @@ jobs:
           pip install -q cryptography
           python sns_collect.py
       - name: 크리에이터 생태계 움직임(대상·결과 암호화)
+        if: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '50 18 * * 0' }}   # 주 1회만
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # 사용량 기록(횟수만, D1)
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
           NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
           META_IG_TOKEN: ${{ secrets.META_IG_TOKEN }}

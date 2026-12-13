@@ -626,7 +626,7 @@ def build_html(exec_sources=None):
             + pane("qa", _safe_build("quality_report", sec))
             + pane("board", _safe_build("board_room", sec))
             + pane("usage", _safe_build("usage_kpi", sec))
-            + pane("keys", _safe_build("key_status", sec))
+            + pane("keys", _safe_build("usage_report", sec) + _safe_build("key_status", sec))
             + pane("cfops", _safe_build("cf_ops", sec))
             + pane("cgplan", _safe_build("cg_plan", sec))
             + pane("tseg", _safe_build("teacher_segments", sec))

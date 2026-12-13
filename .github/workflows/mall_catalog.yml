@@ -37,6 +37,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # 사용량 기록(횟수만, D1)
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
           NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}

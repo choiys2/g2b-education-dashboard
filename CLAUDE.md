@@ -106,6 +106,13 @@
 - (2026-12-12) 세계관 기능 5종(insight_plus.py, 비용 0·규칙 기반): ③ '📰 이번 주 한 장'(연결고리 칸 맨 위, 5줄) · ④ '❓ 판단 질문 모음'(결정 보드 맨 위, '결정함' → 기록장 결정 칸, 결정한 질문 ✅ — 브라우저 복호화. 새 질문은 flow_chain.json `questions`) · ① '🗺️ 교육청 접점 지도'(재구매 후보 칸, 17개 시도 움직임 + 기록장 영업 칸 마지막 접촉일) · ② '🎤 강사 무대 균형판'(3년차 교과서 칸 맨 위, flow_chain.json `stage`·`stage_hist` 채팅 입력) · ⑤ '🔮 경쟁사 다음 수'(경쟁사 변화 칸 맨 위, 작년 같은 시기 경쟁사 계약 = 90일 안 재발주 후보, 낙찰·계약 중복 제거).
 - (2026-12-13) `.claude/skills/webapp-testing`(Anthropic, Apache-2.0) 설치 — 문서·예시만, `scripts/with_server.py` 제외. 화면 전체 점검은 `qa_check.py`(일반 탭 전부 + ADMIN_PASSWORD 있으면 관리 칸 전부를 열어 스크립트 오류·빈 칸·NaN/undefined 노출·noopener 누락·비https 링크·이름 없는 버튼 집계, 바깥 요청 차단, 로그엔 칸 이름·개수만, 캡처는 커밋 금지). 로컬은 빈 자료(live/ 최소 구조)로 빌드해 돌린다. 큰 화면 변경 뒤 한 번씩 돌린다.
 
+## AI·네이버 배치와 주간 사용량 보고 (사용자 지시 2026-12-13)
+- AI 경로(gemini_client.generate_json): 짧은 일(JSON) Gemini → Workers AI(실행당 15) → Groq(gpt-oss-120b, 30) → NVIDIA 라이트닝(5) → EXAONE → OpenAI. 긴 글(`as_text`·`long=True`) Gemini → EXAONE → Groq → Workers AI → 라이트닝 → OpenAI.
+- NVIDIA(무료 체험=개발·시험용, 공개 자료만): 울트라-550B 는 수동(proposal_seed engine=nvidia, 3회)만, 슈퍼-VL 은 경쟁사 공개 이벤트 화면 배너 주 1회(competitor_banner_vl.py, 5회), 라이트닝은 예비만.
+- 네이버는 NAVER API HUB 우선(naver_api.py, 옛 주소 예비). naver_signals 매일(검색 약 70회·데이터랩 약 16회, 관심 추세 포함), 교사단체·협력사 뉴스 매일, SNS·크리에이터는 주 1회.
+- 호출 횟수만 usage_log.py → D1 usage_log 표에 기록(내용·키 없음). usage_report.py 가 배포마다 집계 → 관리 › 키 상태판 '📈 무료 한도 사용량'.
+- **매주 월요일 정기 세션이 사용량을 보고**하고, 20%↑면 줄이기·5% 미만이면 늘리기(무료 범위 안)를 먼저 제안한다. 유료 전환은 비용 승인 규칙 그대로.
+
 ## V2030 지식 저장소 (사용자 지시 2026-12-13)
 - 사회 현상 퍼즐(signal) → 연결(link) → 사업 축(bet)·1쪽 기획서(idea) → 단계(L1 2027·L2 2028·L3 2030)·로드맵·KPI·판단 기록(journal)을 **Cloudflare D1 `vs-v2030`** 에 누적한다. Claude 는 Cloudflare 연결로 읽기·쓰기, 사본·표 설계·누적 규칙은 비공개 `strategy_room/v2030/`(README 먼저 읽기).
 - 사용자가 새 정보·자료를 주면 중요한 것만 signal 로 쌓고 이을 수 있는 축에 연결, 못 이으면 '단초'(v_orphan_signal)로 둔다. 내용·DB 식별자는 공개 저장소에 적지 않는다. 실명 금지, 내부 자료는 외부 AI 금지.

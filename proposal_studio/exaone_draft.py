@@ -67,7 +67,7 @@ def ask(prompt, log):
         log.append("NVIDIA" if r is not None else "실패:NVIDIA"); return r
     try:  # Gemini → Workers AI → EXAONE … 순서(공개 RFP 만 담긴 호출)
         n0 = len(g.USED)
-        r = g.generate_json(prompt, temperature=0.4, public=True)
+        r = g.generate_json(prompt, temperature=0.4, public=True, long=True)  # 긴 한국어 글 경로(EXAONE 우선 예비)
         ok = [u[0] for u in g.USED[n0:] if u[1]]
         log.append(ok[-1] if ok else "예비 AI"); return r
     except Exception as e:  # noqa: BLE001

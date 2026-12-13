@@ -47,6 +47,17 @@ def _open(url, data, headers, timeout):
         return r.read().decode("utf-8")
 
 
+def _kind(url):
+    return "네이버:데이터랩" if "/datalab/" in url and "/shopping/" not in url else "네이버:쇼핑" if "/shopping/" in url else "네이버:검색"
+
+
+def _log(url, ok):
+    try:
+        __import__("usage_log").add(_kind(url), ok)  # 횟수만(주간 사용량 보고)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def fetch(url, data=None, timeout=20):
     """url: 옛 방식 주소. data: dict(POST JSON) 또는 None. 응답 본문(문자열). 실패하면 마지막 오류를 그대로 올린다."""
     cid, sec = os.environ.get("NAVER_CLIENT_ID"), os.environ.get("NAVER_CLIENT_SECRET")
@@ -61,15 +72,21 @@ def fetch(url, data=None, timeout=20):
     if hub:
         _calls[0] += 1
         try:
-            return _open(hub, body, {"X-NCP-APIGW-API-KEY-ID": cid, "X-NCP-APIGW-API-KEY": sec}, timeout)
+            r = _open(hub, body, {"X-NCP-APIGW-API-KEY-ID": cid, "X-NCP-APIGW-API-KEY": sec}, timeout)
+            _log(url, True)
+            return r
         except HTTPError as e:
+            _log(url, False)
             err = e
             if e.code in (401, 403):
                 _hub_dead[0] = True
     _calls[0] += 1
     try:
-        return _open(url, body, {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": sec}, timeout)
+        r = _open(url, body, {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": sec}, timeout)
+        _log(url, True)
+        return r
     except HTTPError as e:
+        _log(url, False)
         # 옛 방식이 인증 오류(401/403)이고 HUB 가 다른 이유로 실패했으면 HUB 쪽 오류가 더 쓸모 있다
         raise err if (err is not None and e.code in (401, 403)) else e
 

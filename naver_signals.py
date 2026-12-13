@@ -3,10 +3,10 @@
 
   ① 🔊 검색 점유율   : 우리·경쟁 연수원 브랜드 검색지수(일 단위 90일, 데이터랩 1회) → 관리 › 경쟁사 변화 맨 위
   ② 📈 관심 급상승    : 교사 주제 18개 일 단위 35일(데이터랩 4회) → 최근 7일 평균 ÷ 앞 28일 평균 ≥ 1.5 → 판세 '오늘 볼 것'
-  ③ 🎯 프로모션 감지  : 경쟁 3사 × (이벤트·할인) × (뉴스·블로그) 12회 → 새로 보인 글만 → 관리 › 경쟁사 변화
+  ③ 🎯 프로모션 감지  : 경쟁 3사 × (이벤트·할인·무료연수·쿠폰·환급) × (뉴스·블로그) 30회 → 새로 보인 글만 → 관리 › 경쟁사 변화
   ④ 🧭 샘메이드 반응  : 뉴스·블로그·카페 '샘메이드' 3회 → 누적 건수 차이(하루 새 글)·최근 제목 → 관리 › 2027 계획·예산 크리에이터 기획 아래
 
-호출량(하루): 검색 15회 + 데이터랩 5회. 무료 한도(검색 25,000/일·775,000/월, 데이터랩 50,000/월)의 0.1% 안팎.
+호출량(하루): 검색 33회 + 데이터랩 5회(2026-12-13 확대). 무료 한도(검색 25,000/일·775,000/월, 데이터랩 50,000/월)의 0.1% 안팎.
 AI 는 쓰지 않는다(규칙 계산만). 본문은 저장하지 않고 제목·날짜·https 링크만. 결과 history/naver_signals.json(공개 자료).
 python naver_signals.py → 수집(키 없으면 건너뜀). 화면은 build_share/build_promo/build_sammade(sec), rising_todo().
 """
@@ -26,13 +26,13 @@ E = lambda s: html.escape(str(s if s is not None else ""))
 TAG = re.compile(r"<[^>]+>")
 KST = timezone(timedelta(hours=9))
 
-BRANDS = {"비바샘연수원": ["비바샘연수원", "비바샘원격교육연수원"], "티처빌": ["티처빌", "티처빌원격교육연수원"],
-          "아이스크림": ["아이스크림원격교육연수원", "아이스크림연수원"], "한교원": ["한국교원연수원", "한교원"]}
+BRANDS = {"비바샘연수원": ["비바샘연수원", "비바샘원격교육연수원", "비바샘 연수"], "티처빌": ["티처빌", "티처빌원격교육연수원", "티처빌 연수"],
+          "아이스크림": ["아이스크림원격교육연수원", "아이스크림연수원", "아이스크림 연수원"], "한교원": ["한국교원연수원", "한교원", "한교원 연수"]}  # 2026-12-13 '○○ 연수' 보강
 OWN = "비바샘연수원"
 RIVAL_Q = {"티처빌": "티처빌", "아이스크림": "아이스크림연수원", "한교원": "한국교원연수원"}
 RIVAL_RX = {"티처빌": re.compile(r"티처빌"), "아이스크림": re.compile(r"아이스크림(원격교육)?연수원|아이스크림에듀|i-?scream", re.I),
             "한교원": re.compile(r"한국교원연수원|한교원")}  # 일반명사(아이스크림 등)와 섞이지 않게 정식 이름만
-PROMO_KW = ("이벤트", "할인")
+PROMO_KW = ("이벤트", "할인", "무료연수", "쿠폰", "환급")  # 2026-12-13 2→5개(하루 검색 30회)
 PROMO_RX = re.compile(r"이벤트|할인|무료|쿠폰|경품|프로모션|특가|0원|페이백|선착순")
 TOPIC_NAME = {"ai": "AI·에듀테크", "credit": "고교학점제", "career": "진로", "humanities": "독서·인문", "history": "역사",
               "science": "과학", "math": "수학", "rights": "교권", "care": "생활지도·상담", "basic": "기초학력·문해력",
@@ -290,7 +290,28 @@ def build_promo(sec):
         li += (f"<li><span style='color:var(--muted)'>{E(r['d'][5:])} · {E(r['b'])} · {'뉴스' if r['k'] == 'news' else '블로그'}</span> "
                f"<a href='{E(r['u'])}' target='_blank' rel='noopener noreferrer'>{E(r['t'])}</a>{nb}</li>")
     return sec("🎯 경쟁사 프로모션 감지", "경쟁 연수원 이름과 이벤트·할인·무료·쿠폰 같은 말이 함께 나온 새 글(최근 14일)만. 같은 글은 한 번만 보입니다.",
-               f"<p style='margin:0 0 6px'><b>최근 7일 새 글</b> {head}</p><ul style='margin:0;padding-left:18px;line-height:1.7'>{li}</ul>" + _when(d))
+               f"<p style='margin:0 0 6px'><b>최근 7일 새 글</b> {head}</p><ul style='margin:0;padding-left:18px;line-height:1.7'>{li}</ul>" + _when(d)
+               + _banner_block())
+
+
+def _banner_block():
+    """경쟁사 이벤트 화면 배너(주 1회 판독) — 제목·혜택·기간·대상."""
+    try:
+        b = json.loads(Path("history/competitor_banner_vl.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return ""
+    rows = ""
+    for brand, v in (b.get("brands") or {}).items():
+        for i in (v.get("items") or [])[:8]:
+            nb = " <span style='color:#b45309;font-weight:700'>새</span>" if i.get("new") else ""
+            extra = " · ".join(x for x in (i.get("benefit"), i.get("period"), i.get("target")) if x)
+            rows += (f"<li><span style='color:var(--muted)'>{E(brand)}</span> <b>{E(i.get('title', ''))}</b>{nb}"
+                     + (f" <span style='color:var(--muted)'>— {E(extra)}</span>" if extra else "") + "</li>")
+    if not rows:
+        return ""
+    return (f"<details style='margin-top:10px'><summary style='cursor:pointer'><b>🖼️ 이벤트 화면 배너</b> "
+            f"<span style='color:var(--muted)'>(주 1회 · {E(b.get('date', ''))} · AI 판독이라 원문 확인 필요)</span></summary>"
+            f"<ul style='margin:6px 0 0;padding-left:18px;line-height:1.7'>{rows}</ul></details>")
 
 
 def build_sammade(sec):

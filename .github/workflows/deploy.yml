@@ -333,6 +333,27 @@ jobs:
         continue-on-error: true
         run: python competitor_content_scrape.py
 
+      # 경쟁사 공개 이벤트 화면 배너 판독(주 1회, 6일 안 실행 기록 있으면 스스로 건너뜀, 이미지 AI 실행당 상한 5)
+      - name: 경쟁사 이벤트 배너 판독(주간)
+        if: steps.q.outputs.quick != 'true'
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NV_VL_MAX_CALLS: "5"
+        run: python competitor_banner_vl.py
+
+      # 외부 AI·네이버 호출 횟수 집계(횟수만, 관리 › 키 상태판 '무료 한도 사용량') — 매 배포, 실패해도 진행
+      - name: 무료 한도 사용량 집계
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python usage_report.py
+
       # 경쟁사 변화 감지(대표 전용): 홈페이지 이벤트 신규분을 history/competitor_events.jsonl 에 누적
       - name: 경쟁사 변화 감지 누적
         if: steps.q.outputs.quick != 'true'
@@ -366,6 +387,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -424,6 +446,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
         run: python rfp_analysis.py
 
       # 대표 전용 주간보고(콘텐츠Company)는 비공개 저장소에만 둔다. 배포 때만 내려받아 관리 탭 암호문 안에 싣는다.
@@ -459,6 +482,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -474,6 +498,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -500,6 +525,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -577,7 +603,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add history/daily_stats.jsonl history/competitor_wins.jsonl history/competitor_content_snapshot.json
-          for f in history/g2b_ytd_cache.json history/competitor_events.jsonl history/training_bids.jsonl history/training_bids.rules history/order_plans.jsonl history/competitor_contracts.jsonl history/org_watch.jsonl history/competitor_contracts_status.json history/schoolinfo_status.json history/schoolinfo_market.json history/pipeline_status.json history/pipeline_comms_status.json history/banner_market_status.json history/eduinfo_status.json history/eduinfo_finance.json history/edu_contracts.jsonl history/edu_contracts_status.json history/sheets_ops_status.json history/ai_insights_status.json history/ai_insights_last.json history/exec_story_last.json history/rfp_analysis.jsonl history/ai_drafts_cache.json history/news_ai.jsonl history/tour_venues.json history/tour_status.json history/teacher_trend2027_ai.json history/teacher_trend_snapshots.json history/competitor_finance_last.json history/admin_digest.enc.json; do if [ -f "$f" ]; then git add "$f"; fi; done   # 수집 실패로 파일이 없어도 위 지표 커밋은 진행
+          for f in history/g2b_ytd_cache.json history/competitor_events.jsonl history/competitor_banner_vl.json history/ai_usage_weekly.json history/training_bids.jsonl history/training_bids.rules history/order_plans.jsonl history/competitor_contracts.jsonl history/org_watch.jsonl history/competitor_contracts_status.json history/schoolinfo_status.json history/schoolinfo_market.json history/pipeline_status.json history/pipeline_comms_status.json history/banner_market_status.json history/eduinfo_status.json history/eduinfo_finance.json history/edu_contracts.jsonl history/edu_contracts_status.json history/sheets_ops_status.json history/ai_insights_status.json history/ai_insights_last.json history/exec_story_last.json history/rfp_analysis.jsonl history/ai_drafts_cache.json history/news_ai.jsonl history/tour_venues.json history/tour_status.json history/teacher_trend2027_ai.json history/teacher_trend_snapshots.json history/competitor_finance_last.json history/admin_digest.enc.json; do if [ -f "$f" ]; then git add "$f"; fi; done   # 수집 실패로 파일이 없어도 위 지표 커밋은 진행
           git diff --cached --quiet || git commit -m "chore: 일일 지표 누적 $(TZ=Asia/Seoul date +%F)"
           # 2026-09-27: 카탈로그 크롤링 커밋과 겹쳐 push가 거부돼 그날 지표가 유실됐다.
           # 서로 다른 파일만 건드리므로 rebase 후 올리면 충돌 없이 합쳐진다.
