@@ -1,0 +1,39 @@
+name: 경쟁 연수원 출강 기록(주 1회)
+# 티처빌·아이스크림 공개 과정 화면의 강사 이름과 실시간 연수 진행자를 모아 암호화 저장(관리 페이지 강사 지도에서 대조).
+on:
+  schedule:
+    - cron: "20 18 * * 0"   # 월 03:20 KST
+  workflow_dispatch:
+    inputs:
+      max_detail:
+        description: "상세 화면 최대 건수"
+        default: "400"
+permissions:
+  contents: write
+concurrency:
+  group: competitor-instructors
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: 수집(이름 포함 → 암호화)
+        env:
+          STRATEGY_KEY: ${{ secrets.STRATEGY_KEY }}
+          MAX_DETAIL: ${{ github.event.inputs.max_detail || '400' }}
+        run: |
+          pip install -q cryptography
+          python competitor_instructors.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in history/competitor_instructors.enc.json; do [ -e "$f" ] && git add "$f"; done; true
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: 경쟁 연수원 출강 기록 $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1

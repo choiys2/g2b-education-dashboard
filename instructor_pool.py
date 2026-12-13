@@ -300,6 +300,29 @@ def build(sec):
                  "기존 우리 강사가 수상한 경우는 갈래를 그대로 두고 표시만 붙임.",
                  "<div style='overflow:auto'><table class='ip-t'><tr><th>교사</th><th>소속</th><th>시도</th><th>학교급</th><th>갈래</th><th>근거</th><th>특기</th><th>상태</th></tr>"
                  + tl + "</table></div>") if tl else "")
+    # ②-3 경쟁 연수원 출강 기록(티처빌·아이스크림 공개 과정·실시간 연수 강사와 이름 대조)
+    comp = ""
+    try:
+        import competitor_instructors as ci
+        idx, cdate = ci.by_name()
+    except Exception:  # noqa: BLE001
+        idx, cdate = {}, ""
+    if idx and named:
+        hit = [(r, idx[r["n"]]) for r in rows if r.get("n") in idx]
+        tcnt = Counter(r["track"] for r, _ in hit)
+        hit.sort(key=lambda x: (TRACKS.index(x[0]["track"]) if x[0]["track"] in TRACKS else 9, -len(x[1])))
+        cl = ""
+        for r, acts in hit[:60]:
+            sites = Counter(f"{a[0]} {a[1].split('·')[0]}" for a in acts)
+            ex = "; ".join(dict.fromkeys(a[2][:30] for a in acts))[:90]
+            cl += (f"<tr><td>{'🏆 ' if r.get('tag') else ''}{E(r['n'])}</td><td>{E(r['track'])}</td><td>{E(r.get('sido') or '')}</td>"
+                   f"<td>{E(' · '.join(f'{k} {v}' for k, v in sites.items()))}</td><td class='ip-m'>{E(ex)}</td></tr>")
+        comp = sec("🔎 경쟁 연수원 출강 기록",
+                   f"티처빌·아이스크림 공개 과정 화면의 강사 이름·실시간 연수 진행자와 우리 강사풀 이름이 같은 경우(주 1회, 기준 {E(cdate)}). "
+                   "동명이인일 수 있으니 소속·경력으로 확인. 우리 핵심 강사가 경쟁사에도 서면 '전속·우선 협력' 제안 대상, 경쟁사에서 검증된 육성 후보는 영입 1순위.",
+                   "<p style='margin:0 0 6px'>" + " · ".join(f"{E(t)} <b>{tcnt.get(t, 0)}</b>명" for t in TRACKS) + "</p>"
+                   + "<div style='overflow:auto'><table class='ip-t'><tr><th>강사</th><th>갈래</th><th>시도</th><th>경쟁사 활동</th><th>과정 예</th></tr>"
+                   + (cl or "<tr><td colspan=5 class='ip-m'>겹치는 이름 없음</td></tr>") + "</table></div>")
     # ③ 파트너 · 고경력 목록(따로 관리)
     pr = sorted((r for r in rows if r["track"] == "파트너" or (r.get("hi") and r["track"] != "1회")), key=lambda r: -r.get("total", 0))[:30]
     pl = "".join(f"<tr><td>{E(r.get('n') or '이름 잠김')}</td><td>{E(r.get('sido') or '')}</td><td>{E(r.get('lv') or '')}</td><td>{E(r['track'])}"
@@ -313,7 +336,7 @@ def build(sec):
                  for g in sorted(groups, key=lambda g: (SIDO.index(g['sido']) if g.get('sido') in SIDO else 99, -g.get('score', 0))))
     grp = sec("🏫 연구회(묶음 접촉 창구)", "검증 등급 A=공식 출처 확인·B=간접·C=약함. 연구회 대표에게 단일 제안 → 소속 교사를 '우리 강사'로 육성하는 경로.",
               "<div style='overflow:auto'><table class='ip-t'><tr><th>시도</th><th>연구회</th><th>주제</th><th>검증</th><th>점수</th><th>상태</th></tr>" + gl + "</table></div>")
-    return mapx + award + fill + part + grp
+    return mapx + award + comp + fill + part + grp
 
 
 if __name__ == "__main__":
