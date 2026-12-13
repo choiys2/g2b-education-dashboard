@@ -624,12 +624,13 @@ jobs:
       - name: Cloudflare Pages 배포 (Access 로그인)
         if: steps.healthcheck.outputs.healthy == 'true'
         id: cfdeploy
-        timeout-minutes: 6
+        timeout-minutes: 9
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+          CF_ALERT_EMAIL: ${{ secrets.CF_ALERT_EMAIL }}   # 배포 실패 알림 받을 주소(선택, 값은 출력 안 함)
         run: bash cf_pages_deploy.sh _site
 
       # 공개 GitHub 주소에는 외부 연동용 자료(조간 지면·뉴스 API·위젯·입찰 마감 캘린더)만 남기고

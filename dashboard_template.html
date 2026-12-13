@@ -14846,6 +14846,14 @@ window.farm3d = function (host, C) {
   const load = () => { try { return JSON.parse(localStorage.getItem(K)) || {start: now, v: {}}; } catch (e) { return {start: now, v: {}}; } };
   const save = U => { try { localStorage.setItem(K, JSON.stringify(U)); } catch (e) { /* 저장 불가 */ } };
   const U = load(); if (!U.start) U.start = now; save(U);
+  // 기기 간 공유(2026-12-13, Cloudflare KV): 서버 기록과 합쳐(시각 합집합) 다른 PC·모바일 열람도 함께 센다. 실패하면 이 브라우저 기록만 쓴다.
+  const API = '/api/prefs?k=admUse', HD = {'X-VS-Req': '1'};
+  const merge = R => { if (!R || !R.v) return; const D = load(); D.start = Math.min(D.start || now, R.start || now);
+    Object.keys(R.v).forEach(p => { D.v[p] = [...new Set([...(D.v[p] || []), ...(R.v[p] || [])])].filter(t => now - t < 90 * DAY).sort().slice(-60); }); save(D); };
+  let pushT = null; const send = ka => { pushT = null; fetch(API, {method: 'PUT', keepalive: !!ka, credentials: 'same-origin', headers: Object.assign({'Content-Type': 'application/json'}, HD), body: JSON.stringify(load())}).catch(() => {}); };
+  const push = () => { clearTimeout(pushT); pushT = setTimeout(send, 60000); };  // 1분에 1번 이하로 묶어 보냄(KV 쓰기 한도 보호)
+  window.addEventListener('pagehide', () => { if (pushT) { clearTimeout(pushT); send(true); } });
+  if (location.protocol === 'https:') fetch(API, {credentials: 'same-origin', cache: 'no-store', headers: HD}).then(r => r.ok ? r.json() : null).then(r => { if (r && r.ok) { merge(r.v); if (on) deco(); } }).catch(() => {});
   const deco = () => { const D = load(), days = Math.floor((now - D.start) / DAY);
     document.querySelectorAll('#adminBody .adm-map-i').forEach(b => { const m = (b.getAttribute('onclick') || '').match(/admPane\("([^"]+)"\)/); if (!m) return;
       const n = (D.v[m[1]] || []).filter(t => now - t < 30 * DAY).length; let s = b.querySelector('.adm-use'); if (!s) { s = document.createElement('small'); s.className = 'adm-use'; b.appendChild(s); }
@@ -14855,7 +14863,7 @@ window.farm3d = function (host, C) {
     if (r && !r.dataset.use) { r.dataset.use = 1; r.textContent += days >= 21 ? ' · 흐린 칸 = 30일 미열람(보관 후보)' : ` · 열람 기록 ${days}일째(21일부터 보관 후보 표시)`; } };
   let on = false;
   const start = () => { const B = document.getElementById('adminBody'); if (on || !B || !B.querySelector('.adm-map-i') || typeof window.admPane !== 'function') return; on = true;
-    const orig = window.admPane; window.admPane = function(k){ const D = load(); let HO = {}; try { HO = JSON.parse(document.querySelector('#adminBody .adm-tabs')?.dataset.host || '{}'); } catch (e) { HO = {}; } const vk = HO[k] || k; (D.v[vk] = (D.v[vk] || []).filter(t => now - t < 90 * DAY)).push(Date.now()); save(D); return orig.apply(this, arguments); };
+    const orig = window.admPane; window.admPane = function(k){ const D = load(); let HO = {}; try { HO = JSON.parse(document.querySelector('#adminBody .adm-tabs')?.dataset.host || '{}'); } catch (e) { HO = {}; } const vk = HO[k] || k; (D.v[vk] = (D.v[vk] || []).filter(t => now - t < 90 * DAY)).push(Date.now()); save(D); push(); return orig.apply(this, arguments); };
     deco(); };
   const B = document.getElementById('adminBody'); if (B) new MutationObserver(() => { start(); if (on) deco(); }).observe(B, {childList: true}); start();
 })();

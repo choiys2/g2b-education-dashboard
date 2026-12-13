@@ -40,7 +40,7 @@ printf '/ /full/ 302\n' > "$DIR/_redirects"
 D1NAME="${D1_NOTES_DB:-vs-insight-notes}"
 D1C=$(curl -s -o /tmp/d1_list.json -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?name=$D1NAME" || echo 000)
 if [ "$D1C" = "200" ]; then
-  D1ID=$(python3 -c "import json,sys;d=json.load(open('/tmp/d1_list.json'));r=[x['uuid'] for x in d.get('result') or [] if x.get('name')==sys.argv[1]];print(r[0] if r else '')" "$D1NAME" 2>/dev/null)
+  export D1ID; D1ID=$(python3 -c "import json,sys;d=json.load(open('/tmp/d1_list.json'));r=[x['uuid'] for x in d.get('result') or [] if x.get('name')==sys.argv[1]];print(r[0] if r else '')" "$D1NAME" 2>/dev/null)
   if [ -z "$D1ID" ]; then
     curl -s -o /tmp/d1_new.json -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
       -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database" --data "{\"name\":\"$D1NAME\"}" >/dev/null 2>&1 || true
@@ -61,6 +61,8 @@ else
   # 원인 진단: Cloudflare 오류 코드·문구만(키·ID 값 없음). 10000=인증(권한 없음·다른 토큰), 7003/7000=주소·계정 문제
   python3 -c "import json;d=json.load(open('/tmp/d1_list.json'));print('  Cloudflare 응답:', '; '.join(f\"{e.get('code')} {str(e.get('message',''))[:80]}\" for e in d.get('errors') or []) or '오류 없음')" 2>/dev/null || true
 fi
+# 부가 기능(KV·방문 집계·백업 Worker·AI Gateway·Vectorize·알림) — 권한 있는 것만, 실패해도 배포는 계속
+D1ID="${D1ID:-}" bash cf_platform.sh "$DIR" "$PROJECT" || echo "::warning::클라우드 부가 기능 준비 중 오류(배포는 계속)"
 npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true > /tmp/cf_deploy_full.txt 2>&1
 RC=$?
 grep -v -i "token" /tmp/cf_deploy_full.txt | tail -5 > /tmp/cf_deploy.txt

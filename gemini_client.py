@@ -69,6 +69,7 @@ def model():
 
 CF_AI = "https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model}"
 _cf_calls = [0]
+_cf_gw_off = [False]
 
 
 def cf_ai(prompt, temperature=0.3, as_text=False):
@@ -81,12 +82,23 @@ def cf_ai(prompt, temperature=0.3, as_text=False):
     model_name = os.environ.get("CF_AI_MODEL", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
     body = {"temperature": temperature, "max_tokens": 1500,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력. 설명 문장 금지.")}]}
-    req = Request(CF_AI.format(acc=acc, model=model_name), data=json.dumps(body).encode(),
-                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"})
+    hdr = {"Content-Type": "application/json", "Authorization": f"Bearer {tok}"}
+    gw = os.environ.get("CF_AIG_ID", "vs-insight")  # 2026-12-13 AI Gateway 경유(캐시·횟수 제한·기록). 게이트웨이가 없거나 권한이 없으면 직접 호출로 한 번 더
+    if gw and not _cf_gw_off[0]:
+        hdr["cf-aig-gateway-id"] = gw
+    req = Request(CF_AI.format(acc=acc, model=model_name), data=json.dumps(body).encode(), headers=hdr)
     try:
         try:
-            with urlopen(req, timeout=90) as r:
-                res = json.loads(r.read().decode("utf-8", "replace"))
+            try:
+                with urlopen(req, timeout=90) as r:
+                    res = json.loads(r.read().decode("utf-8", "replace"))
+            except HTTPError as e0:
+                if "cf-aig-gateway-id" not in hdr or e0.code not in (400, 401, 403, 404):
+                    raise
+                _cf_gw_off[0] = True  # 이 실행에선 게이트웨이를 끄고 직접 호출
+                hdr.pop("cf-aig-gateway-id", None)
+                with urlopen(Request(CF_AI.format(acc=acc, model=model_name), data=json.dumps(body).encode(), headers=hdr), timeout=90) as r:
+                    res = json.loads(r.read().decode("utf-8", "replace"))
         except HTTPError as e:
             try:
                 er = (json.loads(e.read().decode("utf-8", "replace")).get("errors") or [{}])[0]
