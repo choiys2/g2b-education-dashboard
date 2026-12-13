@@ -43,7 +43,7 @@ if [ "$RC" = 200 ]; then
     WTOK=$(python3 -c "import json,sys;print((json.load(open(sys.argv[1])).get('result') or {}).get('site_token',''))" "$T/rumn.json" 2>/dev/null); fi
 fi
 AUTO=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1])).get('result') or [];print(next(('1' for x in d if sys.argv[2].split('.')[0] in str(x.get('host',''))+str((x.get('ruleset') or {}).get('zone_name','')) and x.get('auto_install')),''))" "$T/rum.json" "$HOST" 2>/dev/null)
-if [ -n "$AUTO" ]; then SUM+=("방문집계=사용(Pages 자동)")
+if [ -n "$AUTO" ] || { [ -n "$WTOK" ] && [ -z "$RN" ]; }; then SUM+=("방문집계=사용(Pages 에서 켠 사이트 — 집계 코드는 Pages 가 넣음)")
 elif [ -n "$WTOK" ] && [[ "$WTOK" =~ ^[A-Za-z0-9]+$ ]]; then
   N=0; while IFS= read -r -d '' f; do
     grep -q "cloudflareinsights" "$f" || { python3 - "$f" "$WTOK" <<'PY'
