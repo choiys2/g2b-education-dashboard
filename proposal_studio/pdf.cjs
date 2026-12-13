@@ -14,6 +14,13 @@ const fs = require('fs');
     return {
       pages: pgs.length,
       overflow: pgs.map((p, i) => ({ i: i + 1, px: +(p.dataset.overflow || 0), sid: p.dataset.sid || '' })).filter(x => x.px > 0),
+      // 아래 빈 공간(%): 본문 마지막 요소 아래가 얼마나 비었는지(사람 제작 기준본은 거의 0, 2026-12-13)
+      empty: pgs.map((p, i) => {
+        const b = p.querySelector('.body'); if (!b || p.dataset.kind !== 'content') return null;
+        const R = b.getBoundingClientRect(); let mx = R.top;
+        b.querySelectorAll('*').forEach(e => { const q = e.getBoundingClientRect(); if (q.height > 0 && q.width > 0) mx = Math.max(mx, q.bottom); });
+        return { i: i + 1, pct: Math.max(0, Math.round((R.bottom - mx) / R.height * 100)), sid: p.dataset.sid || '' };
+      }).filter(x => x && x.pct >= 25),
       fonts: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).filter((v, i, a) => a.indexOf(v) === i),
     };
   });

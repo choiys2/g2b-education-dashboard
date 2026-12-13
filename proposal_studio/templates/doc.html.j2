@@ -257,6 +257,86 @@ u{text-underline-offset:.6mm}
 .score{display:flex;gap:4mm;align-items:center}
 .gauge{width:34mm;height:34mm;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22pt;font-weight:900;color:var(--primary-dark)}
 .sev-H{color:#b91c1c;font-weight:900}.sev-M{color:#c2410c;font-weight:700}.sev-L{color:#64748b}
+
+/* ===== 독서 스타일(rd): 사람 제작 기준본 학습(2026-12-13) ===== */
+.st-rd .hd h1{font-size:20pt;letter-spacing:-.6px}.st-rd .hd h1 b{color:var(--ink);margin-right:7px}
+.st-rd .hd .ch{font-size:9pt;color:#555;font-weight:500}
+.st-rd .hd-line{height:1.6px;background:linear-gradient(90deg,transparent 0 30%,#8CCB7E 30% 100%)}
+.st-rd .hd-line:after{left:30%;background:#8CCB7E;width:7px;height:7px;top:-2.7px}
+.st-rd .ph{color:var(--secondary);font-size:12pt;font-weight:800}
+.st-rd .ph i{width:24px;height:24px;background:#fff;border:2px solid var(--secondary);color:var(--secondary);font-size:10pt}
+.st-rd table.t th{background:var(--table-head)}
+.st-rd table.t td.k{background:#E9EAF6!important;color:var(--primary-dark)}
+.st-rd .lead{background:none;border-left:0;padding:0 0 0 4.5mm;font-weight:500;position:relative}
+.st-rd .lead:before{content:"•";position:absolute;left:0;color:var(--ink)}
+.tagbar{position:relative;background:var(--accent);padding:2.4mm 5mm 2.4mm 12mm;font-weight:800;font-size:11pt;color:#1B1D24;clip-path:polygon(4mm 0,100% 0,100% 100%,0 100%)}
+.tagbar .tg{margin-right:2mm}
+.tagbar + ul.bl,.tagbar + div{margin-top:-1mm}
+.areapill{align-self:flex-start;display:inline-flex;align-items:center;gap:3mm;background:var(--primary);color:#fff;border-radius:20px;padding:1.4mm 7mm 1.4mm 5mm;font-weight:800;font-size:10pt;min-width:105mm}
+.areapill .ar{letter-spacing:-3px;color:#fff;font-size:11pt}.areapill .ar:after{content:"❯❯❯"}
+.people{display:grid;gap:0}
+.people .grp{display:flex;flex-direction:column}
+.people .row{display:grid}
+.people .pc{border:1px solid #fff}
+.people .nm{background:var(--lesson-head,#3872B2);color:#fff;text-align:center;font-weight:700;font-size:9pt;line-height:1.25;padding:1mm .5mm;min-height:10mm;display:flex;flex-direction:column;justify-content:center}
+.people .nm small{font-weight:500;font-size:7.8pt;opacity:.92}
+.people .ph2{height:26mm;background:#ECEEF5;display:grid;place-items:center;color:#8A90A6;font-size:8pt;overflow:hidden}
+.people .ph2 img{width:100%;height:100%;object-fit:cover}
+.numlist{display:flex;flex-direction:column;gap:2.2mm}
+.numlist .it{display:flex;gap:3mm;align-items:center}
+.numlist .no{flex:none;width:9mm;height:9mm;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;display:grid;place-items:center;font-size:10pt}
+.numlist .tx{flex:1;border:1px solid var(--line);border-radius:20px;padding:1.6mm 5mm;font-weight:700}
+.numlist .tx small{display:block;font-weight:500;color:var(--muted);font-size:8.6pt}
+.form{border:1.2px solid #E7C9B0;border-radius:6px;background:#FFFCF7;padding:4mm 5mm;font-size:8.7pt;line-height:1.5}
+.form .fh{font-weight:800;font-size:11pt;margin-bottom:1.5mm}
+.form .fi{color:#444;margin-bottom:2.5mm}
+.form .fs{color:#C0392B;font-weight:800;margin:2.2mm 0 1mm}
+.form .q{color:#2E3580;font-weight:700;margin-top:1.2mm}
+.form .o{color:#333;padding-left:3mm}
+.form .ex{float:right;font-size:7pt;color:#999;border:1px solid #ccc;padding:0 2mm;border-radius:2px}
+.shots{display:grid;gap:3mm}
+.shots figure{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#F7F8FC}
+.shots .im{height:var(--h,52mm);display:grid;place-items:center;color:#8A90A6;font-size:8.5pt}
+.shots .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shots figcaption{font-size:8.4pt;padding:1.4mm 2.4mm;border-top:1px solid var(--line);background:#fff}
+.shots figcaption b{color:var(--primary-dark)}
+.hl{background:#FFF59A;font-weight:700;padding:0 1px}
+.lesson2{display:flex;flex-direction:column;gap:2mm;font-size:8.4pt}
+.lesson2 table.t{font-size:8.3pt}
+.lesson2 table.t th{background:var(--lesson-head,#3872B2)}
+.st-rd .lesson2 .meta td.k,.lesson2 .meta td.k{background:var(--lesson-head,#3872B2)!important;color:#fff;width:15%}
+.lesson2 .sesh{background:var(--lesson-head,#3872B2);color:#fff;text-align:center;font-weight:700;padding:1mm}
+.lesson2 .sest{text-align:center;font-weight:700;padding:1.2mm;border:1px solid var(--line);border-top:0}
+.lesson2 td.lb{background:var(--label,#E3E4E8)!important;text-align:center;font-weight:700;white-space:nowrap}
+.lesson2 .act{color:var(--act,#D9342B);font-weight:700}
+.lesson2 ul{padding-left:3.5mm;margin:.3mm 0}
+.lesson2 .kw{color:#333}
+.cap{font-size:8pt;color:var(--muted);text-align:center;margin-top:-1.4mm}
+.cap b{color:var(--ink)}
+.st-rd .cover{background:#fff}
+.st-rd .cover .art{height:92mm;background:linear-gradient(180deg,#fff 0,#E6E7F7 40%,#6B75C4 100%)}
+.st-rd .cover .title .sub{background:var(--cover-band);border-radius:30px;padding:2.6mm 9mm}
+.st-rd .divider{background:#8A90D6}
+.st-rd .divider .no{background:#fff;color:var(--primary-dark)}
+.st-rd .divider li{border-radius:30px}
+.st-rd .divider li span{background:var(--accent)}
+.st-rd .tocband{background:#8A90D6}
+.st-rd .pg{font-size:11pt;line-height:1.6}
+.st-rd .body{gap:4.2mm;padding-top:6mm}
+.st-rd table.t{font-size:9.8pt;line-height:1.5}
+.st-rd table.t th{padding:2.2mm 1.8mm}
+.st-rd table.t td{padding:2.1mm 2.2mm}
+.st-rd ul.bl{gap:2mm}
+.st-rd .tagbar{font-size:11.6pt;padding:3mm 5mm 3mm 12mm}
+.st-rd .btitle{font-size:11pt}
+.st-rd .note{font-size:8.6pt}
+.st-rd .card p,.st-rd .numlist .tx small{font-size:9.6pt}
+.st-rd .numlist .tx{font-size:10.6pt;padding:2mm 5mm}
+.st-rd .form{font-size:9.6pt}
+.st-rd .lesson2,.st-rd .lesson2 table.t{font-size:8.6pt;line-height:1.42}
+.st-rd .lesson2 table.t td{padding:1.4mm 1.6mm}
+.st-rd .diagram{font-size:10pt}
+
 </style>
 </head>
 <body class="{{ 'slides' if mode=='slides' else '' }} {{ ('st-' ~ theme.style) if theme.style else '' }}">
@@ -284,6 +364,14 @@ u{text-underline-offset:.6mm}
 {%- elif t == 'stats' -%}<div class="stats" style="grid-template-columns:repeat({{ b['items']|length }},1fr)">{% for x in b['items'] %}<div class="st"><div class="sh">{{ md(x.title) }}</div><div class="sb">{{ md(x.body) }}</div></div>{% endfor %}</div>
 {%- elif t == 'svg' -%}{{ b.html|safe }}
 {%- elif t == 'summary' -%}<div class="sumline">{{ md(b.text) }}</div>
+{%- elif t == 'tagbar' -%}<div class="tagbar">{% if b.tag %}<span class="tg">[{{ b.tag }}]</span>{% endif %}{{ md(b.text) }}</div>
+{%- elif t == 'areapill' -%}<div class="areapill"><span>{{ b.no }} . {{ b.label or '영역' }}</span><span class="ar"></span><span>{{ md(b.text) }}</span></div>
+{%- elif t == 'people' -%}<div class="people">{% for g in b.groups or [b] %}{% if g.title %}<div class="areapill" style="margin:1.5mm 0 1mm">{% if g.no %}<span>{{ g.no }} . 영역</span><span class="ar"></span>{% endif %}<span>{{ md(g.title) }}</span></div>{% endif %}<div class="row" style="grid-template-columns:repeat({{ g.cols or b.cols or 4 }},1fr)">{% for pp in g['items'] %}<div class="pc"><div class="nm">{{ pp.name }}{% if pp.role %}<small>({{ pp.role }})</small>{% endif %}</div><div class="ph2" style="height:{{ b.height or '26mm' }}">{% if pp.src %}<img src="{{ pp.src }}" alt="">{% else %}사진 자리{% endif %}</div></div>{% endfor %}</div>{% endfor %}{% if b.note %}<div class="note" style="margin-top:1mm">{{ md(b.note) }}</div>{% endif %}</div>
+{%- elif t == 'numlist' -%}<div class="numlist">{% if b.title %}<div class="btitle">{{ md(b.title) }}</div>{% endif %}{% for it in b['items'] %}<div class="it"><span class="no">{{ it.no or loop.index }}</span><div class="tx">{{ md(it.title) }}{% if it.sub %}<small>{{ md(it.sub) }}</small>{% endif %}</div></div>{% endfor %}</div>
+{%- elif t == 'form' -%}<div class="form">{% if b.example %}<span class="ex">예시</span>{% endif %}<div class="fh">{{ md(b.title) }}</div>{% if b.intro %}<div class="fi">{{ md(b.intro) }}</div>{% endif %}{% for sec in b.sections %}<div class="fs">{{ md(sec.title) }}</div>{% for q in sec.qs %}<div class="q">{{ loop.index }}. {{ md(q.q) }}</div>{% if q.opts %}<div class="o">{% for o in q.opts %}{{ "①②③④⑤⑥⑦⑧⑨"[loop.index0] }} {{ o }}&nbsp;&nbsp; {% endfor %}</div>{% endif %}{% endfor %}{% endfor %}</div>
+{%- elif t == 'shots' -%}<div class="shots" style="grid-template-columns:repeat({{ b.cols or 2 }},1fr);--h:{{ b.height or '52mm' }}">{% for im in b['items'] %}<figure><div class="im">{% if im.src %}<img src="{{ im.src }}" alt="">{% else %}{{ im.placeholder or '화면 자리' }}{% endif %}</div>{% if im.caption %}<figcaption>{{ md(im.caption) }}</figcaption>{% endif %}</figure>{% endfor %}</div>{% if b.cap %}<div class="cap">{{ md(b.cap) }}</div>{% endif %}
+{%- elif t == 'lesson2' -%}<div class="lesson2"><table class="t meta">{% for r in b.meta %}<tr>{% for c in r %}<td class="{{ 'k' if loop.index0 % 2 == 0 else '' }}"{% if r|length == 2 and loop.index0 == 1 %} colspan="3" style="text-align:center"{% endif %}>{{ md(c) }}</td>{% endfor %}</tr>{% endfor %}</table>{% for se in b.sessions %}<div><div class="sesh">{{ se.label or (loop.index ~ '차시') }}</div><div class="sest">{{ md(se.title) }}</div><table class="t"><tr><td class="lb" style="width:9%">목 표</td><td colspan="3">{{ md(se.goal) }}</td></tr><tr><th style="width:9%">단 계</th><th style="width:7%">시간</th><th>주요 활동 및 내용</th><th style="width:31%">핵심 키워드</th></tr>{% for r in se.rows %}<tr><td class="lb">{{ r.stage }}</td><td class="c">{{ r.time }}</td><td><div class="act">▶{{ r.act }}</div>{% if r.items %}<ul>{% for x in r['items'] %}<li>{{ md(x) }}</li>{% endfor %}</ul>{% endif %}</td><td class="kw">{% if r.kw %}<ul>{% for x in r.kw %}<li>{{ md(x) }}</li>{% endfor %}</ul>{% endif %}</td></tr>{% endfor %}</table></div>{% endfor %}</div>
+{%- elif t == 'cap' -%}<div class="cap">{{ md(b.text) }}</div>
 {%- elif t == 'spacer' -%}<div style="height:{{ b.h or '4mm' }}"></div>
 {%- elif t == 'html' -%}{{ b.html | safe }}
 {%- endif -%}

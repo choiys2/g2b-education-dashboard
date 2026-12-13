@@ -40,6 +40,12 @@ def _texts(x):
             yield from _texts(v)
 
 
+def _prose(pages):
+    """문체 점검용 글: 설문지(form) 문항과 큰따옴표 인용(학생·교사 말)은 뺀다. 2026-12-13"""
+    keep = [{**pg, "blocks": [b for b in pg.get("blocks", []) if b.get("type") != "form"]} for pg in pages]
+    return re.sub(r'"[^"\n]{1,80}"|“[^”\n]{1,80}”', "", "\n".join(_texts(keep)))
+
+
 def _has(kw, text):
     """띄어쓰기 차이는 무시하고 찾는다('과업 범위' = '과업범위')."""
     return bool(re.search(kw, text) or re.search(kw.replace(" ", ""), re.sub(r"\s+", "", text)))
@@ -60,7 +66,7 @@ def sections(doc):
             sid = sec.get("id") or f"{ci + 1}.{si + 1}"
             pages = sec.get("pages", [])
             out.append({"id": sid, "title": sec["title"], "chapter": ch["title"], "pages": len([p for p in pages if not p.get("evidence")]),
-                        "evidence": len([p for p in pages if p.get("evidence")]), "text": "\n".join(_texts(pages)),
+                        "evidence": len([p for p in pages if p.get("evidence")]), "text": "\n".join(_texts(pages)), "prose": _prose(pages),
                         "noimg": sum(1 for p in pages for b in _blocks(p.get("blocks", [])) if b.get("type") == "images" for im in b.get("items", []) if not im.get("src"))})
     return out
 
@@ -98,11 +104,14 @@ def check(doc, spec, rr=None):
         counted = body.get("pages", 0) - ev_pages
         if counted > spec["page_limit"]:
             add("H", "규격", f"본문 {counted}쪽 > 한도 {spec['page_limit']}쪽(증빙 {ev_pages}쪽 제외 후)")
+    emp = body.get("empty", [])
+    if emp:
+        add("M" if len(emp) >= 5 else "L", "디자인", f"아래가 25% 넘게 빈 쪽 {len(emp)}개({', '.join(str(e['i']) + '쪽 ' + str(e['pct']) + '%' for e in emp[:6])}{'…' if len(emp) > 6 else ''}) — 사진·표·사례로 채우거나 앞뒤 쪽과 합치기")
     for o in body.get("overflow", []):
         add("H", "디자인", f"{o['i']}쪽 내용이 페이지 밖으로 {o['px']}px 넘침", o.get("sid", ""))
     # 3-1) 같은 블록 구성 반복·근거 없는 쪽(레이아웃, 2026-12-12)
-    from proposal_studio.render import DIAGRAM_TYPES
-    evb = {"table", "kpis", "images", "process", "gantt", "org", "lesson", "kv", "stats"} | set(DIAGRAM_TYPES)
+    from proposal_studio.render import DIAGRAM_TYPES, EVIDENCE_TYPES
+    evb = {"table", "kpis", "images", "process", "gantt", "org", "lesson", "kv", "stats"} | set(DIAGRAM_TYPES) | EVIDENCE_TYPES
     prev, run_n = None, 0
     for ch in doc.get("chapters", []):
         for sec in ch.get("sections", []):
@@ -121,7 +130,7 @@ def check(doc, spec, rr=None):
         for m in set(PLACEHOLDER.findall(s["text"])):
             add("H", "빈칸", f"자리표시 '{m}' 남아 있음", s["id"])
         if spec.get("vague_banned", True):
-            hits = {k: len(rx.findall(s["text"])) for k, rx in STYLE}
+            hits = {k: len(rx.findall(s.get("prose", s["text"]))) for k, rx in STYLE}
             tot = sum(hits.values())
             if tot:
                 add("M" if tot >= 5 else "L", "문체", "AI 티 표현 " + str(tot) + "건(" + ", ".join(f"{k} {v}" for k, v in hits.items() if v) + ") — 'Claude 검수' 또는 윤문 규칙(플레이북 12)으로 고침", s["id"])
@@ -144,6 +153,18 @@ def check(doc, spec, rr=None):
                 add("M", "AI 문체", f"{name} {n}회 — 사람이 쓴 제안서 문체로 바꾸기(플레이북 8장)", s["id"])
         if s["pages"] and s["text"].count("**") / 2 > 4 * s["pages"]:
             add("L", "AI 문체", "굵게 강조가 너무 많음(쪽당 4개 초과)", s["id"])
+    # 끝맺음 단조로움: 사람 제작 기준본은 '~함'이 드물다(독서 32회/121쪽, 비상 2024 18회/145쪽). 2026-12-13
+    for s_ in secs:
+        ends = [x.strip() for x in re.split(r"[\n]", s_["text"]) if len(x.strip()) >= 12 and re.search(r"[가-힣]$", x.strip())]
+        if len(ends) >= 8:
+            ham = sum(1 for x in ends if re.search(r"(함|됨|임)$", x))
+            if ham / len(ends) > 0.45:
+                add("M", "AI 문체", f"문장 끝 '~함·~됨·~임'이 {round(ham * 100 / len(ends))}% — 명사형(운영·확보)·수치 끝맺음, 절 도입은 '~하겠습니다' 약속 문단으로 섞기", s_["id"])
+    allpg = [pg for ch in doc.get("chapters", []) for sec in ch.get("sections", []) for pg in sec.get("pages", []) if not pg.get("evidence")]
+    if len(allpg) >= 8:
+        leadn = sum(1 for pg in allpg if pg.get("blocks") and pg["blocks"][0].get("type") == "lead")
+        if leadn / len(allpg) > 0.6:
+            add("M", "레이아웃", f"쪽 {leadn}/{len(allpg)}개가 같은 '요약 상자'로 시작 — 절 첫 쪽에만 두고 나머지는 주장 띠(tagbar)·표·사진으로 시작")
     for f in spec.get("forbid", []):
         for s in secs:
             if re.search(f["pattern"], s["text"]):
