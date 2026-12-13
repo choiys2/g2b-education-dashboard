@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-12 03:39",
- "since": "2026-06-15",
+ "generated": "2026-12-13 14:38",
+ "since": "2026-06-16",
  "weeks": [
   "2026-06-15",
   "2026-06-22",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 118,
+   "n": 68,
    "weekly": [
     0,
     0,
@@ -59,37 +59,73 @@
     0,
     0,
     0,
-    2,
-    2,
-    1,
-    2,
-    4,
-    3,
-    1,
-    6,
-    2,
-    5,
-    3,
-    6,
-    9,
-    26,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    14,
     8,
     7,
-    31
+    39
    ],
    "tags": {
-    "성명·입장": 64,
-    "리더십": 18,
-    "AI·디지털": 14,
-    "평가·입시": 13,
-    "교권·처우": 22,
-    "연수·행사": 5,
-    "협약·제휴": 4
+    "협약·제휴": 2,
+    "교권·처우": 10,
+    "리더십": 12,
+    "성명·입장": 32,
+    "AI·디지털": 12,
+    "평가·입시": 8,
+    "연수·행사": 5
    },
-   "r4": 72,
-   "p4avg": 17.5,
-   "last": "2026-12-10",
+   "r4": 68,
+   "p4avg": 0.0,
+   "last": "2026-12-13",
    "all": [
+    {
+     "t": "경남교총-동아시아미래재단 미래연구소 교권회복 맞손",
+     "d": "2026-12-13",
+     "src": "gndomin.com",
+     "u": "",
+     "tg": [
+      "협약·제휴",
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "○○○ 대구교총 회장, 전국시도교총회장협의회장 당선… \"국가 책임 교...",
+     "d": "2026-12-13",
+     "src": "idaegu.com",
+     "u": "https://www.idaegu.com/news/articleView.html?idxno=667673",
+     "tg": [
+      "리더십"
+     ]
+    },
+    {
+     "t": "경남교총-동아사이미래재단 미래연구소, 교권회복·전인교육 '맞손'",
+     "d": "2026-12-13",
+     "src": "knnews.co.kr",
+     "u": "https://www.knnews.co.kr/news/articleView.php?idxno=1557289",
+     "tg": [
+      "협약·제휴",
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "<속보>강원교총 \"교사 폭행은 공교육 근간 위기\"",
+     "d": "2026-12-11",
+     "src": "g1tv.co.kr",
+     "u": "https://www.g1tv.co.kr/news?mid=1_207_3&newsid=352265",
+     "tg": []
+    },
     {
      "t": "교총 \"국가교육위원회 해체하라…책임 안 지고 의제만 던져\"",
      "d": "2026-12-10",
@@ -306,6 +342,42 @@
      "tg": [
       "리더십"
      ]
+    },
+    {
+     "t": "교총 \"국교위 전문성 한계 드러나…해체하고 교육부로 환원해야\"",
+     "d": "2026-12-10",
+     "src": "news.tvchosun.com",
+     "u": "https://news.tvchosun.com/site/data/html_dir/2026/12/10/2026121090222.html",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교원 10명 중 8명 \"학생 과제에 AI 활용\"… 교총 회장이 제안한 교육의 ...",
+     "d": "2026-12-10",
+     "src": "sisaweek.com",
+     "u": "https://www.sisaweek.com/news/articleView.html?idxno=239455",
+     "tg": [
+      "리더십",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "교총 \"학교 내 AI 사용 금지해야\"",
+     "d": "2026-12-10",
+     "src": "mk.co.kr",
+     "u": "https://www.mk.co.kr/article/12231264",
+     "tg": [
+      "성명·입장",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "교원단체총연합회, '다시 서는 교육' 4대 개혁 어젠다 제시",
+     "d": "2026-12-10",
+     "src": "nocutnews.co.kr",
+     "u": "https://www.nocutnews.co.kr/news/6620210?utm_source=naver&utm_medium=article&utm_campaign=20261210173215",
+     "tg": []
     },
     {
      "t": "울산교총 \"유치원·학교 내 분리학생 전담인력 배치·조례 제정해야\"",
@@ -552,91 +624,13 @@
      "tg": [
       "성명·입장"
      ]
-    },
-    {
-     "t": "제주교총 \"2026·27학년도 수능 공정성 철저히 검증해야...시험 관리대책 마련하라\"",
-     "d": "2026-11-20",
-     "src": "헤드라인제주",
-     "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9KNi16Q1RJY1ZzMVRYY3poaFBUaXVYb0tmZkxJUFhBSm1HaUZOZFRUbG1ndkdDUVdVYUxRR2JHeFJDMGxqYTJMNTVBcDl3NGltSXR2U3plbUFRTE5IMFhpWmpMeHpoRXJsWm9peXFxbUlCeFE?oc=5",
-     "tg": [
-      "성명·입장",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "○○교총 “학생 주소·통학버스 노선까지 유출…○○교육청, 학생 안전대책 마련해야”",
-     "d": "2026-11-20",
-     "src": "데일리시큐",
-     "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE51QWxiRUFMZVljTVQwQno3Wnc0cjZ3NjB5QTRrSThHTFRYMmlqb0V0UGs5UjhWUDdMbVRFZjZId1FMWWxkNEFlSlRtc1hlb3RJUjhDZVN0endUaS1ubXVaZ0NRR1R5ZFA1TXViSQ?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "○○교총, 개인정보 유출에 \"학생 안전대책 강화해야\"",
-     "d": "2026-11-20",
-     "src": "노컷뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE55UkhITHktZk5JdHhTQTNVLUN6cDBKQmJqYTVUV2V5X3NTSXFiX0xXSExiNlBIbHkxTk1LZWVKaVJveGhsamRPVmZjXy1sSW94VkE?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총, 수능 공정성 검증·국가시험보안센터 신설 촉구",
-     "d": "2026-11-20",
-     "src": "한국교육신문",
-     "u": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1mR0Y0V0pjWE9yQTF5ZzVlMmd3bGYyZjRsaV9ITXF2cUZTSHhIN1gwVHk4S192cFQzLW1ldTFBYjVoRWFzRExxQ2djWkhKVUt4UnZGbGF4MU53Vk1FRkVV?oc=5",
-     "tg": [
-      "성명·입장",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "제주교총 \"수능 공정성 검증해야...AI 부정행위 대책 시급\"",
-     "d": "2026-11-20",
-     "src": "뉴스제주",
-     "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5UemI4MXAtSUxPZDJXd2FUUWJoQWhnUWJZbnFQUzNEYVZ4SWNUVkxhSXV1NG1XSmZUZE5wdVBYLXpEU1Q2Z2VYOHYwZVBnLTlVZmZ0TDE5VkNsYWRHN0x1c2dVZ1VzNkVsUnhZ?oc=5",
-     "tg": [
-      "성명·입장",
-      "AI·디지털",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "제주교총 “수능 공정성 검증하고 AI 부정행위 근본 대책 마련해야”",
-     "d": "2026-11-20",
-     "src": "일간제주",
-     "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1NRE5RS0d6dmI5ZU92QUhCY25kVGRjR29lQlpacXZJa0MzQ1lISnNFVmNsWTJ2NUdzTkJQWDM2ZHEtOWMyUkV6T09CaXV5QzdfMFFhZzB1WFZWcmtOdHU5WTVOTFZVYVdONUQ4?oc=5",
-     "tg": [
-      "성명·입장",
-      "AI·디지털",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "○○교총 “교육청 개인정보 유출, 학교에 민원 전가 말아야”",
-     "d": "2026-11-19",
-     "src": "전라일보",
-     "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1MQnJjSEJ3RUJVQVRwdHNpZGpscTg3bUhjN1g4WTFjWXRaVDNmdkt6RmhLV2o1N2NqbW15YWxwQ2FJdHFBUWRYcWV3UGJob1hFVjFpY082emhKMnFDcTdfOVA3OWsyTTVvVHI3bNIBcEFVX3lxTE9ZNmVDNk41cGxDUG54enlFTjFCN25PUm5EaHUwVk5XaGl1Z3hZdXVXM29vbm1fdEUxQng5NWpTSGZNUl9MdUpDUXJTOGQxQ25OTnFBRDgxUEw4SkhDRjdTa1VzdlJGSHFhOGJJbS1yMUQ?oc=5",
-     "tg": [
-      "교권·처우"
-     ]
-    },
-    {
-     "t": "충남교총, 청양군 아침 간편식 사업 철회 요구",
-     "d": "2026-11-18",
-     "src": "OhmyNews",
-     "u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1DTFBxWUxxdFRHRGQzbmZ6WW1yUzhQcV9oRG53cndqRXJISE5xaWRNdVNfZmZhNVQwRXpVdGZ5eVRVd085Q1luN01ydzZfMlBQWm1mdVNuWE5BNDZyWm9SRnpMR0xsRTBtQkhhZ1V6d21DSV93eTJn?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
     }
    ]
   },
   {
    "name": "전교조",
    "cat": "union",
-   "n": 109,
+   "n": 61,
    "weekly": [
     0,
     0,
@@ -650,30 +644,30 @@
     0,
     0,
     0,
-    1,
     0,
     0,
     0,
-    1,
-    2,
-    4,
-    8,
-    8,
-    5,
-    15,
-    50,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    45,
     9,
-    6
+    7
    ],
    "tags": {
     "교권·처우": 3,
-    "성명·입장": 37,
-    "리더십": 19,
-    "평가·입시": 18,
-    "AI·디지털": 9
+    "성명·입장": 15,
+    "리더십": 15,
+    "평가·입시": 6,
+    "AI·디지털": 2
    },
-   "r4": 80,
-   "p4avg": 14.0,
+   "r4": 61,
+   "p4avg": 0.0,
    "last": "2026-12-10",
    "all": [
     {
@@ -693,6 +687,13 @@
      "tg": [
       "성명·입장"
      ]
+    },
+    {
+     "t": "체육회 \"학교시설 개방\" vs 전교조 \"외부인 통제\"…의견조율 과제",
+     "d": "2026-12-10",
+     "src": "news.ifm.kr",
+     "u": "https://news.ifm.kr/news/articleView.html?idxno=486929",
+     "tg": []
     },
     {
      "t": "충남교육청 연구학교 부활에 '잡음'…전교조 \"계획 철회하라\"",
@@ -1165,20 +1166,13 @@
      "tg": [
       "AI·디지털"
      ]
-    },
-    {
-     "t": "[판결문 분석] '전교조 해직교사 특채'...대법 남은 '○○○'과 유죄 받은 '조희연'의 차이점은?",
-     "d": "2026-11-24",
-     "src": "교육플러스",
-     "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE4tRU1mMUo4OUZfd0RxT3loQVdCTGloV08yOHFBWVN6THo3ZFZlM3NITVNUR1JXWW5RTDFwelRsbEhDcDc2M0huSzdjNi1pZHNpRXdwaHA2Mk5mU3UwT3UzZERYRm8wWnM?oc=5",
-     "tg": []
     }
    ]
   },
   {
    "name": "교사노조연맹",
    "cat": "union",
-   "n": 105,
+   "n": 66,
    "weekly": [
     0,
     0,
@@ -1190,7 +1184,6 @@
     0,
     0,
     0,
-    1,
     0,
     0,
     0,
@@ -1198,26 +1191,36 @@
     0,
     0,
     0,
-    2,
+    0,
+    0,
+    0,
+    0,
+    0,
     8,
-    4,
-    14,
-    24,
     19,
     15,
-    18
+    24
    ],
    "tags": {
-    "성명·입장": 58,
     "리더십": 5,
+    "성명·입장": 35,
     "교권·처우": 11,
-    "평가·입시": 35,
-    "AI·디지털": 15
+    "평가·입시": 19,
+    "AI·디지털": 5
    },
-   "r4": 76,
-   "p4avg": 14.0,
-   "last": "2026-12-10",
+   "r4": 66,
+   "p4avg": 0.0,
+   "last": "2026-12-12",
    "all": [
+    {
+     "t": "[N2 뷰] 정재석 전북교사노조위원장 재판행…노동탄압 주장과 형사책임...",
+     "d": "2026-12-12",
+     "src": "news2day.co.kr",
+     "u": "https://www.news2day.co.kr/article/20261212500060",
+     "tg": [
+      "리더십"
+     ]
+    },
     {
      "t": "인천 교사 5명 딥페이크 성범죄 항소심··· 교사노조 “고통 외면 말아야”",
      "d": "2026-12-10",
@@ -1237,6 +1240,34 @@
      "d": "2026-12-10",
      "src": "한국대학신문",
      "u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE01b3d0RUVUdHhNb2gwRzZtTHR6VlNYMDh6MVZwT2l3d0htZGtmWmdBbG1oa1I3WG9RNEtUQVRFSFp3WXBDdWZkTEtVNG1kVmVkaklRZlZIVEFiNmV2eXc5dGdNbVRTQQ?oc=5",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "세종시 수업지원강사 1년 만에 41% 감축… 교사노조 입장문 내고 우려 목...",
+     "d": "2026-12-10",
+     "src": "cctimes.kr",
+     "u": "",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "충남교사노조, 교육청 악성 민원인 고발 '환영'",
+     "d": "2026-12-10",
+     "src": "news.skbroadband.com",
+     "u": "https://news.skbroadband.com/news/articleView.html?idxno=245658",
+     "tg": [
+      "성명·입장",
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "세종교사노조 \"수업지원강사 41% 축소…운영규모 재검토해야\"",
+     "d": "2026-12-10",
+     "src": "chungnamilbo.co.kr",
+     "u": "",
      "tg": [
       "성명·입장"
      ]
@@ -1354,6 +1385,22 @@
      "tg": [
       "리더십"
      ]
+    },
+    {
+     "t": "충남교사노조, 학부모 고발 환영…\"일회성 조치 그쳐선 안 돼\"",
+     "d": "2026-12-09",
+     "src": "tjb.co.kr",
+     "u": "https://www.tjb.co.kr/news05/bodo/view/id/107095",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "인천 중학교서 학부모 교실 난입에... 교사노조 \"안전대책 즉각 마련\"",
+     "d": "2026-12-09",
+     "src": "incheonin.com",
+     "u": "",
+     "tg": []
     },
     {
      "t": "교사노조 \"세종시 무상급식 예산 159억 삭감에 학교현장 부담\"",
@@ -1701,66 +1748,13 @@
       "AI·디지털",
       "평가·입시"
      ]
-    },
-    {
-     "t": "[수능 D-1] '맨몸의 검투사 된 감독관'…인천교사노조 만평 눈길",
-     "d": "2026-11-18",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5XRnRfX3l4a3F2Z2ZDRUlVbHNCLXB5X1p6U3FIQ3Q4ek9PbmNvd1lnT0lmWVQ0TVVsX3Y5cmQ0WnJ5US0xUXh5aWhDd0JkOHNvMWhlcXpvelZGQknSAWBBVV95cUxPQ3FxUkpTc1dfLWtkeFhKUU84SWtRUDc5WHFEVGFiS29ROTdjN1lIczRwNnZhUzIwOWdGVHJKVVhKaVZkZjR5OHFFZkttd3JMQXJ3M05lWXRGMFN1U1lsOFI?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "“교사들이여~시력이 너희의 무기다”…인천교사노조, 수능 실태 만평 ‘눈길’",
-     "d": "2026-11-18",
-     "src": "문화일보",
-     "u": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE0tTl9nZHJMQUF3dE8tNTBqSGlqaHF6NFNnd2ZtZnBpYkRSXzNyS3U1RmlEYThlbEUwSXptZG0xNTFmcEdUc3ppYnRhQUM4M2hj?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "“시력이 무기” 맨몸의 검투사 된 감독관…교사노조 만평 눈길",
-     "d": "2026-11-18",
-     "src": "미주중앙일보",
-     "u": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1vZlZZbzdDRWZCLXY3aEZiRF9hY3lnZTMtUkdDV0VUSHpSYWpiaENFd1RFcUI5ZGVsdjBvOG5RS1lEaXp0czhPYXJlTlBEM1dJa2g0Vm9YazlqYjQtdUI5RHN3?oc=5",
-     "tg": []
-    },
-    {
-     "t": "수능 ‘감독부실’ 신고받겠다는 與…교사노조 “우는데 뺨때려”",
-     "d": "2026-11-18",
-     "src": "문화일보",
-     "u": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1MUlRyUHdPQ1p6NThKNV9wZVlPeVlJN0VGQUVvNmRhZHpZZjZKdENEdEI4WC02YmNHeVp3NHlFSUM2bmFPc1FVOU5MeWlpaEdm?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "교사노조 \"AI치팅 제보센터, 감독관 부담 키워…폐쇄해야\"",
-     "d": "2026-11-18",
-     "src": "서울뉴스통신",
-     "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBhMUZSUVNMLXVxRkYycTBVejBPbFVCVjBiUVcyQUtwUzQ0Ymh4VDctNVhkUzludGkta2RNMF80SkJLZHhhUGUxeGxUdkFIdXNXbmhyUFdRd3RlYTVySjQ0V1FZcVVBd3NCVnpJ?oc=5",
-     "tg": [
-      "성명·입장",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "교사노조연맹 “AI치팅 제보센터 즉각 폐쇄”",
-     "d": "2026-11-18",
-     "src": "뉴스클레임",
-     "u": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBrVks4RnBnNDVEaXkyQWdRSV80UG9ROVlWaW9NelNrQjN1UkVMWkVIVlI3RldrVnV1WlE3MExTUXR2VHVzOUUwcVVpS1JqWVRVODRGRFVIVVotOWJMb3VTR2VvNnp5Q2ZnaVN4WnZrbjfSAXRBVV95cUxNMlVod1BEb2cyYzdKRjNqLUpuRUxIVmVrT3JtZE15YVFmVkc5MEJJdnpGRDBHUEloLUpNeTRMcnRrRHVIZHE4X2tYR0xad3p4cW1JTXB0alBUSW9PZW9wS3JOcTZrVzlRczViLWxVOEw1ZzViUQ?oc=5",
-     "tg": [
-      "AI·디지털"
-     ]
     }
    ]
   },
   {
    "name": "실천교육교사모임",
    "cat": "union",
-   "n": 1,
+   "n": 2,
    "weekly": [
     0,
     0,
@@ -1787,16 +1781,26 @@
     0,
     0,
     0,
-    0
+    1
    ],
    "tags": {
+    "연수·행사": 1,
     "성명·입장": 1,
     "교권·처우": 1
    },
-   "r4": 0,
+   "r4": 1,
    "p4avg": 0.0,
-   "last": "2026-08-12",
+   "last": "2026-12-13",
    "all": [
+    {
+     "t": "실천교육교사모임, 제1회 실천어린이 문학상 시상식 개최",
+     "d": "2026-12-13",
+     "src": "ibabynews.com",
+     "u": "https://www.ibabynews.com/news/articleView.html?idxno=158171",
+     "tg": [
+      "연수·행사"
+     ]
+    },
     {
      "t": "실천교육교사모임 “경기도교육청의 악성 민원인 형사 고발 환영”",
      "d": "2026-08-12",
@@ -1910,7 +1914,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 40,
+   "n": 41,
    "weekly": [
     0,
     0,
@@ -1937,14 +1941,14 @@
     1,
     0,
     1,
-    38
+    39
    ],
    "tags": {
-    "연수·행사": 7,
+    "연수·행사": 8,
     "AI·디지털": 4,
     "평가·입시": 3
    },
-   "r4": 40,
+   "r4": 41,
    "p4avg": 0.0,
    "last": "2026-12-11",
    "all": [
@@ -2161,6 +2165,15 @@
      "tg": []
     },
     {
+     "t": "아이스크림에듀, 무안교육지원청 연수서 홈런 활용한 맞춤형 교육 사례 소개",
+     "d": "2026-12-10",
+     "src": "www.dt.co.kr",
+     "u": "https://www.dt.co.kr/article/12100058",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
      "t": "아이스크림연수원, ‘2027 연수플러스 회원권’ 출시",
      "d": "2026-12-09",
      "src": "비욘드포스트",
@@ -2257,7 +2270,7 @@
   {
    "name": "티처빌 연수원",
    "cat": "pub",
-   "n": 10,
+   "n": 24,
    "weekly": [
     0,
     4,
@@ -2280,27 +2293,139 @@
     0,
     1,
     0,
-    0,
-    2,
     1,
-    0,
-    0
+    3,
+    4,
+    6,
+    3
    ],
    "tags": {
-    "연수·행사": 5,
-    "교권·처우": 2,
-    "AI·디지털": 5
+    "AI·디지털": 12,
+    "교권·처우": 3,
+    "연수·행사": 9
    },
-   "r4": 3,
-   "p4avg": 0.5,
-   "last": "2026-11-25",
+   "r4": 16,
+   "p4avg": 1.0,
+   "last": "2026-12-10",
    "all": [
+    {
+     "t": "테크빌교육, 학교 단위 AI 업무 통합 서비스 'AI 교무실' 공개 및 사전예...",
+     "d": "2026-12-10",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=731353",
+     "tg": [
+      "AI·디지털",
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "테크빌교육, AI 교무실 공개·사전예약",
+     "d": "2026-12-09",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "테크빌교육 'AI 교무실' 사전예약··· 내년 2월 정식 출시",
+     "d": "2026-12-09",
+     "src": "enewstoday.co.kr",
+     "u": "",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "테크빌교육, 교사 지식 공유 플랫폼 강화…공동 연수 기획 지원",
+     "d": "2026-12-01",
+     "src": "m-i.kr",
+     "u": "https://www.m-i.kr/news/articleView.html?idxno=2025242",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "\"여러 교사 강의 하나로\" 테크빌교육 쌤동네, '패키지 쌤모임' 출시",
+     "d": "2026-12-01",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=730041",
+     "tg": []
+    },
+    {
+     "t": "테크빌교육 쌤동네, 교사 협업형 연수 '패키지 쌤모임' 출시",
+     "d": "2026-11-30",
+     "src": "mt.co.kr",
+     "u": "https://www.mt.co.kr/industry/2026/11/30/2026113011125769051",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "테크빌교육 쌤동네, 교사 공동 연수 프로그램 ‘패키지 쌤모임’ 출시",
+     "d": "2026-11-30",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/11/30/2026113080150.html",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "테크빌교육, '패키지 쌤모임' 출시",
+     "d": "2026-11-30",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "테크빌교육, 여러 교사 강의를 하나로…'패키지 쌤모임' 선봬",
+     "d": "2026-11-30",
+     "src": "shinailbo.co.kr",
+     "u": "https://www.shinailbo.co.kr/news/articleView.html?idxno=5089264",
+     "tg": []
+    },
     {
      "t": "테크빌교육, 학교 단체용 '마이클 LITE 스쿨팩' 출시",
      "d": "2026-11-25",
      "src": "베타뉴스",
      "u": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBiVDNaVGtMNGt5MF9ZVFd2X2ZvYUZhRFFCNmI3NWNnTnFEbmlMSGd4eUtoUHdtVDVZcDZiNDBnOGVVMTRTY1ByM2hWMGZuc19Sa2NIX1lfVm9sSlpHMzR0dGtMYjE?oc=5",
      "tg": []
+    },
+    {
+     "t": "\"공교육 특화 AI 스쿨팩\" 테크빌교육, 학교 단체용 AI '마이클 LITE 스쿨...",
+     "d": "2026-11-25",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=729267",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "테크빌교육, 학교용 AI 출시",
+     "d": "2026-11-24",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "테크빌교육, 교사 10명부터 이용 가능한 AI 스쿨팩 선보여",
+     "d": "2026-11-24",
+     "src": "enewstoday.co.kr",
+     "u": "",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "테크빌교육 티처빌, 중앙박물관 유물 연계 교사 대상 직무연수 '유물로...",
+     "d": "2026-11-19",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=728481",
+     "tg": [
+      "연수·행사"
+     ]
     },
     {
      "t": "테크빌교육 티처빌, 국립중앙박물관 유물 활용 교원 직무연수 선봬",
@@ -2318,6 +2443,15 @@
      "u": "https://news.google.com/rss/articles/CBMicEFVX3lxTE52czVQNEpnS2J5U1FZRlQzTUg1OURhcHlKaEY0MmlpVFkwZlp1Ylhhek1mS3BpNXpmYVNJMjk1QUZUdldzcGt3U1JFQ1M4TTQ0R2JpRHBUODQ4WGQ4SXNHUTh4ZUhVLWlUN2oxcG5yQkXSAXRBVV95cUxQb2VEV3JKb3U3UlJtNWRyQUpEN3cxZUcza3IwNGJ6RW9QSmluT2xpX1Joako1WndKLURFbU5EWnd0TUUtODc1c0YtQThlWXI2bURwQW1zWXZpNGN6MW04eEVkTC1GelpSMFRvNmMzYWt5MS1Vcg?oc=5",
      "tg": [
       "연수·행사"
+     ]
+    },
+    {
+     "t": "테크빌교육, 마이클 AI 효과 확인…한글 에디터 활용 1위",
+     "d": "2026-11-11",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "AI·디지털"
      ]
     },
     {
@@ -2390,7 +2524,7 @@
   {
    "name": "천재 T셀파",
    "cat": "pub",
-   "n": 37,
+   "n": 47,
    "weekly": [
     0,
     0,
@@ -2411,22 +2545,23 @@
     3,
     0,
     0,
-    4,
+    6,
     0,
     0,
     2,
-    2,
-    5,
+    7,
+    8,
     14
    ],
    "tags": {
-    "협약·제휴": 2,
-    "AI·디지털": 13,
-    "연수·행사": 5,
+    "협약·제휴": 3,
+    "AI·디지털": 21,
+    "연수·행사": 7,
+    "리더십": 1,
     "평가·입시": 2
    },
-   "r4": 23,
-   "p4avg": 4.5,
+   "r4": 31,
+   "p4avg": 5.5,
    "last": "2026-12-11",
    "all": [
     {
@@ -2578,6 +2713,40 @@
      ]
     },
     {
+     "t": "천재교과서, AI·디지털 체험 운영",
+     "d": "2026-12-04",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "[똑똑한교육] 미래엔, 웅진씽크빅, EBS, 천재교과서, ‘덩이랑 쾡이랑 인...",
+     "d": "2026-12-04",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261204029178955",
+     "tg": []
+    },
+    {
+     "t": "천재교과서, 대구 초·중·고 학교 관리자 50명 대상 AI·디지털 교육 체...",
+     "d": "2026-12-04",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/04/2026120480182.html",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "[교육트렌드] 천재교육 T셀파, 현직 교사와 함께하는 바이브코딩 원데이...",
+     "d": "2026-11-26",
+     "src": "ibabynews.com",
+     "u": "https://www.ibabynews.com/news/articleView.html?idxno=157350",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
      "t": "천재교육 T셀파, 교사 대상 '바이브코딩 원데이 클래스' 개최",
      "d": "2026-11-23",
      "src": "매일일보",
@@ -2596,6 +2765,43 @@
      ]
     },
     {
+     "t": "천재교육 T셀파, 현직 교사 바이브코딩 원데이 클래스 성료",
+     "d": "2026-11-23",
+     "src": "etnews.com",
+     "u": "https://www.etnews.com/20261123000500",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "[똑똑한교육] 미래엔, 대교에듀캠프, 웅진컴퍼스, 금성출판사, 천재교육",
+     "d": "2026-11-23",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261123023563441",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "천재교육 T셀파, 교사 대상 ‘바이브코딩 원데이 클래스’ 진행",
+     "d": "2026-11-23",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/11/23/2026112380100.html",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "천재교육, 바이브코딩 교사 연수…생성형 AI 활용 앱 제작 실습",
+     "d": "2026-11-23",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "연수·행사",
+      "AI·디지털"
+     ]
+    },
+    {
      "t": "T셀파, 현직 교사와 '바이브코딩 원데이 클래스' 진행",
      "d": "2026-11-22",
      "src": "아시아경제",
@@ -2610,6 +2816,26 @@
      "src": "뉴스탭",
      "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1PQXlvOThSRWpEejBNaktFYkJZVWFyd1FmbGprbHl4S2xWYUk1TEs1dFhGR3F2LVFxdEw5cVlTZ3hMWE5iSkxLTEhGd195ZVlYSl9CVkRreFBfdEVOakx1T1ktM2E5cUNjYkt3Yw?oc=5",
      "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "천재교과서, ○○ 대표단에 AI기술 시연",
+     "d": "2026-10-30",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "리더십",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "천재교과서, 인도네시아 교육부에 AI 교육기술 소개…협력 논의",
+     "d": "2026-10-30",
+     "src": "news1.kr",
+     "u": "https://www.news1.kr/society/education/6337583",
+     "tg": [
+      "협약·제휴",
       "AI·디지털"
      ]
     },
@@ -2735,7 +2961,7 @@
   {
    "name": "미래엔 엠티처",
    "cat": "pub",
-   "n": 21,
+   "n": 32,
    "weekly": [
     0,
     0,
@@ -2748,15 +2974,15 @@
     1,
     0,
     2,
+    5,
+    1,
+    4,
+    0,
     0,
     0,
     1,
     0,
-    0,
-    0,
-    0,
-    0,
-    1,
+    2,
     0,
     0,
     2,
@@ -2766,13 +2992,14 @@
    ],
    "tags": {
     "연수·행사": 2,
-    "AI·디지털": 5,
+    "AI·디지털": 9,
     "평가·입시": 1,
-    "협약·제휴": 1,
+    "리더십": 1,
+    "협약·제휴": 5,
     "교권·처우": 1
    },
    "r4": 13,
-   "p4avg": 0.5,
+   "p4avg": 1.5,
    "last": "2026-12-10",
    "all": [
     {
@@ -2875,10 +3102,26 @@
      ]
     },
     {
+     "t": "○○○ 미래엔 대표 “창업 100년 역량 앞세워 교육입국에 헌신”",
+     "d": "2026-10-28",
+     "src": "mk.co.kr",
+     "u": "https://www.mk.co.kr/article/12188210",
+     "tg": [
+      "리더십"
+     ]
+    },
+    {
      "t": "‘수업 준비부터 학교 행정까지’…미래엔, 초등 교사 지원 강화",
      "d": "2026-10-27",
      "src": "경기일보",
      "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9sOFh1azJJRXZSTHF3X1A5djlpTzNveTBSV0tzbkdScUduaFhHbENFOWhYRXlub2d4eVJSS1RMQTNWS0tlVWJtME5QLUJFVXBNSTZGWm5hWDdnalU?oc=5",
+     "tg": []
+    },
+    {
+     "t": "미래엔 목정미래재단, 제13회 미래교육상 개최",
+     "d": "2026-10-12",
+     "src": "hansbiz.co.kr",
+     "u": "",
      "tg": []
     },
     {
@@ -2887,6 +3130,82 @@
      "src": "지디넷코리아",
      "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5TTEhrM2JrQ3Zpc0tNb0VkYTdwYjNlNXloX01FclNLbEFsRG90R3dfLWY4cmcwQ09rV2RBa2R2UUpnWXRiVlpuUmZTWlF0d2VTRjU0NFF3?oc=5",
      "tg": []
+    },
+    {
+     "t": "오픈소스컨설팅, 미래엔에 아틀라시안 협업 환경 구축·운영 효율화 지...",
+     "d": "2026-09-17",
+     "src": "datanet.co.kr",
+     "u": "https://www.datanet.co.kr/news/articleView.html?idxno=214540",
+     "tg": []
+    },
+    {
+     "t": "오픈소스컨설팅, 미래엔에 '아틀라시안' 협업 환경 구축",
+     "d": "2026-09-17",
+     "src": "itdaily.kr",
+     "u": "https://www.itdaily.kr/news/articleView.html?idxno=241683",
+     "tg": []
+    },
+    {
+     "t": "오픈소스컨설팅, 미래엔에 '아틀라시안' 협업 환경 구축 및 운영 효율화...",
+     "d": "2026-09-17",
+     "src": "epnc.co.kr",
+     "u": "https://www.epnc.co.kr/news/articleView.html?idxno=407050",
+     "tg": []
+    },
+    {
+     "t": "충북교총-미래엔, 교육발전 맞손",
+     "d": "2026-09-10",
+     "src": "ccdn.co.kr",
+     "u": "https://www.ccdn.co.kr/news/articleView.html?idxno=1099140",
+     "tg": [
+      "협약·제휴"
+     ]
+    },
+    {
+     "t": "미래엔, AI미래교육연구회와 디지털 교육 협약 체결",
+     "d": "2026-08-31",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "협약·제휴",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "미래엔-AI미래교육연구회, 디지털 교육 콘텐츠 개발 위해 맞손",
+     "d": "2026-08-31",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/08/31/2026083180139.html",
+     "tg": [
+      "협약·제휴",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "[똑똑한교육] 구몬학습, 미래엔, 웅진컴퍼스, 비상교육, 테크빌교육, 윤...",
+     "d": "2026-08-31",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20260831025058471",
+     "tg": []
+    },
+    {
+     "t": "미래엔, 교사 모임과 손잡고 현장 밀착형 AI 디지털 수업 콘텐츠 키운다",
+     "d": "2026-08-31",
+     "src": "fnnews.com",
+     "u": "https://www.fnnews.com/news/202608311348504413",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "미래엔, AI미래교육연구회와 디지털 교육 콘텐츠 개발 협력",
+     "d": "2026-08-31",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=718658",
+     "tg": [
+      "협약·제휴",
+      "AI·디지털"
+     ]
     },
     {
      "t": "미래엔, 초등 교사 위한 교육 상품 전문몰 ‘엠티처몰’ 그랜드 오픈",
@@ -2945,7 +3264,7 @@
   {
    "name": "지학사",
    "cat": "pub",
-   "n": 7,
+   "n": 11,
    "weekly": [
     1,
     0,
@@ -2967,18 +3286,20 @@
     0,
     0,
     0,
-    2,
-    0,
-    0,
+    4,
+    1,
+    1,
     1,
     0,
     0
    ],
    "tags": {
-    "연수·행사": 2
+    "연수·행사": 2,
+    "협약·제휴": 2,
+    "교권·처우": 1
    },
-   "r4": 1,
-   "p4avg": 1.0,
+   "r4": 2,
+   "p4avg": 2.5,
    "last": "2026-11-23",
    "all": [
     {
@@ -2988,6 +3309,30 @@
      "u": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBOSGY5NzVzS09fVzNUNV9zTkpwb0pVZllXTDMydUVCNVpIY3VzbFltbENJTDJZSFg3Z2Y1RlgxWmdpQk1FczFRaWNvUnoxYnFnVDhkWGlMejNCM3psZWlNbml4S0kzOFJ6ajdxUVNSUjk?oc=5",
      "tg": [
       "연수·행사"
+     ]
+    },
+    {
+     "t": "지학사, 수학 참고서 ‘풍산자’ 공식 온라인 스토어 오픈",
+     "d": "2026-11-19",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/11/18/2026111880156.html",
+     "tg": []
+    },
+    {
+     "t": "지학사, '고등 영어 어법·서술형' 출간 기념 서포터즈 20명 모집",
+     "d": "2026-11-09",
+     "src": "edu.donga.com",
+     "u": "https://edu.donga.com/news/articleView.html?idxno=113575",
+     "tg": []
+    },
+    {
+     "t": "전주교대-지학사, 초등 교육 콘텐츠 공동 개발위한 업무협약",
+     "d": "2026-11-06",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/11/05/2026110580158.html",
+     "tg": [
+      "협약·제휴",
+      "교권·처우"
      ]
     },
     {
@@ -3003,6 +3348,15 @@
      "src": "한국강사신문",
      "u": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1NMnF2a21mVTdGTHJMQWJOa01xRndGbmdBa0J4VmlDSVJjVVdra3dPSFFRVDB1bDMtUTFVQXV0cHJwaTh2VTU4MGFPNlZkMVJQV19PUEJBOG5vMXVEdjcxYmN1aDVFQmRzeVQ0THpESFU?oc=5",
      "tg": []
+    },
+    {
+     "t": "전주교대-㈜지학사, 초등 수업자료 개발 위해 '맞손'",
+     "d": "2026-11-04",
+     "src": "jeollailbo.com",
+     "u": "",
+     "tg": [
+      "협약·제휴"
+     ]
     },
     {
      "t": "지학사, 수학 선생님 서포터즈 ‘풍쌤 1기’ 모집",
@@ -3039,9 +3393,9 @@
   {
    "name": "동아출판",
    "cat": "pub",
-   "n": 33,
+   "n": 38,
    "weekly": [
-    1,
+    0,
     2,
     0,
     1,
@@ -3065,16 +3419,16 @@
     0,
     4,
     0,
-    0,
-    5
+    5,
+    6
    ],
    "tags": {
     "연수·행사": 5,
     "리더십": 1,
     "평가·입시": 1,
-    "AI·디지털": 5
+    "AI·디지털": 4
    },
-   "r4": 9,
+   "r4": 15,
    "p4avg": 7.5,
    "last": "2026-12-10",
    "all": [
@@ -3083,6 +3437,13 @@
      "d": "2026-12-10",
      "src": "내외경제TV",
      "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5qUXBORVNWX1UtdnBEZm9MQ1VIOG8xTjJEUk9saGR5UHhqX1dGUS1yZE1pT1ZyNWlmRTducjlYRG9CZ2YtNUpNS1E3eGFSMzIyWXd3SDhoSWNqbmgyX1lub2RPUVVSVDVqQThJ?oc=5",
+     "tg": []
+    },
+    {
+     "t": "[카드] 동아출판 두클래스, 교사와 함께한 한 해 돌아본다",
+     "d": "2026-12-10",
+     "src": "newsprime.co.kr",
+     "u": "",
      "tg": []
     },
     {
@@ -3113,6 +3474,41 @@
      "d": "2026-12-09",
      "src": "비욘드포스트",
      "u": "https://www.beyondpost.co.kr/view.php?ud=20261209084017146346a9e4dd7f_30",
+     "tg": []
+    },
+    {
+     "t": "동아출판, 초등 인정도서 2종 판매",
+     "d": "2026-12-01",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "[똑똑한교육] NE능률, 교원 구몬학습, EBSi, 동아출판, 웅진 놀이의발견...",
+     "d": "2026-12-01",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261201020477291",
+     "tg": []
+    },
+    {
+     "t": "동아출판, 학교자율시간 운영 지원한다… 초등 인정도서 2종 판매",
+     "d": "2026-12-01",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/01/2026120180043.html",
+     "tg": []
+    },
+    {
+     "t": "동아출판, '학교자율시간' 초등 교과서 2종 출시… 2027학년도 시장 선점",
+     "d": "2026-12-01",
+     "src": "fnnews.com",
+     "u": "https://www.fnnews.com/news/202612011049357646",
+     "tg": []
+    },
+    {
+     "t": "동아출판, 2027학년도 초등 인정도서 2종 선봬",
+     "d": "2026-12-01",
+     "src": "beyondpost.co.kr",
+     "u": "",
      "tg": []
     },
     {
@@ -3322,22 +3718,13 @@
      "tg": [
       "AI·디지털"
      ]
-    },
-    {
-     "t": "동아출판, AI 디지털 교육자료 활용 웨비나 개최…영어·수학 수업 적용 사례 공유",
-     "d": "2026-06-15",
-     "src": "에너지경제신문",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9nR29zZ3ZaWXNNbVU5blpPNVdLSWpVVVZGRXpxeWp5SHZoY0Y5MmQ1Vkd6aXM1S3djSlhiWWcxdVI1X2h2dk9IMmhYdXpjOEtrQndNbGhSdmJuSkU?oc=5",
-     "tg": [
-      "AI·디지털"
-     ]
     }
    ]
   },
   {
    "name": "비바샘 연수원",
    "cat": "pub",
-   "n": 22,
+   "n": 35,
    "weekly": [
     0,
     0,
@@ -3351,12 +3738,12 @@
     0,
     0,
     6,
-    0,
-    1,
-    0,
-    0,
-    0,
+    2,
     3,
+    0,
+    0,
+    0,
+    12,
     0,
     1,
     0,
@@ -3367,12 +3754,12 @@
     5
    ],
    "tags": {
-    "연수·행사": 4,
-    "AI·디지털": 1,
-    "평가·입시": 4
+    "연수·행사": 7,
+    "AI·디지털": 8,
+    "평가·입시": 5
    },
    "r4": 11,
-   "p4avg": 2.0,
+   "p4avg": 6.5,
    "last": "2026-12-10",
    "all": [
     {
@@ -3480,6 +3867,45 @@
      "tg": []
     },
     {
+     "t": "비상교육, 독일 디자인 어워드서 4건 수상…6년 연속 선정",
+     "d": "2026-10-16",
+     "src": "g-enews.com",
+     "u": "https://www.g-enews.com/view.php?ud=202610161407241311d2373fc0f_1",
+     "tg": []
+    },
+    {
+     "t": "비상교육, 독일 디자인 어워드 골드…AI 교육 콘텐츠 경쟁력 입증",
+     "d": "2026-10-16",
+     "src": "megaeconomy.co.kr",
+     "u": "https://www.megaeconomy.co.kr/news/newsview.php?ncode=1065579381257948",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "비상교육, ‘2027 GDA 독일 디자인 어워드’ 골드 수상",
+     "d": "2026-10-16",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/10/16/2026101680039.html",
+     "tg": []
+    },
+    {
+     "t": "비상교육, '2027 GDA 독일 디자인 어워드' 골드 수상… AI 기반 교육 디...",
+     "d": "2026-10-16",
+     "src": "edu.donga.com",
+     "u": "https://edu.donga.com/news/articleView.html?idxno=112860",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "비상교육, 독일 디자인 어워드 수상",
+     "d": "2026-10-16",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": []
+    },
+    {
      "t": "비상교육, ‘제2회 세계 문화와 영어 수업안 경진대회’ 시상",
      "d": "2026-10-14",
      "src": "조선에듀",
@@ -3498,11 +3924,83 @@
      ]
     },
     {
+     "t": "비상교육, 세계 문화·AI 접목… 영어 수업 모델 확산 지원",
+     "d": "2026-10-14",
+     "src": "m-i.kr",
+     "u": "https://www.m-i.kr/news/articleView.html?idxno=2005827",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "AI 수업·수행평가 공정성 다잡는다… 비상교육, 현장형 영어 수업 모델...",
+     "d": "2026-10-14",
+     "src": "fnnews.com",
+     "u": "https://www.fnnews.com/news/202610141023270643",
+     "tg": [
+      "AI·디지털",
+      "평가·입시"
+     ]
+    },
+    {
+     "t": "비상교육, AI 영어 수업 모델 확산…우수 수업안 14편 시상",
+     "d": "2026-10-14",
+     "src": "megaeconomy.co.kr",
+     "u": "https://www.megaeconomy.co.kr/news/newsview.php?ncode=1065572640423154",
+     "tg": [
+      "연수·행사",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "비상교육, 영어 수업안 대회 시상",
+     "d": "2026-10-14",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
      "t": "비상교육, 학교 맞춤형 교육과정 지원…인정교과서 2종 출시",
      "d": "2026-09-17",
      "src": "매일일보",
      "u": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5tWXEyYnhjdEgwODFMSll3cXllclNEXzdHWGhweEE4MWtYd2ZxOGc5ZnczaG5mNmpsSVBxenZXa2ZWZDdCTFZjRERJcl93MEdNbmxmVkNWenBMVHdaSXFYNU9TQzM?oc=5",
      "tg": []
+    },
+    {
+     "t": "비상교육, 학교자율시간 맞춤형 인정교과서 초등 '세계 속 디지털 시민...",
+     "d": "2026-09-17",
+     "src": "edu.donga.com",
+     "u": "https://edu.donga.com/news/articleView.html?idxno=112039",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "비상교육, 자율시간 인증교과서 ‘세계 속 디지털 시민’·’소비생활과...",
+     "d": "2026-09-17",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/09/17/2026091780024.html",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "비상교육, 초등 연구모임 '반올림스쿨'과 예비교원 네트워킹 지원",
+     "d": "2026-09-09",
+     "src": "etnews.com",
+     "u": "https://www.etnews.com/20260909000404",
+     "tg": []
+    },
+    {
+     "t": "비상교육, 반올림스쿨과 '예비 교원 네트워킹 캠프' 개최",
+     "d": "2026-09-08",
+     "src": "edu.donga.com",
+     "u": "https://edu.donga.com/news/articleView.html?idxno=111664",
+     "tg": [
+      "연수·행사"
+     ]
     },
     {
      "t": "비상교육 비바샘, 교과서 속 지역 찾아간다…수업용 영상 13편 공개",
@@ -3627,14 +4125,16 @@
   {
    "name": "전국진로진학상담교사협의회",
    "cat": "study",
-   "n": 1,
+   "n": 5,
    "weekly": [
     0,
     0,
     0,
     0,
     0,
+    1,
     0,
+    2,
     0,
     1,
     0,
@@ -3651,18 +4151,32 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    1,
     0
    ],
    "tags": {
-    "연수·행사": 1
+    "연수·행사": 3
    },
-   "r4": 0,
+   "r4": 1,
    "p4avg": 0.0,
-   "last": "2026-08-03",
+   "last": "2026-11-30",
    "all": [
+    {
+     "t": "전국진로진학상담교사협의회-동국대 교육학과 교육 연구/교사 전문성 강...",
+     "d": "2026-11-30",
+     "src": "veritas-a.com",
+     "u": "https://www.veritas-a.com/news/articleView.html?idxno=640218",
+     "tg": []
+    },
+    {
+     "t": "전국진로진학상담교사협의회 진로/학업 설계 상담역량 강화 연수 성료",
+     "d": "2026-08-18",
+     "src": "veritas-a.com",
+     "u": "https://www.veritas-a.com/news/articleView.html?idxno=623444",
+     "tg": [
+      "연수·행사"
+     ]
+    },
     {
      "t": "전국진로진학상담교사협의회 '2026 상반기 진로진학지도 역량강화 연수' 개최",
      "d": "2026-08-03",
@@ -3671,6 +4185,22 @@
      "tg": [
       "연수·행사"
      ]
+    },
+    {
+     "t": "우석대학교, 전국 진로진학상담교사 역량강화 연수",
+     "d": "2026-08-03",
+     "src": "jeollailbo.com",
+     "u": "",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "전국진로진학상담교사협의회 '2027 수시모집 파이널 설명회' 성료.. 진로...",
+     "d": "2026-07-20",
+     "src": "veritas-a.com",
+     "u": "https://www.veritas-a.com/news/articleView.html?idxno=619802",
+     "tg": []
     }
    ]
   },
@@ -3755,7 +4285,7 @@
    "cat": "policy",
    "n": 4,
    "weekly": [
-    1,
+    0,
     0,
     0,
     0,
@@ -3778,18 +4308,24 @@
     2,
     0,
     0,
-    0,
+    1,
     0,
     0
    ],
    "tags": {
-    "연수·행사": 1,
-    "리더십": 1
+    "연수·행사": 1
    },
-   "r4": 0,
+   "r4": 1,
    "p4avg": 1.0,
-   "last": "2026-11-06",
+   "last": "2026-11-26",
    "all": [
+    {
+     "t": "대한민국교육감협의회 총회 참석한 정근식 서울시교육감",
+     "d": "2026-11-26",
+     "src": "yna.co.kr",
+     "u": "https://www.yna.co.kr/view/PYH20261126237400013?input=1196m",
+     "tg": []
+    },
     {
      "t": "전국시도교육감협의회, 교육의 미래를 여는 로드맵 '지방교육자치를 말하다'콘퍼런스 개최",
      "d": "2026-11-06",
@@ -3812,15 +4348,6 @@
      "src": "전북미래교육신문",
      "u": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5BM2lLLUJKeFFpQjdjdGhyaUdQSVpWN21qRGI3bGZXSnhMMzd1VjZ0NWRtVmh4M2pLbWswREQzTDMxcm5wM2dmY0lIV3RrZ1RUOFZ3aTBWeEd4Q1V5Z0dB?oc=5",
      "tg": []
-    },
-    {
-     "t": "[속보] 정근식 서울시교육감, 제 11대 대한민국교육감협의회장 ○○",
-     "d": "2026-06-15",
-     "src": "에듀프레스",
-     "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE80YzlSTDJNd0x6RUUwVlhEcE9qOFllZVE2dXdsOGQ3eWNBMjNhM09hRkJTMWJtN1V1bC1Va1dxb1BQb2VLamRjMkZmOEdtQmhvX2xuQ25VbzlZZjBTVzNTSElPWXdUTTdD?oc=5",
-     "tg": [
-      "리더십"
-     ]
     }
    ]
   },
@@ -3872,6 +4399,28 @@
   }
  ],
  "leadership": [
+  {
+   "t": "○○○ 대구교총 회장, 전국시도교총회장협의회장 당선… \"국가 책임 교...",
+   "d": "2026-12-13",
+   "src": "idaegu.com",
+   "u": "https://www.idaegu.com/news/articleView.html?idxno=667673",
+   "tg": [
+    "리더십"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "[N2 뷰] 정재석 전북교사노조위원장 재판행…노동탄압 주장과 형사책임...",
+   "d": "2026-12-12",
+   "src": "news2day.co.kr",
+   "u": "https://www.news2day.co.kr/article/20261212500060",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
   {
    "t": "교총 회장 “혼란만 키우는 국교위 해체하고 교육부로 일원화를”",
    "d": "2026-12-10",
@@ -3988,6 +4537,18 @@
    "cat": "union"
   },
   {
+   "t": "교원 10명 중 8명 \"학생 과제에 AI 활용\"… 교총 회장이 제안한 교육의 ...",
+   "d": "2026-12-10",
+   "src": "sisaweek.com",
+   "u": "https://www.sisaweek.com/news/articleView.html?idxno=239455",
+   "tg": [
+    "리더십",
+    "AI·디지털"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
    "t": "전남광주교사노조 제5대 ○○○에 이민관 당선… 교육활동 보호·교권 강화 주력",
    "d": "2026-12-09",
    "src": "매일일보",
@@ -4060,39 +4621,6 @@
    "d": "2026-11-27",
    "src": "연합뉴스",
    "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9GQjdWREJyRjRyYmNBZG0xTWQ2SUhwN0ZlWTBSTzQzRC1BTkE4Y29VbGUwNkctME9fOUtJRE9VQzh0WG9XenVOYWtiamM3TW56VWlTZjRCUE95WDjSAWBBVV95cUxNSHBrNnZ1Q2NMTmd1QmJ3ajZZeHBjcWNNT3ZpdDU0UXlVTFlHWU52dmxSczJ3Z0FrTlhtRFlUQWdXT0FYU21Nb24teUJuT2tHYi1la0lOVno2clprT3BrMnA?oc=5",
-   "tg": [
-    "리더십"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 경기지부장 이재민·사무처장 ○○○ 당선",
-   "d": "2026-11-27",
-   "src": "경인일보",
-   "u": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE45blFaSGlZYnZDUlV1R013d040RU9LLUNvc1FQU3IzeUJCaktNSF9LLUQyODFTRFFqZ3BYZFV1bm55ckdncVZVYU5lbnAxUHFJTlE?oc=5",
-   "tg": [
-    "리더십"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 23대 임원 ‘○○○-○○○’ 당선",
-   "d": "2026-11-26",
-   "src": "참여와혁신",
-   "u": "https://news.google.com/rss/articles/CBMibkFVX3lxTE56LU93NXMyYXl1NnNSVURna3pqOXVqYThWTGM3a0FhYTJYNHVEelEyLWNpUkZXUmpUNE1oSUFqOEhWaVVXbGRiZXRxaG1YLTVYN1NQamhFYVd1Ql9rTmxHNlhFNEdOc3hNOG1JeUZB?oc=5",
-   "tg": [
-    "리더십"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "○○ 전교조 제주지부장에 ○○○ 당선...사무처장 ○○○",
-   "d": "2026-11-26",
-   "src": "헤드라인제주",
-   "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBSX2ROUDhDdEtublp4N2wtaE9HeXZ1WjFHdWhoR19lVFFPLXNTdzcyOENLX2JtbVVCODZFc05CNHNNeEYySjFKb2dvTllNTmpsaUdCSlhpM1NQMUJsRDlCaDNMeXJ3VVhNeDh2TXJqTjJDWWM?oc=5",
    "tg": [
     "리더십"
    ],
@@ -4243,6 +4771,29 @@
    "cat": "union"
   },
   {
+   "t": "교총 \"국교위 전문성 한계 드러나…해체하고 교육부로 환원해야\"",
+   "d": "2026-12-10",
+   "src": "news.tvchosun.com",
+   "u": "https://news.tvchosun.com/site/data/html_dir/2026/12/10/2026121090222.html",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 \"학교 내 AI 사용 금지해야\"",
+   "d": "2026-12-10",
+   "src": "mk.co.kr",
+   "u": "https://www.mk.co.kr/article/12231264",
+   "tg": [
+    "성명·입장",
+    "AI·디지털"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
    "t": "충남교육청, 자체 지정 연구학교 운영 재개…전교조 “전면 철회하라” > 뉴스",
    "d": "2026-12-10",
    "src": "천안신문",
@@ -4251,28 +4802,6 @@
     "성명·입장"
    ],
    "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전국중등교사노조 “기말고사 새 지침 일괄 적용 중단하라”…인력·예산 지원 촉구",
-   "d": "2026-12-10",
-   "src": "한국대학신문",
-   "u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE01b3d0RUVUdHhNb2gwRzZtTHR6VlNYMDh6MVZwT2l3d0htZGtmWmdBbG1oa1I3WG9RNEtUQVRFSFp3WXBDdWZkTEtVNG1kVmVkaklRZlZIVEFiNmV2eXc5dGdNbVRTQQ?oc=5",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "울산교총 \"유치원·학교 내 분리학생 전담인력 배치·조례 제정해야\"",
-   "d": "2026-12-09",
-   "src": "뉴시스",
-   "u": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5VQjZNanV2Um1FUWdSWVVENGdTN2VFTTJobF9zaTdzVjViSG1ESW9wZXNSQXJCQnpvMHlTd241blZhYzBFcU1BV2Z1WUZVQnpkcVdXLUlNNUpsTS1GZzBTN1hEUWd3UTNkdnVlZ3FzeGJ3N1hIQWpFNNIBeEFVX3lxTE5VQjZNanV2Um1FUWdSWVVENGdTN2VFTTJobF9zaTdzVjViSG1ESW9wZXNSQXJCQnpvMHlTd241blZhYzBFcU1BV2Z1WUZVQnpkcVdXLUlNNUpsTS1GZzBTN1hEUWd3UTNkdnVlZ3FzeGJ3N1hIQWpFNA?oc=5",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "한국교총",
    "cat": "union"
   }
  ]
