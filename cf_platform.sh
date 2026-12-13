@@ -24,20 +24,22 @@ T=$(mktemp -d); SUM=()
 
 # 1) KV(간단 저장소): 관리 화면 설정의 기기 간 공유 + 백업 보관. Pages 에 바인딩 KV 로 연결(기록장 DB 바인딩은 함께 다시 적어 유지).
 KVNAME="${KV_NAMESPACE:-vs-insight-kv}"; KVID=""
-if [ "$(get "storage/kv/namespaces?per_page=100" "$T/kv.json")" = 200 ]; then
+KC=$(get "storage/kv/namespaces?per_page=100" "$T/kv.json"); KN=""
+if [ "$KC" = 200 ]; then
   KVID=$(pick "$T/kv.json" id title "$KVNAME")
-  if [ -z "$KVID" ]; then send POST storage/kv/namespaces "{\"title\":\"$KVNAME\"}" "$T/kvn.json" >/dev/null; KVID=$(pick "$T/kvn.json" id title "$KVNAME"); fi
+  if [ -z "$KVID" ]; then KN=$(send POST storage/kv/namespaces "{\"title\":\"$KVNAME\"}" "$T/kvn.json"); KVID=$(pick "$T/kvn.json" id title "$KVNAME"); fi
 fi
 if [ -n "$KVID" ]; then
   BODY=$(python3 -c "import json,os,sys;p={'kv_namespaces':{'KV':{'namespace_id':sys.argv[1]}}};d=os.environ.get('D1ID','');p.update({'d1_databases':{'DB':{'id':d}}} if d else {});print(json.dumps({'deployment_configs':{'production':p}}))" "$KVID")
   SUM+=("KV=연결 $(send PATCH "pages/projects/$PROJECT" "$BODY" "$T/pp.json")")
-else SUM+=("KV=건너뜀"); fi
+else SUM+=("KV=건너뜀(조회 $KC·만들기 ${KN:--})"); fi
 
 # 2) Web Analytics(쿠키 없는 방문 집계): 사이트를 찾거나 만들고, 배포본 HTML 에 집계 스크립트를 넣는다(관리 › 운영 표의 원자료).
 HOST="$PROJECT.pages.dev"; WTOK=""
-if [ "$(get "rum/site_info/list?per_page=100" "$T/rum.json")" = 200 ]; then
+RC=$(get "rum/site_info/list?per_page=100" "$T/rum.json"); RN=""
+if [ "$RC" = 200 ]; then
   WTOK=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1])).get('result') or [];print(next((x.get('site_token','') for x in d if (x.get('ruleset') or {}).get('zone_name')==sys.argv[2] or x.get('host')==sys.argv[2]),''))" "$T/rum.json" "$HOST" 2>/dev/null)
-  if [ -z "$WTOK" ]; then send POST rum/site_info "{\"host\":\"$HOST\",\"auto_install\":false}" "$T/rumn.json" >/dev/null
+  if [ -z "$WTOK" ]; then RN=$(send POST rum/site_info "{\"host\":\"$HOST\",\"auto_install\":false}" "$T/rumn.json")
     WTOK=$(python3 -c "import json,sys;print((json.load(open(sys.argv[1])).get('result') or {}).get('site_token',''))" "$T/rumn.json" 2>/dev/null); fi
 fi
 if [ -n "$WTOK" ] && [[ "$WTOK" =~ ^[A-Za-z0-9]+$ ]]; then
@@ -52,10 +54,11 @@ open(p, "w", encoding="utf-8").write(s[:i] + tag + s[i:] if i >= 0 else s + tag)
 PY
       N=$((N+1)); }
   done < <(find "$DIR" -name "*.html" -print0); SUM+=("방문집계=${N}쪽")
-else SUM+=("방문집계=건너뜀"); fi
+else SUM+=("방문집계=건너뜀(조회 $RC·만들기 ${RN:--})"); fi
 
 # 3) 백업 예약 실행 Worker(매일 03:23 KST): 기록장(암호문)·V2030 을 KV 에 14일치 보관. 공개 주소 없음.
-if [ -n "$KVID" ] && [ "$(get "workers/scripts" "$T/ws.json")" = 200 ]; then
+WC=$(get "workers/scripts" "$T/ws.json")
+if [ -n "$KVID" ] && [ "$WC" = 200 ]; then
   get "d1/database?per_page=100" "$T/d1.json" >/dev/null
   V2ID=$(pick "$T/d1.json" uuid name "${V2030_DB:-vs-v2030}"); NID="${D1ID:-}"
   W="$T/w"; mkdir -p "$W"; cp cf_worker/guard.js "$W/guard.js"
@@ -67,7 +70,7 @@ if [ -n "$KVID" ] && [ "$(get "workers/scripts" "$T/ws.json")" = 200 ]; then
   } > "$W/wrangler.toml"
   if (cd "$W" && timeout 150 npx --yes wrangler@3 deploy > "$T/wd.txt" 2>&1); then SUM+=("백업Worker=배포(기록장 $([ -n "$NID" ] && echo O || echo X)·V2030 $([ -n "$V2ID" ] && echo O || echo X))")
   else SUM+=("백업Worker=실패"); grep -i -E "error|✘" "$T/wd.txt" | grep -v -i token | sed -E 's#[0-9a-f]{32}#<가림>#g' | head -3; fi
-else SUM+=("백업Worker=건너뜀"); fi
+else SUM+=("백업Worker=건너뜀(KV $([ -n "$KVID" ] && echo O || echo X)·Workers $WC)"); fi
 
 # 4) AI Gateway(무료 AI 호출 캐시·횟수 제한·기록): 'vs-insight' 를 만들어 두면 gemini_client.cf_ai 가 자동으로 경유한다.
 AIG="${CF_AIG_ID:-vs-insight}"
