@@ -133,6 +133,7 @@ def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None, timeou
     if not as_text:
         body["response_format"] = {"type": "json_object"}
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
+                                                               "User-Agent": "vs-insight-dashboard/1.0",  # 기본 Python-urllib 은 일부 API 앞단(Groq 등)에서 403
                                                                "Authorization": f"Bearer {tok}", **(extra or {})})
     try:
         with urlopen(req, timeout=timeout) as r:
