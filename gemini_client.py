@@ -226,7 +226,7 @@ def groq_chat(prompt, temperature=0.3, as_text=False):
         return None
     _groq_calls[0] += 1
     try:
-        r = _chat(GROQ_API, tok, os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"), prompt, temperature, as_text, timeout=60)
+        r = _chat(GROQ_API, tok, os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"), prompt, temperature, as_text, timeout=60)
         print(f"[AI 3순위] Groq 사용 ({_groq_calls[0]}/{cap})")
         USED.append(("Groq", True, ""))
         return r
