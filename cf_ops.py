@@ -83,8 +83,9 @@ def _gql(query, var):
 
 def visits(host):
     c, d = call("rum/site_info/list?per_page=100")
-    tag = next((x.get("site_tag") for x in ((d or {}).get("result") or []) if x.get("host") == host
-                or (x.get("ruleset") or {}).get("zone_name") == host), None) if c == 200 else None
+    key = host.split(".")[0]
+    tag = next((x.get("site_tag") for x in ((d or {}).get("result") or [])
+                if key in str(x.get("host", "")) + " " + str((x.get("ruleset") or {}).get("zone_name", ""))), None) if c == 200 else None
     if not tag:
         return None
     now = datetime.now(timezone.utc)

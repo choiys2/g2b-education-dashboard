@@ -38,11 +38,13 @@ else SUM+=("KV=건너뜀(조회 $KC·만들기 ${KN:--})"); fi
 HOST="$PROJECT.pages.dev"; WTOK=""
 RC=$(get "rum/site_info/list?per_page=100" "$T/rum.json"); RN=""
 if [ "$RC" = 200 ]; then
-  WTOK=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1])).get('result') or [];print(next((x.get('site_token','') for x in d if (x.get('ruleset') or {}).get('zone_name')==sys.argv[2] or x.get('host')==sys.argv[2]),''))" "$T/rum.json" "$HOST" 2>/dev/null)
+  WTOK=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1])).get('result') or [];print(next((x.get('site_token','') for x in d if sys.argv[2].split('.')[0] in (str(x.get('host',''))+' '+str((x.get('ruleset') or {}).get('zone_name','')))),''))" "$T/rum.json" "$HOST" 2>/dev/null)
   if [ -z "$WTOK" ]; then RN=$(send POST rum/site_info "{\"host\":\"$HOST\",\"auto_install\":false}" "$T/rumn.json")
     WTOK=$(python3 -c "import json,sys;print((json.load(open(sys.argv[1])).get('result') or {}).get('site_token',''))" "$T/rumn.json" 2>/dev/null); fi
 fi
-if [ -n "$WTOK" ] && [[ "$WTOK" =~ ^[A-Za-z0-9]+$ ]]; then
+AUTO=$(python3 -c "import json,sys;d=json.load(open(sys.argv[1])).get('result') or [];print(next(('1' for x in d if sys.argv[2].split('.')[0] in str(x.get('host',''))+str((x.get('ruleset') or {}).get('zone_name','')) and x.get('auto_install')),''))" "$T/rum.json" "$HOST" 2>/dev/null)
+if [ -n "$AUTO" ]; then SUM+=("방문집계=사용(Pages 자동)")
+elif [ -n "$WTOK" ] && [[ "$WTOK" =~ ^[A-Za-z0-9]+$ ]]; then
   N=0; while IFS= read -r -d '' f; do
     grep -q "cloudflareinsights" "$f" || { python3 - "$f" "$WTOK" <<'PY'
 import sys
