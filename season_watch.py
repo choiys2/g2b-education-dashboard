@@ -82,15 +82,15 @@ def _kv(tok, acc, method="GET", body=None):
         with urlopen(Request(base + "?per_page=100", headers=H), timeout=20) as r:
             kid = next((x["id"] for x in json.loads(r.read()).get("result") or [] if x.get("title") == os.environ.get("KV_NAMESPACE", "vs-insight-kv")), None)
         if not kid:
-            return None
+            return "KV없음"
         url = f"{base}/{kid}/values/cache:season_read"
         if method == "GET":
             with urlopen(Request(url, headers=H), timeout=20) as r:
                 return json.loads(r.read().decode("utf-8"))
         with urlopen(Request(url, data=body.encode(), method="PUT", headers=dict(H, **{"Content-Type": "text/plain"})), timeout=20) as r:
             return r.status
-    except Exception:  # noqa: BLE001
-        return None
+    except Exception as e:  # noqa: BLE001 — 값·주소는 남기지 않고 코드만
+        return getattr(e, "code", None) or type(e).__name__
 
 
 def read_plans(T):
@@ -137,7 +137,7 @@ def read_plans(T):
         except Exception:  # noqa: BLE001
             pass
         st = _kv(tok, acc, "PUT", json.dumps(C, ensure_ascii=False)) if tok and acc else None
-        print(f"[시즌 감시] 계획 기사 원문 읽기 {n}건 시도 · 누적 {len(C)}건 · 보관 {'O' if st == 200 else 'X'}")
+        print(f"[시즌 감시] 계획 기사 원문 읽기 {n}건 시도 · 누적 {len(C)}건 · 보관 {'O' if st == 200 else 'X(' + str(st) + ')'}")
     return C
 
 

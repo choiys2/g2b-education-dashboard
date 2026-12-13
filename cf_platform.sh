@@ -95,8 +95,15 @@ if [ -n "${CF_ALERT_EMAIL:-}" ] && [ "$(get "alerting/v3/policies" "$T/al.json")
   PN="VS 대시보드 배포 실패"
   if [ -z "$(pick "$T/al.json" id name "$PN")" ]; then
     PID=$(python3 -c "import json,sys;print((json.load(open(sys.argv[1])).get('result') or {}).get('id',''))" "$T/pp.json" 2>/dev/null)
-    BODY=$(PN="$PN" PID="$PID" python3 -c "import json,os;f={'event':['EVENT_DEPLOYMENT_FAILED']};p=os.environ['PID'];f.update({'project_id':[p]} if p else {});print(json.dumps({'name':os.environ['PN'],'alert_type':'pages_event_alert','enabled':True,'mechanisms':{'email':[{'id':os.environ['CF_ALERT_EMAIL']}]},'filters':f}))")
-    SUM+=("알림=생성 $(send POST alerting/v3/policies "$BODY" "$T/aln.json")")
+    if [ -z "$PID" ] && [ "$(get "pages/projects/$PROJECT" "$T/pg.json")" = 200 ]; then
+      PID=$(python3 -c "import json,sys;print((json.load(open(sys.argv[1])).get('result') or {}).get('id',''))" "$T/pg.json" 2>/dev/null)
+    fi
+    BODY=$(PN="$PN" PID="$PID" python3 -c "import json,os;f={'event':['EVENT_DEPLOYMENT_FAILED'],'environment':['ENVIRONMENT_PRODUCTION']};p=os.environ['PID'];f.update({'project_id':[p]} if p else {});print(json.dumps({'name':os.environ['PN'],'alert_type':'pages_event_alert','enabled':True,'mechanisms':{'email':[{'id':os.environ['CF_ALERT_EMAIL']}]},'filters':f}))")
+    AC=$(send POST alerting/v3/policies "$BODY" "$T/aln.json")
+    if [ "$AC" != 200 ]; then  # 메일 주소는 지우고 Cloudflare 오류 코드·문구만 남김
+      python3 -c "import json,os,sys;d=json.load(open(sys.argv[1]));e=os.environ.get('CF_ALERT_EMAIL','');print('알림 오류:',' / '.join((str(x.get('code'))+' '+str(x.get('message',''))).replace(e,'(메일)') for x in (d.get('errors') or []))[:300])" "$T/aln.json" 2>/dev/null || true
+    fi
+    SUM+=("알림=생성 $AC(프로젝트ID $([ -n "$PID" ] && echo O || echo X))")
   else SUM+=("알림=있음"); fi
 else SUM+=("알림=건너뜀(CF_ALERT_EMAIL 없음)"); fi
 
