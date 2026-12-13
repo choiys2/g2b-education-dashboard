@@ -15,6 +15,19 @@ V=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE
 PR=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" || echo 000)
 AI=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/models/search?per_page=1" || echo 000)
 echo "키 점검: 키 유효 $V · Pages 조회 $PR · Workers AI $AI (200=가능, 403=권한 없음)"
+# 기능별 읽기 권한 지도(GET 만, 응답 본문은 버리고 HTTP 코드만 출력 — 무엇을 쓸 수 있는지 확인용)
+CAP=""
+for pair in "KV:storage/kv/namespaces?per_page=1" "R2:r2/buckets" "Workers:workers/scripts" \
+  "DurableObj:workers/durable_objects/namespaces" "Queues:queues" "Vectorize:vectorize/v2/indexes" \
+  "Hyperdrive:hyperdrive/configs" "Workflows:workflows" "AIGateway:ai-gateway/gateways" \
+  "Turnstile:challenges/widgets" "Access:access/apps" "Images:images/v1/stats" \
+  "WebAnalytics:rum/site_info/list" "Notifications:alerting/v3/policies" "SecretsStore:secrets_store/stores" \
+  "Pipelines:pipelines" "BrowserRun:browser-rendering/json"; do
+  n=${pair%%:*}; p=${pair#*:}
+  c=$(curl -s -o /dev/null -m 15 -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/$p" || echo 000)
+  CAP="$CAP $n=$c"
+done
+echo "기능 권한 지도:$CAP (200=가능 · 401/403=권한 없음 · 404/405=경로만 다름)"
 # 프로젝트가 없으면 만든다(이미 있으면 오류 무시)
 npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main >/dev/null 2>&1 || true
 # Cloudflare 주소의 첫 화면을 메인 대시보드(/full/)로: 첫 화면(/)만 /full/ 로 넘기고,
