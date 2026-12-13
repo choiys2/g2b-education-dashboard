@@ -1,0 +1,23 @@
+name: 강사풀 DB 반영(시드 → D1)
+# 강사풀 시드(이름·소속은 행마다 암호문, 연락처 없음)를 D1 inst_pool·inst_group 표에 넣는다. 상태·메모 칸은 덮어쓰지 않는다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [static_data/instructor_pool_seed.json]
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: D1 반영
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python instructor_pool.py load
