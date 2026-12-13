@@ -515,6 +515,11 @@ def build(sec=None):
                 todo.insert(0, f"<b>📥 이번 달 내부 자료 투입 주간</b> — {E(', '.join(need[:4]))}{' 외' if len(need) > 4 else ''} 파일을 채팅에 올리면 갱신(가상 이사회 전)")
     except Exception as e:  # noqa: BLE001
         print(f"[경고] 판세 할 일 추가 실패: {type(e).__name__}")
+    try:  # 2026-12-13 네이버 신호: 교사 관심 급상승(최근 7일 ÷ 앞 4주 ≥ 1.5배)
+        for t in reversed(__import__("naver_signals").rising_todo()):
+            todo.insert(0, t)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 급상승 알림 실패: {type(e).__name__}")
     do = "<div class='pano-do'><ol>" + "".join(f"<li>{t}</li>" for t in todo[:6]) + "</ol></div>" if todo else "<p class='pano-empty'>데이터 준비 중</p>"
 
     RS = refresh_suggest()

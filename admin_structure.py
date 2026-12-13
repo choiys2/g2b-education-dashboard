@@ -251,6 +251,15 @@ def quick_links(plan=False):
             f'<div style="display:flex;gap:10px;flex-wrap:wrap;">{items}</div></section>')
 
 
+def _safe_ns(fn, sec):
+    """네이버 신호 4종(2026-12-13) — 오류가 관리 탭을 막지 않게."""
+    try:
+        return getattr(__import__("naver_signals"), fn)(sec)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] naver_signals.{fn} 실패: {type(e).__name__}: {str(e)[:120]}")
+        return ""
+
+
 def _safe_build(mod, sec):
     try:
         return __import__(mod).build(sec)
@@ -593,7 +602,7 @@ def build_html(exec_sources=None):
             + pane("weekly", weekly_html)
             + pane("schedule", schedule_html)
             + pane("actions", ob_act + aio_act + actions + extra["roles"] + mg_settle + quick_links())
-            + pane("comp", _safe_ip("rival_next", sec) + _safe_comp(sec) + mg_comp + comp)
+            + pane("comp", _safe_ns("build_share", sec) + _safe_ns("build_promo", sec) + _safe_ip("rival_next", sec) + _safe_comp(sec) + mg_comp + comp)
             + pane("flow", _safe_ip("monday", sec) + _safe_build("flow_chain", sec))
             + pane("partners", _safe_part(sec))
             + pane("cwatch", _safe_cs("build_watch", sec))
@@ -608,7 +617,7 @@ def build_html(exec_sources=None):
             + pane("mkt", _safe_build("mkt_trends", sec) + ob_mkt)
             + pane("aiops", aiops_html)
             + pane("cpl", cpl_html)
-            + pane("plan", quick_links(plan=True) + _safe_cs("build_plan", sec) + extra["plan27"] + extra["long"] + f'<div id="admPlan">{plan_html}</div>')
+            + pane("plan", quick_links(plan=True) + _safe_cs("build_plan", sec) + _safe_ns("build_sammade", sec) + extra["plan27"] + extra["long"] + f'<div id="admPlan">{plan_html}</div>')
             + pane("sys", f"<div id='admSys'></div>{ins_ops}{sys_html}")
             + pane("intel", _safe_build("strategy_intel", sec))
             + pane("vizm", _safe_build("cp_viz", sec))
