@@ -100,3 +100,15 @@ jobs:
               if any(w in i.lower() for w in ("nemotron", "deepseek", "-vl", "vision")):
                   print("NVIDIA 모델:", i)
           PY
+      - name: 경쟁사 이벤트 배너 판독 시험(공개 화면, 이미지 AI 2회, 저장 안 함)
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          FORCE: "1"
+          USAGE_LOG_OFF: "1"
+          NV_VL_MAX_CALLS: "2"
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null 2>&1 || python -m playwright install chromium
+          python competitor_banner_vl.py
+          python -c "import json;d=json.load(open('history/competitor_banner_vl.json'));[print(b, len(v['items']), [i['title'] for i in v['items'][:4]]) for b,v in d['brands'].items()]"
