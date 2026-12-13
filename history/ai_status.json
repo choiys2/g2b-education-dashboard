@@ -1,8 +1,8 @@
 {
- "at": "2026-12-13 20:35",
+ "at": "2026-12-14 00:50",
  "exaone": {
   "key": true,
-  "test": "실패(시간 초과)"
+  "test": "실패(name 'images' is not defined)"
  },
  "gemini_key": true,
  "cf_key": true,
@@ -31,5 +31,5 @@
    "at": "2026-12-13 17:50"
   }
  },
- "groq_key": false
+ "groq_key": true
 }
