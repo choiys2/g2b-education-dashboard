@@ -107,12 +107,16 @@ def brand_trend(start, end):
 def shopping(start, end):
     out = {}
     for cid, name, kws in SHOP:
+        # 분야 키워드 API 는 묶음 하나에 검색어 1개만 받는다(2026-12-14 400 오류) → 검색어마다 묶음, 날짜별 합산
         body = {"startDate": start, "endDate": end, "timeUnit": "week", "category": cid,
-                "keyword": [{"name": name, "param": kws}]}
+                "keyword": [{"name": k, "param": [k]} for k in kws[:5]]}
         try:
             d = naver_api.fetch_json("https://openapi.naver.com/v1/datalab/shopping/category/keywords", body)
-            r = (d.get("results") or [{}])[0]
-            out[name] = [[p["period"], p["ratio"]] for p in r.get("data", [])]
+            acc = {}
+            for r in d.get("results") or []:
+                for p in r.get("data", []):
+                    acc[p["period"]] = round(acc.get(p["period"], 0) + p["ratio"], 3)
+            out[name] = [[k, v] for k, v in sorted(acc.items())]
         except Exception as e:
             print(f"  [쇼핑인사이트 실패] {name}: {e}", file=sys.stderr)
     return out
