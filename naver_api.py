@@ -4,7 +4,8 @@
 - 새 방식(네이버 클라우드 API HUB, 카드 등록 계정)을 먼저 부르고, 안 되면 옛 방식(개발자센터 openapi)으로 한 번 더.
   · HUB: https://naverapihub.apigw.ntruss.com, 헤더 X-NCP-APIGW-API-KEY-ID / X-NCP-APIGW-API-KEY
     검색 경로 /search/v1/{news|blog|cafearticle|webkr} (응답 모양은 옛 방식과 같음: total·items).
-  · 데이터랩 HUB 경로는 저장소 변수 NAVER_HUB_DATALAB(검색어 트렌드)·NAVER_HUB_SHOPPING(쇼핑인사이트)로 지정. 없으면 옛 방식만.
+  · 데이터랩 검색어 트렌드 HUB 경로 /search-trend/v1/search(확인됨, 변수 NAVER_HUB_DATALAB 로 바꿀 수 있음).
+    쇼핑인사이트는 변수 NAVER_HUB_SHOPPING 이 있을 때만 HUB, 없으면 옛 방식.
 - 과금 보호(카드 등록 계정): 실행당 상한 NAVER_MAX_CALLS(기본 600, 하루 무료 25,000 의 일부). 넘으면 부르지 않고 오류.
 호출부는 옛 주소(https://openapi.naver.com/v1/...)를 그대로 넘기면 된다.
 """
@@ -30,8 +31,8 @@ def _hub_url(url):
     m = re.match(r"/v1/search/(\w+)\.json$", p.path)
     if m:
         return f"{HUB}/search/v1/{m.group(1)}" + (f"?{p.query}" if p.query else "")
-    if p.path == "/v1/datalab/search" and os.environ.get("NAVER_HUB_DATALAB"):
-        return HUB + os.environ["NAVER_HUB_DATALAB"]
+    if p.path == "/v1/datalab/search":  # 2026-12-13 연결 시험으로 확인
+        return HUB + (os.environ.get("NAVER_HUB_DATALAB") or "/search-trend/v1/search")
     if p.path == "/v1/datalab/shopping/category/keywords" and os.environ.get("NAVER_HUB_SHOPPING"):
         return HUB + os.environ["NAVER_HUB_SHOPPING"]
     return None
