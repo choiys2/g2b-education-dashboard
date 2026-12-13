@@ -54,7 +54,7 @@ open(p, "w", encoding="utf-8").write(s[:i] + tag + s[i:] if i >= 0 else s + tag)
 PY
       N=$((N+1)); }
   done < <(find "$DIR" -name "*.html" -print0); SUM+=("방문집계=${N}쪽")
-else SUM+=("방문집계=건너뜀(조회 $RC·만들기 ${RN:--})"); fi
+else SUM+=("방문집계=건너뜀(조회 $RC·등록된 사이트 $(python3 -c "import json;d=json.load(open('$T/rum.json')).get('result') or [];print(len(d),'개·pages.dev',sum(1 for x in d if 'pages.dev' in str(x.get('host',''))+str((x.get('ruleset') or {}).get('zone_name',''))))" 2>/dev/null)·만들기 ${RN:--})"); fi
 
 # 3) 백업 예약 실행 Worker(매일 03:23 KST): 기록장(암호문)·V2030 을 KV 에 14일치 보관. 공개 주소 없음.
 WC=$(get "workers/scripts" "$T/ws.json")

@@ -94,8 +94,13 @@ def read_plans(T):
                 md = str((json.loads(r.read().decode("utf-8", "replace")) or {}).get("result") or "")
         except Exception as e:  # noqa: BLE001
             code = getattr(e, "code", 0)
-            if code in (401, 403):  # 권한 없음 — 이번 실행은 그만
-                print("[시즌 감시] 원문 읽기 권한 없음(건너뜀)")
+            if code in (401, 403):  # 권한 없음 — 이번 실행은 그만(원인 코드만 출력, 키 값 없음)
+                try:
+                    er = (json.loads(e.read().decode("utf-8", "replace")).get("errors") or [{}])[0]
+                    why = f"{er.get('code', '')} {str(er.get('message', ''))[:60]}"
+                except Exception:  # noqa: BLE001
+                    why = ""
+                print(f"[시즌 감시] 원문 읽기 권한 없음(HTTP {code} {why})")
                 break
             continue
         if len(md) < 200:
