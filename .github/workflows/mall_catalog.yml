@@ -37,6 +37,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
+          NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
         run: python teacher_interest_trends.py
       # 3사 개인정보처리방침의 수탁사·제3자 제공처(개정 때만 바뀜 - 매주 비교해 신규·제외 기록)

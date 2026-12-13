@@ -76,7 +76,8 @@ def naver(kind, q):
         return None
     url = f"https://openapi.naver.com/v1/search/{kind}.json?" + urllib.parse.urlencode({"query": q, "display": 30, "sort": "date"})
     try:
-        d = json.loads(get(url, {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": sec}))
+        import naver_api
+        d = naver_api.fetch_json(url)
     except Exception as e:  # noqa: BLE001  - 한 번 막히면 이번 실행에선 다시 부르지 않는다
         NAVER_OK[0] = False
         NAVER_ERR[0] = str(getattr(e, 'code', type(e).__name__))

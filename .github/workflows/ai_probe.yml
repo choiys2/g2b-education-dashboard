@@ -48,6 +48,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
+          NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
         run: |
           python - <<'PY'
           import json, os, urllib.request, urllib.parse
@@ -74,6 +76,6 @@ jobs:
           t("[허브] 뉴스", HUB + "/search/v1/news?" + urllib.parse.urlencode({"query": "교원 연수", "display": 1}))
           t("[허브] 블로그", HUB + "/search/v1/blog?" + urllib.parse.urlencode({"query": "교원 연수", "display": 1}))
           t("[허브] 카페", HUB + "/search/v1/cafearticle?" + urllib.parse.urlencode({"query": "교원 연수", "display": 1}))
-          for pth in ("/datalab/v1/search", "/datalab/v1/search-trend", "/datalab/v1/searchtrend"):
+          for pth in ("/datalab/v1/search", "/datalab/search", "/search-trend/v1/search", "/searchtrend/v1/search", "/datalab/v1/trend/search", "/datalab-search/v1/search", "/datalab/v1/keyword"):
               t("[허브] 데이터랩 " + pth, HUB + pth, b)
           PY

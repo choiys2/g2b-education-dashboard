@@ -45,7 +45,8 @@ def naver(q):
         return None
     url = "https://openapi.naver.com/v1/search/news.json?" + urllib.parse.urlencode({"query": f'"{q}"', "display": 20, "sort": "date"})
     try:
-        d = json.loads(get(url, {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": sec}))
+        import naver_api
+        d = naver_api.fetch_json(url)
     except Exception as e:
         print(f"  [네이버] {str(e)[:80]}", file=sys.stderr)
         return None

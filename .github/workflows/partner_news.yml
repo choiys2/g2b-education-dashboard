@@ -26,6 +26,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          NAVER_HUB_DATALAB: ${{ vars.NAVER_HUB_DATALAB }}
+          NAVER_HUB_SHOPPING: ${{ vars.NAVER_HUB_SHOPPING }}
         run: python partner_news.py
       - name: 결과 커밋
         run: |

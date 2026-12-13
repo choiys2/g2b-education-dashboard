@@ -74,7 +74,8 @@ def news(q):
     if cid and sec:
         try:
             u = "https://openapi.naver.com/v1/search/news.json?" + urllib.parse.urlencode({"query": f'"{q}"', "display": 20, "sort": "date"})
-            for it in json.loads(get(u, {"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": sec})).get("items", []):
+            import naver_api
+            for it in naver_api.fetch_json(u).get("items", []):
                 d = parsedate_to_datetime(it["pubDate"]).date().isoformat()
                 if d >= since:
                     out.append({"t": H.unescape(TAG.sub("", it.get("title", ""))), "d": d, "u": it.get("originallink") or it.get("link")})

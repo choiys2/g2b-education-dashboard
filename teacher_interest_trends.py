@@ -61,6 +61,9 @@ def http(url, data=None, headers=None):
         return json.loads(r.read().decode("utf-8"))
 
 
+import naver_api  # 네이버 HUB(새)·개발자센터(옛) 겸용
+
+
 def naver_headers():
     return {"X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"], "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"]}
 
@@ -72,7 +75,7 @@ def datalab(start, end):
         body = {"startDate": start, "endDate": end, "timeUnit": "week", "ages": AGES,
                 "keywordGroups": [ANCHOR] + [{"groupName": t, "keywords": TOPIC_KEYWORDS[t]} for t in chunk]}
         try:
-            d = http("https://openapi.naver.com/v1/datalab/search", body, naver_headers())
+            d = naver_api.fetch_json("https://openapi.naver.com/v1/datalab/search", body)
         except Exception as e:
             print(f"  [데이터랩 실패] {chunk}: {e}", file=sys.stderr)
             continue
@@ -94,7 +97,7 @@ def brand_trend(start, end):
     body = {"startDate": start, "endDate": end, "timeUnit": "month",
             "keywordGroups": [{"groupName": k, "keywords": v} for k, v in BRANDS.items()]}
     try:
-        d = http("https://openapi.naver.com/v1/datalab/search", body, naver_headers())
+        d = naver_api.fetch_json("https://openapi.naver.com/v1/datalab/search", body)
     except Exception as e:
         print(f"  [브랜드 검색 실패] {type(e).__name__}", file=sys.stderr)
         return {}
@@ -107,7 +110,7 @@ def shopping(start, end):
         body = {"startDate": start, "endDate": end, "timeUnit": "week", "category": cid,
                 "keyword": [{"name": name, "param": kws}]}
         try:
-            d = http("https://openapi.naver.com/v1/datalab/shopping/category/keywords", body, naver_headers())
+            d = naver_api.fetch_json("https://openapi.naver.com/v1/datalab/shopping/category/keywords", body)
             r = (d.get("results") or [{}])[0]
             out[name] = [[p["period"], p["ratio"]] for p in r.get("data", [])]
         except Exception as e:
@@ -126,7 +129,7 @@ def naver_buzz():
         row = {}
         for kind in ("blog", "cafearticle"):
             try:
-                d = http(f"https://openapi.naver.com/v1/search/{kind}.json?query={q}&display=10&sort=date", headers=naver_headers())
+                d = naver_api.fetch_json(f"https://openapi.naver.com/v1/search/{kind}.json?query={q}&display=10&sort=date")
                 row[kind] = d.get("total", 0)
                 if kind == "blog":
                     row["titles"] = [strip(i.get("title")) for i in d.get("items", [])[:5]]
