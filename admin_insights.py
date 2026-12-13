@@ -27,6 +27,7 @@ def _jsonl(p):
 
 def _link(u, t):
     if u.startswith("https://") or u.startswith("http://"):
+        u = "https://" + u[7:] if u.startswith("http://") else u  # 바깥 링크는 https 만(보안 규칙 3)
         return f'<a href="{E(u)}" target="_blank" rel="noopener noreferrer">{E(t)}</a>'
     return E(t)
 

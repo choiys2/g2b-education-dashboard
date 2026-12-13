@@ -3339,8 +3339,8 @@ function tipContent(r){
   const sAct = DATA.filter(r=>r.strength).reduce((s,r)=>s+r.activity,0);
   const nAct = DATA.filter(r=>!r.strength).reduce((s,r)=>s+r.activity,0);
   const actTotal = sAct+nAct;
-  const sActPct = Math.round(sAct/actTotal*1000)/10;
-  const nActPct = Math.round(nAct/actTotal*1000)/10;
+  const sActPct = actTotal ? Math.round(sAct/actTotal*1000)/10 : 0;  // 활동 자료가 빈 날 NaN% 방지
+  const nActPct = actTotal ? Math.round(nAct/actTotal*1000)/10 : 0;
   const sSchoolPct = TOTALS.strength_share;
   const nSchoolPct = Math.round((100-sSchoolPct)*10)/10;
 
@@ -3368,6 +3368,7 @@ const STATUS_META = {
 };
 
 (function renderKpisG2B(){
+  if (!AI_ROWS.length) { const k = document.getElementById('kpisG2B'); if (k) k.innerHTML = '<div class="kpi"><div class="lbl">매칭 건수</div><div class="val num">0건</div><div class="sup">데이터 준비 중</div></div>'; return; }  // 자료가 빈 날에도 아래 화면·관리 탭이 멈추지 않게
   const total = AI_ROWS.reduce((s,r)=>s+r.amount,0);
   const avg = Math.round(total/AI_ROWS.length);
   const top = AI_ROWS[0];
@@ -3395,6 +3396,7 @@ const STATUS_META = {
     byRegion[r.region].count += 1;
   });
   const rows = Object.values(byRegion).sort((a,b)=>b.amount-a.amount);
+  if (!rows.length || !(Math.max(...rows.map(r=>r.amount)) > 0)) { svg.innerHTML = '<text x="20" y="40" class="axis-label">데이터 준비 중</text>'; return; }  // 빈 자료면 NaN 좌표 대신 안내
 
   const W = 1160, H = 460;
   const left = 70, right = 60, top = 10, bottom = 20;
@@ -4431,8 +4433,8 @@ const hasProg = (r, p) => (r.사업 || []).includes(p);
       let nameEl;
       if (r.homepage) {
         nameEl = document.createElement('a');
-        nameEl.href = /^https?:/.test(r.homepage) ? r.homepage : 'http://' + r.homepage;
-        nameEl.target = '_blank'; nameEl.rel = 'noopener'; nameEl.style.color = 'inherit';
+        nameEl.href = (/^https?:/.test(r.homepage) ? r.homepage : 'https://' + r.homepage).replace(/^http:/i, 'https:');  // 바깥 링크는 https 만(보안 규칙 3)
+        nameEl.target = '_blank'; nameEl.rel = 'noopener noreferrer'; nameEl.style.color = 'inherit';
       } else nameEl = document.createElement('span');
       nameEl.textContent = r.학교명;
       wrap.append(badge, nameEl);
@@ -4523,7 +4525,7 @@ const hasProg = (r, p) => (r.사업 || []).includes(p);
   const tiles = [
     {lbl:'전체 건수', val: fmt(totalCount)+'건', sup:'사전규격+입찰공고+낙찰 합계'},
     {lbl:'전체 예산 규모', val: fmtWon(totalAmount), sup:'상세검색 427건 합산'},
-    {lbl:'AI 키워드 비중', val: Math.round(aiCount/G2B_FULL.biz.reduce((s,b)=>s+b.건수,0)*1000)/10+'%', sup:`${aiCount}건 · 전체 유형 중`},
+    {lbl:'AI 키워드 비중', val: (G2B_FULL.biz.reduce((s,b)=>s+b.건수,0) ? Math.round(aiCount/G2B_FULL.biz.reduce((s,b)=>s+b.건수,0)*1000)/10 : 0)+'%', sup:`${aiCount}건 · 전체 유형 중`},
     {lbl:'경쟁사 풀', val: G2B_FULL.competitor.length+'개사', sup:'낙찰 이력 확인된 업체 수(Top 30)'},
   ];
   document.getElementById('kpisG2BFull').innerHTML = tiles.map(t => `
@@ -7963,7 +7965,7 @@ window.__ownerQ.push(function renderExec(){
   const tiles = [
     {lbl:'총 사업 건수', val: fmt(k.total)+'건', sup:`상태 ${Object.keys(k.byStatus).length}종 · 계약방식 ${Object.keys(k.byContract).length}종`},
     {lbl:'목표금액 합계', val: fmtWon(k.totalTarget), sup:'파이프라인 전체 목표'},
-    {lbl:'실매출 발생', val: fmtWon(k.totalBilled), sup: Math.round(k.totalBilled/k.totalTarget*1000)/10 + '% 실현'},
+    {lbl:'실매출 발생', val: fmtWon(k.totalBilled), sup: (k.totalTarget ? Math.round(k.totalBilled/k.totalTarget*1000)/10 : 0) + '% 실현'},
     {lbl:'평균 모집률', val: k.avgRate+'%', sup:'전체 사업 평균'},
   ];
   document.getElementById('kpisPipeline').innerHTML = tiles.map(t => `
