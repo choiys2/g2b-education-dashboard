@@ -140,7 +140,12 @@ def main():
                 continue  # 60일 안에 본 과정은 다시 안 봄(새 과정 우선)
             todo.append((0 if not old else 1, site, code, u, c.get("title") or ""))
     todo.sort()
+    # 두 사이트를 번갈아(한쪽만 상한을 다 쓰지 않게)
+    a = [t for t in todo if t[1] == "아이스크림"]
+    b = [t for t in todo if t[1] == "티처빌"]
+    todo = [x for pair in zip(a, b) for x in pair] + a[len(b):] + b[len(a):]
     ok = fail = 0
+    tv_ok = tv_named = 0
     for _, site, code, u, title in todo[:MAX_DETAIL]:
         try:
             if site == "아이스크림":
@@ -148,6 +153,8 @@ def main():
                 live = False
             else:
                 names, car, live = tv_detail(code)
+                tv_ok += 1
+                tv_named += bool(names)
             C[f"{site}:{code}"] = {"site": site, "kind": "실시간" if live else "원격", "title": title[:90], "names": names, "career": car,
                                    "url": u if u.startswith("https://") else "", "checked": today, "first": (C.get(f"{site}:{code}") or {}).get("first", today)}
             ok += 1
@@ -169,6 +176,7 @@ def main():
     import strategy_crypto
     OUT.write_text(json.dumps(strategy_crypto.encrypt(st), ensure_ascii=False), encoding="utf-8")
     named = sum(1 for v in C.values() if v.get("names"))
+    print(f"[출강] 티처빌 상세 {tv_ok}건 중 강사 이름 {tv_named}건")
     print(f"[출강] 상세 {ok}건 확인(실패 {fail}) · 강사 이름 있는 과정 {named}/{len(C)} · 실시간 기록 {len(st['live'])}건")
     return 0
 
