@@ -7,7 +7,7 @@ on:
     inputs:
       max_detail:
         description: "상세 화면 최대 건수"
-        default: "400"
+        default: "600"
 permissions:
   contents: write
 concurrency:
@@ -25,7 +25,7 @@ jobs:
       - name: 수집(이름 포함 → 암호화)
         env:
           STRATEGY_KEY: ${{ secrets.STRATEGY_KEY }}
-          MAX_DETAIL: ${{ github.event.inputs.max_detail || '400' }}
+          MAX_DETAIL: ${{ github.event.inputs.max_detail || '600' }}
         run: |
           pip install -q cryptography
           python competitor_instructors.py
