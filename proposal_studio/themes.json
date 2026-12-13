@@ -52,6 +52,35 @@
    "ref": "2024 비상교육 교실혁명 선도교사 양성 연수 제안서 분석"
   },
   {
+   "id": "reading",
+   "name": "독서 스타일(기준본 학습)",
+   "desc": "연보라 영역 알약·연두 주장 띠·청록 원 아이콘·파랑 교안 표, 일러스트 장 표지",
+   "best_for": "학생·교사 대상 프로그램 운영 제안(독서·인문·특강), 사진·교안 비중 큰 제안",
+   "vars": {
+    "primary": "#5A63BE",
+    "primary-dark": "#2E3580",
+    "secondary": "#2AA8AA",
+    "secondary-soft": "#E2F4F4",
+    "accent": "#C1E490",
+    "ink": "#1B1D24",
+    "muted": "#5F6573",
+    "line": "#C9CDE3",
+    "soft": "#F1F2FA",
+    "table-head": "#5A63BE",
+    "table-head-ink": "#ffffff",
+    "cover-bg": "#FFFFFF",
+    "cover-band": "#6B75C4",
+    "radius": "3px",
+    "lesson-head": "#3872B2",
+    "label": "#E3E4E8",
+    "act": "#D9342B"
+   },
+   "deco": "waves",
+   "style": "rd",
+   "logos": "visang",
+   "ref": "찾아가는 독서·인문프로그램 사람 제작 제안서(캔바) + 비상 2024 두 층 글쓰기"
+  },
+  {
    "id": "gov",
    "name": "공공 블루",
    "desc": "신뢰형 블루 + 네이비 + 하늘색, 정부·공공기관 제안 기본",

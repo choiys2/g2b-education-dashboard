@@ -26,6 +26,7 @@ def md(s):
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"==(.+?)==", r"<mark>\1</mark>", s)
     s = re.sub(r"__(.+?)__", r"<u><strong>\1</strong></u>", s)
+    s = re.sub(r"!!(.+?)!!", r'<span class="hl">\1</span>', s)
     return Markup(s.replace("\n", "<br>"))
 
 
@@ -180,6 +181,8 @@ def slide_pages(doc):
     return pages
 
 
+# 독서 스타일 근거 블록(사진·화면·양식·교안) — qa 가 '근거 있는 쪽'으로 센다
+EVIDENCE_TYPES = {"people", "shots", "form", "lesson2", "numlist"}
 DIAGRAM_TYPES = {"cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut",
                  "band", "steps", "vflow", "numcards", "tracks", "members", "versus", "arch", "pair"}
 

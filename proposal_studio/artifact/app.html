@@ -307,7 +307,7 @@ RFP: """${(S.rfp?.text||"").slice(0,70000)}"""`;
 
 const $ = (s, el = document) => el.querySelector(s);
 const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const md = s => h(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(.+?)__/g, "<u><strong>$1</strong></u>").replace(/\n/g, "<br>");
+const md = s => h(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(.+?)__/g, "<u><strong>$1</strong></u>").replace(/!!(.+?)!!/g, '<span class="hl">$1</span>').replace(/\n/g, "<br>");
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9가-힣]+/g, "-").replace(/[가-힣]/g, "") || "p").slice(0, 24).replace(/^-|-$/g, "") || "p";
 
@@ -348,6 +348,16 @@ function block(b){
   if(t==="stats")return `<div class="stats" style="grid-template-columns:repeat(${Math.max(1,items.length)},1fr)">${items.map(x=>`<div class="st"><div class="sh">${md(x.title)}</div><div class="sb">${md(x.body)}</div></div>`).join("")}</div>`;
   if(t==="summary")return `<div class="sumline">${md(b.text)}</div>`;
   if(DIAGRAMS.types.includes(t))return DIAGRAMS.render(b);
+  // 독서 스타일 블록(사람 제작 기준본 학습, 2026-12-13) — 템플릿 doc.html.j2 와 같은 마크업
+  const okSrc=x=>x&&/^(data:image\/|\/_blob\/|https:\/\/)/.test(x);
+  if(t==="tagbar")return `<div class="tagbar">${b.tag?`<span class="tg">[${h(b.tag)}]</span>`:""}${md(b.text)}</div>`;
+  if(t==="areapill")return `<div class="areapill"><span>${h(b.no||"")} . ${h(b.label||"영역")}</span><span class="ar"></span><span>${md(b.text)}</span></div>`;
+  if(t==="people")return `<div class="people">${(b.groups||[b]).map(g=>`${g.title?`<div class="areapill" style="margin:1.5mm 0 1mm">${g.no?`<span>${h(g.no)} . 영역</span><span class="ar"></span>`:""}<span>${md(g.title)}</span></div>`:""}<div class="row" style="grid-template-columns:repeat(${+(g.cols||b.cols)||4},1fr)">${(g.items||[]).map(p=>`<div class="pc"><div class="nm">${h(p.name)}${p.role?`<small>(${h(p.role)})</small>`:""}</div><div class="ph2" style="height:${h(b.height||"26mm")}">${okSrc(p.src)?`<img src="${h(p.src)}" alt="">`:"사진 자리"}</div></div>`).join("")}</div>`).join("")}${b.note?`<div class="note" style="margin-top:1mm">${md(b.note)}</div>`:""}</div>`;
+  if(t==="numlist")return `<div class="numlist">${b.title?`<div class="btitle">${md(b.title)}</div>`:""}${items.map((it,i)=>`<div class="it"><span class="no">${h(it.no||i+1)}</span><div class="tx">${md(it.title)}${it.sub?`<small>${md(it.sub)}</small>`:""}</div></div>`).join("")}</div>`;
+  if(t==="form")return `<div class="form">${b.example?`<span class="ex">예시</span>`:""}<div class="fh">${md(b.title)}</div>${b.intro?`<div class="fi">${md(b.intro)}</div>`:""}${(b.sections||[]).map(se=>`<div class="fs">${md(se.title)}</div>${(se.qs||[]).map((q,i)=>`<div class="q">${i+1}. ${md(q.q)}</div>${q.opts?`<div class="o">${q.opts.map((o,j)=>`${"①②③④⑤⑥⑦⑧⑨"[j]||""} ${h(o)}&nbsp;&nbsp; `).join("")}</div>`:""}`).join("")}`).join("")}</div>`;
+  if(t==="shots")return `<div class="shots" style="grid-template-columns:repeat(${+b.cols||2},1fr);--h:${h(b.height||"52mm")}">${items.map(im=>`<figure><div class="im">${okSrc(im.src)?`<img src="${h(im.src)}" alt="">`:h(im.placeholder||"화면 자리")}</div>${im.caption?`<figcaption>${md(im.caption)}</figcaption>`:""}</figure>`).join("")}</div>${b.cap?`<div class="cap">${md(b.cap)}</div>`:""}`;
+  if(t==="lesson2")return `<div class="lesson2"><table class="t meta">${(b.meta||[]).map(r=>`<tr>${r.map((x,i)=>`<td class="${i%2===0?"k":""}"${r.length===2&&i===1?' colspan="3" style="text-align:center"':""}>${md(x)}</td>`).join("")}</tr>`).join("")}</table>${(b.sessions||[]).map((se,k)=>`<div><div class="sesh">${h(se.label||(k+1)+"차시")}</div><div class="sest">${md(se.title)}</div><table class="t"><tr><td class="lb" style="width:9%">목 표</td><td colspan="3">${md(se.goal)}</td></tr><tr><th style="width:9%">단 계</th><th style="width:7%">시간</th><th>주요 활동 및 내용</th><th style="width:31%">핵심 키워드</th></tr>${(se.rows||[]).map(r=>`<tr><td class="lb">${h(r.stage)}</td><td class="c">${h(r.time)}</td><td><div class="act">▶${h(r.act)}</div>${r.items?`<ul>${r.items.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`:""}</td><td class="kw">${r.kw?`<ul>${r.kw.map(x=>`<li>${md(x)}</li>`).join("")}</ul>`:""}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
+  if(t==="cap")return `<div class="cap">${md(b.text)}</div>`;
   if(t==="spacer")return `<div style="height:${h(b.h||"4mm")}"></div>`;
   return "";
 }
