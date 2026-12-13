@@ -78,6 +78,6 @@ jobs:
           t("[허브] 카페", HUB + "/search/v1/cafearticle?" + urllib.parse.urlencode({"query": "교원 연수", "display": 1}))
           t("[허브] 데이터랩", HUB + "/search-trend/v1/search", b)
           sb = json.dumps({"startDate": "2026-11-01", "endDate": "2026-12-01", "timeUnit": "week", "category": "50000008", "keyword": [{"name": "학용품", "param": ["학용품"]}]}).encode()
-          for pth in ("/shopping-insight/v1/category/keywords", "/shopping-insight/v1/categories/keywords", "/shoppinginsight/v1/category/keywords", "/shopping-trend/v1/category/keywords", "/shopping-insight/v1/keywords"):
-              t("[허브] 쇼핑 " + pth, HUB + pth, sb)
+          t("[허브] 쇼핑 분야 키워드", HUB + "/shopping/v1/category/keywords", sb)
+          t("[허브] 쇼핑 분야별", HUB + "/shopping/v1/categories", json.dumps({"startDate": "2026-11-01", "endDate": "2026-12-01", "timeUnit": "week", "category": [{"name": "문구", "param": ["50000008"]}]}).encode())
           PY
