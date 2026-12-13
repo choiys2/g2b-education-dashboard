@@ -173,6 +173,43 @@ def openai_chat(prompt, temperature=0.3, as_text=False):
         return None
 
 
+NV_API = "https://integrate.api.nvidia.com/v1/chat/completions"
+_nv_calls = [0]
+
+
+def nvidia_chat(prompt, temperature=0.4, as_text=False):
+    """NVIDIA 무료 체험(build.nvidia.com, 개발·시험용) — 2026-12-13 사용자 승인 '실험용'.
+    예비 순서에 넣지 않고, 사람이 누르는 비교 초안(proposal_seed engine=nvidia)·연결 시험에서만 부른다.
+    공개 자료만. 상한 NVIDIA_MAX_CALLS(기본 3). 키·상한이 없거나 실패하면 None."""
+    tok = os.environ.get("NVIDIA_API_KEY")
+    cap = int(os.environ.get("NVIDIA_MAX_CALLS", "3") or 3)
+    if not tok or _nv_calls[0] >= cap:
+        return None
+    _nv_calls[0] += 1
+    body = {"model": os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"), "temperature": temperature, "top_p": 0.95,
+            "max_tokens": int(os.environ.get("NVIDIA_MAX_TOKENS", "8192") or 8192),
+            "chat_template_kwargs": {"enable_thinking": os.environ.get("NVIDIA_THINKING", "1") == "1"},
+            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
+    req = Request(NV_API, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
+                                                                    "User-Agent": "vs-insight-dashboard/1.0", "Authorization": f"Bearer {tok}"})
+    try:
+        with urlopen(req, timeout=int(os.environ.get("NVIDIA_TIMEOUT", "300") or 300)) as r:
+            text = json.loads(r.read().decode("utf-8", "replace"))["choices"][0]["message"]["content"] or ""
+        print(f"[AI 실험] NVIDIA 사용 ({_nv_calls[0]}/{cap})")
+        USED.append(("NVIDIA", True, ""))
+        if as_text:
+            return text
+        m = re.search(r"\{.*\}", text, re.S)
+        return json.loads(m.group(0) if m else text)
+    except HTTPError as e:
+        print(f"[AI 실험] NVIDIA 실패: {e.code}")
+        USED.append(("NVIDIA", False, str(e.code)))
+    except Exception as e:  # noqa: BLE001
+        print(f"[AI 실험] NVIDIA 실패: {mask(str(e))[:120]}")
+        USED.append(("NVIDIA", False, type(e).__name__))
+    return None
+
+
 _exa_calls = [0]
 _exa_last = [0.0]
 _exa_dead = [False]  # 2026-12-05: 시간 초과가 매일 반복 → 한 번 막히면 그 실행에선 더 기다리지 않는다

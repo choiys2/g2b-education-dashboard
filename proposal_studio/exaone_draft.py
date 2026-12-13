@@ -2,7 +2,7 @@
 """
 제안서 절 1차 초벌 — 무료 AI(Gemini → Workers AI → LG EXAONE …, EXAONE 은 느려서 1순위에서 뺌 2026-12-01)가 쓰고, Claude 는 검수·최소 수정만 한다(토큰 절약형).
 
-  python -m proposal_studio.exaone_draft <request.json> <out.json> [--max-calls 20]
+  python -m proposal_studio.exaone_draft <request.json> <out.json> [--max-calls 20] [--engine nvidia]
 
 request.json: 스튜디오 '집필' 단계의 "무료 AI 초벌 요청"으로 내려받은(또는 복사한) 묶음.
   {"kind":"studio-seed-request","v":1,"title","client","sections":[{"id","title","must":[],"eval":"","pages":[{"heading","eval"}]}]}
@@ -57,8 +57,14 @@ def valid_pages(res, want):
     return out or None
 
 
+ENGINE = ["기본"]  # --engine nvidia: 사람이 누르는 비교 초안(2026-12-13, NVIDIA 무료 체험 — 실험용·상한 3)
+
+
 def ask(prompt, log):
     import gemini_client as g
+    if ENGINE[0] == "nvidia":
+        r = g.nvidia_chat(prompt, temperature=0.4)
+        log.append("NVIDIA" if r is not None else "실패:NVIDIA"); return r
     try:  # Gemini → Workers AI → EXAONE … 순서(공개 RFP 만 담긴 호출)
         n0 = len(g.USED)
         r = g.generate_json(prompt, temperature=0.4, public=True)
@@ -73,6 +79,7 @@ def main(a):
         sys.exit(__doc__)
     opt = dict(zip(a[2::2], a[3::2]))
     cap = int(opt.get("--max-calls", "20"))
+    ENGINE[0] = opt.get("--engine", "기본")
     raw = json.loads(Path(a[0]).read_text(encoding="utf-8"))
     if raw.get("kind") != "studio-seed-request":
         sys.exit("스튜디오 초벌 요청 형식이 아닙니다(kind=studio-seed-request).")

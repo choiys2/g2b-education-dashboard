@@ -19,6 +19,8 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 실험용(수동 비교 초안만)
+          NVIDIA_MAX_CALLS: "1"
           EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
           EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           EXAONE_TIMEOUT: "120"   # 시험은 넉넉히(무료·느림) — 실제 응답 시간 확인용
@@ -39,6 +41,7 @@ jobs:
           import os; print("EXAONE 키·주소·모델:", *["설정됨" if os.environ.get(k) else "미설정" for k in ("EXAONE_API_KEY", "EXAONE_BASE_URL", "EXAONE_MODEL")])
           import time; t0=time.time(); run("2) LG EXAONE", lambda: g.exaone_chat(P)); print(f"EXAONE 걸린 시간: {time.time()-t0:.0f}초")
           run("3) Cloudflare Workers AI", lambda: g.cf_ai(P))
+          t1=time.time(); run("7) NVIDIA(실험용)", lambda: g.nvidia_chat(P)); print(f"NVIDIA 걸린 시간: {time.time()-t1:.0f}초")
           run("4) OpenAI", lambda: g.openai_chat(P))
           run("5) GitHub Models(2026-07-30 서비스 종료)", lambda: g.gh_models(P))
           run("6) Groq", lambda: g.groq_chat(P))

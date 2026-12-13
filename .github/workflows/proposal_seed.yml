@@ -12,6 +12,12 @@ on:
       request:
         description: "스튜디오에서 복사한 초벌 요청(JSON 한 줄)"
         required: true
+      engine:
+        description: "초벌 엔진(기본=무료 AI 예비 순서, nvidia=비교 초안 실험용·최대 3회)"
+        required: false
+        default: "기본"
+        type: choice
+        options: ["기본", "nvidia"]
 
 permissions:
   contents: read
@@ -47,17 +53,23 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 실험용(engine=nvidia 일 때만 쓰임, 공개 RFP 만)
+          NVIDIA_MAX_CALLS: "3"
           NAME: ${{ inputs.name }}
           REQ: ${{ inputs.request }}
+          ENGINE: ${{ inputs.engine }}
         run: |
           N="${NAME//[^A-Za-z0-9-]/}"; [ -n "$N" ] || N="seed"
+          if [ "$ENGINE" = "nvidia" ]; then N="$N-nv"; EX="--engine nvidia"; CAP=3; else EX=""; CAP=30; fi
           printf '%s' "$REQ" > /tmp/req.json
-          python -m proposal_studio.exaone_draft /tmp/req.json "_private/proposals/seed/$N.json" --max-calls 30 | tee /tmp/out.txt
+          python -m proposal_studio.exaone_draft /tmp/req.json "_private/proposals/seed/$N.json" --max-calls $CAP $EX | tee /tmp/out.txt
       - name: 비공개 저장소에 저장
         env:
           NAME: ${{ inputs.name }}
+          ENGINE: ${{ inputs.engine }}
         run: |
           N="${NAME//[^A-Za-z0-9-]/}"; [ -n "$N" ] || N="seed"
+          [ "$ENGINE" = "nvidia" ] && N="$N-nv"
           cd _private
           git config user.name "vs-insight-bot"; git config user.email "actions@users.noreply.github.com"
           git add proposals/seed
