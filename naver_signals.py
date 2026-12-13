@@ -30,6 +30,8 @@ BRANDS = {"비바샘연수원": ["비바샘연수원", "비바샘원격교육연
           "아이스크림": ["아이스크림원격교육연수원", "아이스크림연수원"], "한교원": ["한국교원연수원", "한교원"]}
 OWN = "비바샘연수원"
 RIVAL_Q = {"티처빌": "티처빌", "아이스크림": "아이스크림연수원", "한교원": "한국교원연수원"}
+RIVAL_RX = {"티처빌": re.compile(r"티처빌"), "아이스크림": re.compile(r"아이스크림(원격교육)?연수원|아이스크림에듀|i-?scream", re.I),
+            "한교원": re.compile(r"한국교원연수원|한교원")}  # 일반명사(아이스크림 등)와 섞이지 않게 정식 이름만
 PROMO_KW = ("이벤트", "할인")
 PROMO_RX = re.compile(r"이벤트|할인|무료|쿠폰|경품|프로모션|특가|0원|페이백|선착순")
 TOPIC_NAME = {"ai": "AI·에듀테크", "credit": "고교학점제", "career": "진로", "humanities": "독서·인문", "history": "역사",
@@ -103,8 +105,9 @@ def collect_topics(api, td):
 
 
 def collect_promo(api, td, prev):
-    seen = set(prev.get("promo_seen") or [])
-    keep = [x for x in (prev.get("promo") or []) if x.get("d", "") >= (td - timedelta(days=60)).isoformat()]
+    v2 = prev.get("promo_v") == 2  # v2: 정식 이름 기준(첫날 섞인 글 버림)
+    seen = set(prev.get("promo_seen") or []) if v2 else set()
+    keep = [x for x in (prev.get("promo") or []) if v2 and x.get("d", "") >= (td - timedelta(days=60)).isoformat()]
     since = (td - timedelta(days=14)).isoformat()
     new = 0
     for b, q in RIVAL_Q.items():
@@ -118,7 +121,7 @@ def collect_promo(api, td, prev):
                 for it in items:
                     t, u, d = _clean(it.get("title")), it.get("originallink") or it.get("link") or "", _date_of(it, kind)
                     tx = t + " " + _clean(it.get("description"))  # 제목+요약에 연수원 이름과 판촉어가 함께 있어야
-                    if not (d and d >= since and _url_ok(u) and q.replace("연수원", "") in tx and PROMO_RX.search(tx)):
+                    if not (d and d >= since and _url_ok(u) and RIVAL_RX[b].search(tx.replace(" ", "")) and PROMO_RX.search(tx)):
                         continue
                     h = hashlib.sha1(u.encode()).hexdigest()[:12]
                     if h in seen:
@@ -131,24 +134,33 @@ def collect_promo(api, td, prev):
 
 
 def collect_sammade(api, td, prev):
-    row, titles = {}, []
+    """최근 글 100건씩(뉴스·블로그·카페) 중 제목·요약에 '샘메이드'가 실제로 있는 글만 날짜별로 센다.
+    (검색 결과 총건수는 비슷한 말까지 섞여 쓸 수 없음 — 2026-12-13 첫 수집에서 확인)"""
+    days, titles = {}, []
     for kind in ("news", "blog", "cafearticle"):
         try:
-            d = _search(api, kind, '"샘메이드"', 30)  # 따옴표 = 정확히 그 말(없으면 '메이드' 등으로 흩어짐)
+            d = _search(api, kind, "샘메이드", 100)
         except Exception as e:  # noqa: BLE001
             print(f"  [샘메이드] {kind} 실패: {getattr(e, 'code', type(e).__name__)}", file=sys.stderr)
             continue
-        row[kind] = int(d.get("total") or 0)
         for it in d.get("items", []):
             u = it.get("originallink") or it.get("link") or ""
-            if _url_ok(u) and "샘메이드" in (_clean(it.get("title")) + _clean(it.get("description"))).replace(" ", ""):
-                titles.append({"k": kind, "t": _clean(it.get("title"))[:90], "d": _date_of(it, "news" if kind == "news" else kind), "u": u})
-    hist = dict(prev.get("sam_hist") or {}) if prev.get("sam_v") == 2 else {}  # v2: 정확 일치 검색(첫날 흩어진 값 버림)
-    if row:
-        hist[td.isoformat()] = row
-    hist = dict(sorted(hist.items())[-120:])
-    titles.sort(key=lambda x: x.get("d") or "", reverse=True)
-    return hist, titles[:10]
+            tx = (_clean(it.get("title")) + _clean(it.get("description"))).replace(" ", "")
+            dt = _date_of(it, kind)
+            if _url_ok(u) and dt and re.search("샘메이드|쌤메이드", tx):
+                days.setdefault(dt, {}).setdefault(kind, set()).add(hashlib.sha1(u.encode()).hexdigest()[:10])
+                titles.append({"k": kind, "t": _clean(it.get("title"))[:90], "d": dt, "u": u})
+    hist = {k: dict(v) for k, v in (prev.get("sam_days") or {}).items()} if prev.get("sam_v") == 3 else {}
+    for dt, kinds in days.items():  # 같은 날은 큰 값 유지(최근 100건 창이 날마다 밀리므로)
+        row = hist.setdefault(dt, {})
+        for k, hs in kinds.items():
+            row[k] = max(row.get(k, 0), len(hs))
+    hist = dict(sorted(hist.items())[-180:])
+    seen, uniq = set(), []
+    for x in sorted(titles, key=lambda x: x["d"], reverse=True):
+        if x["u"] not in seen:
+            seen.add(x["u"]); uniq.append(x)
+    return hist, uniq[:10]
 
 
 def main():
@@ -167,8 +179,9 @@ def main():
             out[name] = prev.get(name) or {}
     dl = api._calls[0] - c0
     out["promo"], out["promo_seen"], new = collect_promo(api, td, prev)
-    out["sam_hist"], out["sam_titles"] = collect_sammade(api, td, prev)
-    out["sam_v"] = 2
+    out["promo_v"] = 2
+    out["sam_days"], out["sam_titles"] = collect_sammade(api, td, prev)
+    out["sam_v"] = 3
     calls = api._calls[0] - c0
     use = dict(prev.get("usage") or {})
     use[td.isoformat()] = {"datalab": dl, "search": calls - dl}
@@ -176,7 +189,7 @@ def main():
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"[네이버 신호] 점유율 {len(out['share'])}사 · 주제 {len(out['topics'])}개 · 프로모션 새 글 {new}건(보관 {len(out['promo'])}) · "
-          f"샘메이드 {sum((out['sam_hist'].get(td.isoformat()) or {}).values())}건 · 호출 데이터랩 {dl}·검색 {calls - dl}")
+          f"샘메이드 최근 7일 {sum(sum(v.values()) for k, v in out['sam_days'].items() if k >= (td - timedelta(days=7)).isoformat())}건 · 호출 데이터랩 {dl}·검색 {calls - dl}")
 
 
 # ───────── 계산 ─────────
@@ -282,29 +295,22 @@ def build_promo(sec):
 
 def build_sammade(sec):
     d = _load()
-    hist = d.get("sam_hist") or {}
-    if not hist:
+    hist = d.get("sam_days") or {}
+    if d.get("sam_v") != 3 or not d.get("date"):
         return sec("🧭 샘메이드 반응판", "샘메이드 언급 추이", "<p style='color:var(--muted)'>데이터 준비 중</p>")
-    days = sorted(hist)
-    tot = lambda k: sum((hist.get(k) or {}).values())
-    now = tot(days[-1])
-    def back(n):
-        ref = (date.fromisoformat(days[-1]) - timedelta(days=n)).isoformat()
-        c = [k for k in days if k <= ref]
-        return (now - tot(c[-1])) if c else None
-    w1, w4 = back(7), back(28)
+    td = date.fromisoformat(d["date"])
     kinds = {"news": "뉴스", "blog": "블로그", "cafearticle": "카페"}
-    cur = hist[days[-1]]
-    stat = " · ".join(f"{v} {cur.get(k, 0):,}" for k, v in kinds.items())
-    daily = [max(0, tot(days[i]) - tot(days[i - 1])) for i in range(1, len(days))][-28:]
+    def span(a, b):
+        return sum(sum(v.values()) for k, v in hist.items() if (td - timedelta(days=b)).isoformat() < k <= (td - timedelta(days=a)).isoformat())
+    w1, w0 = span(0, 7), span(7, 14)
+    by = {k: sum(v.get(k, 0) for dt, v in hist.items() if dt > (td - timedelta(days=28)).isoformat()) for k in kinds}
+    daily = [sum((hist.get((td - timedelta(days=i)).isoformat()) or {}).values()) for i in range(27, -1, -1)]
     li = "".join(f"<li><span style='color:var(--muted)'>{E((r.get('d') or '')[5:])} · {kinds.get(r['k'], '')}</span> "
                  f"<a href='{E(r['u'])}' target='_blank' rel='noopener noreferrer'>{E(r['t'])}</a></li>" for r in (d.get("sam_titles") or [])[:6])
-    wtxt = f"최근 7일 새 언급 <b>{w1:+,}</b>건" if w1 is not None else "주간 변화는 기록 7일 뒤부터"
-    if w4 is not None:
-        wtxt += f" · 4주 {w4:+,}건"
-    return sec("🧭 샘메이드 반응판", "교사 크리에이터 기획의 성과 지표 — 뉴스·블로그·카페에서 '샘메이드' 누적 언급 수와 하루 새 글. 확성기(홍보·무대) 실행 주간에 튀는지 봅니다.",
-               f"<p style='margin:0 0 6px'>{wtxt} · 누적 {stat}</p>"
-               + (f"<div style='color:#0f6cbd'>{_spark(daily, 240, 32)}</div>" if len(daily) > 1 else "")
+    li = li or "<li style='color:var(--muted)'>최근 글 가운데 '샘메이드'를 직접 쓴 글이 아직 없습니다.</li>"
+    return sec("🧭 샘메이드 반응판", "교사 크리에이터 기획의 성과 지표 — 뉴스·블로그·카페 최신 글 중 '샘메이드'를 직접 언급한 글 수(날짜별). 확성기(홍보·무대) 실행 주간에 늘어나는지 봅니다.",
+               f"<p style='margin:0 0 6px'>최근 7일 <b>{w1}건</b> (앞 7일 {w0}건) · 4주 " + " · ".join(f"{v} {by[k]}" for k, v in kinds.items()) + "</p>"
+               + f"<div style='color:#0f6cbd'>{_spark(daily, 240, 32)}</div>"
                + f"<ul style='margin:6px 0 0;padding-left:18px;line-height:1.7'>{li}</ul>" + _when(d))
 
 
