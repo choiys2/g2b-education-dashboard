@@ -1,11 +1,53 @@
 {
  "date": "2026-12-14",
  "prov": {
-  "AI:NVIDIA 슈퍼VL": {
+  "AI:Cloudflare Workers AI": {
+   "d7": 1,
+   "d30": 1,
+   "f7": 0,
+   "maxday": 1
+  },
+  "AI:EXAONE": {
+   "d7": 2,
+   "d30": 2,
+   "f7": 2,
+   "maxday": 2
+  },
+  "AI:Gemini": {
    "d7": 4,
    "d30": 4,
-   "f7": 2,
+   "f7": 0,
    "maxday": 4
+  },
+  "AI:GitHub Models": {
+   "d7": 1,
+   "d30": 1,
+   "f7": 1,
+   "maxday": 1
+  },
+  "AI:Groq": {
+   "d7": 1,
+   "d30": 1,
+   "f7": 1,
+   "maxday": 1
+  },
+  "AI:NVIDIA 슈퍼VL": {
+   "d7": 6,
+   "d30": 6,
+   "f7": 2,
+   "maxday": 6
+  },
+  "AI:NVIDIA 울트라": {
+   "d7": 1,
+   "d30": 1,
+   "f7": 0,
+   "maxday": 1
+  },
+  "AI:OpenAI": {
+   "d7": 1,
+   "d30": 1,
+   "f7": 1,
+   "maxday": 1
   },
   "네이버:검색": {
    "d7": 138,

@@ -3,13 +3,162 @@
  "brands": {
   "티처빌": {
    "url": "https://www.teacherville.co.kr/cs/eventpromotion/eventList.edu",
-   "items": [],
-   "ok": false
+   "items": [
+    {
+     "title": "2027 연간 수강권 얼리버드 OPEN",
+     "benefit": "할인",
+     "period": "2026.12.09~2026.12.31",
+     "target": "전체 교사",
+     "new": true
+    },
+    {
+     "title": "패키지 최하의 발견 시즌2",
+     "benefit": "할인",
+     "period": "2026.12.02~2026.12.31",
+     "target": "전체 교사",
+     "new": true
+    },
+    {
+     "title": "2026 LAST 총결산위크",
+     "benefit": "할인·포인트",
+     "period": "2026.12.02~2026.12.29",
+     "target": "전체 교사",
+     "new": true
+    },
+    {
+     "title": "생기부 특가! 마이클 1학점 PASS",
+     "benefit": "할인",
+     "period": "2026.11.18~2026.12.23",
+     "target": "전체 교사",
+     "new": true
+    },
+    {
+     "title": "12월 단체신청",
+     "benefit": "할인·포인트",
+     "period": "2026.11.01~2026.12.31",
+     "target": "전체 교사",
+     "new": true
+    },
+    {
+     "title": "신규과정 얼리버드 할인전",
+     "benefit": "할인",
+     "period": "2026.12.01~2026.12.31",
+     "target": "전체 교사",
+     "new": true
+    },
+    {
+     "title": "연속 후기로 살펴보는 2026 올해의 연수",
+     "benefit": "",
+     "period": "",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "12월 매직자료",
+     "benefit": "",
+     "period": "",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "이중자료 1학점 PASS",
+     "benefit": "",
+     "period": "",
+     "target": "",
+     "new": true
+    }
+   ],
+   "ok": true
   },
   "아이스크림": {
    "url": "https://teacher.i-scream.co.kr/event/all/list.do",
-   "items": [],
-   "ok": false
+   "items": [
+    {
+     "title": "2026 연말 <아크연 어워즈>",
+     "benefit": "",
+     "period": "2026.12.08 ~ 2026.12.24",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "★12월 한정! 실물 경품 <연수회원권> 출시",
+     "benefit": "",
+     "period": "2026.12.01 ~ 2027.09.30",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "상품SET 신청할 때마다 티치는 선물",
+     "benefit": "1신청 1선물 + 치킨, 네이버페이",
+     "period": "2026.11.01 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "11-12월 3만원 모이면 단체선물은",
+     "benefit": "단체경품 GET!",
+     "period": "2026.11.01 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "3월 무료 수업자료 여기서 확인!",
+     "benefit": "3월 감사선물 수업자료",
+     "period": "2026.03.04 ~ 2027.03.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "12월 참쌤스쿨 수업자료 무료다운!",
+     "benefit": "수업자료 무료다운",
+     "period": "2026.11.17 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "수선동의 ON! 3천원 쿠폰 100% 당첨",
+     "benefit": "쿠폰 100% 당첨",
+     "period": "2025.09.08 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "스픽, 듀오링고, 교보, 다잇니, GPT, gemini, zep",
+     "benefit": "파쿠면수 X 에듀테크",
+     "period": "2025.08.25 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "2025 신규교원 웰컴",
+     "benefit": "신규 & 예비교원 무료혜택",
+     "period": "2025.02.20 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "2026 웰컴이벤트-신규선생님께 사은품 혜택!",
+     "benefit": "우리 이제 만나요 WELCOME",
+     "period": "2025.04.08 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "연수원 카카오 플친! 전과정 20% 할인",
+     "benefit": "카카오톡 채널추가 전과정 20% 할인!",
+     "period": "2023.01.02 ~ 2026.12.31",
+     "target": "",
+     "new": true
+    },
+    {
+     "title": "2026 뱅포터스 5기 모집",
+     "benefit": "뱅포터스 수원 모집!",
+     "period": "2026.12.01 ~ 2026.12.03",
+     "target": "",
+     "new": true
+    }
+   ],
+   "ok": true
   }
  },
  "hist": []

@@ -4,12 +4,12 @@
   "rank": [
    {
     "id": "ai",
-    "score": 72,
+    "score": 69,
     "stage": "성숙"
    },
    {
     "id": "lesson",
-    "score": 46,
+    "score": 47,
     "stage": "성숙"
    },
    {
@@ -19,76 +19,76 @@
    },
    {
     "id": "inclusive",
-    "score": 39,
+    "score": 35,
     "stage": "성숙"
    },
    {
     "id": "credit",
-    "score": 32,
-    "stage": "성숙"
-   },
-   {
-    "id": "humanities",
-    "score": 24,
+    "score": 31,
     "stage": "성숙"
    },
    {
     "id": "care",
+    "score": 23,
+    "stage": "확산"
+   },
+   {
+    "id": "safety",
     "score": 22,
     "stage": "성숙"
    },
    {
-    "id": "safety",
+    "id": "humanities",
     "score": 21,
     "stage": "성숙"
    },
    {
-    "id": "leader",
-    "score": 20,
-    "stage": "성숙"
+    "id": "neulbom",
+    "score": 18,
+    "stage": "확산"
    },
    {
-    "id": "neulbom",
-    "score": 19,
-    "stage": "부상"
+    "id": "citizen",
+    "score": 17,
+    "stage": "관망"
+   },
+   {
+    "id": "leader",
+    "score": 17,
+    "stage": "관망"
    },
    {
     "id": "career",
-    "score": 18,
+    "score": 15,
     "stage": "부상"
    },
    {
     "id": "basic",
-    "score": 15,
-    "stage": "관망"
-   },
-   {
-    "id": "math",
-    "score": 15,
-    "stage": "부상"
-   },
-   {
-    "id": "citizen",
-    "score": 12,
-    "stage": "관망"
-   },
-   {
-    "id": "parent",
-    "score": 11,
+    "score": 13,
     "stage": "관망"
    },
    {
     "id": "science",
-    "score": 10,
-    "stage": "관망"
+    "score": 12,
+    "stage": "부상"
    },
    {
-    "id": "rights",
+    "id": "math",
+    "score": 12,
+    "stage": "부상"
+   },
+   {
+    "id": "history",
     "score": 8,
     "stage": "관망"
    },
    {
-    "id": "history",
+    "id": "parent",
+    "score": 8,
+    "stage": "관망"
+   },
+   {
+    "id": "rights",
     "score": 6,
     "stage": "관망"
    }
