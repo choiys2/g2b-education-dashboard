@@ -48,6 +48,7 @@
 - 스킬은 코드 검토 후 설치까지 Claude 가 진행한다(스킬 문서만, 실행 스크립트·외부 연결은 검토·승인 후). 유료 전환이 필요하면 실행 전에 비용을 묻는다(위 '비용' 규칙).
 - 내부 자료(매출·회원·영업·경영계획·주간보고)는 외부 AI 에 보내지 않는다(2026-11-28 결정 유지). 공개 자료만 외부 AI 사용.
 - (2026-12-13) `.claude/skills/find-skills`(vercel-labs, MIT — 검색·추천 자유, 설치는 승인 후 문서만·`-y` 금지)·`.claude/skills/content-research-writer`(ComposioHQ, Apache-2.0 — 공개 근거·출처만) 설치. 제안서 단계별 스킬 표는 proposal-studio SKILL.md. 이 환경은 skills.sh 가 막혀 검색은 공개 저장소를 직접 받아 찾는다.
+- (2026-12-13 추가) `korean-grammar-checker`·`korean-style-guide`·`korean-humanizer`(DaleSeo/korean-skills, MIT — 제안서 최종 교정), `accessibility-engineering`·`security-and-hardening`·`performance-optimization`·`browser-testing-with-devtools`(addyosmani/agent-skills, MIT — 대시보드·스튜디오 고도화 점검 기준, scripts 미설치). 모두 문서만.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 갱신 주기 (사용자 지시 2026-12-11)
