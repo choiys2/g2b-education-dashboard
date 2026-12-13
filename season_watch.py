@@ -9,7 +9,7 @@ history/edu_office_signals.jsonl(교육청 보도 신호)을 시도 17곳 × '�
 추가 수집·외부 호출 없음(비용 0). 3월이 되면 화면에서 자동으로 빠진다.
 (2026-12-13 추가) read_plans(): 키에 Browser Rendering 권한이 있으면 '가장 최근 계획 기사' 원문(공개 기사)을 읽어
   우리 연수 주제어(AI·디지털·교권·기초학력 등) 등장 횟수만 뽑는다. 기사당 1번만 읽고(live/season_read.json 캐시),
-  실행당 새 기사 최대 SEASON_READ_MAX(기본 5)건 — 무료 하루 10분 안. 본문은 저장하지 않는다.
+  실행당 새 기사 최대 SEASON_READ_MAX(기본 5)건, 결과는 KV 에 보관해 배포 사이에 이어짐 — 무료 하루 10분 안. 본문은 저장하지 않는다.
 """
 import html
 import json
@@ -74,6 +74,25 @@ TOPICS = {"AI·디지털": r"AI|인공지능|디지털|에듀테크|AIDT|데이�
 CACHE = HERE / "live" / "season_read.json"
 
 
+def _kv(tok, acc, method="GET", body=None):
+    """원문 읽기 결과 보관(KV 'cache:season_read') — 배포 사이에 이어져 같은 기사를 다시 읽지 않게. 실패하면 None."""
+    try:
+        base = f"https://api.cloudflare.com/client/v4/accounts/{acc}/storage/kv/namespaces"
+        H = {"Authorization": f"Bearer {tok}"}
+        with urlopen(Request(base + "?per_page=100", headers=H), timeout=20) as r:
+            kid = next((x["id"] for x in json.loads(r.read()).get("result") or [] if x.get("title") == os.environ.get("KV_NAMESPACE", "vs-insight-kv")), None)
+        if not kid:
+            return None
+        url = f"{base}/{kid}/values/cache:season_read"
+        if method == "GET":
+            with urlopen(Request(url, headers=H), timeout=20) as r:
+                return json.loads(r.read().decode("utf-8"))
+        with urlopen(Request(url, data=body.encode(), method="PUT", headers=dict(H, **{"Content-Type": "text/plain"})), timeout=20) as r:
+            return r.status
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def read_plans(T):
     """계획 기사 원문 → 주제어 횟수(공개 기사만). 권한·키가 없거나 실패하면 캐시만 쓴다."""
     try:
@@ -81,6 +100,10 @@ def read_plans(T):
     except Exception:  # noqa: BLE001
         C = {}
     tok, acc = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+    if tok and acc:
+        K = _kv(tok, acc)
+        if isinstance(K, dict):
+            C = {**K, **C}
     cap, n = int(os.environ.get("SEASON_READ_MAX", "5") or 5), 0
     for x in T:
         u = str((x.get("wp") or {}).get("u") or "")
@@ -113,7 +136,8 @@ def read_plans(T):
             CACHE.write_text(json.dumps(C, ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-        print(f"[시즌 감시] 계획 기사 원문 읽기 {n}건 시도 · 누적 {len(C)}건")
+        st = _kv(tok, acc, "PUT", json.dumps(C, ensure_ascii=False)) if tok and acc else None
+        print(f"[시즌 감시] 계획 기사 원문 읽기 {n}건 시도 · 누적 {len(C)}건 · 보관 {'O' if st == 200 else 'X'}")
     return C
 
 
