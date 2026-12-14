@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "bids": {
   "R26BK01597241-000": {
    "t": "인공지능 맞춤형 교수학습 플랫폼(AIEP) 연계 통합 포털 임차 및 계정 관리 용역 사업",
@@ -46,7 +46,7 @@
    "d": "2026-11-03",
    "budget": 160500000,
    "method": "제한경쟁",
-   "kw": "아이로",
+   "kw": "AIEP",
    "u": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01802851&bidPbancOrd=000"
   },
   "R26BK01708034-000": {
@@ -422,8 +422,49 @@
    "하이러닝"
   ],
   "stop07": {},
-  "diag": [],
+  "diag": [
+   "getBidPblancListInfoServcPPSSrch AI 교육 플랫폼 09-21~09-27: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육 플랫폼 10-15~10-21: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육 플랫폼 11-08~11-14: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육 플랫폼 12-02~12-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육플랫폼 09-03~09-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육플랫폼 09-09~09-15: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육플랫폼 10-03~10-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육플랫폼 10-15~10-21: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육플랫폼 10-27~11-02: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 교육플랫폼 11-02~11-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 맞춤형 08-16~08-22: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 맞춤형 09-03~09-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 맞춤형 09-27~10-03: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 맞춤형 10-15~10-21: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI 맞춤형 10-21~10-27: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AIEP 09-03~09-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AIEP 09-27~10-03: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AIEP 10-21~10-27: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AIEP 11-20~11-26: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI교육플랫폼 09-03~09-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI교육플랫폼 09-27~10-03: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI교육플랫폼 10-09~10-15: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI교육플랫폼 11-02~11-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI교육플랫폼 11-26~12-02: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI맞춤형 08-16~08-22: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI맞춤형 09-15~09-21: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI맞춤형 10-03~10-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI맞춤형 11-02~11-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch AI맞춤형 12-02~12-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수·학습 플랫폼 09-03~09-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수·학습 플랫폼 10-15~10-21: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 08-22~08-28: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 09-21~09-27: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 09-27~10-03: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 10-03~10-09: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 11-02~11-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 12-02~12-08: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습지원 플랫폼 08-16~08-22: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습지원 플랫폼 09-21~09-27: Remote end closed connection without response",
+   "getBidPblancListInfoServcPPSSrch 교수학습지원 플랫폼 12-02~12-08: Remote end closed connection without response"
+  ],
   "note": "완료",
-  "sec": 1134
+  "sec": 1701
  }
 }
