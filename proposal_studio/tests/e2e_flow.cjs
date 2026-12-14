@@ -63,6 +63,15 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   // 2 RFP
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
   ok('RFP 저장', await pg.evaluate(() => (S.rfp?.text || '').length > 1000));
+  // 여러 파일 올리기: 공고문 + 과업지시서 → 합치기, 더하기, 빼기 (2026-12-14)
+  const mk = (n, t) => ({ name: n, mimeType: 'text/plain', buffer: Buffer.from(t.repeat(30)) });
+  await pg.setInputFiles('#file', [mk('입찰공고문.txt', '공고 본문 입찰 참가자격 안내 '), mk('과업지시서.txt', '과업 내용 운영 인력 기준 안내 ')]); await pg.waitForTimeout(800);
+  ok('여러 파일 한 번에 올리기', await pg.evaluate(() => S.rfp?.docs?.length === 2 && /【문서: 입찰공고문.txt \(공고문\)】/.test(S.rfp.text) && /과업지시서/.test(S.rfp.text)), await pg.evaluate(() => (S.rfp?.docs || []).map(d => d.kind).join(',')));
+  await pg.setInputFiles('#file', [mk('제안요청서.txt', '제안요청 목적 평가 기준 안내 ')]); await pg.waitForTimeout(800);
+  ok('이미 올린 문서에 더하기(공고→제안요청서→과업 순)', await pg.evaluate(() => S.rfp?.docs?.length === 3 && S.rfp.text.indexOf('(제안요청서)') < S.rfp.text.indexOf('(과업지시서)')));
+  await C('[data-rfpdel="0"]'); await pg.waitForTimeout(500);
+  ok('문서 하나 빼기', await pg.evaluate(() => S.rfp?.docs?.length === 2));
+  await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
   await shot('2_rfp');
   // 3 분석
   await step('spec'); await C('#doSpec'); await pg.waitForTimeout(800);
