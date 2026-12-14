@@ -1,6 +1,6 @@
 {
- "at": "2026-12-14 06:01",
- "places": 343,
+ "at": "2026-12-15 06:02",
+ "places": 350,
  "by_region": {
   "서울": 25,
   "부산": 9,
@@ -11,18 +11,14 @@
   "울산": 31,
   "세종": 0,
   "경기": 40,
-  "강원": 30,
+  "강원": 35,
   "충북": 33,
   "충남": 36,
-  "전북": 33,
+  "전북": 34,
   "전남": 0,
   "경북": 37,
-  "경남": 28,
+  "경남": 29,
   "제주": 32
  },
- "errors": [
-  "강원 수련원: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
-  "전북 연수원: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "경남 컨벤션: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
- ]
+ "errors": []
 }
