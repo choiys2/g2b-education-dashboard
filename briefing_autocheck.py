@@ -39,6 +39,8 @@ def check(day):
     dr = b.setdefault("draft", {})
     if dr.get("reviewed"):
         return {"ok": True, "fixed": [], "skip": "이미 검토됨"}
+    if dr.get("auto_check"):   # 2026-12-15: 하루 한 번만(오후 재수집 때 다시 돌면 수집본이 바뀌어 실제 기사를 잘못 뺌)
+        return {"ok": True, "fixed": [], "skip": "오늘 이미 1차 검수함"}
     R = _j(HERE / "history" / "edutech_radar.json", {}) or {}
     same_day = str(R.get("collected_at", ""))[:10] == day      # 같은 날 수집본일 때만 '없는 기사' 판정(지난 지면 오판 방지)
     titles = [str(i.get("title") or "") for i in R.get("items") or []] if same_day else []
