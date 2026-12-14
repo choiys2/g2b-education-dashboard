@@ -141,9 +141,6 @@ _oai_calls = [0]
 def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None, timeout=90):
     body = {"model": model_name, "temperature": temperature,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
-    if images:
-        body["messages"][0]["content"] = [{"type": "text", "text": body["messages"][0]["content"]}] + [
-            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b}} for b in images]
     if not as_text:
         body["response_format"] = {"type": "json_object"}
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
