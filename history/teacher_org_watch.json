@@ -1,8 +1,7 @@
 {
- "generated": "2026-12-13 14:38",
- "since": "2026-06-16",
+ "generated": "2026-12-14 08:21",
+ "since": "2026-06-17",
  "weeks": [
-  "2026-06-15",
   "2026-06-22",
   "2026-06-29",
   "2026-07-06",
@@ -27,7 +26,8 @@
   "2026-11-16",
   "2026-11-23",
   "2026-11-30",
-  "2026-12-07"
+  "2026-12-07",
+  "2026-12-14"
  ],
  "cats": {
   "union": "교원단체·노조",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 68,
+   "n": 77,
    "weekly": [
     0,
     0,
@@ -71,25 +71,168 @@
     0,
     0,
     0,
-    0,
-    14,
+    6,
     8,
     7,
-    39
+    39,
+    17
    ],
    "tags": {
+    "성명·입장": 37,
     "협약·제휴": 2,
-    "교권·처우": 10,
+    "교권·처우": 9,
     "리더십": 12,
-    "성명·입장": 32,
-    "AI·디지털": 12,
-    "평가·입시": 8,
+    "AI·디지털": 10,
+    "평가·입시": 4,
     "연수·행사": 5
    },
-   "r4": 68,
-   "p4avg": 0.0,
-   "last": "2026-12-13",
+   "r4": 71,
+   "p4avg": 3.0,
+   "last": "2026-12-14",
    "all": [
+    {
+     "t": "교총, '조희대 탄핵소추'에 \"사법부 독립 약화 우려…헌재는 신속히 결...",
+     "d": "2026-12-14",
+     "src": "sisajournal.com",
+     "u": "https://www.sisajournal.com/news/articleView.html?idxno=397489",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총, 대법원장 탄핵에 우려… “학생들에게 삼권분립 어떻게 설명해야...",
+     "d": "2026-12-14",
+     "src": "biz.chosun.com",
+     "u": "https://biz.chosun.com/topics/topics_social/2026/12/14/GI676IWDOJG5ZCYG5ZZL2SGC3A/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "\"이제 학생들에게 민주주의 어떻게 설명하나\"...교총 \"조희대 탄핵소추...",
+     "d": "2026-12-14",
+     "src": "news.jtbc.co.kr",
+     "u": "https://news.jtbc.co.kr/article/NB12332915?influxDiv=NAVER",
+     "tg": []
+    },
+    {
+     "t": "교총 \"대법원장 탄핵 소추, 사법부 독립 약화 가능성 우려\"",
+     "d": "2026-12-14",
+     "src": "ytn.co.kr",
+     "u": "https://www.ytn.co.kr/_ln/0103_202612141642541875",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총, 조희대 탄핵소추 사법부 독립 우려…교실은 정쟁서 지켜야",
+     "d": "2026-12-14",
+     "src": "dynews.co.kr",
+     "u": "https://www.dynews.co.kr/news/articleView.html?idxno=878447",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총, 조희대 탄핵소추안 가결에 \"사법부 독립 약화 가능성 우려\"",
+     "d": "2026-12-14",
+     "src": "nocutnews.co.kr",
+     "u": "https://www.nocutnews.co.kr/news/6621425?utm_source=naver&utm_medium=article&utm_campaign=20261214160602",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총, ‘조 탄핵소추 가결’에 “헌법 가치·민주주의 원칙 어떻게 가르...",
+     "d": "2026-12-14",
+     "src": "dt.co.kr",
+     "u": "https://www.dt.co.kr/article/12100520?ref=naver",
+     "tg": []
+    },
+    {
+     "t": "교사들도 목소리 냈다…교총 \"학생들에게 삼권분립 어떻게 설명하나\"",
+     "d": "2026-12-14",
+     "src": "news.tvchosun.com",
+     "u": "https://news.tvchosun.com/site/data/html_dir/2026/12/14/2026121490191.html",
+     "tg": []
+    },
+    {
+     "t": "교총, 조희대 탄핵소추 가결에 \"사법부 독립 약화 가능성 우려\"",
+     "d": "2026-12-14",
+     "src": "yna.co.kr",
+     "u": "https://www.yna.co.kr/view/AKR20261214124700530?input=1195m",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총 \"대법원장 탄핵, 삼권분립·사법부 독립 약화 우려\"",
+     "d": "2026-12-14",
+     "src": "newsis.com",
+     "u": "https://www.newsis.com/view/NISX20261214_0003908158",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총 “대법원장 탄핵소추, 사법부 독립 훼손 우려…교실은 정쟁서 지켜...",
+     "d": "2026-12-14",
+     "src": "biz.heraldcorp.com",
+     "u": "https://biz.heraldcorp.com/article/10968943?ref=naver",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총 \"삼권분립·민주주의 어떻게 설명할지 고민\"…대법원장 탄핵소추 ...",
+     "d": "2026-12-14",
+     "src": "news.tvchosun.com",
+     "u": "https://news.tvchosun.com/site/data/html_dir/2026/12/14/2026121490180.html",
+     "tg": []
+    },
+    {
+     "t": "교총 \"조희대 탄핵소추, 삼권분립 훼손 우려\"…헌재에 '공정 판단' 촉구",
+     "d": "2026-12-14",
+     "src": "newspim.com",
+     "u": "https://www.newspim.com/news/view/20261214000965",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총 “대법원장 탄핵소추, 삼권분립 훼손 우려…교실은 정쟁으로부터...",
+     "d": "2026-12-14",
+     "src": "chosun.com",
+     "u": "https://www.chosun.com/national/education/2026/12/14/D7WKK24VSBEY5AWDHD6JBI4DTE/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총 \"조희대 탄핵, 삼권분립 훼손 깊이 우려\"",
+     "d": "2026-12-14",
+     "src": "edupress.kr",
+     "u": "https://www.edupress.kr/news/articleView.html?idxno=30744",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "교총 “대법원장 탄핵소추…민주주의 원칙 어떻게 가르칠지 고민”",
+     "d": "2026-12-14",
+     "src": "joongang.co.kr",
+     "u": "https://www.joongang.co.kr/article/25487348",
+     "tg": []
+    },
+    {
+     "t": "교육계도 ‘曺 탄핵’ 반대…교총 “삼권분립 어떻게 가르치나”",
+     "d": "2026-12-14",
+     "src": "edaily.co.kr",
+     "u": "https://www.edaily.co.kr/News/Read?newsId=02709286645678520&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+     "tg": [
+      "성명·입장"
+     ]
+    },
     {
      "t": "경남교총-동아시아미래재단 미래연구소 교권회복 맞손",
      "d": "2026-12-13",
@@ -474,156 +617,6 @@
      "tg": [
       "평가·입시"
      ]
-    },
-    {
-     "t": "부정행위 적발 교사, 아동학대 피소에 교총 “누가 감독하겠나”",
-     "d": "2026-12-03",
-     "src": "이데일리",
-     "u": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNS1Z5WVhMU1pyYU1vekt1VUhKTEVxQjJMa3RDalItNF9tQWI2V2lFTUVROVl3R3FrZkpxakVuVzFnU3pYR2pJN2otRUYtOUM3RFkzNjVmaV9tMkNhZWU0UVlkYmQzNXlRVXpXdHdvYWZqZEoxS3p3NjFFSkxKTHE3NA?oc=5",
-     "tg": [
-      "교권·처우"
-     ]
-    },
-    {
-     "t": "교총, 세종 중학교 흉기 난동에 “1학교 1경찰관 배치해야”",
-     "d": "2026-11-30",
-     "src": "디트NEWS24",
-     "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1uZGdoa1c5U0FZRnBGdEUxTTQ3QjFDVThiME1lamJoamp5MlNCTkVoMWtXZ3Y4dk5PT1BScDRpcXR6dGl1dTdxR1ZORHh5MnFSdkg1dWc4NGNwbUIxdlVyMWRvZFpLajNfck13?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "제주교총, 세종 중학교 흉기 난동에 우려…“학교 출입통제·안전대책 강화해야”",
-     "d": "2026-11-30",
-     "src": "BBS뉴스",
-     "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBhYnlzU2RXb3A2TTZoaTVOZGtUNEJ1RE9rOExyWEtDNnltRkpNY0lZZjJSOTVDNWYyRUswMzlMOWFYMHZDN19WazZsZkplT3VGVHdpbEpubW0zTVBJV3RPVWxoOHhXMjdQNnBJ?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "강원교총, 계약제 교원 회원 자격 명문화 추진",
-     "d": "2026-11-29",
-     "src": "강원일보",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1IcUFpV2Z6a3hQajFQS3RqdGlsV0dNbGZoV01TTUZDWERnaVpVa1pmWF9wVU9KTWFaTEliM3NuV05valR1Q3hNOWVLRmZlRTVTeENKQUNRMTdFQjA?oc=5",
-     "tg": []
-    },
-    {
-     "t": "[뉴스핌-교총 특별기획⑧](하) 교권과 학습권, 대립 아닌 공존으로",
-     "d": "2026-11-26",
-     "src": "뉴스핌",
-     "u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1ZWS1nVjVuWWJQdUhCSUhnX0NwcllEM1FvTmJCN1h2NzBqczFMdms1cEIwMEZKeDNmYy1nUkNTc0RoMTN1U3F6STFsS3I2b1R3NzIwb2dnc3BfRjJY?oc=5",
-     "tg": [
-      "교권·처우"
-     ]
-    },
-    {
-     "t": "프리윌린·한국교총, AI 코스웨어 ‘스쿨플랫’ 무료 온라인 교원 연수 개최",
-     "d": "2026-11-24",
-     "src": "지디넷코리아",
-     "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBoM0RDZTc1TlloT24xYUNaYXBqdkpOaEdhWV9SZFV0WlROTFZEUGNMX0dOc0RHZU5CcnRZTkVnUXBZLWdHUVp1eVpJdWRlWFpGVTZCaEVR?oc=5",
-     "tg": [
-      "연수·행사",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "프리윌린 스쿨플랫, 한국교총과 ‘AI 코스웨어 활용’ 무료 온라인 연수",
-     "d": "2026-11-24",
-     "src": "아이티데일리",
-     "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1TLXF6LThPWkN1cUZ5M1VGQkV0dnFZZU1FNkxqd3hXQzV3TkI4RVd3ckFfTWFhcjVsMXl6NkRuYjItWWk1Sk1VaXNld0d4cnVjQXdQTmxRNEp3NTgtMmVDcTNId281R3ct?oc=5",
-     "tg": [
-      "연수·행사",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "세종교총, 세종교육감 출신 교육장관 사퇴에 \"신뢰회복 계기돼야\"",
-     "d": "2026-11-23",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9PWDNJVkN4dGdvRWNJMnZaNkR2Tld5cWJzaklycmtMVy1JWXQxb2pSVGxiWnBNUkt5Vm83R1J1QjIxNXpMYVhaaWtkWnNvb3hoZ3E5QWkzdGFVOGPSAWBBVV95cUxQTGh3ZXJ2U01QRlkzQThYOURtb0VFcDNwN2Ntb0g4aUhnaUJ0MTB1bE5tZ3lYZ3d5eEE5M1FpZDNYNEVMdWVCckRYN2s3UTFFeTNudXFXQXRWZDFraWhSMS0?oc=5",
-     "tg": []
-    },
-    {
-     "t": "제주교총 \"장관 사퇴로 '수능 AI 부정행위 대혼란'의 책임 끝나선 안돼\"",
-     "d": "2026-11-23",
-     "src": "헤드라인제주",
-     "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9zRm96bGF0c0ZzR2JOcFdSOG9OVGNua3BSelVlQnc5YVhkb1FaMVZRUWVTTnY5VktIZzN5aWNiSG1LVVctWUdlREFDWmlNVGh3YmFITkU2bE1ydFRMeXMweDRacjFvYmNMZE5aNGlQRTVPMHc?oc=5",
-     "tg": [
-      "AI·디지털",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "○○○ 사의 후폭풍…세종교총 \"학교에 책임 떠넘긴 교육부\" 비판",
-     "d": "2026-11-23",
-     "src": "뉴시스",
-     "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA5SUZYV2lTWGxDWUhyMmlrZno1SXJrekdzcmVhWko0dEgwanBMNDBLNjBqTGZXZkwtV091UlF1WVR4TTgtd3p4bU9qaEN3Sndld01rX1dkUjhSUW1Xd0hVM9IBeEFVX3lxTE5rdm9INUxwMEdOUTJlOVRsQ3Rjem94MW1jLXBzOVVUS3MtakMzbmVhYTFmWkJDeDVsWnRFQmJ5NFEzUWRYUnBtMTJKRTBQZndvbllqN253VGpJa2pXSHpGSTI4YVN1TFMzMWpLT0RxbkU0LUQxY1IxYg?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "세종교총 “○○○ 장관 사퇴, 교육행정 책임·신뢰 회복 계기 돼야”",
-     "d": "2026-11-23",
-     "src": "중부매일",
-     "u": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBTUVhSaHN6d1FRYXJRR0tUVEphMGg4dWd6eUFONkVtelRfckZQSFFQYnVLdUUzRnF3c29KOWVlNjhndDB0NUhUdmQtSGZYX1RxbkhFVUN1SFR1VWlUSVF5eHhWX1VzaFNOaWfSAW5BVV95cUxQdGZSYVhrcHJCVUoyR2hhaER1YVNOWHQ2WFgzRVFWSG4xRWpubjVHb2paUU9mSHZveDlGZ3NIMlRMV1kxaHI3WWk1OEJ6V1FvdmxZX0FXZm10ZHZYYzd5b1dTR0UxTXhCeFpfNElOQQ?oc=5",
-     "tg": []
-    },
-    {
-     "t": "교총 \"○○○ 장관 사퇴, 늦었지만 당연‥국가시험보안센터 설치해야\"",
-     "d": "2026-11-22",
-     "src": "MBC 뉴스",
-     "u": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBNVEpUbEdoQjc1TUU4Z0VoRG9nVUFraExGTFlpMmtuTmdYcmsyZUFnWjlacDU3U28zRHp5ZTRaMXN3TzVWTTl3ampfdUpQYUF3eXByZWNBME5jVjZzVGVYeUVwYkNNM01hRjVRYXNoYWo4UlBua29z0gF3QVVfeXFMUE1USlRsR2hCNzVNRThnRWhEb2dVQWtoTEZMWWkya25OZ1hyazJlQWdaOVpwNTdTbzNEenllNFoxc3dPNVZNOXdqal91SlBhQXd5cHJlY0EwTmNWNnNUZVh5RXBiQ00zTWFGNVFhc2hhajhSUG5rb3M?oc=5",
-     "tg": [
-      "성명·입장",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "교총, ○○○ 교육부 장관 사의에 \"늦었지만 당연한 결정\"",
-     "d": "2026-11-22",
-     "src": "조선일보",
-     "u": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPQWZ0SlVBbm5vTG9wbnBzZS04Q25NeWlQZlppZGVGcTNFYndsRkc5UDRWZVhjQUw4Rm1BLU5IQUY0M2x0T3Q1VDFQUmFiREV1bFhMc1l1aGRSUTJfWTNuMkIxaXRrbE9sN2x2M21ZZ0xzckNLNHQ1b0ZManl1N3o3dG9uZ2NDNkk?oc=5",
-     "tg": []
-    },
-    {
-     "t": "제주교총, AI 부정행위 막을 근본 대책 마련해야",
-     "d": "2026-11-22",
-     "src": "제주MBC",
-     "u": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE83dzQtSGJ1WEV0VERJWG85LXp0ajkwOGNmMEplNzBxQkMxT2kwMlVHUE1BelpSd1c3N0dBNXlIZEhuOVZBVHlWZUg1NUxqMkU?oc=5",
-     "tg": [
-      "성명·입장",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "세종교총, ‘사제동행·가족동행 배드민턴 대회’개최",
-     "d": "2026-11-22",
-     "src": "OTN뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5haXZ6YVpjSGU3Q05vaHM3QWZqS3A1b0hWX2U3ZkZVT1J6Z0JKY0dXNEJMVm1qZjRBRjlocUVxbEVxc3JLaDFQRWR0dTZDVVNpTU5raU9JampFblBFdUVubEZZdlBzSnFK?oc=5",
-     "tg": [
-      "연수·행사"
-     ]
-    },
-    {
-     "t": "세종교총, 사제·가족이 함께한 배드민턴 대회 개최",
-     "d": "2026-11-22",
-     "src": "웹이코노미",
-     "u": "https://news.google.com/rss/articles/CBMickFVX3lxTE9KU05oVFBvRHNYdHJTNXl5c2I4WC1Ram50S1ppMXczV1VSRDkyUzN0TnlJOWV4T2tTVnJUYUU0WWNiNXNBODdPMUw1TmRxM1BEYThLdVp1UkxodWdnYUp4dWRWa0JON1U4VXZIcEI3YkZTdw?oc=5",
-     "tg": [
-      "연수·행사"
-     ]
-    },
-    {
-     "t": "전북교총 “학생 주소·통학버스 노선까지 유출…전북교육청, 학생 안전대책 마련해야”",
-     "d": "2026-11-20",
-     "src": "데일리시큐",
-     "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE51QWxiRUFMZVljTVQwQno3Wnc0cjZ3NjB5QTRrSThHTFRYMmlqb0V0UGs5UjhWUDdMbVRFZjZId1FMWWxkNEFlSlRtc1hlb3RJUjhDZVN0endUaS1ubXVaZ0NRR1R5ZFA1TXViSQ?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
     }
    ]
   },
@@ -654,22 +647,32 @@
     0,
     0,
     0,
-    0,
-    45,
+    44,
     9,
-    7
+    7,
+    1
    ],
    "tags": {
+    "성명·입장": 16,
+    "평가·입시": 7,
     "교권·처우": 3,
-    "성명·입장": 15,
     "리더십": 15,
-    "평가·입시": 6,
     "AI·디지털": 2
    },
    "r4": 61,
    "p4avg": 0.0,
-   "last": "2026-12-10",
+   "last": "2026-12-14",
    "all": [
+    {
+     "t": "\"교사는 보안요원 아냐\"…전교조 경북지부, 시험관리 개선 촉구",
+     "d": "2026-12-14",
+     "src": "newsis.com",
+     "u": "https://www.newsis.com/view/NISX20261214_0003908273",
+     "tg": [
+      "성명·입장",
+      "평가·입시"
+     ]
+    },
     {
      "t": "전교조 해직 37년…국가폭력 인정받고도 배상은 소송으로",
      "d": "2026-12-10",
@@ -1157,22 +1160,13 @@
      "src": "OhmyNews",
      "u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1GMXA5dVh2SDBWSXI5aWR0YlIzTnF4MFE2TkFfWFM4a3NYaTFwaHdMU1RreVhaQjNITkhOMzFnU3Uzem42ZFhfMzR1cDBTTTF4V1N3a2FVRUdacFkwUkZsZ0dwai16TzAtVlp2ejhxUnZrcC1lMXVV0gF0QVVfeXFMTVZEUVZIdFpxSlk5emxwU2x3dzYxUF9tRG9uOGhLUldPVHFEenV6RmlKa3VFNFloSklqYjdTQVQwcER3dkZMMDVQVW0wcWJDbWI0Zlo1aXUwallFZlNrd24tc2FZUjJXbm53SVpoWEc4NFJaZGk?oc=5",
      "tg": []
-    },
-    {
-     "t": "전교조 대구 \"AI 부정행위 대책, 교사에 책임 집중\"",
-     "d": "2026-11-24",
-     "src": "Tbc.co.kr",
-     "u": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQdGN1M2xtZWxMa1JMaHdiMmxEWGVNV3l2X0t1SjQyUWlDWHM0dFo5ZGtld1ZuZUN1NzlqODRvd3JpdTNaUnNvR0xiYmg4RGJKX3FXRUF4QnpxeW4tbEpQeC1fZ1prNmhRRVVlSmhwX1Z6bVdRRXp4bGlmRkdmZ1JGX3YzZ19WQQ?oc=5",
-     "tg": [
-      "AI·디지털"
-     ]
     }
    ]
   },
   {
    "name": "교사노조연맹",
    "cat": "union",
-   "n": 66,
+   "n": 62,
    "weekly": [
     0,
     0,
@@ -1195,23 +1189,41 @@
     0,
     0,
     0,
-    0,
-    8,
+    2,
     19,
     15,
-    24
+    24,
+    2
    ],
    "tags": {
+    "성명·입장": 36,
     "리더십": 5,
-    "성명·입장": 35,
     "교권·처우": 11,
-    "평가·입시": 19,
-    "AI·디지털": 5
+    "평가·입시": 16,
+    "AI·디지털": 3
    },
-   "r4": 66,
-   "p4avg": 0.0,
-   "last": "2026-12-12",
+   "r4": 60,
+   "p4avg": 1.0,
+   "last": "2026-12-14",
    "all": [
+    {
+     "t": "경기교사노조 \"학교안전법 개정안 전면 재검토해야\"",
+     "d": "2026-12-14",
+     "src": "yna.co.kr",
+     "u": "https://www.yna.co.kr/view/AKR20261214074800061?input=1195m",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "경기교사노조 \"학교안전법 개정안 전면 재검토 촉구\"",
+     "d": "2026-12-14",
+     "src": "newsclaim.co.kr",
+     "u": "https://www.newsclaim.co.kr/news/articleView.html?idxno=3086784",
+     "tg": [
+      "성명·입장"
+     ]
+    },
     {
      "t": "[N2 뷰] 정재석 전북교사노조위원장 재판행…노동탄압 주장과 형사책임...",
      "d": "2026-12-12",
@@ -1729,25 +1741,6 @@
      "tg": [
       "성명·입장"
      ]
-    },
-    {
-     "t": "중등교사노조 “수능 첨단 부정행위, 교사 육안 확인에 의존”",
-     "d": "2026-11-18",
-     "src": "한국대학신문",
-     "u": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9laGRad1RoWVpfVlUyV0s0VlNwSHBGR1FGVHllX0V5MEpBQ0Z1RFlqVGVSRDJFUlNMOHRCbU5TTTB5Y01IdjViVlB3YzZ0R0I0RlVfdWZTcnBmMXd2d0cwTTBCeHBRUQ?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "세종교사노조, “수능 AI 부정행위, 감독교사에게 책임 떠넘기지 말라”",
-     "d": "2026-11-18",
-     "src": "세종의소리",
-     "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9lTUJRS3hLc3pXQTJRV1JJNHJyaVh3RXlHbWNTM1QxUGRtbTdQVWZWd1BBeGZkc0VjQkZWV1dnSi1PTUZzQjZ4c3JXWDItaHV0NG1ocDV1ZGNuVVpWYWhycXR0XzU1alk?oc=5",
-     "tg": [
-      "AI·디지털",
-      "평가·입시"
-     ]
     }
    ]
   },
@@ -1756,7 +1749,6 @@
    "cat": "union",
    "n": 2,
    "weekly": [
-    0,
     0,
     0,
     0,
@@ -1781,7 +1773,8 @@
     0,
     0,
     0,
-    1
+    1,
+    0
    ],
    "tags": {
     "연수·행사": 1,
@@ -1823,7 +1816,6 @@
     0,
     0,
     0,
-    0,
     1,
     0,
     0,
@@ -1838,6 +1830,7 @@
     0,
     0,
     1,
+    0,
     0,
     0,
     0,
@@ -1937,19 +1930,19 @@
     0,
     0,
     0,
-    0,
     1,
     0,
     1,
-    39
+    39,
+    0
    ],
    "tags": {
     "연수·행사": 8,
     "AI·디지털": 4,
     "평가·입시": 3
    },
-   "r4": 41,
-   "p4avg": 0.0,
+   "r4": 40,
+   "p4avg": 0.5,
    "last": "2026-12-11",
    "all": [
     {
@@ -2270,9 +2263,8 @@
   {
    "name": "티처빌 연수원",
    "cat": "pub",
-   "n": 24,
+   "n": 26,
    "weekly": [
-    0,
     4,
     0,
     0,
@@ -2297,17 +2289,36 @@
     3,
     4,
     6,
-    3
+    3,
+    2
    ],
    "tags": {
-    "AI·디지털": 12,
-    "교권·처우": 3,
-    "연수·행사": 9
+    "연수·행사": 10,
+    "AI·디지털": 13,
+    "교권·처우": 3
    },
-   "r4": 16,
-   "p4avg": 1.0,
-   "last": "2026-12-10",
+   "r4": 15,
+   "p4avg": 2.5,
+   "last": "2026-12-14",
    "all": [
+    {
+     "t": "테크빌교육, 서울권역 학교 컨설팅 코디네이터 워크숍 개최",
+     "d": "2026-12-14",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "테크빌교육, 서울·호남 200여개교 디지털 전환 지원",
+     "d": "2026-12-14",
+     "src": "m-i.kr",
+     "u": "https://www.m-i.kr/news/articleView.html?idxno=2030506",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
     {
      "t": "테크빌교육, 학교 단위 AI 업무 통합 서비스 'AI 교무실' 공개 및 사전예...",
      "d": "2026-12-10",
@@ -2529,7 +2540,6 @@
     0,
     0,
     0,
-    0,
     1,
     0,
     0,
@@ -2551,7 +2561,8 @@
     2,
     7,
     8,
-    14
+    14,
+    0
    ],
    "tags": {
     "협약·제휴": 3,
@@ -2560,7 +2571,7 @@
     "리더십": 1,
     "평가·입시": 2
    },
-   "r4": 31,
+   "r4": 29,
    "p4avg": 5.5,
    "last": "2026-12-11",
    "all": [
@@ -2964,7 +2975,6 @@
    "n": 32,
    "weekly": [
     0,
-    0,
     1,
     2,
     0,
@@ -2988,7 +2998,8 @@
     2,
     0,
     3,
-    8
+    8,
+    0
    ],
    "tags": {
     "연수·행사": 2,
@@ -2998,8 +3009,8 @@
     "협약·제휴": 5,
     "교권·처우": 1
    },
-   "r4": 13,
-   "p4avg": 1.5,
+   "r4": 11,
+   "p4avg": 2.5,
    "last": "2026-12-10",
    "all": [
     {
@@ -3266,7 +3277,6 @@
    "cat": "pub",
    "n": 11,
    "weekly": [
-    1,
     0,
     0,
     0,
@@ -3291,6 +3301,7 @@
     1,
     1,
     0,
+    0,
     0
    ],
    "tags": {
@@ -3298,8 +3309,8 @@
     "협약·제휴": 2,
     "교권·처우": 1
    },
-   "r4": 2,
-   "p4avg": 2.5,
+   "r4": 1,
+   "p4avg": 3.0,
    "last": "2026-11-23",
    "all": [
     {
@@ -3395,7 +3406,6 @@
    "cat": "pub",
    "n": 38,
    "weekly": [
-    0,
     2,
     0,
     1,
@@ -3420,7 +3430,8 @@
     4,
     0,
     5,
-    6
+    6,
+    0
    ],
    "tags": {
     "연수·행사": 5,
@@ -3428,8 +3439,8 @@
     "평가·입시": 1,
     "AI·디지털": 4
    },
-   "r4": 15,
-   "p4avg": 7.5,
+   "r4": 11,
+   "p4avg": 8.0,
    "last": "2026-12-10",
    "all": [
     {
@@ -3736,7 +3747,6 @@
     0,
     0,
     0,
-    0,
     6,
     2,
     3,
@@ -3751,15 +3761,16 @@
     5,
     0,
     1,
-    5
+    5,
+    0
    ],
    "tags": {
     "연수·행사": 7,
     "AI·디지털": 8,
     "평가·입시": 5
    },
-   "r4": 11,
-   "p4avg": 6.5,
+   "r4": 6,
+   "p4avg": 9.0,
    "last": "2026-12-10",
    "all": [
     {
@@ -4131,7 +4142,6 @@
     0,
     0,
     0,
-    0,
     1,
     0,
     2,
@@ -4152,6 +4162,7 @@
     0,
     0,
     1,
+    0,
     0
    ],
    "tags": {
@@ -4297,7 +4308,6 @@
     0,
     0,
     0,
-    0,
     1,
     0,
     0,
@@ -4309,6 +4319,7 @@
     0,
     0,
     1,
+    0,
     0,
     0
    ],
@@ -4370,8 +4381,8 @@
     0,
     0,
     0,
-    0,
     1,
+    0,
     0,
     0,
     0,
@@ -4630,10 +4641,10 @@
  ],
  "stance": [
   {
-   "t": "교총 \"국가교육위원회 해체하라…책임 안 지고 의제만 던져\"",
-   "d": "2026-12-10",
-   "src": "한국경제",
-   "u": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9JYXNLWWo1WUpTU1kyMlF6eG5nYzF4bk9QZHpJazdSSm9BWTJSWm44RWtiNTZGdWtQbEJ2cWNMRjEwU1RYQklqRGQyTkM3T1l6RDNuX0ZlaHNXZw?oc=5",
+   "t": "교총, '조희대 탄핵소추'에 \"사법부 독립 약화 우려…헌재는 신속히 결...",
+   "d": "2026-12-14",
+   "src": "sisajournal.com",
+   "u": "https://www.sisajournal.com/news/articleView.html?idxno=397489",
    "tg": [
     "성명·입장"
    ],
@@ -4641,10 +4652,10 @@
    "cat": "union"
   },
   {
-   "t": "교총 \"국교위 해체하고 정책 수립 기능 교육부로 환원하라\"(종합)",
-   "d": "2026-12-10",
-   "src": "연합뉴스",
-   "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80cGxEVmRRbFhLMnFBdkFKZ1hqbVlrQk9LcWlyQW9QOTllcHJZOS05MzV3Y2UtNlROTDdVbldZb0FDcTNIeHdHczJxeUZMdElfSkNha01UX0VjUkXSAWBBVV95cUxOUk5aNmdEOHplOGRsV1dPSWFVVzNNMzByLWFwcTZTSi1sSXRMUnFpOGIzZTNKVlp0d0lSMGw3X1RybzRsVDREV3V6WjBsQ2V1ZlRzWExCWDB6eXAtQVlhQWU?oc=5",
+   "t": "교총, 대법원장 탄핵에 우려… “학생들에게 삼권분립 어떻게 설명해야...",
+   "d": "2026-12-14",
+   "src": "biz.chosun.com",
+   "u": "https://biz.chosun.com/topics/topics_social/2026/12/14/GI676IWDOJG5ZCYG5ZZL2SGC3A/?utm_source=naver&utm_medium=original&utm_campaign=biz",
    "tg": [
     "성명·입장"
    ],
@@ -4652,156 +4663,147 @@
    "cat": "union"
   },
   {
-   "t": "교총 “교원 92%, ‘국교위 해체 필요’…학교서 AI 사용 원칙적 금지해야”",
-   "d": "2026-12-10",
-   "src": "중앙일보",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1qTC1uSjFKdGE1UldpNkR5YWZHdDd2QXVnZ2lNSnphMzFhU010ZUUwUDhKYjhXQUkwc3N0QlJjV1lZbUVseV9ZRkxSTnBlbEdxOW9Ld0p3?oc=5",
+   "t": "교총 \"대법원장 탄핵 소추, 사법부 독립 약화 가능성 우려\"",
+   "d": "2026-12-14",
+   "src": "ytn.co.kr",
+   "u": "https://www.ytn.co.kr/_ln/0103_202612141642541875",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총, 조희대 탄핵소추 사법부 독립 우려…교실은 정쟁서 지켜야",
+   "d": "2026-12-14",
+   "src": "dynews.co.kr",
+   "u": "https://www.dynews.co.kr/news/articleView.html?idxno=878447",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총, 조희대 탄핵소추안 가결에 \"사법부 독립 약화 가능성 우려\"",
+   "d": "2026-12-14",
+   "src": "nocutnews.co.kr",
+   "u": "https://www.nocutnews.co.kr/news/6621425?utm_source=naver&utm_medium=article&utm_campaign=20261214160602",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총, 조희대 탄핵소추 가결에 \"사법부 독립 약화 가능성 우려\"",
+   "d": "2026-12-14",
+   "src": "yna.co.kr",
+   "u": "https://www.yna.co.kr/view/AKR20261214124700530?input=1195m",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 \"대법원장 탄핵, 삼권분립·사법부 독립 약화 우려\"",
+   "d": "2026-12-14",
+   "src": "newsis.com",
+   "u": "https://www.newsis.com/view/NISX20261214_0003908158",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 “대법원장 탄핵소추, 사법부 독립 훼손 우려…교실은 정쟁서 지켜...",
+   "d": "2026-12-14",
+   "src": "biz.heraldcorp.com",
+   "u": "https://biz.heraldcorp.com/article/10968943?ref=naver",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 \"조희대 탄핵소추, 삼권분립 훼손 우려\"…헌재에 '공정 판단' 촉구",
+   "d": "2026-12-14",
+   "src": "newspim.com",
+   "u": "https://www.newspim.com/news/view/20261214000965",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 “대법원장 탄핵소추, 삼권분립 훼손 우려…교실은 정쟁으로부터...",
+   "d": "2026-12-14",
+   "src": "chosun.com",
+   "u": "https://www.chosun.com/national/education/2026/12/14/D7WKK24VSBEY5AWDHD6JBI4DTE/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 \"조희대 탄핵, 삼권분립 훼손 깊이 우려\"",
+   "d": "2026-12-14",
+   "src": "edupress.kr",
+   "u": "https://www.edupress.kr/news/articleView.html?idxno=30744",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교육계도 ‘曺 탄핵’ 반대…교총 “삼권분립 어떻게 가르치나”",
+   "d": "2026-12-14",
+   "src": "edaily.co.kr",
+   "u": "https://www.edaily.co.kr/News/Read?newsId=02709286645678520&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "\"교사는 보안요원 아냐\"…전교조 경북지부, 시험관리 개선 촉구",
+   "d": "2026-12-14",
+   "src": "newsis.com",
+   "u": "https://www.newsis.com/view/NISX20261214_0003908273",
    "tg": [
     "성명·입장",
-    "AI·디지털"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교원 92% \"국교위 해체\"…교총 회장 \"정책 수립, 교육부로 환원해야\"(종합)",
-   "d": "2026-12-10",
-   "src": "뉴시스",
-   "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5aWXZFeThlS2YzR09MWUdOUjY5a3RnUmNqRHdhaGpKWWxzQ1R0RlFJQkZ0Q1dSa05iZFlqcDU0SXI1UWU4VTdmaGdzWlhfNHFTM1VWa2tidVRRUmFPbjJMc9IBeEFVX3lxTE1tYjVoMzRkaWtSZ0tFVWZDSHNQdy15RWJSMXNmQzNLN0lOV2hvREtVNDl0OG0yTVI5SzFkRFBZVTZQYkhmeEowX1pIUlpDUjZJZVNGT29GSmo0anFHZU5vTGtUel91cXdFcGczU3lmbGloXzhNNjhQaw?oc=5",
-   "tg": [
-    "리더십",
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총, 국교위 해체·교육부 환원 촉구하며 교육정책 전면 개편 요구",
-   "d": "2026-12-10",
-   "src": "스페셜타임스",
-   "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9RVUtpMm42TVBGbjdCdkRjWUxITXBwZVItR2hval8xR1dyV2h3QWxmSEtOT3FKa2xLeGYzcXN1QlVyX0xaNEFfX2VBS0xVak52UTE1MUhGcHhGbEZ3ajRVVUItbFZkQzlTcFVQWEczbkl0ZGM?oc=5",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총 “AI 시대, 서술형 평가 중심 개편…부정행위 방지 전문인력 마련해야”",
-   "d": "2026-12-10",
-   "src": "KBS 뉴스",
-   "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5lNFJtaExCTUpwUUNNMWNsYWdlckFmbHR3eUdGMlBzd3g3ME9zeVJ6Qk9VdDhuTUZQMXJ6SDdQbzgtdFFvYnpnWDBHeUt3QTc2ZklLVUpfWVVoWVU?oc=5",
-   "tg": [
-    "성명·입장",
-    "AI·디지털",
     "평가·입시"
    ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "‘취임 2년’ ○○○ 교총 회장 “국교위 해체·교권전담부서 신설해야” [세상&]",
-   "d": "2026-12-10",
-   "src": "헤럴드경제",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9WQzZKWFhtZ1cwQnFuMGFBRDVsQ0lNclR0SkM4VXVEV3dXVVdTLW90MTFQX2lrWVNhQXhRMklrVUdrQTZmMmJLSHBBZ2tYSENDV05WeDd3?oc=5",
-   "tg": [
-    "리더십",
-    "성명·입장",
-    "교권·처우"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "취임 2년 ○○○ 교총 회장 \"국교위 해체해야…정책 결정·집행 책임 교육부가\"",
-   "d": "2026-12-10",
-   "src": "뉴스핌",
-   "u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1Qb0N5MzZjMlFjd0JwQlNrZHh3XzRKeHFBRC0wQTFDblFSQlpnMmNPVi1sZHRRV2dLcC1uUjFHOW43OHdDcXRCMm5BTG4xWFNPZWVkWmxBMzBzbldo?oc=5",
-   "tg": [
-    "리더십",
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "○○○ 교총 회장 \"국교위원들도 '꿔다 놓은 보릿자루' 내부 불만, 해체해야\"(종합)",
-   "d": "2026-12-10",
-   "src": "뉴스1",
-   "u": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE43bGQwcS1qcUNrVWRFNW5NbXNWdUFGVTZXR19fYVU2bWVqaENzWjRQd2ctTVpuTU5HWHhVdGNqYk1sTkNZQUxzOHpzdzV0WU9acTRVUmdFRVhtUQ?oc=5",
-   "tg": [
-    "리더십",
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총 “국교위 해체·학내 AI 원칙적 금지해야”",
-   "d": "2026-12-10",
-   "src": "서울신문",
-   "u": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBpWTVzb1ZtazhhYndBQ0xkeEpOV0ViOHZobWdxX2RzMFRjbWp4NW9HclhSblVKcUgtSUhPR2FPNnBxclNtcEhsaGItWEpRblhMZm1lZkxYdm9pc25MOU9HV1ZuMUlmb1FpakNLNnBENA?oc=5",
-   "tg": [
-    "성명·입장",
-    "AI·디지털"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "한국교총 “결정만 하고 책임지지 않는 국가교육위원회 해체해야”",
-   "d": "2026-12-10",
-   "src": "대한일보",
-   "u": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5NZFlvZDFGdWs2RTBhS2NOVHhvU1R2QkF1UVBQYm50N040ZzJUNnpnTmVDQWZEUndtSlJQajROUzg3b0F3MDY3al9PdkNTRUVQZXFEemZyOVkxZUhDZ29QSVpTdjhoYXhDd2U2WjJnNA?oc=5",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총 설문 응답자 91.8% 국교위 해체 필요…교육정책 책임 일원화 촉구",
-   "d": "2026-12-10",
-   "src": "서울뉴스통신",
-   "u": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9feklmU0VWMHR3Z0lTeXV2T2xwdGJ3ckcyTDRrUFJTYmhkVFQtMzRwQWo3M2dtNWprRFRlUHlRd1BRNkFHM0lheWlXMTVTN2JkV18xSjV5eTBvbUFzbjA1ZWxBZGJNVHJNWmxr?oc=5",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총 \"국교위 전문성 한계 드러나…해체하고 교육부로 환원해야\"",
-   "d": "2026-12-10",
-   "src": "news.tvchosun.com",
-   "u": "https://news.tvchosun.com/site/data/html_dir/2026/12/10/2026121090222.html",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총 \"학교 내 AI 사용 금지해야\"",
-   "d": "2026-12-10",
-   "src": "mk.co.kr",
-   "u": "https://www.mk.co.kr/article/12231264",
-   "tg": [
-    "성명·입장",
-    "AI·디지털"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "충남교육청, 자체 지정 연구학교 운영 재개…전교조 “전면 철회하라” > 뉴스",
-   "d": "2026-12-10",
-   "src": "천안신문",
-   "u": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1FR0dWczB2ZEE5cVhETEZ4RTRtQ1F4Q1hvR2RWXy1HUlg3U3RUMHpzUzhobzhQX0l5RW1NTGJoSklhWG8?oc=5",
-   "tg": [
-    "성명·입장"
-   ],
    "org": "전교조",
+   "cat": "union"
+  },
+  {
+   "t": "경기교사노조 \"학교안전법 개정안 전면 재검토해야\"",
+   "d": "2026-12-14",
+   "src": "yna.co.kr",
+   "u": "https://www.yna.co.kr/view/AKR20261214074800061?input=1195m",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
+   "t": "경기교사노조 \"학교안전법 개정안 전면 재검토 촉구\"",
+   "d": "2026-12-14",
+   "src": "newsclaim.co.kr",
+   "u": "https://www.newsclaim.co.kr/news/articleView.html?idxno=3086784",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "교사노조연맹",
    "cat": "union"
   }
  ]
