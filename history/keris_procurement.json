@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -26066,7 +26066,25 @@
  "status": {
   "covered_days": 1095,
   "target_days": 1095,
-  "diag": [],
+  "diag": [
+   "getBidPblancListInfoServcPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
+   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-10: Remote end closed connection without response",
+   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
+   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
+   "getOpengResultListInfoServcPPSSrch/dminsttNm: Remote end closed connection without response",
+   "getOpengResultListInfoServcPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
+   "getOpengResultListInfoServcPPSSrch/ntceInsttNm: Remote end closed connection without response",
+   "getOpengResultListInfoThngPPSSrch/dminsttNm: Remote end closed connection without response",
+   "getOpengResultListInfoThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
+   "getOpengResultListInfoThngPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
+   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
+   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
+   "getScsbidListSttusThngPPSSrch/dminsttCd 2026-10: Remote end closed connection without response",
+   "getScsbidListSttusThngPPSSrch/dminsttCd 2026-11: Remote end closed connection without response",
+   "getScsbidListSttusThngPPSSrch/ntceInsttCd: Remote end closed connection without response",
+   "getScsbidListSttusThngPPSSrch/ntceInsttNm 2026-10: Remote end closed connection without response",
+   "getScsbidListSttusThngPPSSrch/ntceInsttNm 2026-11: Remote end closed connection without response"
+  ],
   "fields": {
    "bid": [
     "VAT",
