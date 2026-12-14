@@ -540,15 +540,33 @@ function runQA(doc,spec,overflow){
 }
 
 /* ───────── RFP 텍스트 추출 ───────── */
+// PDF 읽기 도구: 첫 주소가 막히면 다른 공개 주소에서 다시 불러온다(2026-12-14, 사용자 PDF 올리기 실패 대응)
+function loadScript(src){return new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error(src));document.head.appendChild(sc)})}
+async function pdfLib(){
+  const V="3.11.174",B=["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/"+V+"/","https://cdn.jsdelivr.net/npm/pdfjs-dist@"+V+"/build/","https://unpkg.com/pdfjs-dist@"+V+"/build/"];
+  for(const base of B){
+    try{if(!window.pdfjsLib)await loadScript(base+"pdf.min.js");if(!window.pdfjsWorker)await loadScript(base+"pdf.worker.min.js").catch(()=>{});
+      if(window.pdfjsLib){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=window.pdfjsLib.GlobalWorkerOptions.workerSrc||base+"pdf.worker.min.js"}catch(e){}return window.pdfjsLib}}catch(e){}
+  }
+  throw new Error("PDF 읽기 도구를 불러오지 못했습니다. PDF를 열어 글을 모두 복사(Ctrl+A, Ctrl+C)한 뒤 아래 '본문 붙여 넣기'에 넣어 주세요.");
+}
 async function extractText(file){
   const name=file.name.toLowerCase();
   if(name.endsWith(".hwpx")){const zip=await JSZip.loadAsync(file);const secs=Object.keys(zip.files).filter(n=>/^Contents\/section\d+\.xml$/.test(n)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);const out=[];
     for(const n of secs){const x=await zip.file(n).async("string");for(const p of x.match(/<hp:p\b[\s\S]*?<\/hp:p>/g)||[]){const t=(p.match(/<hp:t[^>]*>([\s\S]*?)<\/hp:t>/g)||[]).map(s=>s.replace(/<[^>]+>/g,"")).join("").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();if(t)out.push(t)}}return out.join("\n")}
-  if(name.endsWith(".pdf")){const lib=window.pdfjsLib;if(!lib)throw new Error("PDF 읽기 도구를 불러오지 못했습니다.");const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+  if(name.endsWith(".pdf")||file.type==="application/pdf"){const lib=await pdfLib();const pdf=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;const out=[];
     for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const c=await pg.getTextContent();out.push(c.items.map(x=>x.str+(x.hasEOL?"\n":"")).join(""))}return out.join("\n")}
   if(name.endsWith(".hwp"))throw new Error("한글 구형식(.hwp)은 브라우저에서 읽을 수 없습니다. 한글에서 'HWPX' 또는 'PDF'로 저장해 올려 주세요.");
   return await file.text();
 }
+/* 여러 파일 올리기(공고문·제안요청서·과업지시서): 문서마다 머리표를 달아 한 본문으로 합친다. 2026-12-14 */
+const KIND_ORDER=["공고문","제안요청서","과업지시서","기타"];
+function rfpKind(n){return /과업\s*지시|과업\s*내용|과업지시/.test(n)?"과업지시서":/제안\s*요청|rfp/i.test(n)?"제안요청서":/공고|입찰|규격/.test(n)?"공고문":"기타"}
+function joinDocs(docs){const ds=[...docs].sort((a,b)=>KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
+  const cut=t=>{const c=t.search(/【\s*붙임|입찰 및 제안서 관련 서식|【별지/);return c>t.length*.5?t.slice(0,c):t};
+  let parts=ds.map(d=>({d,t:cut(d.text)}));const total=parts.reduce((a,x)=>a+x.t.length,0),CAP=78000;
+  if(total>CAP){const each=Math.floor(CAP/parts.length);parts=parts.map(x=>({d:x.d,t:x.t.slice(0,Math.max(each,Math.floor(CAP*x.t.length/total)))}))}
+  return parts.map(x=>`【문서: ${x.d.name} (${x.d.kind})】\n${x.t}`).join("\n\n").slice(0,80000)}
 function rfpForPrompt(t){let x=t;const cut=x.search(/【\s*붙임|입찰 및 제안서 관련 서식|【별지/);if(cut>x.length*.5)x=x.slice(0,cut);return x.slice(0,70000)}
 function detect(t){const d={};let m=t.match(/총\s*(\d+)\s*페이지/);if(m)d.page_limit=+m[1];d.joint=/공동수급[^\n]{0,15}(허용)/.test(t)?"허용":/공동수급[^\n]{0,15}(불허|불가)/.test(t)?"불허":"?";d.sub=/하도급[^\n]{0,15}(불허|불가|금지)/.test(t);m=t.match(/배점한도의\s*(\d+)%\s*이상/);d.qualify=m?+m[1]:null;return d}
 
@@ -928,10 +946,10 @@ submit(){const sb=S.submit||{},pt=S.pitch,oc=S.outcome||{},due=S.spec?.rfp?.due|
     ${pt?`<div class="grid2" style="margin-top:10px"><div><h3 style="font-size:13px;margin-bottom:4px">장 구성 ${pt.slides?.length||0}장</h3>${(pt.slides||[]).map((x,i)=>`<details class="q"><summary>${i+1}. ${h(x.title)}</summary><ul style="margin:4px 0;padding-left:18px">${(x.points||[]).map(p=>`<li>${h(p)}</li>`).join("")}</ul><div class="note">${h(x.script||"")}</div></details>`).join("")}</div>
     <div><h3 style="font-size:13px;margin-bottom:4px">예상 질문 ${pt.qa?.length||0}개</h3>${(pt.qa||[]).map(x=>`<div class="q"><b>Q. ${h(x.q)} <span class="chip">${h(x.cat||"")}</span></b><div class="note">${h(x.a)}</div></div>`).join("")}</div></div>`:""}</div>`},
 rfp(){const r=S.rfp,d=r?.text?detect(r.text):null,it=intelFor();
-  return `${it?`<div class="card flat"><h2>연결된 공고 <span class="tag">${h(it.go?.verdict||"")} ${it.go?.total??""}점</span></h2><div class="sub" style="margin:0">${h(it.title)} · ${h(it.orgctx?.short||"")} · ${won(it.budget)}${okUrl(it.u)?` · <a href="${h(it.u)}" target="_blank" rel="noopener noreferrer">공고 원문에서 RFP 내려받기</a>`:""}</div></div>`:""}<div class="card"><h2>제안요청서 올리기</h2><div class="sub">제안요청서를 올리거나 본문을 붙여 넣으세요. HWPX·PDF·TXT를 읽습니다(구형 .hwp는 HWPX나 PDF로 저장해서 올려 주세요).</div>
-  <div class="drop" id="drop">${MASCOT?`<img class="mascot-s" src="${MASCOT}" alt="">`:""}<b>파일을 여기에 끌어 놓기</b><div class="note">또는</div><input type="file" id="file" accept=".hwpx,.pdf,.txt,.md"></div>
-  <details style="margin-top:10px"><summary>본문 붙여 넣기</summary><textarea id="paste" placeholder="RFP 본문"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="pasteGo">이 본문으로 저장</button></div></details></div>
-  ${r?.text?`<div class="card"><h2>${h(r.name||"RFP")}</h2><div class="sub">${r.text.length.toLocaleString()}자 · 저장됨 ${h((r.at||"").slice(0,16).replace("T"," "))}</div>
+  return `${it?`<div class="card flat"><h2>연결된 공고 <span class="tag">${h(it.go?.verdict||"")} ${it.go?.total??""}점</span></h2><div class="sub" style="margin:0">${h(it.title)} · ${h(it.orgctx?.short||"")} · ${won(it.budget)}${okUrl(it.u)?` · <a href="${h(it.u)}" target="_blank" rel="noopener noreferrer">공고 원문에서 RFP 내려받기</a>`:""}</div></div>`:""}<div class="card"><h2>제안요청서 올리기</h2><div class="sub">공고문·제안요청서·과업지시서를 함께 올리거나 본문을 붙여 넣으세요. HWPX·PDF·TXT를 읽습니다(구형 .hwp는 HWPX나 PDF로 저장해서 올려 주세요).</div>
+  <div class="drop" id="drop">${MASCOT?`<img class="mascot-s" src="${MASCOT}" alt="">`:""}<b>파일을 여기에 끌어 놓거나 복사해 붙여 넣기(Ctrl+V)</b><div class="note">또는</div><input type="file" id="file" accept=".hwpx,.pdf,.txt,.md" multiple><div class="note">공고문·제안요청서·과업지시서를 함께 골라도 됩니다(최대 8개). 한 본문으로 합쳐 분석합니다.</div>${S.rfp?.docs?.length?`<label class="note" style="display:block;margin-top:6px"><input type="checkbox" id="rfpAdd" checked> 이미 올린 문서에 더하기(같은 이름은 새 파일로 바꿈)</label>`:""}</div>
+  <details style="margin-top:10px"${S.err?" open":""}><summary>본문 붙여 넣기 (파일이 안 올라갈 때: PDF 글을 복사해 넣기)</summary><textarea id="paste" placeholder="RFP 본문"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="pasteGo">이 본문으로 저장</button></div></details></div>
+  ${r?.text?`<div class="card"><h2>${h(r.name||"RFP")}</h2><div class="sub">${r.text.length.toLocaleString()}자 · 저장됨 ${h((r.at||"").slice(0,16).replace("T"," "))}</div>${r.docs?.length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0">${r.docs.map((d,i)=>`<span class="chip">${h(d.kind)} · ${h(d.name)} · ${d.text.length.toLocaleString()}자 <button class="btn" style="padding:0 6px;margin-left:4px" data-rfpdel="${i}" title="이 문서 빼기">×</button></span>`).join("")}</div>`:""}
   <div class="kpis"><div class="kpi"><div class="v">${d.page_limit??"-"}</div><div class="l">쪽수 한도</div></div><div class="kpi"><div class="v">${h(d.joint)}</div><div class="l">공동수급</div></div><div class="kpi"><div class="v">${d.sub?"금지":"-"}</div><div class="l">하도급</div></div><div class="kpi"><div class="v">${d.qualify?d.qualify+"%":"-"}</div><div class="l">협상적격선</div></div></div>
   <details style="margin-top:10px"><summary>본문 보기</summary><pre style="white-space:pre-wrap;max-height:320px;overflow:auto;font-size:12px">${h(r.text.slice(0,20000))}</pre></details>
   <div class="row" style="margin-top:10px"><button class="btn pri" data-go="spec">다음: RFP 분석</button></div></div>`:""}`},
@@ -1042,9 +1060,21 @@ submit(){
   const os=$("#ocSave");if(os)os.onclick=async()=>{const v={result:$("#ocRes").value,tech:$("#ocTech").value===""?null:+$("#ocTech").value,price:$("#ocPrice").value===""?null:+$("#ocPrice").value,rank:$("#ocRank").value===""?null:+$("#ocRank").value,winner:$("#ocWin").value.trim(),rate:$("#ocRate").value===""?null:+$("#ocRate").value,memo:$("#ocMemo").value.trim(),date:new Date().toISOString().slice(0,10)};
     await save(P("data","outcome"),{outcome:v});await save(`outcomes/${S.pid}`,Object.assign({pid:S.pid,title:S.p.title,client:S.p.client||"",bidKey:S.p.bidKey||"",review:S.review?.pct??null,qa:S.qa?.score??null},v));await touch({stage:v.result||"제출"});loadOutcomes()}},
 rfp(){const go=document.querySelector("[data-go]");if(go)go.onclick=()=>{S.step=go.dataset.go;paint()};
-  const take=async f=>{if(!f)return;S.err="";S.busy="RFP 읽기";S.msg=f.name;paint();try{const t=await extractText(f);if(t.trim().length<200)throw new Error("본문을 거의 읽지 못했습니다. 스캔 이미지 PDF라면 텍스트가 있는 파일로 올려 주세요.");
-      await save(P("data","rfp"),{name:f.name,text:t.slice(0,80000),at:new Date().toISOString()});await touch({stage:"분석"})}catch(e){S.err=e.message||String(e)}finally{S.busy="";paint()}};
-  $("#file").onchange=e=>take(e.target.files[0]);const d=$("#drop");d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");take(e.dataTransfer.files[0])};
+  const take=async fl=>{const fs=[...(fl&&fl.length!=null?fl:[fl])].filter(Boolean).slice(0,8);if(!fs.length)return;S.err="";S.busy="RFP 읽기";paint();
+    try{const add=$("#rfpAdd")?.checked&&S.rfp?.docs?.length;const docs=add?[...S.rfp.docs]:[],bad=[];
+      for(const f of fs){S.msg=f.name;const el=$("#busyMsg");if(el)el.textContent=f.name;try{const t=await extractText(f);if(t.trim().length<200)throw new Error("본문을 거의 읽지 못했습니다(스캔 이미지일 수 있음)");
+        const i=docs.findIndex(d=>d.name===f.name),d={name:f.name,kind:rfpKind(f.name+" "+t.slice(0,300)),text:t.slice(0,80000)};if(i>=0)docs[i]=d;else docs.push(d)}catch(e){bad.push(`${f.name}: ${e.message||e}`)}}
+      if(!docs.length)throw new Error(bad.join(" / "));
+      const capEach=Math.floor(78000/docs.length);docs.forEach(d=>{const c=d.text.search(/【\s*붙임|입찰 및 제안서 관련 서식|【별지/);if(c>d.text.length*.5)d.text=d.text.slice(0,c);d.text=d.text.slice(0,capEach)});
+      await save(P("data","rfp"),{name:docs.length>1?`${docs.length}개 문서`:docs[0].name,docs,text:joinDocs(docs),at:new Date().toISOString()});
+      if(bad.length)S.err="일부 파일을 읽지 못했습니다 — "+bad.join(" / ");await touch({stage:"분석"})}catch(e){S.err=e.message||String(e)}finally{S.busy="";paint()}};
+  $("#file").onchange=e=>take(e.target.files);const d=$("#drop");d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");take(e.dataTransfer.files)};
+  // 파일을 복사해 붙여 넣어도(Ctrl+V) 올리기와 같게 처리
+  const pfile=e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();take(f);return true}return false};
+  document.onpaste=e=>{if(!$("#drop"))return;pfile(e)};
+  $("#paste").onpaste=e=>{if(pfile(e))e.stopPropagation()};
+  document.querySelectorAll("[data-rfpdel]").forEach(x=>x.onclick=async()=>{const docs=S.rfp.docs.filter((_,i)=>i!==+x.dataset.rfpdel);
+    if(!docs.length){S.err="마지막 문서는 뺄 수 없습니다. 새 파일을 올리면 바뀝니다.";return paint()}await save(P("data","rfp"),{...S.rfp,name:docs.length>1?`${docs.length}개 문서`:docs[0].name,docs,text:joinDocs(docs),at:new Date().toISOString()});paint()});
   $("#pasteGo").onclick=async()=>{const t=$("#paste").value;if(t.trim().length<200){S.err="본문이 너무 짧습니다.";return paint()}await save(P("data","rfp"),{name:"붙여 넣은 본문",text:t.slice(0,80000),at:new Date().toISOString()});touch({stage:"분석"})}},
 spec(){const go=document.querySelector("[data-go]");if(go)go.onclick=()=>{S.step=go.dataset.go;paint()};
   const b=$("#doSpec");if(b)b.onclick=async()=>{try{const sp=await ask("RFP 분석",SPEC_PROMPT(S.rfp.text));if(!sp||!Array.isArray(sp.toc))throw {code:"invalid_json"};await save(P("data","spec"),{spec:sp,at:new Date().toISOString()});
