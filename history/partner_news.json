@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-14 08:35",
- "since": "2026-06-17",
+ "generated": "2026-12-15 14:39",
+ "since": "2026-06-18",
  "via": {
   "naver": 34,
   "google": 0
@@ -11,22 +11,10 @@
    "n": 1,
    "items": [
     {
-     "t": "경인교대-YBM, ‘2026 YBM×경인교육대학교 수업 설계 공모전’ 시상식 ...",
-     "d": "2026-12-11",
-     "src": "edu.chosun.com",
-     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/10/2026121080195.html"
-    }
-   ]
-  },
-  "청주교육대학교": {
-   "kind": "univ",
-   "n": 1,
-   "items": [
-    {
-     "t": "청주교육대학교, 강사 수급 어려운 연천지역 학교에 맞춤형 방과후 교육...",
-     "d": "2026-11-12",
-     "src": "gosiweek.com",
-     "u": "https://www.gosiweek.com/article/1065576976007023"
+     "t": "계양구, 경인교육대학교 계양영재교육원 교육과정 이수 학생 76명 수료",
+     "d": "2026-12-15",
+     "src": "m-i.kr",
+     "u": "https://www.m-i.kr/news/articleView.html?idxno=2031236"
     }
    ]
   },
@@ -50,25 +38,19 @@
   },
   "제주대학교": {
    "kind": "univ",
-   "n": 2,
+   "n": 1,
    "items": [
     {
-     "t": "제주대학교 약대, 서울대병원 장혜진 약사 초청 특강…병원약사의 역할...",
-     "d": "2026-12-14",
+     "t": "제주대학교 앵커사업단, AI·빅데이터 활용 디지털육종 실무교육 운영…...",
+     "d": "2026-12-15",
      "src": "lecturernews.com",
-     "u": "https://www.lecturernews.com/news/articleView.html?idxno=215346"
-    },
-    {
-     "t": "제주대학교, AI 부정행위 차단 강화 '총력전'",
-     "d": "2026-12-14",
-     "src": "jejudomin.co.kr",
-     "u": "https://www.jejudomin.co.kr/news/articleView.html?idxno=403385"
+     "u": "https://www.lecturernews.com/news/articleView.html?idxno=215344"
     }
    ]
   },
   "광운대학교": {
    "kind": "univ",
-   "n": 14,
+   "n": 5,
    "items": [
     {
      "t": "[2026 광운대학교 산학협력단 스타트업 CEO] 의료폐기물과 실험 비용을 ...",
@@ -99,12 +81,6 @@
      "d": "2026-12-13",
      "src": "magazine.hankyung.com",
      "u": "https://magazine.hankyung.com/job-joy/article/202612137001d"
-    },
-    {
-     "t": "[2026 광운대학교 산학협력단 스타트업 CEO] 스마트 건축설계 솔루션 플...",
-     "d": "2026-12-13",
-     "src": "magazine.hankyung.com",
-     "u": "https://magazine.hankyung.com/job-joy/article/202612137002d"
     }
    ]
   },
@@ -125,16 +101,16 @@
    "n": 1,
    "items": [
     {
-     "t": "[더벨][반도체 OSAT 경쟁력 점검] 네패스, 때 이른 PLP 투자…AI 반도체서...",
-     "d": "2026-12-14",
-     "src": "thebell.co.kr",
-     "u": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202612102317356640106280"
+     "t": "㈜네패스·㈜네패스아크, 한국폴리텍대학 청주캠퍼스와 반도체 전문인재...",
+     "d": "2026-12-15",
+     "src": "inews365.com",
+     "u": "https://www.inews365.com/news/article.html?no=948134"
     }
    ]
   },
   "팀모노리스": {
    "kind": "company",
-   "n": 15,
+   "n": 14,
    "items": [
     {
      "t": "한국영재아카데미·팀모노리스·고려대, ‘교육기술 5.0’ 생태계 구축...",
@@ -246,9 +222,33 @@
     }
    ]
   },
+  "엘리스그룹": {
+   "kind": "company",
+   "n": 3,
+   "items": [
+    {
+     "t": "엘리스그룹, 박정국 CTO 클라우드 산업발전 유공 부총리 표창",
+     "d": "2026-12-15",
+     "src": "hansbiz.co.kr",
+     "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=894208"
+    },
+    {
+     "t": "박정국 엘리스그룹 CTO, 클라우드 산업발전 유공 부총리 표창 수상",
+     "d": "2026-12-15",
+     "src": "datanet.co.kr",
+     "u": "https://www.datanet.co.kr/news/articleView.html?idxno=301244"
+    },
+    {
+     "t": "엘리스그룹 박정국 CTO, GPU 클라우드 운영 기술 국산화 공로…부총리 ...",
+     "d": "2026-12-15",
+     "src": "venturesquare.net",
+     "u": "https://www.venturesquare.net/1137214/"
+    }
+   ]
+  },
   "천재교육": {
    "kind": "company",
-   "n": 13,
+   "n": 11,
    "items": [
     {
      "t": "천재교육 리틀천재, 호텔 제휴… 교육 콘텐츠 체험 접점 확대",
@@ -293,6 +293,12 @@
    "n": 15,
    "items": [
     {
+     "t": "[똑똑한교육] 위버스브레인, 대교, YBM, 아이스크림미디어, EBS, 웅진 놀...",
+     "d": "2026-12-15",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261215024013644"
+    },
+    {
      "t": "아이스크림미디어, 학습과학 기반 맞춤형 AI 교육 연구 업무협약",
      "d": "2026-12-14",
      "src": "cstimes.com",
@@ -321,24 +327,48 @@
      "d": "2026-12-14",
      "src": "fnnews.com",
      "u": "https://www.fnnews.com/news/202612140902546922"
-    },
-    {
-     "t": "아이스크림미디어·서울대, AI 기반 맞춤형 교육 연구 맞손",
-     "d": "2026-12-14",
-     "src": "beyondpost.co.kr",
-     "u": "http://www.beyondpost.co.kr/view.php?ud=20261214082153534846a9e4dd7f_30"
     }
    ]
   },
   "문해력 교육": {
    "kind": "topic",
-   "n": 1,
+   "n": 7,
    "items": [
     {
-     "t": "KB국민은행 인니, 주한 인니 노동자 대상 금융 문해력 교육 나서",
-     "d": "2026-12-14",
-     "src": "theguru.co.kr",
-     "u": "https://www.theguru.co.kr/news/article.html?no=111014"
+     "t": "AI로 여는 문해력 교육의 시작 '온글'",
+     "d": "2026-12-15",
+     "src": "cctimes.kr",
+     "u": "http://www.cctimes.kr/news/articleView.html?idxno=942483"
+    },
+    {
+     "t": "대교, 유아 문해력 교육 강화… 키즈스콜레 '한글 문해력' 출시",
+     "d": "2026-12-15",
+     "src": "biztribune.co.kr",
+     "u": "http://www.biztribune.co.kr/news/articleView.html?idxno=364447"
+    },
+    {
+     "t": "\"발달장애인 AI 활용력 쑥쑥\"…대구보건대, 디지털 문해력 교육",
+     "d": "2026-12-15",
+     "src": "news1.kr",
+     "u": "https://www.news1.kr/local/daegu-gyeongbuk/6387840"
+    },
+    {
+     "t": "부산교육청, \"AI 시대 독서·문해력 교육 방향 모색\"",
+     "d": "2026-12-15",
+     "src": "bizwnews.com",
+     "u": "http://www.bizwnews.com/news/articleView.html?idxno=155226"
+    },
+    {
+     "t": "충남도교육청, AI 문해력 플랫폼 '온글' 공개회…맞춤형 독서·글쓰기 지...",
+     "d": "2026-12-15",
+     "src": "news.tf.co.kr",
+     "u": "https://news.tf.co.kr/read/national/2401201.htm"
+    },
+    {
+     "t": "대교 키즈스콜레, 음가학습법 접목한 유아 문해력 교육 선봬",
+     "d": "2026-12-15",
+     "src": "m-i.kr",
+     "u": "https://www.m-i.kr/news/articleView.html?idxno=2031009"
     }
    ]
   }
