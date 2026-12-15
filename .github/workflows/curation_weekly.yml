@@ -30,9 +30,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
-          EXAONE_API_KEY: ${{ secrets.EXAONE_API_KEY || secrets.XAONE_API_KEY }}
-          EXAONE_BASE_URL: ${{ vars.EXAONE_BASE_URL }}
-          EXAONE_MODEL: ${{ vars.EXAONE_MODEL }}
           CURATION_AI_MAX: "2"
         run: python curation_weekly.py
       - name: 결과 커밋

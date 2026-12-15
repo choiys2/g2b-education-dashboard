@@ -183,7 +183,8 @@ def main():
             return 0
         st["briefing"] = {"at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "made": made,
                           "ai": [{"n": n, "ok": ok, "m": m} for n, ok, m in g.USED]}
-        ex = [u for u in g.USED if u[0] == "EXAONE"]
+        st.pop("exaone", None)  # 2026-12-16 EXAONE 제외
+        ex = []
         if ex:
             st["exaone"] = {**(st.get("exaone") or {}), "key": True, "test": "성공" if any(u[1] for u in ex) else "실패: " + ex[-1][2], "at": st["briefing"]["at"]}
         f.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")

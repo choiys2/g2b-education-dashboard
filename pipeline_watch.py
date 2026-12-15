@@ -49,8 +49,7 @@ def checks():
     out.append(("AI 해석(Gemini)", bool(ai.get("ok")) and _ad == _today, _am, False))
     # 2026-11-30 토큰 절약형: 무료 AI 상태·브리핑 초벌을 매일 감시 → 이상이면 비공개 저장소 알림(source_alert)으로 미리 안내
     st = _j("history/ai_status.json", {}) or {}
-    ex = st.get("exaone") or {}
-    out.append(("무료 AI(EXAONE)", ex.get("test") == "성공", f"{ex.get('test', '기록 없음')} · {st.get('at', '')}", False))
+    # 2026-12-16: EXAONE 은 무료 AI 사용에서 빠져 감시 항목도 뺌
     today = datetime.now(KST).date().isoformat()
     b = _j(f"briefings/{today}.json", {}) or {}
     dr = b.get("draft") or {}

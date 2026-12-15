@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-제안서 절 1차 초벌 — 무료 AI(Gemini → Workers AI → LG EXAONE …, EXAONE 은 느려서 1순위에서 뺌 2026-12-01)가 쓰고, Claude 는 검수·최소 수정만 한다(토큰 절약형).
+제안서 절 1차 초벌 — 무료 AI(Gemini → Workers AI → Groq …, EXAONE 은 2026-12-16 사용 제외)가 쓰고, Claude 는 검수·최소 수정만 한다(토큰 절약형).
 
   python -m proposal_studio.exaone_draft <request.json> <out.json> [--max-calls 20] [--engine nvidia]
 
@@ -65,9 +65,9 @@ def ask(prompt, log):
     if ENGINE[0] == "nvidia":
         r = g.nvidia_chat(prompt, temperature=0.4)
         log.append("NVIDIA" if r is not None else "실패:NVIDIA"); return r
-    try:  # Gemini → Workers AI → EXAONE … 순서(공개 RFP 만 담긴 호출)
+    try:  # Gemini → Workers AI → Groq … 순서(공개 RFP 만 담긴 호출)
         n0 = len(g.USED)
-        r = g.generate_json(prompt, temperature=0.4, public=True, long=True)  # 긴 한국어 글 경로(EXAONE 우선 예비)
+        r = g.generate_json(prompt, temperature=0.4, public=True, long=True)  # 긴 한국어 글 경로(Groq 우선 예비)
         ok = [u[0] for u in g.USED[n0:] if u[1]]
         log.append(ok[-1] if ok else "예비 AI"); return r
     except Exception as e:  # noqa: BLE001

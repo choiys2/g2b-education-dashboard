@@ -9,8 +9,8 @@ Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_K
   2순위 Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 15 — 2026-12-13 상향)
   (GitHub Models 는 2026-07-30 서비스 종료 — 호출해도 'OK' 만 돌아와 순서에서 뺐다. 함수는 시험용으로만 남김)
   → 3순위 Groq(무료 등급, GROQ_API_KEY 있을 때만, GROQ_MAX_CALLS 기본 30 — 2026-12-13 상향) → NVIDIA 라이트닝(예비, 5회)
-  → 4순위 LG EXAONE(무료·느림, EXAONE_MAX_CALLS 기본 20, 대기 EXAONE_TIMEOUT 기본 30초, 한 번 시간 초과면 그 실행에선 건너뜀)
-  → 5순위 OpenAI(크레딧 있을 때, OPENAI_MAX_CALLS 기본 5).
+  (LG EXAONE 은 시간 초과 반복으로 2026-12-16 사용자 결정에 따라 무료 AI 사용에서 뺐다 — exaone_chat 은 항상 None)
+  → 4순위 OpenAI(크레딧 있을 때, OPENAI_MAX_CALLS 기본 5).
   내부 자료 호출(public=False 기본)은 절대 넘기지 않는다. 키는 로그에 찍지 않는다.
 """
 import base64
@@ -253,6 +253,7 @@ _exa_dead = [False]  # 2026-12-05: 시간 초과가 매일 반복 → 한 번 �
 def exaone_chat(prompt, temperature=0.3, as_text=False):
     """LG EXAONE(3순위, 무료·느림) -> JSON 또는 원문. 키·주소·모델·상한이 없거나 실패하면 None.
     무료 한도: 초당 1회·분당 60회·하루 86,400회 → 호출 간격 1.2초, 429면 retry-after 만큼 한 번 기다렸다 재시도."""
+    return None  # 2026-12-16 사용자 결정: 무료 AI 사용에서 EXAONE 제외(시간 초과 반복). 다시 쓰려면 이 줄만 지운다.
     tok = os.environ.get("EXAONE_API_KEY")
     base = (os.environ.get("EXAONE_BASE_URL") or "https://api.exaone.ai/v1").rstrip("/")  # 공식 문서: OpenAI 호환 /v1/chat/completions
     mdl = os.environ.get("EXAONE_MODEL") or "k-exaone_v2.5"
@@ -341,8 +342,8 @@ def gh_models(prompt, temperature=0.3, as_text=False):
 def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False, long=None):
     """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
     public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 예비 AI 로 한 번씩 더(파일 첨부 호출은 제외).
-    2026-12-13 배치(사용자 승인): 짧은 일 = Workers AI → Groq → NVIDIA 라이트닝 → EXAONE → OpenAI,
-    긴 한국어 글(as_text 또는 long=True) = EXAONE → Groq → Workers AI → NVIDIA 라이트닝 → OpenAI."""
+    2026-12-16 배치(사용자 결정, EXAONE 제외): 짧은 일 = Workers AI → Groq → NVIDIA 라이트닝 → OpenAI,
+    긴 한국어 글(as_text 또는 long=True) = Groq → Workers AI → NVIDIA 라이트닝 → OpenAI."""
     long = as_text if long is None else long
     try:
         if not key():
@@ -353,7 +354,7 @@ def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False,
     except Exception as e:
         USED.append(("Gemini", False, mask(str(e))[:40]))
         if public and not files:
-            chain = (exaone_chat, groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, exaone_chat, openai_chat)
+            chain = (groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, openai_chat)  # 2026-12-16 EXAONE 제외(사용자 결정)
             for fb in chain:
                 r = fb(prompt, temperature, as_text)
                 if r is not None:

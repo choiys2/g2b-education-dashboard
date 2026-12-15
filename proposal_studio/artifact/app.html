@@ -1167,7 +1167,7 @@ function excerptFor(sec){
   return [...hit].sort((a,b)=>a-b).map(i=>lines[i]).join("\n").slice(0,14000);
 }
 
-/* ───────── 토큰 절약형 집필: 무료 AI(EXAONE 등) 초벌 → Claude 검수 ─────────
+/* ───────── 토큰 절약형 집필: 무료 AI(Gemini·Groq 등) 초벌 → Claude 검수 ─────────
    요청에는 공개 RFP 내용(사업명·목차·필수 요구·평가 기준·쪽 제목)만 담는다. 자사 실적·인력·기획은 넣지 않는다. */
 const SEED_WF="https://github.com/choiys2/g2b-education-dashboard/actions/workflows/proposal_seed.yml";
 function seedRequest(){const sp=S.spec||{};return {kind:"studio-seed-request",v:1,title:sp.rfp?.title||S.p.title||"",client:sp.rfp?.client||S.p.client||"",

@@ -37,8 +37,8 @@ try:
     import json
     from datetime import datetime, timedelta, timezone
     pres = lambda k: bool(os.environ.get(k, "").strip())
-    exa = {"key": pres("EXAONE_API_KEY"), "test": "건너뜀(키 없음)"}
-    if exa["key"]:
+    exa = {"key": False, "test": "사용 안 함(2026-12-16 제외)"}
+    if False:  # 2026-12-16 EXAONE 무료 AI 사용 제외
         try:
             import gemini_client as g
             r = g.exaone_chat('다음 문장의 핵심어 2개를 JSON {"k": [..]} 로: "교육청 서·논술형 평가 연수가 늘고 있다"')
