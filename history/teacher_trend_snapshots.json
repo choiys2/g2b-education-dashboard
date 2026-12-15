@@ -1,6 +1,6 @@
 {
  "2026Q4": {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "rank": [
    {
     "id": "ai",
@@ -19,7 +19,7 @@
    },
    {
     "id": "inclusive",
-    "score": 33,
+    "score": 34,
     "stage": "성숙"
    },
    {
@@ -30,7 +30,7 @@
    {
     "id": "care",
     "score": 26,
-    "stage": "확산"
+    "stage": "성숙"
    },
    {
     "id": "safety",
@@ -60,20 +60,20 @@
    {
     "id": "career",
     "score": 16,
-    "stage": "부상"
-   },
-   {
-    "id": "basic",
-    "score": 12,
     "stage": "관망"
    },
    {
-    "id": "science",
-    "score": 12,
-    "stage": "부상"
+    "id": "basic",
+    "score": 13,
+    "stage": "관망"
    },
    {
     "id": "math",
+    "score": 13,
+    "stage": "부상"
+   },
+   {
+    "id": "science",
     "score": 12,
     "stage": "부상"
    },
