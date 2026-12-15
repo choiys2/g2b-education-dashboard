@@ -1,35 +1,35 @@
 {
- "at": "2026-12-16 06:01",
- "places": 153,
+ "at": "2026-12-16 07:56",
+ "places": 139,
  "by_region": {
   "서울": 25,
   "부산": 9,
   "대구": 3,
   "인천": 2,
   "광주": 1,
-  "대전": 2,
+  "대전": 0,
   "울산": 0,
-  "세종": 0,
+  "세종": 1,
   "경기": 28,
   "강원": 16,
-  "충북": 0,
+  "충북": 1,
   "충남": 3,
   "전북": 21,
   "전남": 24,
-  "경북": 16,
+  "경북": 0,
   "경남": 3,
-  "제주": 0
+  "제주": 2
  },
  "errors": [
-  "부산 컨벤션: Remote end closed connection without response",
   "부산 수련원: Remote end closed connection without response",
-  "인천 교육원: Remote end closed connection without response",
+  "대구 연수원: Remote end closed connection without response",
+  "대구 교육원: Remote end closed connection without response",
   "광주 연수원: Remote end closed connection without response",
   "광주 교육원: Remote end closed connection without response",
+  "광주 수련원: Remote end closed connection without response",
+  "대전 숙박: Remote end closed connection without response",
   "울산 숙박: Remote end closed connection without response",
-  "울산 교육원: Remote end closed connection without response",
-  "세종 숙박: Remote end closed connection without response",
-  "세종 교육원: <urlopen error _ssl.c:994: The handshake operation timed out>",
-  "강원 교육원: Remote end closed connection without response"
+  "울산 연수원: Remote end closed connection without response",
+  "울산 교육원: Remote end closed connection without response"
  ]
 }
