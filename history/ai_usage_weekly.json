@@ -2,21 +2,21 @@
  "date": "2026-12-16",
  "prov": {
   "AI:Cloudflare Workers AI": {
-   "d7": 4,
-   "d30": 4,
+   "d7": 5,
+   "d30": 5,
    "f7": 1,
-   "maxday": 2
+   "maxday": 3
   },
   "AI:EXAONE": {
-   "d7": 22,
-   "d30": 22,
-   "f7": 22,
+   "d7": 23,
+   "d30": 23,
+   "f7": 23,
    "maxday": 16
   },
   "AI:Gemini": {
-   "d7": 29,
-   "d30": 29,
-   "f7": 2,
+   "d7": 33,
+   "d30": 33,
+   "f7": 5,
    "maxday": 19
   },
   "AI:GitHub Models": {
