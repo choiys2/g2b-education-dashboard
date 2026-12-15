@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -10729,6 +10729,24 @@
    "method": "제한경쟁",
    "award": "협상에의한계약-협상에 의한 낙찰자 결정(SW사업)",
    "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01865875&bidPbancOrd=000"
+  },
+  "R26BK01904134-000": {
+   "no": "R26BK01904134",
+   "ord": "000",
+   "t": "교육기관 정보시스템 보안 취약점 점검 컨설팅 용역",
+   "kind": "용역",
+   "cat": "연구·컨설팅",
+   "rel": false,
+   "ntce": "한국교육학술정보원",
+   "dmnd": "한국교육학술정보원",
+   "d": "2026-12-15",
+   "close": "2026-12-28 14:00",
+   "open": "2026-12-28 15:00",
+   "budget": 251000000,
+   "est": 228181818,
+   "method": "제한경쟁",
+   "award": "협상에의한계약-협상에 의한 낙찰자 결정(SW사업)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01904134&bidPbancOrd=000"
   }
  },
  "opening": {
@@ -26066,25 +26084,7 @@
  "status": {
   "covered_days": 1095,
   "target_days": 1095,
-  "diag": [
-   "getBidPblancListInfoServcPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
-   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-10: Remote end closed connection without response",
-   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
-   "getOpengResultListInfoServcPPSSrch/dminsttNm: Remote end closed connection without response",
-   "getOpengResultListInfoServcPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
-   "getOpengResultListInfoServcPPSSrch/ntceInsttNm: Remote end closed connection without response",
-   "getOpengResultListInfoThngPPSSrch/dminsttNm: Remote end closed connection without response",
-   "getOpengResultListInfoThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getOpengResultListInfoThngPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
-   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-12: Remote end closed connection without response",
-   "getScsbidListSttusThngPPSSrch/dminsttCd 2026-10: Remote end closed connection without response",
-   "getScsbidListSttusThngPPSSrch/dminsttCd 2026-11: Remote end closed connection without response",
-   "getScsbidListSttusThngPPSSrch/ntceInsttCd: Remote end closed connection without response",
-   "getScsbidListSttusThngPPSSrch/ntceInsttNm 2026-10: Remote end closed connection without response",
-   "getScsbidListSttusThngPPSSrch/ntceInsttNm 2026-11: Remote end closed connection without response"
-  ],
+  "diag": [],
   "fields": {
    "bid": [
     "VAT",
