@@ -8,7 +8,7 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-15 05:29",
+  "at": "2026-12-16 00:05",
   "made": [
    "조간",
    "전략"
@@ -21,14 +21,24 @@
    },
    {
     "n": "Gemini",
+    "ok": false,
+    "m": "HTTP 503: b'{\\n  \"error\": {\\n    \"code\":"
+   },
+   {
+    "n": "Cloudflare Workers AI",
+    "ok": false,
+    "m": "Expecting ',' delimiter: line 1 column 2"
+   },
+   {
+    "n": "Groq",
     "ok": true,
     "m": ""
    }
   ],
   "auto_check": {
-   "day": "2026-12-15",
-   "fixed": 1,
-   "at": "2026-12-15 05:29"
+   "day": "2026-12-16",
+   "fixed": 0,
+   "at": "2026-12-16 00:05"
   }
  },
  "groq_key": true
