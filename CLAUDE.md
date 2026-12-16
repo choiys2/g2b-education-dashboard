@@ -109,6 +109,8 @@
 - (2026-12-12) 세계관 기능 5종(insight_plus.py, 비용 0·규칙 기반): ③ '📰 이번 주 한 장'(연결고리 칸 맨 위, 5줄) · ④ '❓ 판단 질문 모음'(결정 보드 맨 위, '결정함' → 기록장 결정 칸, 결정한 질문 ✅ — 브라우저 복호화. 새 질문은 flow_chain.json `questions`) · ① '🗺️ 교육청 접점 지도'(재구매 후보 칸, 17개 시도 움직임 + 기록장 영업 칸 마지막 접촉일) · ② '🎤 강사 무대 균형판'(3년차 교과서 칸 맨 위, flow_chain.json `stage`·`stage_hist` 채팅 입력) · ⑤ '🔮 경쟁사 다음 수'(경쟁사 변화 칸 맨 위, 작년 같은 시기 경쟁사 계약 = 90일 안 재발주 후보, 낙찰·계약 중복 제거).
 - (2026-12-13) `.claude/skills/webapp-testing`(Anthropic, Apache-2.0) 설치 — 문서·예시만, `scripts/with_server.py` 제외. 화면 전체 점검은 `qa_check.py`(일반 탭 전부 + ADMIN_PASSWORD 있으면 관리 칸 전부를 열어 스크립트 오류·빈 칸·NaN/undefined 노출·noopener 누락·비https 링크·이름 없는 버튼 집계, 바깥 요청 차단, 로그엔 칸 이름·개수만, 캡처는 커밋 금지). 로컬은 빈 자료(live/ 최소 구조)로 빌드해 돌린다. 큰 화면 변경 뒤 한 번씩 돌린다.
 
+- (2026-12-16) '🎯 KPI·데이터 흐름'(core_kpi.py, 관리 › 경영 판단 맨 앞, 칸 안 탭 2개): ① Core KPI 진척판 — 목표·실적은 비공개 strategy_room/core_kpi_2027.json(`actual` 에 실적, 채팅 → Claude 갱신) → 예상 등급 D~S. ② 데이터 흐름·해석 — 선순환 단계(현장 신호 → 사람 → 콘텐츠 → 연결 → 현장 사업 → 제안 → 성과)에 자료를 걸어 숫자·해석·다음 행동·신선도·연결 KPI. 규칙 기반·0 AI. **내부 목표 숫자·일정은 코드에 적지 않고 비공개 자료에서만 읽는다.**
+
 ## AI·네이버 배치와 주간 사용량 보고 (사용자 지시 2026-12-13)
 - AI 경로(gemini_client.generate_json): 짧은 일(JSON) Gemini → Workers AI(실행당 15) → Groq(gpt-oss-120b, 30) → NVIDIA 라이트닝(5) → OpenAI. 긴 글(`as_text`·`long=True`) Gemini → Groq → Workers AI → 라이트닝 → OpenAI. (EXAONE 제외 2026-12-16)
 - NVIDIA(무료 체험=개발·시험용, 공개 자료만): 울트라-550B 는 수동(proposal_seed engine=nvidia, 3회)만, 슈퍼-VL 은 경쟁사 공개 이벤트 화면 배너 주 1회(competitor_banner_vl.py, 5회), 라이트닝은 예비만.
