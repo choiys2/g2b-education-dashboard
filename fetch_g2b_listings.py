@@ -36,6 +36,7 @@ data.go.kr 조달청 나라장터 OpenAPI 실데이터 수집기
     누적된다. 자세한 내용은 g2b_config.json의 order_plan.비고 참고.
 """
 import sys, os, json, time, argparse
+import http.client
 from datetime import datetime, timedelta
 from urllib.request import urlopen
 from urllib.error import URLError, HTTPError
@@ -70,10 +71,12 @@ def call_api(base_url, operation, params, timeout=15, retries=2):
             with urlopen(url, timeout=timeout) as resp:
                 raw = resp.read().decode("utf-8")
             break
-        except (URLError, HTTPError) as e:
+        # 'Remote end closed connection'(RemoteDisconnected)·읽기 시간 초과(TimeoutError)는 URLError 가 아니라
+        # OSError 계열이라 예전엔 재시도 없이 바로 실패했다(2026-12-16 점검: 06시 수집 1회에 42건 누락).
+        except (URLError, HTTPError, OSError, http.client.HTTPException) as e:
             last_err = e
-            # 429(요청 과다)는 짧은 재시도로 회복되지 않는 경우가 많아 더 오래 쉰다.
-            time.sleep(5 if getattr(e, "code", None) == 429 else 1)
+            # 429(요청 과다)는 짧은 재시도로 회복되지 않는 경우가 많아 더 오래 쉰다. 그 외는 2·4초 간격.
+            time.sleep(5 if getattr(e, "code", None) == 429 else 2 ** (attempt + 1))
     else:
         raise RuntimeError(f"네트워크 오류: {_mask(last_err)} url={_mask(url)}")
 
