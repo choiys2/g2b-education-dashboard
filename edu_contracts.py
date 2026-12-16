@@ -254,10 +254,15 @@ def main():
     for name, fn in jobs:
         if only and name not in only:
             continue
+        prev = status.get(name) if isinstance(status.get(name), dict) else {}
         try:
             fetched += fn()
+            if isinstance(status.get(name), dict) and "skipped" not in status[name]:
+                status[name]["last_ok"] = today.isoformat()
         except Exception as e:
-            status[name] = {"error": str(e)[:200]}
+            # 2026-12-16: 실패하면 상태를 통째로 덮어써 '언제부터 멈췄는지'가 사라졌다(전북 12/5~). 마지막 성공일·실패 시작일을 남긴다.
+            status[name] = {"error": str(e)[:200], "last_ok": prev.get("last_ok"),
+                            "fail_since": prev.get("fail_since") or today.isoformat()}
     old = [json.loads(l) for l in HIST.read_text(encoding="utf-8").splitlines() if l.strip()] if HIST.exists() else []
     old = [r for r in old if is_training(r["title"])]  # 필터 규칙이 바뀌면 누적분에도 다시 적용
     seen = {(r["sido"], r["org"], r["title"], r["date"], r["amount"]) for r in old}

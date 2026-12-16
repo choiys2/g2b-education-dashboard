@@ -126,8 +126,9 @@ def main():
                      "per1k": round(n_ac / stu * 1000, 1) if stu else None,
                      "courses": a["courses"].most_common(4), "bids": a["bids"]})
     if not any(r["n_students"] for r in rows) and not any(r["academy"] for r in rows):
-        print("수집 결과 없음 - 기존 파일 유지")
-        return 0
+        # 2026-12-16: 예전엔 0으로 끝나 실행이 '성공'으로 보였다(12-14 시간 초과로 1주 누락). 실패로 표시해 바로 보이게.
+        print("::warning::경기 시군 수집 결과 없음(사이트 응답 없음) - 기존 파일 유지")
+        return 1
     rows.sort(key=lambda r: -r["n_students"])
     tot_c = Counter()
     for a in agg.values():

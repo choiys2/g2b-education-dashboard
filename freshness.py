@@ -16,6 +16,7 @@ SOURCES = [
     ("나라장터 연수 입찰 누적", "history/training_bids.jsonl", "d", 4, "나라장터 종합"),
     ("학교·교육청 수의계약", "history/edu_contracts_status.json", "date", 2, "학교단위 발주"),
     ("경쟁사 낙찰·계약", "history/competitor_contracts_status.json", "date", 2, "경쟁사"),
+    ("경쟁사 낙찰 조회", "history/competitor_wins_status.json", "date", 2, "경쟁사"),  # 2026-12-16 추가: 조회가 돌았는지(새 낙찰 0건과 구분)
     ("경쟁사 강좌 카탈로그", "history/competitor_course_catalog.json", "captured_date", 8, "콘텐츠·매출"),
     ("경쟁사 몰 카탈로그", "history/competitor_mall_catalog.json", "captured_date", 8, "콘텐츠·매출"),
     ("KERIS 조달", "history/keris_procurement.json", "updated", 2, "KERIS"),
@@ -75,6 +76,47 @@ def _stamp(path, key):
     return str(v) if v else None
 
 
+EDU_SITES = (("jbe", "전북"), ("sen", "서울"), ("pen", "부산"))  # 경남은 자동 수집 금지라 원래 제외
+
+
+def _edu_sites(today):
+    """학교·교육청 수의계약을 지역별로 나눠 본다(2026-12-16: 전체 상태 날짜만 봐서 전북 중단 12/5~ 을 못 잡았다).
+    기준일은 그 지역 마지막 자료일, 수집 오류가 이어지면 '중단'. 서울 목록은 계약일이 없어 회계연도만 있다."""
+    st, last = {}, {}
+    try:
+        st = json.loads(Path("history/edu_contracts_status.json").read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    p = Path("history/edu_contracts.jsonl")
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            d = str(r.get("date") or "")
+            if DT.match(d) and d > last.get(r.get("src"), ""):
+                last[r.get("src")] = d
+    out = []
+    for key, name in EDU_SITES:
+        s = st.get(key) if isinstance(st.get(key), dict) else {}
+        if not s:
+            continue
+        at = last.get(key)
+        if s.get("error"):
+            since = min([x for x in (s.get("fail_since"), at) if x] or [None]) if (s.get("fail_since") or at) else None  # 더 이른 쪽(자료가 끊긴 날)
+            days = (today - date.fromisoformat(since[:10])).days if since and DT.match(since) else None
+            state, note = ("중단" if days is None or days >= 2 else "지연"), f"수집 오류 {f'{days}일째' if days is not None else ''}".strip()
+        elif s.get("skipped"):
+            state, note = "정상", "수집 제외"
+        else:
+            state, note = "정상", ("계약일 없음(회계연도만)" if not at else "")
+        age = (today - date.fromisoformat(at)).days if at else None
+        out.append({"name": f"학교·교육청 수의계약 · {name}", "tab": "학교단위 발주", "at": at, "age": age, "cad": 2,
+                    "state": state, "note": note})
+    return out
+
+
 def build(full_live=None, today=None):
     today = today or date.today()
     rows = []
@@ -88,6 +130,7 @@ def build(full_live=None, today=None):
         age = (today - d).days
         state = "정상" if age <= cad else ("지연" if age <= cad * 2 else "중단")
         rows.append({"name": name, "tab": tab, "at": m.group(1) + (" " + m.group(2) if m.group(2) else ""), "age": age, "cad": cad, "state": state})
+    rows += _edu_sites(today)
     g = full_live or {}
     if g:
         fb, asof = g.get("_fallback"), g.get("_asof") or str(g.get("generated_at") or "")[:10]
@@ -212,6 +255,10 @@ def tabs(full_live=None, now=None):
                 st = "대체본"
             items.append({"l": lab, "at": at, "age": max(age, 0), "cad": CAD[cad][0], "state": st, "in": path.startswith("_private/") or ".enc." in path})
         out[tab] = items
+    # 학교단위 발주 탭: 지역별 수의계약 수집이 멈춘 곳만 띠에 따로 보인다(예: 전북 12/3까지). 2026-12-16
+    for r in _edu_sites(today):
+        if r["state"] != "정상" and "school" in out:
+            out["school"].append({"l": r["name"].replace("학교·교육청 ", ""), "at": r["at"], "age": r["age"], "cad": CAD["d"][0], "state": r["state"]})
     return {"built": now.strftime("%Y-%m-%d %H:%M"), "tabs": out}
 
 

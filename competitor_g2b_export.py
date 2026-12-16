@@ -60,6 +60,9 @@ THEMES = [
 ]
 
 HISTORY_PATH = Path(__file__).parent / "history" / "competitor_wins.jsonl"
+# 조회 성공 여부를 따로 남긴다(2026-12-16: 낙찰이 10/20 뒤로 0건이라 '멈춤'과 '새 낙찰 없음'을 구분할 수 없었다)
+STATUS_PATH = Path(__file__).parent / "history" / "competitor_wins_status.json"
+CALLS = {"calls": 0, "failed": 0}
 
 
 def classify_theme(title):
@@ -110,9 +113,11 @@ def fetch_competitor_wins(cfg, days_back, keywords=COMPETITOR_KEYWORDS, until_da
                     "inqryEndDt": end.strftime("%Y%m%d%H%M"), "type": "json",
                     svc["keyword_param"]: kw,
                 }
+                CALLS["calls"] += 1
                 try:
                     page_items, total = call_api(svc["base_url"], svc["operation"], params)
                 except Exception as e:
+                    CALLS["failed"] += 1
                     print(f"  [경고] 조회 실패 (kw={kw}, {begin.date()}~{end.date()}, p{page}): {e}", file=sys.stderr)
                     break
                 items.extend(page_items)
@@ -260,6 +265,10 @@ def main():
             added += 1
         history[r["_key"]] = r
     save_history(history)
+    if not args.until_days:  # 매일 조회만 기록(과거분 나눠 채우기는 제외)
+        STATUS_PATH.write_text(json.dumps({"date": date.today().isoformat(), "days": args.days, **CALLS, "new": added,
+                                           "last_win": max((r.get("date") or "" for r in history.values()), default="")},
+                                          ensure_ascii=False, indent=1), encoding="utf-8")
 
     agg = build_aggregates(list(history.values()), snapshot_date=date.today().isoformat())
     Path(args.out).parent.mkdir(exist_ok=True)
