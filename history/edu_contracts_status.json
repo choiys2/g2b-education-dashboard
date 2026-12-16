@@ -1,7 +1,9 @@
 {
  "date": "2026-12-16",
  "jbe": {
-  "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+  "error": "Remote end closed connection without response",
+  "last_ok": null,
+  "fail_since": "2026-12-16"
  },
  "gne": {
   "skipped": "robots"
@@ -15,7 +17,8 @@
    "계약명",
    "계약금액",
    "진행상태"
-  ]
+  ],
+  "last_ok": "2026-12-16"
  },
  "pen": {
   "pages": 16,
@@ -33,10 +36,11 @@
    "계약일자",
    "계약금액",
    "계약대상자"
-  ]
+  ],
+  "last_ok": "2026-12-16"
  },
  "fetched": 104,
- "training": 70,
- "new": 0,
- "total": 901
+ "training": 71,
+ "new": 2,
+ "total": 903
 }
