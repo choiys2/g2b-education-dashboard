@@ -63,21 +63,31 @@ def load_config(path=CONFIG_PATH):
     return cfg
 
 
+_FAIL_STREAK = [0]  # 재시도까지 다 실패한 호출이 연달아 몇 번인지(성공하면 0)
+
+
 def call_api(base_url, operation, params, timeout=15, retries=2):
     url = f"{base_url}/{operation}?{urlencode(params)}"
     last_err = None
+    # 2026-12-17: 서버가 통째로 느린 날(06시 수집이 30분→80분+)엔 재시도가 시간만 늘렸다.
+    # 연달아 3번 다 실패하면 그다음부터는 재시도 없이 한 번만 시도하고, 한 번이라도 성공하면 재시도를 되살린다.
+    if _FAIL_STREAK[0] >= 3:
+        retries = 0
     for attempt in range(retries + 1):
         try:
             with urlopen(url, timeout=timeout) as resp:
                 raw = resp.read().decode("utf-8")
+            _FAIL_STREAK[0] = 0
             break
         # 'Remote end closed connection'(RemoteDisconnected)·읽기 시간 초과(TimeoutError)는 URLError 가 아니라
         # OSError 계열이라 예전엔 재시도 없이 바로 실패했다(2026-12-16 점검: 06시 수집 1회에 42건 누락).
         except (URLError, HTTPError, OSError, http.client.HTTPException) as e:
             last_err = e
-            # 429(요청 과다)는 짧은 재시도로 회복되지 않는 경우가 많아 더 오래 쉰다. 그 외는 2·4초 간격.
-            time.sleep(5 if getattr(e, "code", None) == 429 else 2 ** (attempt + 1))
+            if attempt < retries:  # 마지막 시도 뒤에는 쉬지 않는다
+                # 429(요청 과다)는 짧은 재시도로 회복되지 않는 경우가 많아 더 오래 쉰다. 그 외는 2·4초 간격.
+                time.sleep(5 if getattr(e, "code", None) == 429 else 2 ** (attempt + 1))
     else:
+        _FAIL_STREAK[0] += 1
         raise RuntimeError(f"네트워크 오류: {_mask(last_err)} url={_mask(url)}")
 
     try:
