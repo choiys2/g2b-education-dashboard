@@ -4,9 +4,8 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-17 05:30",
+  "at": "2026-12-18 08:46",
   "made": [
-   "조간",
    "전략"
   ],
   "ai": [
@@ -14,27 +13,13 @@
     "n": "Gemini",
     "ok": true,
     "m": ""
-   },
-   {
-    "n": "Gemini",
-    "ok": false,
-    "m": "HTTP 503: b'{\\n  \"error\": {\\n    \"code\":"
-   },
-   {
-    "n": "Cloudflare Workers AI",
-    "ok": true,
-    "m": ""
    }
   ],
   "auto_check": {
-   "day": "2026-12-17",
-   "fixed": 0,
-   "at": "2026-12-17 05:30"
+   "day": "2026-12-18",
+   "fixed": 1,
+   "at": "2026-12-18 08:46"
   }
  },
- "groq_key": true,
- "exaone": {
-  "key": false,
-  "test": "사용 안 함(2026-12-16 제외)"
- }
+ "groq_key": true
 }
