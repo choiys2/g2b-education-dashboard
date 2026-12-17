@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-16 08:52",
- "since": "2026-06-19",
+ "generated": "2026-12-17 00:40",
+ "since": "2026-06-20",
  "weeks": [
   "2026-06-22",
   "2026-06-29",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 62,
+   "n": 61,
    "weekly": [
     0,
     0,
@@ -73,20 +73,20 @@
     0,
     0,
     0,
-    4,
+    2,
     39,
-    19
+    20
    ],
    "tags": {
     "성명·입장": 33,
-    "AI·디지털": 8,
+    "AI·디지털": 9,
     "협약·제휴": 2,
     "교권·처우": 7,
     "리더십": 12,
-    "평가·입시": 2,
+    "평가·입시": 1,
     "연수·행사": 1
    },
-   "r4": 62,
+   "r4": 61,
    "p4avg": 0.0,
    "last": "2026-12-16",
    "all": [
@@ -105,6 +105,16 @@
      "d": "2026-12-16",
      "src": "newspim.com",
      "u": "https://www.newspim.com/news/view/20261216001005",
+     "tg": [
+      "성명·입장",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "교총, AI 윤리원칙 개정에 \"교원 보호 대책 마련해야\"",
+     "d": "2026-12-16",
+     "src": "news.tf.co.kr",
+     "u": "https://news.tf.co.kr/read/life/2402020.htm",
      "tg": [
       "성명·입장",
       "AI·디지털"
@@ -610,22 +620,13 @@
      "tg": [
       "연수·행사"
      ]
-    },
-    {
-     "t": "교총 \"부정행위 적발한 교사 고소당해도 보호 못 받아… 민·형사상 면책 법제화해야\"",
-     "d": "2026-12-03",
-     "src": "조선일보",
-     "u": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNQm1GR21kQk8zbGx0bFNXa2F1S0w1MWU2cXM4ekx6VFhic3dYQ01ZZkYzYm04YTBJR01xTHR6Q21lVnJPTV81d2tCWElNVVRpUExsYTNPdGNjd3d4c1VzZXFVSDk3NzNKeWpHanV5Q2ZXRWM4ZmJ6S1p6T0J2V3dsaVBIMjBPdEE?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
     }
    ]
   },
   {
    "name": "전교조",
    "cat": "union",
-   "n": 62,
+   "n": 61,
    "weekly": [
     0,
     0,
@@ -649,19 +650,19 @@
     0,
     0,
     0,
-    41,
+    39,
     9,
     7,
-    5
+    6
    ],
    "tags": {
-    "성명·입장": 17,
+    "성명·입장": 16,
     "평가·입시": 6,
     "교권·처우": 3,
-    "리더십": 15,
+    "리더십": 14,
     "AI·디지털": 1
    },
-   "r4": 62,
+   "r4": 61,
    "p4avg": 0.0,
    "last": "2026-12-16",
    "all": [
@@ -677,6 +678,13 @@
      "d": "2026-12-16",
      "src": "newstnt.com",
      "u": "https://www.newstnt.com/news/articleView.html?idxno=734407",
+     "tg": []
+    },
+    {
+     "t": "충남교육청-전교조 충남지부, 1년 만에 노사협의 타결… 현장체험학습 ...",
+     "d": "2026-12-16",
+     "src": "joongdo.co.kr",
+     "u": "https://www.joongdo.co.kr/web/view.php?key=20261216010005809",
      "tg": []
     },
     {
@@ -1149,15 +1157,6 @@
      "tg": [
       "리더십"
      ]
-    },
-    {
-     "t": "전교조 세종지부 \"내신 부정행위 대책, 교사에 책임만 가중\"",
-     "d": "2026-11-25",
-     "src": "OhmyNews",
-     "u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9tSEZCRWRlR0NrMllTb1EzOVFRczRVMWNycDFPXzdRNVNoYnYwYUVWYUR0bjJCaklQRmZKY0ZuUXlPa2ZzbnI0M09uOWVnVDFMNDF6MVNMYkFfaHpJNGtMQ09VUTVqUnk2REZWY2tKSTFpNXlEZnU0?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
     }
    ]
   },
@@ -1188,23 +1187,32 @@
     0,
     0,
     0,
-    18,
+    14,
     15,
     24,
-    7
+    11
    ],
    "tags": {
-    "성명·입장": 38,
+    "리더십": 8,
+    "성명·입장": 34,
     "협약·제휴": 1,
-    "리더십": 5,
-    "교권·처우": 11,
-    "평가·입시": 14,
+    "교권·처우": 10,
+    "평가·입시": 12,
     "AI·디지털": 2
    },
    "r4": 64,
    "p4avg": 0.0,
-   "last": "2026-12-16",
+   "last": "2026-12-17",
    "all": [
+    {
+     "t": "강원교사노조 새 위원장에 이선아 원주 우산초 교사",
+     "d": "2026-12-17",
+     "src": "news1.kr",
+     "u": "https://www.news1.kr/local/kangwon/6389653",
+     "tg": [
+      "리더십"
+     ]
+    },
     {
      "t": "제주교사노조 \"특수교육법 시행규칙 개정 반대...교사 교육활동 권한 보...",
      "d": "2026-12-16",
@@ -1238,6 +1246,31 @@
      "tg": [
       "협약·제휴"
      ]
+    },
+    {
+     "t": "강원교사노조 제6대 위원장에 이선아",
+     "d": "2026-12-16",
+     "src": "kwnews.co.kr",
+     "u": "https://www.kwnews.co.kr/article/20261216501944",
+     "tg": [
+      "리더십"
+     ]
+    },
+    {
+     "t": "강원교사노조 제6대 위원장에 이선아 교사 당선",
+     "d": "2026-12-16",
+     "src": "kado.net",
+     "u": "https://www.kado.net/news/articleView.html?idxno=2091970",
+     "tg": [
+      "리더십"
+     ]
+    },
+    {
+     "t": "교사노조연맹의 '특수교육지도사는 지시받아야 할 존재'라는 모독에 답...",
+     "d": "2026-12-16",
+     "src": "pressian.com",
+     "u": "https://www.pressian.com/pages/articles/2026121614084546827?utm_source=naver&utm_medium=search",
+     "tg": []
     },
     {
      "t": "경기교사노조 \"학교안전법 개정안 전면 재검토해야\"",
@@ -1695,46 +1728,6 @@
      "src": "기호일보",
      "u": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1XNEQ3T1ZMNTBRdHQ1TUNqak9vRVNKa0w5TzhuVXY4aFR4NnZCWVJGQkNMS3JnUmFfUG80czhESmtoMGdlaFdWcnVfWG8xeVVWdV92dVljWFJzMmNfODhySXJDODhvcEkyN2Z3a1ZFNA?oc=5",
      "tg": []
-    },
-    {
-     "t": "세종교사노조, 아동학대 관련법 개정 촉구",
-     "d": "2026-11-24",
-     "src": "세종의소리",
-     "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5zZ3d3YnNzbnlaSzE0T3hiVjBhRlhFSTRRWmppcWM2S21obmtaNV9SZHFkeS1fOEZlWXZsdGI1bEVrX21wYzhnTTVmckZLRE1ZNmJZQVRoN1A1TXlER1dycnJ4TmFDYU0?oc=5",
-     "tg": [
-      "성명·입장",
-      "교권·처우"
-     ]
-    },
-    {
-     "t": "교사노조 “AI 시대, 수능 감독 한계…국가 차원 대책 마련해야” [지금뉴스]",
-     "d": "2026-11-24",
-     "src": "KBS 뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5xanVRQjUtM1BEdXY1Vk01Z0NHdGVwdTNMeEFGaDF3c0w4NUNobzF5OFY1QTVlbU1lVWZLc1NUTFpOUkM5LVA1b0NSQ2xHdzlqSkVXaFJjN0UwSTQ?oc=5",
-     "tg": [
-      "성명·입장",
-      "AI·디지털",
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "교사노조 “수능 감독 한계…국가 대책 마련”",
-     "d": "2026-11-24",
-     "src": "KBS 뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE13RjJScm1QbFp1R3o2cXNBTW1HM3plRWstOHRKOGF0LVVtcV9oNWJDMmg2RDQ2eDR3Z2ZHZ3lyUTFybTZUUEsxLXQ2OHRPeXM3SS1LUjZWWGU3QVE?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "교사노조, ‘부정 우려’ 수능 감독 한계…대책 촉구",
-     "d": "2026-11-24",
-     "src": "KBS 뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9qeW9VQVhoOWdjX3VTOTEydGxHX2dsYlk2MVEyd1hFS0o0TDRMMXNiOEVRWmZqbUtSVHFfV283RkhRa0xxaUZPVXJieUlMeFgtV0FhT2xmQkJ1REk?oc=5",
-     "tg": [
-      "성명·입장",
-      "평가·입시"
-     ]
     }
    ]
   },
@@ -1901,7 +1894,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 54,
+   "n": 55,
    "weekly": [
     0,
     0,
@@ -1928,7 +1921,7 @@
     0,
     1,
     41,
-    11
+    12
    ],
    "tags": {
     "협약·제휴": 2,
@@ -1936,7 +1929,7 @@
     "평가·입시": 4,
     "연수·행사": 8
    },
-   "r4": 53,
+   "r4": 54,
    "p4avg": 0.5,
    "last": "2026-12-16",
    "all": [
@@ -1973,6 +1966,13 @@
      "d": "2026-12-16",
      "src": "beyondpost.co.kr",
      "u": "",
+     "tg": []
+    },
+    {
+     "t": "아이스크림미디어, 중•고교 교사 대상 수업 아이디어 공모전 개최",
+     "d": "2026-12-16",
+     "src": "에듀플러스",
+     "u": "https://www.eduplusnews.com/news/articleView.html?idxno=20943",
      "tg": []
     },
     {
@@ -2639,7 +2639,7 @@
   {
    "name": "천재 T셀파",
    "cat": "pub",
-   "n": 56,
+   "n": 58,
    "weekly": [
     0,
     0,
@@ -2666,16 +2666,16 @@
     7,
     8,
     14,
-    9
+    11
    ],
    "tags": {
-    "연수·행사": 11,
-    "AI·디지털": 25,
+    "연수·행사": 12,
+    "AI·디지털": 26,
     "협약·제휴": 3,
     "리더십": 1,
     "평가·입시": 2
    },
-   "r4": 38,
+   "r4": 40,
    "p4avg": 5.5,
    "last": "2026-12-16",
    "all": [
@@ -2711,6 +2711,24 @@
      "d": "2026-12-16",
      "src": "m-i.kr",
      "u": "https://www.m-i.kr/news/articleView.html?idxno=2031556",
+     "tg": [
+      "연수·행사"
+     ]
+    },
+    {
+     "t": "[똑똑한교육] 미래엔, EBS, 윤선생, 아이스크림미디어, YBM, 민병철유폰, AI이솦, 천재교육, 비상교육",
+     "d": "2026-12-16",
+     "src": "에너지경제신문",
+     "u": "https://m.ekn.kr/view.php?key=20261216028384083",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "수업이 끝난 뒤 교사의 마음을 챙기다…T셀파 워크숍에 교사 50명",
+     "d": "2026-12-16",
+     "src": "뉴스탭",
+     "u": "https://www.newstap.co.kr/news/articleView.html?idxno=340205",
      "tg": [
       "연수·행사"
      ]
@@ -3155,7 +3173,7 @@
   {
    "name": "미래엔 엠티처",
    "cat": "pub",
-   "n": 35,
+   "n": 37,
    "weekly": [
     0,
     1,
@@ -3182,20 +3200,38 @@
     0,
     3,
     9,
-    2
+    4
    ],
    "tags": {
+    "AI·디지털": 10,
+    "평가·입시": 2,
     "연수·행사": 3,
-    "AI·디지털": 9,
-    "평가·입시": 1,
     "리더십": 1,
     "협약·제휴": 5,
     "교권·처우": 1
    },
-   "r4": 14,
+   "r4": 16,
    "p4avg": 2.5,
-   "last": "2026-12-14",
+   "last": "2026-12-16",
    "all": [
+    {
+     "t": "[똑똑한교육] 미래엔, EBS, 윤선생, 아이스크림미디어, YBM, 민병철유폰, AI이솦, 천재교육, 비상교육",
+     "d": "2026-12-16",
+     "src": "에너지경제신문",
+     "u": "https://m.ekn.kr/view.php?key=20261216028384083",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "미래엔, 고등 국어 입문서 4종 출간으로 학생들의 내신·수능 준비 돕는다",
+     "d": "2026-12-16",
+     "src": "스페셜타임스",
+     "u": "https://www.specialtimes.co.kr/news/articleView.html?idxno=498894",
+     "tg": [
+      "평가·입시"
+     ]
+    },
     {
      "t": "[똑똑한교육] 미래엔, 위버스마인드, 리딩앤, EBS, 교원그룹, 웅진스마트올, 대교, 밀리의서재, 데이원컴퍼니, 천재교과서",
      "d": "2026-12-14",
@@ -3941,7 +3977,7 @@
   {
    "name": "비바샘 연수원",
    "cat": "pub",
-   "n": 35,
+   "n": 39,
    "weekly": [
     0,
     0,
@@ -3968,17 +4004,49 @@
     0,
     1,
     5,
-    0
+    4
    ],
    "tags": {
+    "AI·디지털": 10,
     "연수·행사": 7,
-    "AI·디지털": 8,
     "평가·입시": 5
    },
-   "r4": 6,
+   "r4": 10,
    "p4avg": 9.0,
-   "last": "2026-12-10",
+   "last": "2026-12-16",
    "all": [
+    {
+     "t": "[똑똑한교육] 미래엔, EBS, 윤선생, 아이스크림미디어, YBM, 민병철유폰, AI이솦, 천재교육, 비상교육",
+     "d": "2026-12-16",
+     "src": "에너지경제신문",
+     "u": "https://m.ekn.kr/view.php?key=20261216028384083",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "비상교육, 의정부 학부모 100여 명 대상 부모교육 특강 개최",
+     "d": "2026-12-16",
+     "src": "한스경제",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "대형 에듀테크-지역 학원가 손잡았다… 비상교육, 의정부서 '지역 상생' 학부모 특강",
+     "d": "2026-12-16",
+     "src": "파이낸셜뉴스",
+     "u": "https://www.fnnews.com/news/202612161014234032",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "아이 공부 습관, 화내지 않고 잡으려면…비상교육, 학부모 특강",
+     "d": "2026-12-16",
+     "src": "지디넷코리아",
+     "u": "https://zdnet.co.kr/view/?no=20261216090734",
+     "tg": []
+    },
     {
      "t": "[똑똑한교육] 미래엔 와이즈베리, NE능률, 웅진컴퍼스, EBS, 교원그룹, 아이스크림미디어, ‘취미는 과학’, 천재교육, 비상교육",
      "d": "2026-12-10",
@@ -4627,6 +4695,39 @@
  ],
  "leadership": [
   {
+   "t": "강원교사노조 새 위원장에 이선아 원주 우산초 교사",
+   "d": "2026-12-17",
+   "src": "news1.kr",
+   "u": "https://www.news1.kr/local/kangwon/6389653",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
+   "t": "강원교사노조 제6대 위원장에 이선아",
+   "d": "2026-12-16",
+   "src": "kwnews.co.kr",
+   "u": "https://www.kwnews.co.kr/article/20261216501944",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
+   "t": "강원교사노조 제6대 위원장에 이선아 교사 당선",
+   "d": "2026-12-16",
+   "src": "kado.net",
+   "u": "https://www.kado.net/news/articleView.html?idxno=2091970",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
    "t": "○○○ 대구교총 회장, 전국시도교총회장협의회장 당선… \"국가 책임 교...",
    "d": "2026-12-13",
    "src": "idaegu.com",
@@ -4820,39 +4921,6 @@
    ],
    "org": "전교조",
    "cat": "union"
-  },
-  {
-   "t": "○○교사노조위원장, ○○운동·교육감 명예훼손 혐의 기소",
-   "d": "2026-12-03",
-   "src": "연합뉴스",
-   "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBfd1U3blhad3dKU1phc0w0VnYxN1hKU25qblM3ZE9wYTQ2NzNETnBVVmpRQnplQ0QzbTJHb1FMWmlvQVlUZGdUR1dBaVpGc3IydkJJQlFKSjl2b1nSAWBBVV95cUxNOGxWd1lyU09iNWEzUWE1dU0yUER1cnhUblVHaEVaY2gxNjcyS01yaEd5dUtrRk5jelBXT1p4SmlYSDRydXgzYlBjeklYNFFVcjVhOWNpQi0ySXFSTzk1LW4?oc=5",
-   "tg": [
-    "리더십"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 제23대 경기지부장 이재민·사무처장 ○○○ 당선",
-   "d": "2026-11-29",
-   "src": "기호일보",
-   "u": "https://news.google.com/rss/articles/CBMib0FVX3lxTE03NHkzeVZYMzRmWGxMZkxCaGZVNkRiQVBHWjJ6d2NPVTEtRWxVMVhhYVh2aDJpeDlvX1RKaXVrVGFaTEdfYm1aYTRwV0VDU18zZVJJRTYyZDU2RVFwdVNqMERaeDNhSnc3T1A1VUl3TQ?oc=5",
-   "tg": [
-    "리더십"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "'교육감 ○○ 개입 혐의' 전교조 충남지부 임원 2명 기소",
-   "d": "2026-11-27",
-   "src": "연합뉴스",
-   "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9GQjdWREJyRjRyYmNBZG0xTWQ2SUhwN0ZlWTBSTzQzRC1BTkE4Y29VbGUwNkctME9fOUtJRE9VQzh0WG9XenVOYWtiamM3TW56VWlTZjRCUE95WDjSAWBBVV95cUxNSHBrNnZ1Q2NMTmd1QmJ3ajZZeHBjcWNNT3ZpdDU0UXlVTFlHWU52dmxSczJ3Z0FrTlhtRFlUQWdXT0FYU21Nb24teUJuT2tHYi1la0lOVno2clprT3BrMnA?oc=5",
-   "tg": [
-    "리더십"
-   ],
-   "org": "전교조",
-   "cat": "union"
   }
  ],
  "stance": [
@@ -4873,6 +4941,18 @@
    "d": "2026-12-16",
    "src": "newspim.com",
    "u": "https://www.newspim.com/news/view/20261216001005",
+   "tg": [
+    "성명·입장",
+    "AI·디지털"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총, AI 윤리원칙 개정에 \"교원 보호 대책 마련해야\"",
+   "d": "2026-12-16",
+   "src": "news.tf.co.kr",
+   "u": "https://news.tf.co.kr/read/life/2402020.htm",
    "tg": [
     "성명·입장",
     "AI·디지털"
@@ -5006,17 +5086,6 @@
    "d": "2026-12-14",
    "src": "newspim.com",
    "u": "https://www.newspim.com/news/view/20261214000965",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "교총 “대법원장 탄핵소추, 삼권분립 훼손 우려…교실은 정쟁으로부터...",
-   "d": "2026-12-14",
-   "src": "chosun.com",
-   "u": "https://www.chosun.com/national/education/2026/12/14/D7WKK24VSBEY5AWDHD6JBI4DTE/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
    "tg": [
     "성명·입장"
    ],
