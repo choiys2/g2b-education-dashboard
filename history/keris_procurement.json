@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -10747,6 +10747,24 @@
    "method": "제한경쟁",
    "award": "협상에의한계약-협상에 의한 낙찰자 결정(SW사업)",
    "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01904134&bidPbancOrd=000"
+  },
+  "R26BK01907952-000": {
+   "no": "R26BK01907952",
+   "ord": "000",
+   "t": "학습 커뮤니티 위두랑 서비스 종료 후속조치(수의시담)",
+   "kind": "용역",
+   "cat": "기타",
+   "rel": true,
+   "ntce": "한국교육학술정보원",
+   "dmnd": "한국교육학술정보원",
+   "d": "2026-12-16",
+   "close": "2026-12-17 14:00",
+   "open": "2026-12-17 15:00",
+   "budget": 91423000,
+   "est": 83111818,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907952&bidPbancOrd=000"
   }
  },
  "opening": {
@@ -17367,8 +17385,8 @@
    "n": 7,
    "status": "개찰완료",
    "first": "주식회사 팀모노리스",
-   "first_amt": null,
-   "first_rate": ""
+   "first_amt": 300000000,
+   "first_rate": "0"
   },
   "R26BK01865875-000": {
    "t": "학습 커뮤니티 위두랑 서비스 종료 후속조치(재공고)",
@@ -26106,19 +26124,7 @@
   "covered_days": 1095,
   "target_days": 1095,
   "diag": [
-   "getBidPblancListInfoServcPPSSrch/dminsttNm: Remote end closed connection without response",
-   "getBidPblancListInfoServcPPSSrch/ntceInsttCd 2026-10: Remote end closed connection without response",
-   "getBidPblancListInfoServcPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getBidPblancListInfoServcPPSSrch/ntceInsttNm: Remote end closed connection without response",
-   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getOpengResultListInfoServcPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getOpengResultListInfoThngPPSSrch/dminsttNm: Remote end closed connection without response",
-   "getOpengResultListInfoThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getOpengResultListInfoThngPPSSrch/ntceInsttNm: Remote end closed connection without response",
-   "getScsbidListSttusServcPPSSrch/dminsttCd: Remote end closed connection without response",
-   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response",
-   "getScsbidListSttusServcPPSSrch/ntceInsttNm: Remote end closed connection without response",
-   "getScsbidListSttusThngPPSSrch/ntceInsttCd 2026-11: Remote end closed connection without response"
+   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-11: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBi"
   ],
   "fields": {
    "bid": [
