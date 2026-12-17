@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "jbe": {
   "error": "Remote end closed connection without response",
   "last_ok": null,
@@ -18,7 +18,7 @@
    "계약금액",
    "진행상태"
   ],
-  "last_ok": "2026-12-16"
+  "last_ok": "2026-12-17"
  },
  "pen": {
   "pages": 16,
@@ -37,10 +37,10 @@
    "계약금액",
    "계약대상자"
   ],
-  "last_ok": "2026-12-16"
+  "last_ok": "2026-12-17"
  },
  "fetched": 104,
- "training": 71,
+ "training": 72,
  "new": 2,
- "total": 903
+ "total": 905
 }
