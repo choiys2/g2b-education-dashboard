@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -17375,8 +17375,8 @@
    "n": 13,
    "status": "개찰완료",
    "first": "주식회사 교보문고",
-   "first_amt": null,
-   "first_rate": ""
+   "first_amt": 379430000,
+   "first_rate": "0"
   },
   "R26BK01857523-000": {
    "t": "학교 독서교육 활성화 방안 정책 지원을 위한 독서교육 종합플랫폼 정보화전략계획(ISP) 수립",
@@ -17397,6 +17397,16 @@
    "first": "",
    "first_amt": null,
    "first_rate": ""
+  },
+  "R26BK01907952-000": {
+   "t": "학습 커뮤니티 위두랑 서비스 종료 후속조치(수의시담)",
+   "kind": "용역",
+   "d": "2026-12-17",
+   "n": 1,
+   "status": "개찰완료",
+   "first": "주식회사 퓨전소프트",
+   "first_amt": 90000000,
+   "first_rate": "99.438"
   }
  },
  "awards": {
@@ -21879,6 +21889,16 @@
    "rate": "",
    "n": 7,
    "co": ""
+  },
+  "R26BK01841383-000": {
+   "t": "디지털 대응 독서교육 활성화 지원 위탁운영 사업-「찾아가는 독서·인문 프로그램」",
+   "kind": "용역",
+   "d": "2026-12-09",
+   "winner": "주식회사 교보문고",
+   "amt": 379430000,
+   "rate": "",
+   "n": 13,
+   "co": ""
   }
  },
  "participants": {
@@ -26118,14 +26138,21 @@
     "co": ""
    }
   ],
-  "R26BK01865875-000": []
+  "R26BK01865875-000": [],
+  "R26BK01907952-000": [
+   {
+    "corp": "주식회사 퓨전소프트",
+    "rank": 1,
+    "amt": 90000000,
+    "rate": "99.438",
+    "co": ""
+   }
+  ]
  },
  "status": {
   "covered_days": 1095,
   "target_days": 1095,
-  "diag": [
-   "getBidPblancListInfoThngPPSSrch/ntceInsttCd 2026-11: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBi"
-  ],
+  "diag": [],
   "fields": {
    "bid": [
     "VAT",
