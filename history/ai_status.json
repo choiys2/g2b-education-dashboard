@@ -4,21 +4,37 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-18 08:46",
+  "at": "2026-12-19 05:33",
   "made": [
+   "조간",
    "전략"
   ],
   "ai": [
    {
     "n": "Gemini",
+    "ok": false,
+    "m": "HTTP 402: b'{\\n  \"error\": {\\n    \"code\":"
+   },
+   {
+    "n": "Cloudflare Workers AI",
+    "ok": true,
+    "m": ""
+   },
+   {
+    "n": "Gemini",
+    "ok": false,
+    "m": "HTTP 402: b'{\\n  \"error\": {\\n    \"code\":"
+   },
+   {
+    "n": "Cloudflare Workers AI",
     "ok": true,
     "m": ""
    }
   ],
   "auto_check": {
-   "day": "2026-12-18",
+   "day": "2026-12-19",
    "fixed": 1,
-   "at": "2026-12-18 08:46"
+   "at": "2026-12-19 05:33"
   }
  },
  "groq_key": true
