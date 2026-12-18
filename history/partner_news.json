@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-17 22:45",
- "since": "2026-06-20",
+ "generated": "2026-12-18 22:43",
+ "since": "2026-06-21",
  "via": {
   "naver": 34,
   "google": 0
@@ -20,19 +20,31 @@
   },
   "진주교육대학교": {
    "kind": "univ",
-   "n": 2,
+   "n": 1,
    "items": [
     {
      "t": "[경일춘추]거리의 교사, 김상만 (김자중 진주교육대학교 교수)",
      "d": "2026-12-09",
      "src": "gnnews.co.kr",
      "u": "https://www.gnnews.co.kr/news/articleView.html?idxno=651310"
+    }
+   ]
+  },
+  "제주대학교": {
+   "kind": "univ",
+   "n": 2,
+   "items": [
+    {
+     "t": "강원도립대, 제주대학교와 초광역 런케이션 협력 ‘맞손’",
+     "d": "2026-12-18",
+     "src": "sportsseoul.com",
+     "u": "https://www.sportsseoul.com/news/read/1657567?ref=naver"
     },
     {
-     "t": "[경일춘추]진주초등학교 설립연도 논쟁(김자중 진주교육대학교 교수)",
-     "d": "2026-12-02",
-     "src": "gnnews.co.kr",
-     "u": "https://www.gnnews.co.kr/news/articleView.html?idxno=650808"
+     "t": "제주4.3 첫 진상규명 운동...제주대학교에 기념비 건립",
+     "d": "2026-12-18",
+     "src": "jejunews.com",
+     "u": "http://www.jejunews.com/news/articleView.html?idxno=2229529"
     }
    ]
   },
@@ -60,18 +72,6 @@
     }
    ]
   },
-  "네패스": {
-   "kind": "company",
-   "n": 1,
-   "items": [
-    {
-     "t": "㈜네패스·㈜네패스아크, 한국폴리텍대학 청주캠퍼스와 반도체 전문인재...",
-     "d": "2026-12-15",
-     "src": "inews365.com",
-     "u": "https://www.inews365.com/news/article.html?no=948134"
-    }
-   ]
-  },
   "팀모노리스": {
    "kind": "company",
    "n": 14,
@@ -95,16 +95,16 @@
      "u": "https://www.koreadaily.com/article/20261211165519026"
     },
     {
-     "t": "팀모노리스, 학생 AI 활용 역량 높이는 '모두의 AI 챌린지 학교 대항전'...",
-     "d": "2026-12-12",
-     "src": "newsroad.co.kr",
-     "u": "http://www.newsroad.co.kr/news/articleView.html?idxno=69412"
-    },
-    {
      "t": "팀모노리스, 학생 AI 활용 역량 강화 위한 '모두의 AI 챌린지 학교 대항...",
      "d": "2026-12-12",
      "src": "ksilbo.co.kr",
      "u": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1075002"
+    },
+    {
+     "t": "팀모노리스, 학생 AI 활용 역량 높이는 '모두의 AI 챌린지 학교 대항전'...",
+     "d": "2026-12-12",
+     "src": "newsroad.co.kr",
+     "u": "http://www.newsroad.co.kr/news/articleView.html?idxno=69412"
     },
     {
      "t": "팀모노리스, 전국 학교 대상 '모두의 AI 챌린지 학교 대항전' 운영",
@@ -198,18 +198,6 @@
     }
    ]
   },
-  "KTcs": {
-   "kind": "company",
-   "n": 1,
-   "items": [
-    {
-     "t": "KTcs, AI·BPO 협업 모델로 공공상담 AX 해법 제시",
-     "d": "2026-12-17",
-     "src": "newsprime.co.kr",
-     "u": "http://www.newsprime.co.kr/news/article.html?no=759667"
-    }
-   ]
-  },
   "엘리스그룹": {
    "kind": "company",
    "n": 2,
@@ -230,8 +218,26 @@
   },
   "천재교육": {
    "kind": "company",
-   "n": 10,
+   "n": 11,
    "items": [
+    {
+     "t": "금천구, 천재교육이 기부한 물품을 필요한 이웃들에게 전해",
+     "d": "2026-12-18",
+     "src": "cnbizm.com",
+     "u": "https://www.cnbizm.com/news/articleView.html?idxno=325342"
+    },
+    {
+     "t": "천재교육, 금천구에 3억1368만 원 상당 성품 기부",
+     "d": "2026-12-18",
+     "src": "shinailbo.co.kr",
+     "u": "https://www.shinailbo.co.kr/news/articleView.html?idxno=5096821"
+    },
+    {
+     "t": "천재교육, 금천구에 3억1368만원 상당 성품 기탁…20년 넘게 이어온 나눔",
+     "d": "2026-12-18",
+     "src": "job-post.co.kr",
+     "u": "https://www.job-post.co.kr/news/articleView.html?idxno=246354"
+    },
     {
      "t": "금천구, (주)천재교육의 22년째 이어진 따뜻한 동행",
      "d": "2026-12-18",
@@ -249,24 +255,6 @@
      "d": "2026-12-16",
      "src": "hansbiz.co.kr",
      "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=894827"
-    },
-    {
-     "t": "경쟁률 3.4대 1 몰린 교사 심리 워크숍… 천재교육 '교사 멘탈 케어' 나...",
-     "d": "2026-12-16",
-     "src": "fnnews.com",
-     "u": "https://www.fnnews.com/news/202612161026293076"
-    },
-    {
-     "t": "천재교육·천재교과서 T셀파, 교사 마음 회복 워크숍 열어",
-     "d": "2026-12-16",
-     "src": "m-i.kr",
-     "u": "https://www.m-i.kr/news/articleView.html?idxno=2031556"
-    },
-    {
-     "t": "천재교육 리틀천재, 호텔 제휴… 교육 콘텐츠 체험 접점 확대",
-     "d": "2026-12-11",
-     "src": "m-i.kr",
-     "u": "https://www.m-i.kr/news/articleView.html?idxno=2029903"
     }
    ]
   },
