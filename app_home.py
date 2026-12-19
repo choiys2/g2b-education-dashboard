@@ -196,13 +196,23 @@ def build(labels, live=None, apps=None, status=None):
             tiles.append(f'<button type="button" class="ah-t{cls}" style="background:{col};" onclick="admPane(\'{k}\')" data-q="{E(name + " " + sub)}">'
                          f'<span class="ic">{ic}</span>{body}</button>')
         groups.append(f'<section class="ah-g"><h4>{E(g)}</h4><div class="ah-tiles">{"".join(tiles)}</div></section>')
+    o3_alerts, o3_ticker = [], []
+    try:  # 관리동 3D 알림 풍선·전광판: 오늘 첫 5분 항목을 방(그룹)에 연결(관리 화면 안에서만 쓰임)
+        import work_boost as _wb
+        gi = {k: i for i, (_g, its) in enumerate(GROUPS) for k, *_r in its}
+        for t, pane in (_wb.items() or [])[:6]:
+            if pane in gi and len(o3_alerts) < 4:
+                o3_alerts.append({"room": gi[pane], "text": str(t)[:40], "tab": pane})
+        o3_ticker = _wb.ticker()
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 관리동 알림 실패: {type(e).__name__}")
     n = sum(len(i) for _, i in GROUPS)
     head = ""
     if status:
         head = ('<div class="ah-sw view-toggle" role="group" aria-label="앱 홈 보기" style="display:flex;justify-content:flex-end;gap:4px;margin:0 0 8px;">'
                 '<button type="button" data-ahv="bm" aria-pressed="true">🐄 농장 작업장</button><button type="button" data-ahv="office" aria-pressed="false">🏢 오피스</button><button type="button" data-ahv="o3" aria-pressed="false">🏢 관리동 3D</button><button type="button" data-ahv="tile" aria-pressed="false">🟦 타일</button></div>'
                 f'<div id="admBm" style="margin-bottom:16px;" data-p="{E(json.dumps(status, ensure_ascii=False, separators=(",", ":")))}"></div>'
-                f'<div id="admO3" hidden style="margin-bottom:16px;" data-g="{E(json.dumps(o3, ensure_ascii=False, separators=(",", ":")))}"></div>')
+                f'<div id="admO3" hidden style="margin-bottom:16px;" data-g="{E(json.dumps(o3, ensure_ascii=False, separators=(",", ":")))}" data-a="{E(json.dumps(o3_alerts, ensure_ascii=False, separators=(",", ":")))}" data-t="{E(json.dumps(o3_ticker, ensure_ascii=False, separators=(",", ":")))}"></div>')
     return (CSS + head + f'<div class="ah"{" id=admTiles hidden" if status else ""}><div class="ah-top"><div><h3>🔒 관리 앱 홈</h3>'
             f'<p>경영 앱 {n}개 · 개인 앱 {len(apps)}개 — 타일을 누르면 열리고, 위 「🗺️ 메뉴 구조도」로 돌아옵니다</p></div>'
             '<input class="ah-q" type="search" placeholder="앱 검색 (예: 손익, 할 일)" aria-label="앱 검색" '

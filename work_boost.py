@@ -42,8 +42,9 @@ def _safe(fn, default):
 
 
 # ── ① 오늘 첫 5분
-def first5(sec=None):
-    today = date.today()
+def items(today=None):
+    """(문장, 이동할 관리 칸) 목록 — 오늘 첫 5분 카드와 관리동 3D 알림 풍선이 함께 쓴다."""
+    today = today or date.today()
     items = []
 
     def contact():
@@ -80,7 +81,11 @@ def first5(sec=None):
         for lv, age, lab, at, cad, act in dp.refresh_suggest()[:1]:
             items.append((f"🔄 자료 갱신 · {lab} ({at}, {cad})", "pano"))
     _safe(fresh, None)
+    return items
 
+
+def first5(sec=None):
+    items = _safe(items, [])
     if not items:
         body = "<p class=\"s\">오늘은 급한 일이 없습니다. 판세와 연결고리에서 흐름만 확인하세요.</p>"
     else:
@@ -161,3 +166,11 @@ def kpi_lead(sec=None):
     col = {"ok": "#16a34a", "warn": "#f59e0b", "bad": "#dc2626"}
     cells = "".join(f"<div class=\"wb-l\"><i style=\"background:{col.get(n.get('st'), '#94a3b8')}\"></i><b>{E(n.get('n'))}. {E(n.get('t'))}</b><div class=\"s\">{E(n.get('k', ''))}</div></div>" for n in nodes)
     return CSS + f"<div class=\"wb\"><h5>🚦 선행지표 신호등 <span class=\"s\">· 실적이 나오기 전에 먼저 움직이는 7고리</span></h5><div class=\"wb-lights\">{cells}</div></div>"
+
+
+def ticker(sec=None):
+    """관리동 3D 전광판 문구(주간 변화 요약). 내부 숫자는 화면에서만 쓰고 저장하지 않는다."""
+    out = []
+    for t, _p in (_safe(items, []) or [])[:3]:
+        out.append(str(t)[:60])
+    return out
