@@ -1,0 +1,1 @@
+{"name":"office3d","private":true,"version":"1.0.0","description":"오피스 3D 번들 빌드용(three.js MIT). 빌드 결과 static_data/office3d.bundle.js 를 커밋한다.","dependencies":{"three":"0.187.0"},"devDependencies":{"esbuild":"^0.25.0"}}

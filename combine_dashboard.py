@@ -1216,6 +1216,12 @@ def main():
     raw = "".join(f'<template data-cpv="{k}">' + ("".join(v) if isinstance(v, list) else (v or "")) + "</template>"
                   for k, v in cpv.items() if k.isalnum())
     html = html.replace("<!--__CPVIZ_RAW__-->", raw.replace("</script", "<\\/script"), 1)
+    # 오피스 3D 번들(three.js 포함 한 파일, office3d/build.sh 로 만든 static_data/office3d.bundle.js). 없으면 평면 오피스로 대체된다.
+    try:
+        _b = open("static_data/office3d.bundle.js", encoding="utf-8").read().replace("</script", "<\\/script")
+        html = html.replace("<!--__OFFICE3D__-->", "<script>" + _b + "</script>", 1)
+    except OSError:
+        html = html.replace("<!--__OFFICE3D__-->", "", 1)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
 

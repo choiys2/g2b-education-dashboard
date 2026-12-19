@@ -972,6 +972,7 @@ select.vs-seg-src{position:absolute!important;width:1px!important;height:1px!imp
 .adm-links button{all:unset;cursor:pointer;padding:3px 10px;border-radius:var(--r-pill);border:1px solid var(--border,#d1d5db);background:var(--surface);color:var(--ink-2);font-weight:700;}.adm-links button:hover{border-color:var(--accent,#4f8cff);color:var(--ink);}
 .adm-lk-h{font-weight:800;color:var(--muted);}.adm-lk-sep{width:1px;height:16px;background:var(--border,#d1d5db);margin:0 4px;}
 </style>
+<!--__OFFICE3D__-->
 
 <div class="wrap">
 
@@ -15174,7 +15175,16 @@ window.farm3d = function (host, C) {
         ${home ? (hvNow() === 'farm' ? farmHome() : hvNow() === '3d' ? iso3dHome() : tileHome(t)) : `<div class="vsub">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(name(x))}</button>${EXT(x, 'vextl')}`).join('')}</div>`}`;
       const hb = box.querySelector('[data-home]'); if (hb) hb.addEventListener('click', () => { home = true; gsel = null; draw(); });
       const fh = box.querySelector('.cph-farm .cph-top'); if (GD && fh && window.gdBoard) { try { fh.insertAdjacentHTML('afterend', window.gdBoard({name})); window.gdBoardWire(box, x => { home = false; gsel = null; go(x); }); } catch (e) { console.warn('gdBoard', e); } }
-      const st = box.querySelector('#isoStage'); if (st) { try { iso3d(st, t); } catch (e) { console.warn('office', e); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } } else cancelAnimationFrame(isoRaf);  // 오피스 오류 시 타일로
+      const st = box.querySelector('#isoStage');
+      if (window.__o3) { try { window.__o3.dispose(); } catch (e) { /* 이미 해제 */ } window.__o3 = null; }
+      if (st) {
+        const wc3 = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt3 = wc3 && wc3.today;
+        const L3 = x => (btn[x] ? x : null);
+        const o3 = {groups: GROUPS.slice(0, 5).map(G => ({name: G[0], color: G[1], tabs: G[2].map(x => { const [k, sub] = num(x), f = fresh(x); return {id: x, name: SHORT[x] || name(x), icon: ICON[x] || '📄', k: String(k || '').slice(0, 14), sub: String(sub || '').slice(0, 30), state: f ? f.state : '없음'}; })})),
+          links: {edu: L3('aiep') || L3('orgs'), school: L3('school'), rival: L3('competitor'), today: L3('strategy')}, wx: wt3 ? {cond: wt3.cond} : null, go: x => { home = false; gsel = null; go(x); }};
+        try { if (window.office3d) window.__o3 = window.office3d(st, o3); else iso3d(st, t); }
+        catch (e) { console.warn('office3d', e); st.textContent = ''; try { iso3d(st, t); } catch (e2) { console.warn('office', e2); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 3D 불가(WebGL 없음) → 평면 오피스 → 타일
+      } else cancelAnimationFrame(isoRaf);
       const fs = box.querySelector('#farmStage'); if (fs) { try {
         const wc = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt = wc && wc.today;
         window.farm3d(fs, {groups: GROUPS, name, fresh, icon: ICON, agents: AGENTS, days: Math.max(1, Math.floor((Date.now() - Date.UTC(2026, 7, 13)) / 864e5)), go: x => { home = false; gsel = null; go(x); }, wx: wt ? {cond: wt.cond, icon: wt.icon, tmax: wt.tmax, tmin: wt.tmin} : null});
