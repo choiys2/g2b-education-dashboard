@@ -201,11 +201,12 @@
  "draft": {
   "by": "ai",
   "at": "2026-12-17 05:29",
-  "reviewed": false,
+  "reviewed": true,
   "auto_check": {
    "ok": true,
    "fixed": [],
    "at": "2026-12-17 05:30"
-  }
+  },
+  "review": "Claude 가벼운 점검 12/20 (헤드라인 근거 확인)"
  }
 }
