@@ -15428,3 +15428,19 @@ window.farm3d = function (host, C) {
   const top = document.querySelector('header') || nav; draw(); top.before(box); setTimeout(draw, 4500);  // 휴대폰에선 첫 화면 맨 위  // NEW 배지는 3초 뒤 계산되므로 한 번 더
 })();
 </script>
+
+<style id="uxLayer">
+/* UX 보강(2026-12-19, 애플 HIG·유동 모션 점검 기준): 터치 영역 44px·누르는 즉시 반응·300ms 지연 제거·키보드 초점. 색·글꼴은 건드리지 않음(브랜드 토큰 유지) */
+:where(button,[role="button"],a[href],summary,select,.tabbtn,[data-t],[data-g],[data-pane],.ah-t){touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+:where(button,a[href],summary,select,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:2px;}
+@media (pointer:coarse){
+  .tabbtn,.vseg button,.cph-view button,.np-tabs button,.ow-chips button,.st-tabs button,.fm-zoom button,.fm-bgm>button,.vreset,.v3dbtn,.adm-in button{min-height:44px;}
+  .ah-tiles{grid-auto-rows:minmax(82px,auto);}
+}
+@media (prefers-reduced-motion:no-preference){
+  .tabbtn,.vseg button,.cph-view button,.np-tabs button,.ow-chips button,.st-tabs button,.vreset,.v3dbtn,.ah-t,.adm-in button{transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s,background-color .12s;}
+  .tabbtn:active,.vseg button:active,.cph-view button:active,.np-tabs button:active,.ow-chips button:active,.st-tabs button:active,.vreset:active,.v3dbtn:active,.adm-in button:active{transform:scale(.96);}
+  .ah-t:active{transform:scale(.97);}
+}
+@media (prefers-reduced-motion:reduce){.tabbtn:active,.vseg button:active,.cph-view button:active,.ah-t:active{transform:none;}}
+</style>
