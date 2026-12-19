@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19 06:34",
+ "at": "2026-12-20 06:29",
  "gemini_key": true,
  "cf_key": true,
  "openai_key": true,
@@ -47,5 +47,9 @@
    "at": "2026-12-20 05:30"
   }
  },
- "groq_key": true
+ "groq_key": true,
+ "exaone": {
+  "key": false,
+  "test": "사용 안 함(2026-12-16 제외)"
+ }
 }
