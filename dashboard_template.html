@@ -14947,7 +14947,7 @@ window.farm3d = function (host, C) {
   const FC = {'정상': ['#10b98133', '#34d399', '최신'], '지연': ['#f59e0b33', '#fbbf24', '지연'], '대체본': ['#f59e0b33', '#fbbf24', '대체본'], '중단': ['#ef444433', '#f87171', '갱신 필요'], '없음': ['#94a3b833', '#94a3b8', '없음']};
   const PAL = {'#4f8cff': ['#2f5fb3', '#3b74d6', '#4f8cff', '#6aa0ff'], '#f59e0b': ['#b45309', '#d97706', '#f59e0b', '#c2710c', '#e08a1e'], '#10b981': ['#047857', '#0f766e', '#10b981', '#14b8a6', '#059669'], '#ef4444': ['#b91c1c', '#dc2626', '#ef4444'], '#8b5cf6': ['#6d28d9', '#7c3aed', '#8b5cf6', '#a78bfa']};
   const bar = document.createElement('div'); bar.id = 'viewBar';
-  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['farm', '🌱 텃밭'], ['group', '그룹'], ['card', '카드'], ['shelf', '책장'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
+  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '그룹'], ['farm', '🌱 텃밭'], ['card', '카드'], ['shelf', '책장'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
   { const vb = bar.querySelector('.v3dbtn'); const sync = () => vb.setAttribute('aria-pressed', window.v3d && window.v3d.isOn() ? 'true' : 'false'); sync(); vb.addEventListener('click', () => { if (window.v3d) { window.v3d.set(!window.v3d.isOn()); sync(); } }); }
   const box = document.createElement('div'); box.id = 'viewNav';
   nav.before(bar); nav.after(box);
@@ -14962,8 +14962,9 @@ window.farm3d = function (host, C) {
     pipeline: '🤝', branch: '📍', adopt: '📚', leading: '🌟', b2s: '🛒', competitor: '🔍', neti: '🎓', content: '💰', eco: '🌱',
     network: '🕸️', beta: '🧪', admin: '🔒', search: '🔎'};
   const HV_KEY = 'appHomeView.v2';
-  let homeView = (() => { try { const v = localStorage.getItem(HV_KEY); return v === 'tile' || v === 'farm' ? v : '3d'; } catch (e) { return '3d'; } })();  // 오피스가 메인, 텃밭은 옥상 정원(사용자 지시 2026-12-19)
-  let homeViewG = (() => { try { const v = localStorage.getItem(HV_KEY + '.g'); return v === 'farm' || v === 'tile' ? v : '3d'; } catch (e) { return '3d'; } })();  // 그룹 보기의 앱 홈은 타일이 기본(사용자 지시 2026-11-21)
+  let homeView = (() => { try { const v = localStorage.getItem(HV_KEY); return v === 'tile' ? v : 'farm'; } catch (e) { return 'farm'; } })();  // 텃밭 보기의 앱 홈은 텃밭이 메인(사용자 지시 2026-12-19)
+  let homeViewG = (() => { try { const v = localStorage.getItem(HV_KEY + '.g'); return v === 'tile' ? v : '3d'; } catch (e) { return '3d'; } })();  // 그룹 보기의 앱 홈은 오피스가 기본(사용자 지시 2026-12-19)
+    // 그룹 보기의 앱 홈은 타일이 기본(사용자 지시 2026-11-21)
   const hvNow = () => (mode === 'farm' ? homeView : homeViewG);  // 오피스 테마는 뺐다(2026-11-20)  // 처음엔 🌱 텃밭 마을, 오피스·타일은 선택(사용자 지시 2026-11-20)
   const ROOMC = {'#4f8cff': ['#dbe4ff', '#3b5bdb'], '#f59e0b': ['#fdecc8', '#b45309'], '#10b981': ['#c9f2df', '#047857'], '#ef4444': ['#fde0e0', '#b91c1c'], '#8b5cf6': ['#e6ddff', '#6d28d9']};
   // 자동 업무 캐릭터 - 화면(탭)과 묶인 갱신 상태만 보여 준다(수집 방식·출처 이름은 쓰지 않음)
@@ -15116,27 +15117,19 @@ window.farm3d = function (host, C) {
       isoRaf = requestAnimationFrame(tick); };
     isoRaf = requestAnimationFrame(tick);
   }
-  const homeBar = () => `<div class="cph-view" role="group" aria-label="앱 홈 테마">${[['farm', '🌱 텃밭'], ['3d', '🏝️ 오피스'], ['tile', '🟦 타일']].map(([k, l]) => `<button type="button" data-hv="${k}" aria-pressed="${hvNow() === k}">${l}</button>`).join('')}</div>`;
-  const farmHome = () => `<div class="cph cph-farm"><div class="cph-top"><div><small class="fm-kicker">VIVASAM GARDEN VILLAGE</small><h3>🌱 비바샘 텃밭 마을</h3><p>밭(팻말)을 누르면 이랑별 화면이 나와요 · 열매=최신 · 새싹=새로 열림 · 시든 잎=돌봄 필요 · ＋/－로 확대</p></div>${homeBar()}</div>${floorBar()}<div class="fm-stage" id="farmStage"></div></div>`;
-  const iso3dHome = t => {
-    const fl = FLOORS.find(f => f[0] === floor) || FLOORS[0];
-    const body = fl[3] ? `<div class="cph-floorbody"><p class="cph-fdesc"><b>${h(fl[1])}</b> · ${h(fl[2])}</p>${tileHome(t, fl[3]).replace(/^[\s\S]*?(<div class="cph-groups">)/, '$1')}</div>` : '<div class="iso-stage" id="isoStage"></div>';
-    return `<div class="cph cph-iso"><div class="cph-top"><div><small class="iso-kicker">VIVASAM INTELLIGENCE OFFICE</small><h3>🏝️ 비바샘 인텔리전스 오피스</h3><p>층을 골라 이동 · 1층에서는 이름표를 눌러 고른 뒤 '열기 ▶' · ＋/－ 또는 Ctrl+휠로 확대</p></div>${homeBar()}</div>${floorBar()}`
-      + body + '</div>'; };
-  const tileHome = (t, only) => {
+  const homeBar = () => `<div class="cph-view" role="group" aria-label="앱 홈 테마">${(mode === 'farm' ? [['farm', '🌱 텃밭'], ['tile', '🟦 타일']] : [['3d', '🏢 오피스'], ['tile', '🟦 타일']]).map(([k, l]) => `<button type="button" data-hv="${k}" aria-pressed="${hvNow() === k}">${l}</button>`).join('')}</div>`;
+  const farmHome = () => `<div class="cph cph-farm"><div class="cph-top"><div><small class="fm-kicker">VIVASAM GARDEN VILLAGE</small><h3>🌱 비바샘 텃밭 마을</h3><p>밭(팻말)을 누르면 이랑별 화면이 나와요 · 열매=최신 · 새싹=새로 열림 · 시든 잎=돌봄 필요 · ＋/－로 확대</p></div>${homeBar()}</div><div class="fm-stage" id="farmStage"></div></div>`;
+  const iso3dHome = () => `<div class="cph cph-iso"><div class="cph-top"><div><small class="iso-kicker">VIVASAM INTELLIGENCE OFFICE</small><h3>🏢 비바샘 인텔리전스 오피스</h3><p>방을 눌러 들어가기 · 안에서 책상을 누르면 해당 화면이 열려요</p></div>${homeBar()}</div><div class="iso-stage" id="isoStage"></div></div>`;
+  const tileHome = (t, only, noBar) => {
     const tiles = G => G[2].map((x, i) => { const [k, sub] = num(x), sz = TSIZE[i % TSIZE.length], P = PAL[G[1]] || [G[1]];
       return `<button type="button" class="cph-t cph-${sz}" data-t="${x}" style="background:${P[i % P.length]}" data-q="${h(name(x) + ' ' + sub)}"${x === t ? ' aria-current="page"' : ''}>`
         + `<span class="ic">${ICON[x] || '📄'}</span><span class="nm">${h(sz === 's' && name(x).length > 9 && SHORT[x] ? SHORT[x] : name(x))}</span>${k && sz !== 's' ? `<span class="big">${h(String(k).slice(0, 14))}</span>` : ''}${sub && sz !== 's' ? `<span class="lv">${h(String(sub).slice(0, 40))}</span>` : ''}</button>${EXT(x, 'cph-t cph-s cph-ext')}`; }).join('');
     const n = GROUPS.reduce((a, G) => a + G[2].length, 0);
     return `<div class="cph"><div class="cph-top"><div><h3>🏠 앱 홈</h3><p>업무 화면 ${n}개 · 타일을 누르면 열리고, 위의 「🏠 앱 홈」으로 돌아옵니다</p></div>`
-      + `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${homeBar()}<input class="cph-q" type="search" placeholder="화면 검색 (예: 채택, 발주)" aria-label="화면 검색"></div></div>`
+      + `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">${noBar ? '' : homeBar()}<input class="cph-q" type="search" placeholder="화면 검색 (예: 채택, 발주)" aria-label="화면 검색"></div></div>`
       + ((window.__CPV && window.__CPV.home) || '')  // 📈 핵심 지표 추세(서버에서 escape)
       + `<div class="cph-groups">${GROUPS.filter(G => !only || only.includes(G[0])).map(G => `<section><h4><i style="background:${G[1]}"></i>${h(G[0])}</h4><div class="cph-tiles">${tiles(G)}</div></section>`).join('')}</div></div>`;
   };
-  // 🏢 층 안내(엘리베이터): 1층 로비(전체 지도) · 2층 사업실 · 3층 연구실 · 옥상 정원(텃밭) · 지하 서버실. 화면은 그대로, 길만 층으로 묶음(2026-12-19)
-  const FLOORS = [['lobby', '🏢 1층 로비', '전체 지도 · 이름표를 눌러 이동', null], ['biz', '💼 2층 사업실', '입찰·발주와 영업 — 오늘 움직일 일', ['조달·발주', '영업 B2G·B2S']], ['lab', '🔬 3층 연구실', '시장·정책과 경쟁 흐름 — 읽고 판단하는 곳', ['시장·정책', '경쟁·성과']], ['roof', '🌱 옥상 정원', '교사 생태계 텃밭 마을', null], ['sys', '🖥️ 지하 서버실', '연결·관리 화면', ['연결·관리']]];
-  let floor = 'lobby';
-  const floorBar = () => `<div class="cph-floors" role="group" aria-label="층 선택">${FLOORS.map(([k, l, d]) => `<button type="button" data-fl="${k}" title="${h(d)}" aria-pressed="${k === 'roof' ? hvNow() === 'farm' : hvNow() === '3d' && k === floor}">${l}</button>`).join('')}</div>`;
 
   // 탭 줄 바깥 링크(결과보고·강사풀 등): data-after 탭 바로 뒤에 붙인다(주소가 설정된 것만)
   const EXT = (x, cls) => [...nav.querySelectorAll('a.tablink[data-after]')].filter(a => a.dataset.after === x && !a.hidden && /^https:/.test(a.href))
@@ -15178,7 +15171,7 @@ window.farm3d = function (host, C) {
     document.documentElement.classList.toggle('vs-home', isG && home);
     if (isG) {
       box.innerHTML = `<div class="vgroups"><button type="button" data-home="1" style="--gc:#0f6cbd" aria-pressed="${home}">${GD ? '🏡 마을 홈' : '🏠 앱 홈'}<small>${GD ? '텃밭 마을 한눈에' : '타일로 한눈에'}</small>${GD ? '<span class="gd-crop">🏡</span>' : ''}</button>${GROUPS.map((G, i) => `<button type="button" data-g="${i}" style="--gc:${G[1]}" aria-pressed="${!home && i === g}">${GD ? h(G[0]) + ' 밭' : `${i + 1}. ${h(G[0])}`}<small>${GD ? `${h(name(G[2][0] || ''))}${G[2].length > 1 ? ` 외 ${G[2].length - 1}` : ''}` : `${G[2].length}개 탭`}</small>${GD ? `<span class="gd-crop">${['🌽', '🍅', '🥕', '🎃', '🌻'][i % 5]}</span>` : ''}</button>`).join('')}</div>
-        ${home ? (hvNow() === 'farm' ? farmHome() : hvNow() === '3d' ? iso3dHome(t) : tileHome(t)) : `<div class="vsub">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(name(x))}</button>${EXT(x, 'vextl')}`).join('')}</div>`}`;
+        ${home ? (hvNow() === 'farm' ? farmHome() : hvNow() === '3d' ? iso3dHome() : tileHome(t)) : `<div class="vsub">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(name(x))}</button>${EXT(x, 'vextl')}`).join('')}</div>`}`;
       const hb = box.querySelector('[data-home]'); if (hb) hb.addEventListener('click', () => { home = true; gsel = null; draw(); });
       const fh = box.querySelector('.cph-farm .cph-top'); if (GD && fh && window.gdBoard) { try { fh.insertAdjacentHTML('afterend', window.gdBoard({name})); window.gdBoardWire(box, x => { home = false; gsel = null; go(x); }); } catch (e) { console.warn('gdBoard', e); } }
       const st = box.querySelector('#isoStage'); if (st) { try { iso3d(st, t); } catch (e) { console.warn('office', e); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } } else cancelAnimationFrame(isoRaf);  // 오피스 오류 시 타일로
@@ -15186,7 +15179,6 @@ window.farm3d = function (host, C) {
         const wc = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt = wc && wc.today;
         window.farm3d(fs, {groups: GROUPS, name, fresh, icon: ICON, agents: AGENTS, days: Math.max(1, Math.floor((Date.now() - Date.UTC(2026, 7, 13)) / 864e5)), go: x => { home = false; gsel = null; go(x); }, wx: wt ? {cond: wt.cond, icon: wt.icon, tmax: wt.tmax, tmin: wt.tmin} : null});
       } catch (e) { console.warn('farm', e); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 텃밭 오류 시 타일로
-      box.querySelectorAll('[data-fl]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.fl; if (k === 'roof') { if (mode === 'farm') homeView = 'farm'; else homeViewG = 'farm'; } else { floor = k; if (mode === 'farm') homeView = '3d'; else homeViewG = '3d'; } try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', mode === 'farm' ? homeView : homeViewG); } catch (e3) { /* 저장 불가 */ } draw(); }));
       box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.hv; if (mode === 'farm') homeView = v; else homeViewG = v; try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }));
       const q = box.querySelector('.cph-q'); if (q) q.addEventListener('input', () => { const v = q.value.trim(); box.querySelectorAll('.cph-t[data-q]').forEach(el => el.classList.toggle('cph-hide', !!v && !el.dataset.q.includes(v))); });
     } else if (folded) {
@@ -15194,7 +15186,7 @@ window.farm3d = function (host, C) {
     } else if (mode === 'card') {
       const E = window.__ECO_TOP || [];
       const HK = ['g2bfull', 'adopt', 'branch', 'aiep'].filter(x => btn[x]).map(x => { const [k, sub] = num(x); return k ? `<div><div class="l">${h(name(x))}</div><div class="v">${h(k)}</div><div class="s">${h(sub)}</div></div>` : ''; }).join('');
-      box.innerHTML = `${HK ? `<div class="vhero">${HK}</div>` : ''}${E.length ? `<div class="vtoday"><b>오늘 볼 것</b> ${E.slice(0, 3).map(x => `· <button type="button" data-t="${h(x.tab)}">${h(x.title)}</button>`).join(' ')}</div>` : ''}
+      box.innerHTML = `<div class="vcardtiles">${tileHome(t, null, true)}</div>${HK ? `<div class="vhero">${HK}</div>` : ''}${E.length ? `<div class="vtoday"><b>오늘 볼 것</b> ${E.slice(0, 3).map(x => `· <button type="button" data-t="${h(x.tab)}">${h(x.title)}</button>`).join(' ')}</div>` : ''}
         <div class="vcards">${GROUPS.map(G => `<div class="vcol"><h4 style="color:${G[1]}">${h(G[0])}</h4>${G[2].map(x => { const [k, s] = num(x), f = fresh(x), c = f && FC[f.state];
           return `<button type="button" class="vcard" data-t="${x}" style="--gc:${G[1]}" ${x === t ? 'aria-current="page"' : ''}>${c ? `<span class="vfresh" style="background:${c[0]};color:${c[1]}" title="${h(f.name)} · ${h(f.last || '')}">${c[2]}</span>` : ''}<div class="n">${h(name(x))}</div><div class="k">${h(k)}</div><div class="s">${h(s)}</div></button>${EXT(x, 'vcard vext')}`; }).join('')}</div>`).join('')}</div>
         <div class="vmini" style="border:0;"><button type="button" class="vfold">카드 접기</button></div>`;
