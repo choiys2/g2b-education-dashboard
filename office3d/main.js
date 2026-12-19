@@ -71,6 +71,56 @@ function groundTextures() {
 
 function woodTex() { return tex(256, 128, (g, w, h) => { g.fillStyle = '#d9c3a1'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(120,85,50,${.05 + (i % 5) * .02})`; g.lineWidth = 1 + (i % 3) * .6; const y = (i * 37) % h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + (i % 7) - 3, w * .6, y - (i % 5) + 2, w, y + (i % 4) - 1); g.stroke(); } }); }
 function tileTex() { return tex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(15,23,42,.10)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke(); } for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(15,23,42,${Math.random() * .035})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); } }, [2, 3]); }
+
+/* 가구 세트(Tripo 갤러리의 오피스 구성 — 원형 회의 테이블·긴 우드 데스크·인체공학 의자·가죽 소파·제도 테이블·서류장 — 을 참고해 직접 모델링) */
+function chairE(par, x, z, ry, c = '#1f2937') {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g);
+  box(.5, .09, .48, std(c, .6), 0, .5, 0, g); box(.46, .52, .07, std(c, .6), 0, .82, -.23, g); box(.06, .3, .06, std('#94a3b8', .3, .9), 0, .3, 0, g);
+  box(.52, .04, .06, std('#94a3b8', .3, .9), 0, .12, 0, g); box(.06, .04, .52, std('#94a3b8', .3, .9), 0, .12, 0, g);
+  [[-.26, 0], [.26, 0], [0, -.26], [0, .26]].forEach(([a, b]) => { const w = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), std('#0f172a', .8)); w.position.set(a, .08, b); g.add(w); });
+  return g;
+}
+function roundTable(par, x, z, col) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .07, 32), new THREE.MeshStandardMaterial({ map: woodTex(), roughness: .4, metalness: .05 })); top.position.y = .76; top.castShadow = top.receiveShadow = true; g.add(top);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.08, .2, .72, 16), std('#334155', .4, .6)); ped.position.y = .38; ped.castShadow = true; g.add(ped);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .4; chairE(g, Math.sin(a) * 1.15, Math.cos(a) * 1.15, a + Math.PI, col); }
+  box(.5, .01, .35, std('#f8fafc', .6), .1, .8, .05, g, false);
+  return g;
+}
+function sofa(par, x, z, ry, c = '#7c5a3a') {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g); const m = std(c, .75);
+  box(1.9, .3, .8, m, 0, .32, 0, g); box(1.9, .5, .2, m, 0, .7, -.32, g); [-1, 1].forEach(s => box(.2, .5, .8, m, s * .85, .5, 0, g));
+  [-.45, .45].forEach(s => box(.8, .14, .62, std(c, .6), s, .52, .05, g)); [-.7, .7].forEach(s => box(.06, .12, .06, std('#111827', .5), s, .06, .3, g));
+  return g;
+}
+function drafting(par, x, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g);
+  const top = box(1.4, .05, .9, std('#e2e8f0', .5), 0, .95, 0, g); top.rotation.x = -.25;
+  [-.6, .6].forEach(s => box(.05, .95, .05, std('#475569', .4, .7), s, .48, .3, g)); [-.6, .6].forEach(s => box(.05, .7, .05, std('#475569', .4, .7), s, .35, -.3, g));
+  box(.5, .01, .35, std('#fde68a', .8), -.3, 1.0, -.02, g, false).rotation.x = -.25;
+  return g;
+}
+function cabinet(par, x, z, w = 1.6, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g);
+  box(w, .9, .45, std('#cbd5e1', .5, .3), 0, .5, 0, g); for (let k = 0; k < Math.floor(w / .4); k++) box(.3, .02, .02, std('#475569', .4, .8), -w / 2 + .25 + k * .4, .75, .24, g, false);
+  box(w + .04, .04, .49, std('#e2e8f0', .5), 0, .97, 0, g);
+  return g;
+}
+function art(par, x, y, z, ry, w, h, c) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(160, 100, (g, W, H) => { g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H); g.fillStyle = c; g.fillRect(14, 62, 26, 28); g.fillStyle = '#041A72'; g.fillRect(48, 36, 26, 54); g.fillStyle = '#00B3E3'; g.fillRect(82, 18, 26, 72); g.fillStyle = '#fbbf24'; g.fillRect(116, 48, 26, 42); }) }));
+  m.position.set(x, y, z); m.rotation.y = ry; par.add(m);
+  const f = box(w + .08, h + .08, .04, std('#1f2937', .5), 0, 0, -.025, m, false);
+  return m;
+}
+function pendant(par, x, z, c) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  box(.01, .8, .01, std('#475569', .4), 0, RH - .5, 0, g, false);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.12, .3, .22, 20, 1, true), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, emissive: c, emissiveIntensity: .35, roughness: .5 })); sh.position.y = RH - 1.0; g.add(sh);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff4cf' })); bulb.position.y = RH - 1.05; g.add(bulb);
+}
+function rugTex(c) { return tex(256, 256, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 2; g.strokeRect(30, 30, w - 60, h - 60); g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2 === 0) g.fillRect(44 + i * 28, 44 + j * 28, 28, 28); }); }
+
 function person(color) {
   const g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .55, 4, 10), std(color, .7)); b.position.y = .85; b.castShadow = true; g.add(b);
@@ -197,6 +247,15 @@ function office3d(host, o) {
       const pp = person(col); pp.position.set(0, 0, -.7); pp.scale.setScalar(.95); pp.visible = (t.state === '정상'); d.add(pp); slots.push({ g: pp, k: 'sit', i: slots.length });
       labels.push({ pos: new THREE.Vector3(gx + cx, cz < 0 ? 2.15 : 1.5, cz), t });
     });
+    // 오피스 가구 세트: 방마다 쓰임에 맞는 구성(앞쪽 공간)
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshStandardMaterial({ map: rugTex('#' + col.clone().lerp(new THREE.Color('#ffffff'), .35).getHexString()), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .125, 3.0); rug.receiveShadow = true; r.add(rug);
+    const kit = i % 5;
+    if (kit === 0) { drafting(r, -1.5, 3.0, .15); drafting(r, 1.5, 3.0, -.15); }
+    else if (kit === 1) { cabinet(r, -RW / 2 + .5, 1.8, 2.4, Math.PI / 2); cabinet(r, 0, RD / 2 - .35, 2.4); chairE(r, 1.5, 3.1, Math.PI + .3, '#334155'); }
+    else if (kit === 2) { roundTable(r, 0, 3.0, '#0e7490'); }
+    else if (kit === 3) { [-1.5, 0, 1.5].forEach((sx, k) => { const s = box(1.2, .75, .06, std('#0f172a', .3), sx, 1.0, 3.5, r); s.material.emissive = new THREE.Color(col); s.material.emissiveIntensity = .5; box(.05, .6, .05, std('#475569', .4, .8), sx, .4, 3.5, r); }); chairE(r, -.7, 3.0, Math.PI, '#1f2937'); chairE(r, .7, 3.0, Math.PI, '#1f2937'); }
+    else { sofa(r, -1.4, 3.1, Math.PI, '#7c5a3a'); box(.9, .04, .6, new THREE.MeshStandardMaterial({ map: WOOD, roughness: .4 }), 1.2, .38, 3.0, r); [-.4, .4].forEach(s => box(.04, .36, .04, std('#334155', .4, .7), 1.2 + s, .2, 3.0, r)); chairE(r, 1.9, 3.3, Math.PI + .4, '#7c5a3a'); }
+    pendant(r, -1.2, 3.0, '#f59e0b'); pendant(r, 1.2, 3.0, '#38bdf8');
     // 화분
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(.22, .17, .38, 12), std('#b45309', .8)); pot.position.set(-RW / 2 + .5, .25, RD / 2 - .6); pot.castShadow = true; r.add(pot);
     const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.34, 1), std('#4ea84a', .8)); lf.position.set(-RW / 2 + .5, .78, RD / 2 - .6); lf.castShadow = true; r.add(lf);
