@@ -506,7 +506,17 @@ function office3d(host, o) {
   let raf = 0, visible = true, dead = false, last = performance.now();
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es[0].isIntersecting; }) : null; io && io.observe(wrap);
   const v3 = new THREE.Vector3();
-  const place = (el, p) => { v3.copy(p).project(camera); const w = wrap.clientWidth, h = wrap.clientHeight; el.style.transform = `translate(${((v3.x * .5 + .5) * w).toFixed(1)}px,${((-v3.y * .5 + .5) * h).toFixed(1)}px) translate(-50%,-100%)`; el.style.display = v3.z > 1 ? 'none' : ''; };
+  /* 말풍선 겹침 방지: 위치를 모았다가 아래쪽부터 확정하고, 겹치면 위로 밀어 올린다 */
+  let placed = [], labTick = 0;
+  const place = (el, p) => { v3.copy(p).project(camera); if (v3.z > 1) { el.style.display = 'none'; return; } el.style.display = ''; const w = wrap.clientWidth, h = wrap.clientHeight; placed.push({ el, x: (v3.x * .5 + .5) * w, y: (-v3.y * .5 + .5) * h }); };
+  const flushLabels = () => {
+    labTick++; const GAP = 3, list = placed.sort((a, b) => b.y - a.y), done = [];
+    list.forEach(L => { if (!L.el._w || labTick % 45 === 0) { L.el._w = L.el.offsetWidth || 90; L.el._h = L.el.offsetHeight || 30; }
+      let y = L.y, guard = 0; const hw = L.el._w, hh = L.el._h;
+      while (guard++ < 14 && done.some(D => Math.abs(D.x - L.x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP)) { const hit = done.filter(D => Math.abs(D.x - L.x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP).reduce((m, D) => Math.min(m, D.y - D.h), 1e9); y = hit - GAP; }
+      done.push({ x: L.x, y, w: hw, h: hh }); L.el.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; });
+    placed = [];
+  };
   function frame(now) {
     raf = requestAnimationFrame(frame); if (dead || document.hidden || !visible) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -526,6 +536,7 @@ function office3d(host, o) {
     npcLabs.forEach(({ b, n }) => { b.hidden = inRoom; if (!inRoom) place(b, n.pos); });
     deskLabs.forEach(({ b, L, r }) => { const on = mode === 'room' && cur === r.i; b.hidden = !on; if (on) place(b, L.pos); });
     spotLabs.forEach(s => { const on = mode === 'spot'; s.b.hidden = !on; if (on) place(s.b, s.pos); });
+    flushLabels();
     if (tilt) { const goal = mode === 'ov' ? 1 : 0; tilt.uniforms.amt.value += (goal - tilt.uniforms.amt.value) * Math.min(1, dt * 5); tilt.enabled = tilt.uniforms.amt.value > .03; }
     // 느린 기기 자동 대응: 평균 프레임이 길면 후처리 → 해상도 → 그림자 순으로 낮춘다
     if (!tw && ++fcount > 30) { slow = slow * .96 + dt * .04; if (fcount > 150 && slow > .036 && lvl < 3) { lvl++; fcount = 60; slow = .02; degrade(); } }
