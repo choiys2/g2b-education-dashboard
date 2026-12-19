@@ -53,6 +53,24 @@ def _branch(opp):
         return None
 
 
+def _office_apps():
+    """오피스 휴게실·회의실에 연결할 앱 카드. 비공개 개인 앱 목록(app_home.personal_apps: https·허용 도메인 검증됨)에서 두 개만 고른다."""
+    try:
+        import app_home
+        apps = app_home.personal_apps()
+    except Exception as e:  # noqa: BLE001
+        print("오피스 앱 오류:", type(e).__name__)
+        return {}
+    out = {}
+    for a in apps:
+        n = str(a.get("name") or "")
+        key = "game" if any(w in n for w in ("축구", "게임", "피파", "FIFA")) else ("meeting" if any(w in n for w in ("회의", "전략")) else None)
+        if key and key not in out:
+            out[key] = {k: a[k] for k in ("name", "desc", "icon", "color", "url")}
+    print(f"오피스 앱: {len(out)}개")
+    return out
+
+
 def _region_programs():
     """지역 연계 사업(교육혁신 선도지역 등) + 시군 -> 지도 시군구 코드(총판·채택·AI 중점 연결 키)."""
     p = "static_data/region_programs.json"
@@ -1165,6 +1183,7 @@ def main():
                                  for k in ("visang", "vivasam") if os.path.exists(f"static_data/brand/{k}_logo.png")}
                                | {k: "data:image/jpeg;base64," + __import__("base64").b64encode(open(f"static_data/brand/space_{k}.jpg", "rb").read()).decode()
                                   for k in ("hero1", "hero2", "hero3") if os.path.exists(f"static_data/brand/space_{k}.jpg")},  # 비상 디자인 보기 로고 + 사옥 공간 사진(머리글 배경)
+        "__OFFICE_APPS_JSON__": _safe(_office_apps, "오피스 앱"),  # 휴게실·회의실 앱 카드(비공개 앱 목록에서 두 개만, https·허용 도메인 검증은 app_home 에서)
         "__REGION_PROGRAMS_JSON__": _safe(_region_programs, "지역 연계 사업"),
         "__AIEP_JSON__": _safe(lambda: __import__("aiep_view").build(), "시도 AIEP"),  # 17개 시도 AIEP·조달·제휴 메모(비공개는 키로)
         "__ADOPTION_JSON__": _adoption(),  # 비상 교과서 채택(암호문 -> 로그인 뒤 화면)
@@ -1238,7 +1257,7 @@ def main():
 
     # 데이터 팩(data_pack.py → 비공개 저장소)용: 화면에 넣은 데이터 그대로. 암호문·배지는 제외. live/ 는 gitignore·사이트 미복사
     try:
-        skip = {"__PH_KEY_JSON__", "__TEACHER_ECO_PEOPLE_JSON__", "__PDF_JSON__", "__POOL_URL_JSON__", "__EXT_LINKS_JSON__", "__BOOT_LOGO_JSON__", "__POOL_PEOPLE_JSON__", "__BRANCH_JSON__", "__BRANCH_GEO_JSON__", "__ADOPTION_JSON__", "__AIEP_JSON__", "__INDUSTRY_JSON__", "__ECOSYSTEM_JSON__", "__BRAND_LOGOS_JSON__", "__OWNER_JSON__", "__ADMIN_JSON__", "__WF_BADGES_JSON__", "__AI_DRAFTS_JSON__", "__DAILY_JSON__"}
+        skip = {"__PH_KEY_JSON__", "__TEACHER_ECO_PEOPLE_JSON__", "__PDF_JSON__", "__POOL_URL_JSON__", "__EXT_LINKS_JSON__", "__BOOT_LOGO_JSON__", "__POOL_PEOPLE_JSON__", "__BRANCH_JSON__", "__BRANCH_GEO_JSON__", "__ADOPTION_JSON__", "__AIEP_JSON__", "__INDUSTRY_JSON__", "__ECOSYSTEM_JSON__", "__BRAND_LOGOS_JSON__", "__OFFICE_APPS_JSON__", "__OWNER_JSON__", "__ADMIN_JSON__", "__WF_BADGES_JSON__", "__AI_DRAFTS_JSON__", "__DAILY_JSON__"}
         with open("live/data_pack_raw.json", "w", encoding="utf-8") as f:
             json.dump({k: v for k, v in subs.items() if k not in skip}, f, ensure_ascii=False, default=str)
     except Exception as e:

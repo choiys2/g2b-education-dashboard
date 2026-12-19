@@ -14953,6 +14953,7 @@ window.farm3d = function (host, C) {
   const box = document.createElement('div'); box.id = 'viewNav';
   nav.before(bar); nav.after(box);
   const LG = __BRAND_LOGOS_JSON__ || {};
+  const OFFICE_APPS = __OFFICE_APPS_JSON__ || {};  // 오피스 휴게실·회의실 앱(https만, 새 창 noopener)
   const brand = document.createElement('div'); brand.id = 'vsBrand';
   brand.innerHTML = `${LG.visang ? `<img class="v" src="${LG.visang}" alt="visang">` : '<b style="color:#00B3E3;font-size:22px;">visang</b>'}<span class="bar"></span>${LG.vivasam ? `<img class="s" src="${LG.vivasam}" alt="비바샘 원격교육연수원">` : '<b>비바샘 원격교육연수원</b>'}<span class="t">보기를 바꿀 수 있어요 · '↺ 초기화'는 🏢 오피스로</span>`;
   const hdr = document.querySelector('header.top'); (hdr || bar).before(brand);
@@ -15149,6 +15150,17 @@ window.farm3d = function (host, C) {
     const gi2 = GROUPS.findIndex(G => G[2].includes(t));
     try { window.gdField(document.getElementById('panel-' + t), t, {name: name(t), icon: ICON[t], gi: gi2 < 0 ? 0 : gi2, gname: gi2 < 0 ? '' : GROUPS[gi2][0], fresh, go: x => { home = false; gsel = null; go(x); }, home: () => { home = true; gsel = null; draw(); window.scrollTo({top: 0, behavior: 'smooth'}); }}); } catch (e) { console.warn('gdField', e); }
   }
+  /* 오피스 버스정류장 책: 방별로 화면에 이미 있는 공개 자료의 제목·주제에서 많이 나온 말을 센다 */
+  const KW_STOP = new Set(['및','위한','대한','관련','통한','사업','운영','추진','지원','제공','교육','교육청','학교','대상','기본','계획','실시','개선','구축','도입','위탁','용역','협력','방안','선정','개최','진행','관한','있는','하는','우리','이번','오늘','올해','내년','때문','통해','위해','이후','경우','이상','이하','대비','현재','전체','기준','추가','신규','정책','서울특별시','경기도','2026','2027','2028']);
+  function officeKeywords(gi) {
+    const SRC = [[['TRAINING_TOPICS'], ['name', 'topic', 'topics', 't', 'label']], [['EARLY_WARNING'], ['t', 'topics']], [['EARLY_WARNING'], ['o']], [['COMPETITOR_TRAINING', 'COURSE_PL'], ['name', 'title', 't', 'topic', 'topics', 'label']], [['NEWSSTAND'], ['headline', 'kicker', 'label', 'title', 'sub']]][gi];
+    if (!SRC) return [];
+    const cnt = {}, keys = new Set(SRC[1]); let seen = 0;
+    const walk = (v, depth) => { if (v == null || depth > 6 || seen > 4000) return; if (Array.isArray(v)) { v.slice(0, 600).forEach(x => walk(x, depth + 1)); return; } if (typeof v !== 'object') return;
+      Object.keys(v).forEach(k => { const x = v[k]; if (keys.has(k)) { (Array.isArray(x) ? x : [x]).forEach(s => { if (typeof s !== 'string') return; seen++; (s.match(/[가-힣A-Za-z]{2,}/g) || []).forEach(w => { if (!KW_STOP.has(w)) cnt[w] = (cnt[w] || 0) + 1; }); }); } else if (x && typeof x === 'object') walk(x, depth + 1); }); };
+    SRC[0].forEach(n => { try { walk(n === 'NEWSSTAND' ? window.__NEWSSTAND : (n === 'TRAINING_TOPICS' ? TRAINING_TOPICS : n === 'EARLY_WARNING' ? EARLY_WARNING : n === 'COMPETITOR_TRAINING' ? COMPETITOR_TRAINING : COURSE_PL), 0); } catch (e) { /* 자료 없음 */ } });
+    return Object.keys(cnt).map(w => ({w, n: cnt[w]})).filter(x => x.n >= 1).sort((a, b) => b.n - a.n).slice(0, 26);
+  }
   function draw(){
     const t = cur(), gi = GROUPS.findIndex(g => g[2].includes(t)), g = gsel != null ? gsel : (gi < 0 ? 0 : gi);
     bar.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === mode)));
@@ -15181,7 +15193,11 @@ window.farm3d = function (host, C) {
         const wc3 = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt3 = wc3 && wc3.today;
         const L3 = x => (btn[x] ? x : null);
         const o3 = {groups: GROUPS.slice(0, 5).map(G => ({name: G[0], color: G[1], tabs: G[2].map(x => { const [k, sub] = num(x), f = fresh(x); return {id: x, name: SHORT[x] || name(x), icon: ICON[x] || '📄', k: String(k || '').slice(0, 14), sub: String(sub || '').slice(0, 30), state: f ? f.state : '없음'}; })})),
-          links: {edu: L3('aiep') || L3('orgs'), school: L3('school'), rival: L3('competitor'), today: L3('strategy')}, wx: wt3 ? {cond: wt3.cond, tmin: wt3.tmin, tmax: wt3.tmax, pop: wt3.pop} : null, logos: {visang: LG.visang, vivasam: LG.vivasam}, go: x => { home = false; gsel = null; go(x); }};
+          links: {edu: L3('aiep') || L3('orgs'), school: L3('school'), rival: L3('competitor'), today: L3('strategy')}, wx: wt3 ? {cond: wt3.cond, tmin: wt3.tmin, tmax: wt3.tmax, pop: wt3.pop} : null, logos: {visang: LG.visang, vivasam: LG.vivasam}, apps: OFFICE_APPS,
+          news: (() => { const L = (window.__NEWSSTAND || {}).lead || {}; return L.headline ? {date: String((window.__NEWSSTAND || {}).date || ''), kicker: L.kicker || '', headline: L.headline, sub: L.sub || '', lede: L.lede || ''} : null; })(),
+          keywords: GROUPS.slice(0, 5).map((G, gi) => ({name: G[0], color: G[1], words: officeKeywords(gi)})),
+          open: u => { try { const x = new URL(u); const ok = x.protocol === 'https:' && Object.values(OFFICE_APPS).some(a => { try { return new URL(a.url).host === x.host; } catch (e) { return false; } }); if (ok) window.open(x.href, '_blank', 'noopener,noreferrer'); } catch (e) { /* 무시 */ } },
+          openNews: () => { if (window.fmNewsstand) window.fmNewsstand(x => { home = false; gsel = null; go(x); }); }, go: x => { home = false; gsel = null; go(x); }};
         try { if (window.office3d) window.__o3 = window.office3d(st, o3); else iso3d(st, t); }
         catch (e) { console.warn('office3d', e); st.textContent = ''; try { iso3d(st, t); } catch (e2) { console.warn('office', e2); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 3D 불가(WebGL 없음) → 평면 오피스 → 타일
       } else cancelAnimationFrame(isoRaf);
