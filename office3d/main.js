@@ -62,6 +62,11 @@ function css() {
 .o3-mup em{font-style:normal;font-size:10.5px;color:#fff;background:#00B3E3;border-radius:999px;padding:1px 7px;margin-left:4px;}
 .o3-muv{display:flex;gap:8px;align-items:center;padding:4px 8px;}.o3-muv input{flex:1;}
 @media (pointer:coarse){.o3-lab,.o3-bar>*,.o3-list button{min-height:44px;}}
+@media (max-width:640px){.o3{aspect-ratio:auto;height:min(66vh,540px);min-height:380px;}
+.o3-lab{font-size:11px;padding:3px 8px;}.o3-lab small{display:none;}
+.o3-hint{display:none;}
+.o3-bar{right:10px;}.o3-bar .o3-t{max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.o3-mu{top:auto;bottom:8px;left:10px;right:auto;display:flex;flex-direction:column-reverse;}.o3-mup{margin:0 0 6px;}}
 @media (prefers-reduced-motion:reduce){.o3-lab{transition:none;}}`;
   document.head.appendChild(s);
 }
@@ -463,9 +468,9 @@ function office3d(host, o) {
     pn.querySelector('input').addEventListener('input', e => music.setVolume(e.target.value / 100));
     sync();
   }
-  function enter(i) { const r = rooms[i]; cur = i; mode = 'room'; controls.enabled = false; hint.hidden = true; backBtn.hidden = title.hidden = false; title.textContent = r.G.special ? r.G.name + ' · 화면을 누르면 앱이 열려요' : r.G.name + ' · 책상을 누르면 그 화면이 열려요';
+  function enter(i) { const r = rooms[i]; cur = i; mode = 'room'; controls.enabled = false; hint.hidden = true; backBtn.hidden = title.hidden = false; title.textContent = wrap.clientWidth < 520 ? r.G.name : (r.G.special ? r.G.name + ' · 화면을 누르면 앱이 열려요' : r.G.name + ' · 책상을 누르면 그 화면이 열려요');
     camGoal(new THREE.Vector3(r.x, 2.9, RD / 2 + 4.6), new THREE.Vector3(r.x, 1.5, -.8), 900); }
-  function spot() { mode = 'spot'; cur = -1; controls.enabled = false; hint.hidden = true; backBtn.hidden = title.hidden = false; title.textContent = '🚏 버스정류장 · 신문(오늘의 소식)과 방별 키워드 책'; camGoal(city.stop.cam.clone(), city.stop.target.clone(), 900); }
+  function spot() { mode = 'spot'; cur = -1; controls.enabled = false; hint.hidden = true; backBtn.hidden = title.hidden = false; title.textContent = wrap.clientWidth < 520 ? '🚏 버스정류장' : '🚏 버스정류장 · 신문(오늘의 소식)과 방별 키워드 책'; camGoal(city.stop.cam.clone(), city.stop.target.clone(), 900); }
   function leave() { mode = 'ov'; cur = -1; hint.hidden = false; backBtn.hidden = title.hidden = true; controls.enabled = true; camGoal(OV.p.clone(), OV.t.clone(), 800); }
   const onKey = e => { if (e.key === 'Escape' && (mode === 'room' || mode === 'spot')) leave(); };
   window.addEventListener('keydown', onKey);
@@ -479,7 +484,7 @@ function office3d(host, o) {
 
   /* 크기 */
   let composer = null, bloom = null, tilt = null, slow = 0, lvl = 0, fcount = 0;
-  const resize = () => { const w = wrap.clientWidth || 800, h = wrap.clientHeight || 450; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (composer) { composer.setSize(w, h); } };
+  const resize = () => { const w = wrap.clientWidth || 800, h = wrap.clientHeight || 450; const nar = w / h < 1.2; OV.p.set(0, nar ? 14 : 19, nar ? 46 : 50); OV.t.set(0, nar ? 3.6 : 2.6, nar ? -1.5 : 1); if (mode === 'ov' && !tw) { camera.position.copy(OV.p); controls.target.copy(OV.t); camera.lookAt(OV.t); } renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h >= 1.5 ? 38 : Math.min(62, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * Math.min(2.1, 1.78 / (w / h)) * .85) * 180 / Math.PI);  /* 세로로 긴 화면(모바일)은 시야각을 넓혀 가로 폭이 잘리지 않게 */ camera.updateProjectionMatrix(); if (composer) { composer.setSize(w, h); } };
   if (!low) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), .06 + night * .5, .5, .97); composer.addPass(bloom);
     tilt = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, focus: { value: .52 }, aspect: { value: 1.78 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -513,9 +518,10 @@ function office3d(host, o) {
   const place = (el, p) => { v3.copy(p).project(camera); if (v3.z > 1) { el.style.display = 'none'; return; } el.style.display = ''; const w = wrap.clientWidth, h = wrap.clientHeight; placed.push({ el, x: (v3.x * .5 + .5) * w, y: (-v3.y * .5 + .5) * h }); };
   const flushLabels = () => {
     labTick++; const GAP = 3, list = placed.sort((a, b) => b.y - a.y), done = [];
-    list.forEach(L => { if (!L.el._w || labTick % 45 === 0) { L.el._w = L.el.offsetWidth || 90; L.el._h = L.el.offsetHeight || 30; }
-      let y = L.y, guard = 0; const hw = L.el._w, hh = L.el._h;
+    list.forEach(L => { if (!L.el._w || labTick % 12 === 0) { L.el._w = L.el.offsetWidth || 90; L.el._h = L.el.offsetHeight || 30; }
+      let y = L.y, guard = 0; const hw = L.el._w, hh = L.el._h; L.x = Math.min(wrap.clientWidth - hw / 2 - 4, Math.max(hw / 2 + 4, L.x));
       while (guard++ < 14 && done.some(D => Math.abs(D.x - L.x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP)) { const hit = done.filter(D => Math.abs(D.x - L.x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP).reduce((m, D) => Math.min(m, D.y - D.h), 1e9); y = hit - GAP; }
+      y = Math.max(y, hh + (mode === 'ov' ? 4 : 50));  /* 화면 밖·위쪽 버튼 줄 가림 방지 */
       done.push({ x: L.x, y, w: hw, h: hh }); L.el.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; });
     placed = [];
   };
