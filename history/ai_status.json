@@ -4,7 +4,7 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-19 05:33",
+  "at": "2026-12-20 05:30",
   "made": [
    "조간",
    "전략"
@@ -27,19 +27,25 @@
    },
    {
     "n": "Cloudflare Workers AI",
+    "ok": false,
+    "m": "Expecting ',' delimiter: line 1 column 1"
+   },
+   {
+    "n": "Groq",
+    "ok": false,
+    "m": "400 json_validate_failed"
+   },
+   {
+    "n": "NVIDIA 라이트닝",
     "ok": true,
     "m": ""
    }
   ],
   "auto_check": {
-   "day": "2026-12-19",
-   "fixed": 1,
-   "at": "2026-12-19 05:33"
+   "day": "2026-12-20",
+   "fixed": 0,
+   "at": "2026-12-20 05:30"
   }
  },
- "groq_key": true,
- "exaone": {
-  "key": false,
-  "test": "사용 안 함(2026-12-16 제외)"
- }
+ "groq_key": true
 }
