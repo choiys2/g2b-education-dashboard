@@ -276,6 +276,14 @@ def _safe_ck_flow(sec):
         return ""
 
 
+def _safe_wb(fn, sec):
+    try:
+        return getattr(__import__("work_boost"), fn)(sec)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] work_boost.{fn} 실패: {type(e).__name__}: {str(e)[:120]}")
+        return ""
+
+
 def _safe_radar(sec):
     try:
         return __import__("flow_chain").build_radar(sec)
@@ -604,14 +612,14 @@ def build_html(exec_sources=None):
         home_html = store_html = ""
     out_html = (css + '<div class="adm adm-2d">' + nav + '<div class="adm-main">' + links_bar
             + pane("home", adm_map + home_html, True)
-            + pane("pano", _safe_build("daily_panorama", sec))
+            + pane("pano", _safe_wb("weekly_delta", sec) + _safe_build("daily_panorama", sec))
             + pane("msgs", _safe_build("owner_messages", sec))
             + pane("notes", _safe_build("notes_book", sec))
             + pane("exec", tp_html + blocks["targets"] + mg_exec + extra["weekly"] + extra["budget"] + '<div id="admExec"><p style="color:var(--muted);font-size:13px;">경영 종합을 불러오는 중입니다.</p></div>')
             + pane("decide", _safe_ip("questions", sec) + blocks["decide"] + cand_html + ob_hand)
             + pane("weekly", weekly_html)
             + pane("schedule", schedule_html)
-            + pane("actions", ob_act + aio_act + actions + extra["roles"] + mg_settle + quick_links())
+            + pane("actions", _safe_wb("first5", sec) + ob_act + aio_act + actions + extra["roles"] + mg_settle + quick_links())
             + pane("comp", _safe_ns("build_share", sec) + _safe_ns("build_promo", sec) + _safe_ip("rival_next", sec) + _safe_comp(sec) + mg_comp + comp)
             + pane("flow", _safe_ip("monday", sec) + _safe_build("flow_chain", sec))
             + pane("partners", _safe_part(sec))
@@ -625,7 +633,7 @@ def build_html(exec_sources=None):
             + pane("branch", '<div id="admBranchScore"><p style="color:var(--muted);font-size:13px;">총판 성적표를 불러오는 중입니다.</p></div>' + bs27_html)
             + pane("tb3", _safe_ip("stage_balance", sec) + tb3_html)
             + pane("sales", sales_html)
-            + pane("rebuy", _safe_radar(sec) + _safe_build("rebuy_candidates", sec) + _safe_ip("contact_map", sec))
+            + pane("rebuy", _safe_wb("launch_pack", sec) + _safe_radar(sec) + _safe_build("rebuy_candidates", sec) + _safe_ip("contact_map", sec))
             + pane("mkt", _safe_build("mkt_trends", sec) + ob_mkt)
             + pane("aiops", aiops_html)
             + pane("cpl", cpl_html)
@@ -641,7 +649,7 @@ def build_html(exec_sources=None):
             + pane("keys", _safe_build("usage_report", sec) + _safe_build("key_status", sec))
             + pane("cfops", _safe_build("cf_ops", sec))
             + pane("cgplan", _safe_build("cg_plan", sec))
-            + pane("kpi", _safe_build("core_kpi", sec))
+            + pane("kpi", _safe_wb("kpi_lead", sec) + _safe_build("core_kpi", sec))
             + pane("dflow", _safe_ck_flow(sec))
             + pane("tseg", _safe_build("teacher_segments", sec))
             + pane("member", _safe_build("member_view", sec))
