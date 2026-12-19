@@ -7,6 +7,23 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
+import c1 from './assets/crowd_spectator_man_navy_suit_tie.glb';
+import c2 from './assets/crowd_spectator_old_woman_navy_blazer.glb';
+import c3 from './assets/crowd_spectator_woman_purple_jacket.glb';
+import c4 from './assets/crowd_spectator_man_white_polo.glb';
+import c5 from './assets/crowd_worker_man_light_blue_shirt.glb';
+import c6 from './assets/crowd_spectator_woman_pink_tshirt.glb';
+
+// 캐릭터(CC0): 한 번만 읽어 모든 장면이 공유. 실패하면 기본 도형 사람이 그대로 남는다.
+let charsP = null;
+function loadChars() {
+  if (charsP) return charsP;
+  const ld = new GLTFLoader();
+  charsP = Promise.all([c1, c2, c3, c4, c5, c6].map(b => new Promise((ok, no) => { const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); ld.parse(ab, '', ok, no); }))).catch(() => null);
+  return charsP;
+}
 
 const RW = 5.8, RD = 8, RH = 4;                 // 방 너비·깊이·높이
 const STATE = { '정상': '#22c55e', '없음': '#94a3b8' };
@@ -52,6 +69,8 @@ function groundTextures() {
   return { grass, road, walk };
 }
 
+function woodTex() { return tex(256, 128, (g, w, h) => { g.fillStyle = '#d9c3a1'; g.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(120,85,50,${.05 + (i % 5) * .02})`; g.lineWidth = 1 + (i % 3) * .6; const y = (i * 37) % h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + (i % 7) - 3, w * .6, y - (i % 5) + 2, w, y + (i % 4) - 1); g.stroke(); } }); }
+function tileTex() { return tex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(15,23,42,.10)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke(); } for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(15,23,42,${Math.random() * .035})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); } }, [2, 3]); }
 function person(color) {
   const g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .55, 4, 10), std(color, .7)); b.position.y = .85; b.castShadow = true; g.add(b);
@@ -143,11 +162,12 @@ function office3d(host, o) {
 
   /* ===== 방 5개 ===== */
   const rooms = [];
+  const slots = []; const WOOD = woodTex(), TILE = tileTex();
   const groups = o.groups.slice(0, 5);
   groups.forEach((G, i) => {
     const gx = (i - (groups.length - 1) / 2) * RW, col = new THREE.Color(G.color);
     const r = new THREE.Group(); r.position.set(gx, 0, 0); world.add(r);
-    const floorMat = std(col.clone().lerp(new THREE.Color('#ffffff'), .72), .55, 0, { emissive: col, emissiveIntensity: 0 });
+    const floorMat = std(col.clone().lerp(new THREE.Color('#ffffff'), .72), .38, 0, { emissive: col, emissiveIntensity: 0 }); floorMat.map = TILE;
     const fl = box(RW - .06, .06, RD - .1, floorMat, 0, .09, 0, r, false); fl.userData.room = i;
     box(RW - .06, .02, .05, std(col, .5), 0, .13, RD / 2 - .2, r, false);                  // 입구 띠
     if (i < groups.length - 1) { box(.05, RH - .2, RD - .1, glass, RW / 2, RH / 2, 0, r, false); [0, RH - .2].forEach(y => box(.09, .08, RD - .1, frm, RW / 2, y + .1, 0, r, false)); }
@@ -170,11 +190,11 @@ function office3d(host, o) {
     tabs.slice(0, 8).forEach((t, k) => {
       const cols = 3, cx = (k % cols - 1) * 1.75, cz = (Math.floor(k / cols) ? 1.7 : -.9);
       const d = new THREE.Group(); d.position.set(cx, 0, cz); r.add(d);
-      box(1.4, .07, .75, std('#d9c3a1', .6), 0, .76, 0, d); [-.62, .62].forEach(x => [-.3, .3].forEach(z => box(.06, .74, .06, std('#64748b', .5, .6), x, .37, z, d)));
+      box(1.4, .07, .75, new THREE.MeshStandardMaterial({ map: WOOD, roughness: .5, metalness: .02 }), 0, .76, 0, d); [-.62, .62].forEach(x => [-.3, .3].forEach(z => box(.06, .74, .06, std('#64748b', .5, .6), x, .37, z, d)));
       const scr = new THREE.Mesh(new THREE.BoxGeometry(.7, .44, .04), new THREE.MeshStandardMaterial({ color: '#0f172a', emissive: col, emissiveIntensity: .9, roughness: .3 })); scr.position.set(0, 1.12, .02); scr.castShadow = true; d.add(scr);
       box(.06, .22, .06, std('#475569', .5, .6), 0, .9, .02, d); box(.5, .02, .2, std('#e2e8f0', .5), 0, .81, .22, d);
       box(.5, .08, .5, std('#334155', .7), 0, .5, -.62, d); box(.5, .55, .07, std('#334155', .7), 0, .82, -.88, d); box(.06, .5, .06, std('#94a3b8', .4, .8), 0, .25, -.62, d);
-      const pp = person(col); pp.position.set(0, 0, -.7); pp.scale.setScalar(.95); pp.visible = (t.state === '정상'); d.add(pp);
+      const pp = person(col); pp.position.set(0, 0, -.7); pp.scale.setScalar(.95); pp.visible = (t.state === '정상'); d.add(pp); slots.push({ g: pp, k: 'sit', i: slots.length });
       labels.push({ pos: new THREE.Vector3(gx + cx, cz < 0 ? 2.15 : 1.5, cz), t });
     });
     // 화분
@@ -220,13 +240,15 @@ function office3d(host, o) {
     if (night > .3) { const l = new THREE.PointLight('#ffd48a', 14 * night, 16, 2); l.position.set(.75, 4.7, 0); p.add(l); lampLights.push(l); } });
 
   /* 움직임: 차·사람·구름·날씨 */
-  const cars = [], walkers = [];
+  const cars = [], walkers = [], mixers = [];
   [['#ef4444', -60, 1], ['#2563eb', 10, 1], ['#f8fafc', 40, -1], ['#f59e0b', -30, -1]].forEach(([c, x, dir], k) => {
     const car = new THREE.Group(); box(2.6, .7, 1.2, std(c, .35, .5), 0, .55, 0, car); box(1.3, .55, 1.1, std('#1f2937', .2, .6), -.1, 1.1, 0, car);
     [-.9, .9].forEach(wx => [-.55, .55].forEach(wz => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .22, 12), std('#111827', .8)); w.rotation.x = Math.PI / 2; w.position.set(wx, .28, wz); car.add(w); }));
     car.position.set(x, 0, dir > 0 ? 18.6 : 15.4); car.rotation.y = dir > 0 ? 0 : Math.PI; car.userData = { dir, v: 4.5 + k * 1.2 }; world.add(car); cars.push(car);
   });
-  ['#f472b6', '#38bdf8', '#a3e635', '#fb923c', '#c084fc'].forEach((c, k) => { const p = person(c); p.position.set(-28 + k * 13, 0, 11.4 + (k % 2) * .7); p.userData = { dir: k % 2 ? 1 : -1, v: .9 + k * .15, b: k }; world.add(p); walkers.push(p); });
+  ['#f472b6', '#38bdf8', '#a3e635', '#fb923c', '#c084fc'].forEach((c, k) => { const p = person(c); p.position.set(-28 + k * 13, 0, 11.4 + (k % 2) * .7); p.userData = { dir: k % 2 ? 1 : -1, v: .9 + k * .15, b: k }; world.add(p); walkers.push(p); slots.push({ g: p, k: 'walk', i: k + 2 }); });
+  // 로비 안내 직원(손 흔들기)·방문객(서 있기)
+  [[-3.4, 'wave', 4], [3.6, 'idle', 1]].forEach(([x, k, i]) => { const p = new THREE.Group(); p.position.set(x, -.2, 9.3); p.rotation.y = x < 0 ? .5 : -.5; world.add(p); slots.push({ g: p, k, i }); });
   const clouds = []; for (let i = 0; i < 7; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(128, 64, (g, w, h) => { const gr2 = g.createRadialGradient(64, 32, 4, 64, 32, 62); gr2.addColorStop(0, 'rgba(255,255,255,.95)'); gr2.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr2; g.fillRect(0, 0, w, h); }), transparent: true, opacity: .55 * (1 - night * .8), depthWrite: false, fog: false })); sp.scale.set(26 + rng() * 14, 9, 1); sp.position.set(-80 + i * 26, 34 + rng() * 12, -50 - rng() * 25); world.add(sp); clouds.push(sp); }
   let fall = null; const cond = o.wx && o.wx.cond ? String(o.wx.cond) : '';
   if (/비|소나기/.test(cond) || /눈/.test(cond)) { const snow = /눈/.test(cond), N = snow ? 500 : 700, pos = new Float32Array(N * (snow ? 3 : 6));
@@ -277,6 +299,18 @@ function office3d(host, o) {
   resize(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null; ro && ro.observe(wrap);
 
   /* 루프 */
+  loadChars().then(L => {
+    if (dead || !L) return; const NM = { sit: 'sentar', walk: 'andar', wave: 'acenar', idle: 'parado' };
+    slots.forEach(s => {
+      const src = L[s.i % L.length]; const m = skClone(src.scene);
+      m.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; n.frustumCulled = false; if (n.material) { n.material = n.material.clone(); n.material.envMapIntensity = .5; } } });
+      s.g.children.slice().forEach(c => { s.g.remove(c); c.geometry && c.geometry.dispose(); });
+      if (s.k === 'sit') m.position.y = .02;
+      s.g.add(m);
+      const clip = src.animations.find(a => a.name === NM[s.k]); if (clip) { const mx = new THREE.AnimationMixer(m); const ac = mx.clipAction(clip); ac.time = (s.i * .37) % clip.duration; ac.play(); mixers.push(mx); }
+      s.g.userData.real = true;
+    });
+  });
   let raf = 0, visible = true, dead = false, last = performance.now();
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es[0].isIntersecting; }) : null; io && io.observe(wrap);
   const v3 = new THREE.Vector3();
@@ -286,9 +320,10 @@ function office3d(host, o) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (tw) { const k = Math.min(1, (now - tw.t0) / tw.ms), e = ease(k); camera.position.lerpVectors(tw.a, tw.b, e); controls.target.lerpVectors(tw.at, tw.bt, e); camera.lookAt(controls.target); if (k >= 1) tw = null; }
     else if (mode === 'ov') controls.update();
+    if (!reduce) mixers.forEach(mx => mx.update(dt));
     if (!reduce) {
       cars.forEach(c => { c.position.x += c.userData.dir * c.userData.v * dt; if (c.position.x > 75) c.position.x = -75; if (c.position.x < -75) c.position.x = 75; });
-      walkers.forEach(p => { p.position.x += p.userData.dir * p.userData.v * dt; p.position.y = Math.abs(Math.sin(now / 260 + p.userData.b)) * .06; if (p.position.x > 60) p.position.x = -60; if (p.position.x < -60) p.position.x = 60; p.rotation.y = p.userData.dir > 0 ? Math.PI / 2 : -Math.PI / 2; });
+      walkers.forEach(p => { p.position.x += p.userData.dir * p.userData.v * dt; if (!p.userData.real) p.position.y = Math.abs(Math.sin(now / 260 + p.userData.b)) * .06; if (p.position.x > 60) p.position.x = -60; if (p.position.x < -60) p.position.x = 60; p.rotation.y = p.userData.dir > 0 ? Math.PI / 2 : -Math.PI / 2; });
       clouds.forEach(c => { c.position.x += dt * .8; if (c.position.x > 95) c.position.x = -95; });
       if (fall) { const a = fall.pos, st = fall.snow ? 3 : 6; for (let i = 0; i < fall.N; i++) { const j = i * st, d = (fall.snow ? 2.2 : 30) * dt; a[j + 1] -= d; if (!fall.snow) a[j + 4] -= d; if (fall.snow) a[j] += Math.sin(now / 900 + i) * .01; if (a[j + 1] < 0) { const dy = 40; a[j + 1] += dy; if (!fall.snow) a[j + 4] += dy; } } fall.obj.geometry.attributes.position.needsUpdate = true; }
     }

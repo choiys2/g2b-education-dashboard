@@ -132,3 +132,4 @@
 - 사회 현상 퍼즐(signal) → 연결(link) → 사업 축(bet)·1쪽 기획서(idea) → 단계(L1 2027·L2 2028·L3 2030)·로드맵·KPI·판단 기록(journal)을 **Cloudflare D1 `vs-v2030`** 에 누적한다. Claude 는 Cloudflare 연결로 읽기·쓰기, 사본·표 설계·누적 규칙은 비공개 `strategy_room/v2030/`(README 먼저 읽기).
 - 사용자가 새 정보·자료를 주면 중요한 것만 signal 로 쌓고 이을 수 있는 축에 연결, 못 이으면 '단초'(v_orphan_signal)로 둔다. 내용·DB 식별자는 공개 저장소에 적지 않는다. 실명 금지, 내부 자료는 외부 AI 금지.
 - 대시보드 화면 연결(위치)은 사용자 확인 뒤 만든다. 배포 키에 D1 권한이 없으면(기록장 401) 화면 연결도 막힌다.
+- (2026-12-19) 오피스 3D 캐릭터 6종(`office3d/assets/`, kayquer 'Low Poly Characters' CC0 — 출처·라이선스 `NOTICE.txt`·`LICENSE-characters.txt`)을 번들에 넣어 책상 앉기·보행·안내 손 흔들기 애니메이션. 새 3D 에셋은 **CC0만**, 출처를 NOTICE 에 적고, 번들 용량(현재 약 2.7MB)을 확인한다. 번들 재생성은 `bash office3d/build.sh`.

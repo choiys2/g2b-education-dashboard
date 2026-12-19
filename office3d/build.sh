@@ -3,5 +3,5 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 npm install --no-audit --no-fund --silent
-npx esbuild main.js --bundle --minify --format=iife --target=es2019 --legal-comments=none --outfile=../static_data/office3d.bundle.js
+npx esbuild main.js --bundle --minify --format=iife --target=es2019 --legal-comments=none --loader:.glb=binary --outfile=../static_data/office3d.bundle.js
 ls -l ../static_data/office3d.bundle.js
