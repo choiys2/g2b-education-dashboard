@@ -51,6 +51,7 @@
 - (2026-12-13 추가) `korean-grammar-checker`·`korean-style-guide`·`korean-humanizer`(DaleSeo/korean-skills, MIT — 제안서 최종 교정), `accessibility-engineering`·`security-and-hardening`·`performance-optimization`·`browser-testing-with-devtools`(addyosmani/agent-skills, MIT — 대시보드·스튜디오 고도화 점검 기준, scripts 미설치). 모두 문서만.
 - (2026-12-15 추가) `observability-and-instrumentation`·`ci-cd-and-automation`(addyosmani/agent-skills, MIT, 문서만) — 수집 35종·정기 작업의 '성공 표시 뒤 실패' 감시, 시간 제한·재시도·결과 파일 확인 표준화 기준.
 - (2026-12-15 추가) `documentation-and-adrs`(결정 기록 양식)·`context-engineering`(지시문·맥락 토큰 절약)·`idea-refine`(1쪽 기획서 다듬기 — 결과는 공개 저장소에 저장 금지, scripts 제외) — addyosmani/agent-skills, MIT, 문서만.
+- (2026-12-19) `headroom`(headroomlabs-ai, Apache-2.0 — 무료 AI 호출 앞 긴 수집물 압축 지침. 패키지 설치는 승인 뒤·항상 `HEADROOM_OFFLINE=1`)·`task-observer`(rebelytics, CC-BY-4.0 — 작업 중 교정·반복을 근거 있는 스킬 개선안으로 정리. **수동 호출만**, scripts 미설치, 관찰 기록은 비공개 저장소에만, 수정은 승인 뒤). 모두 문서만.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 갱신 주기 (사용자 지시 2026-12-11)
