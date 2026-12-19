@@ -13,6 +13,7 @@ export const TRACKS = [   // 오피스 배경음은 모두 재즈(사용자 지�
 const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
 let ctx = null, master = null, timer = null, cur = null, step = 0, nextT = 0, vol = .5, noiseBuf = null, rainNode = null;
+try { const sv = parseFloat(localStorage.getItem('o3.vol')); if (sv >= 0 && sv <= 1) vol = sv; } catch (e) { /* 저장 불가 */ }
 const rng = (s) => { let x = s; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
 
 function env(node, t, a, d, peak) { node.gain.setValueAtTime(0.0001, t); node.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); node.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -63,8 +64,9 @@ export const music = {
   tracks: TRACKS,
   get id() { return cur ? cur.id : null; },
   get volume() { return vol; },
-  play(id) {
-    const T = TRACKS.find(x => x.id === id); if (!T) return false;
+  play(id, opt) {
+    const T0 = TRACKS.find(x => x.id === id); if (!T0) return false; opt = opt || {};
+    const T = Object.assign({}, T0, { bpm: T0.bpm * (opt.tempo || 1), rain: T0.rain || opt.rain, id: T0.id });   // 비 오는 날은 빗소리를 섞고, 마감 임박 날은 템포를 살짝 올린다
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     if (!ctx) {
       ctx = new AC(); master = ctx.createGain(); master.gain.value = vol * .5; const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
@@ -77,6 +79,6 @@ export const music = {
   },
   stopRain() { try { rainNode && rainNode.stop(); } catch (e) { /* 이미 멈춤 */ } rainNode = null; },
   stop() { clearInterval(timer); timer = null; cur = null; this.stopRain(); if (ctx && ctx.state === 'running') ctx.suspend(); },
-  setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (master) master.gain.value = vol * .5; },
+  setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (master) master.gain.value = vol * .5; try { localStorage.setItem('o3.vol', String(vol)); } catch (e) { /* 저장 불가 */ } },
 };
 document.addEventListener('visibilitychange', () => { if (!ctx || !cur) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });

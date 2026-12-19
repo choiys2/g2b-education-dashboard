@@ -7225,12 +7225,16 @@ window.bmAdminInit = function(root){
   let drawn = false;
   let of = root.querySelector('#admOffice'); if (!of) { of = document.createElement('div'); of.id = 'admOffice'; of.style.marginBottom = '16px'; of.hidden = true; el.after(of); }
   let drawnO = false;
-  const show = k => { v = k; el.hidden = k !== 'bm'; of.hidden = k !== 'office'; tiles.hidden = k !== 'tile';
+  const o3 = root.querySelector('#admO3'); let drawn3 = false;
+  const show = k => { v = k; el.hidden = k !== 'bm'; of.hidden = k !== 'office'; tiles.hidden = k !== 'tile'; if (o3) o3.hidden = k !== 'o3';
     root.querySelectorAll('[data-ahv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ahv === k));
     if (k === 'bm' && !drawn) { try { el.onOpen = () => window.admPane && window.admPane('sys'); window.ranch3d(el, P); drawn = true; } catch (e) { console.warn('bm', e); show('tile'); } }
+    if (k === 'o3' && o3 && !drawn3) { try { const G = JSON.parse(o3.dataset.g || '[]'); const wc = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt = wc && wc.today;
+        if (!window.office3d || !G.length) throw new Error('no3d');
+        window.__o3 = window.office3d(o3, {groups: G, noSpecial: true, links: {}, wx: wt ? {cond: wt.cond, tmin: wt.tmin, tmax: wt.tmax, pop: wt.pop} : null, logos: {visang: (window.__BRAND_LG || {}).visang, vivasam: (window.__BRAND_LG || {}).vivasam}, apps: {}, news: null, keywords: [], alerts: [], open: () => {}, openNews: () => {}, go: x => window.admPane && window.admPane(x)}); drawn3 = true; } catch (e) { console.warn('adm3d', e); show('tile'); } }
     if (k === 'office' && !drawnO) { try { of.onOpen = () => window.admPane && window.admPane('sys'); window.bmInit(of, P); drawnO = true; } catch (e) { console.warn('office', e); show('tile'); } } };
   root.querySelectorAll('[data-ahv]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem(KEY, b.dataset.ahv); } catch (e) { /* 저장 불가 */ } show(b.dataset.ahv); }));
-  show(v === 'tile' || v === 'office' ? v : 'bm');
+  show(v === 'tile' || v === 'office' || v === 'o3' ? v : 'bm');
 };
 window.tbAuthorsInit = function(root){
   const el = root.querySelector('#tbAuthors'); if (!el) return;
@@ -14952,7 +14956,7 @@ window.farm3d = function (host, C) {
   { const vb = bar.querySelector('.v3dbtn'); const sync = () => vb.setAttribute('aria-pressed', window.v3d && window.v3d.isOn() ? 'true' : 'false'); sync(); vb.addEventListener('click', () => { if (window.v3d) { window.v3d.set(!window.v3d.isOn()); sync(); } }); }
   const box = document.createElement('div'); box.id = 'viewNav';
   nav.before(bar); nav.after(box);
-  const LG = __BRAND_LOGOS_JSON__ || {};
+  const LG = __BRAND_LOGOS_JSON__ || {};  window.__BRAND_LG = LG;
   const OFFICE_APPS = __OFFICE_APPS_JSON__ || {};  // 오피스 휴게실·회의실 앱(https만, 새 창 noopener)
   const brand = document.createElement('div'); brand.id = 'vsBrand';
   brand.innerHTML = `${LG.visang ? `<img class="v" src="${LG.visang}" alt="visang">` : '<b style="color:#00B3E3;font-size:22px;">visang</b>'}<span class="bar"></span>${LG.vivasam ? `<img class="s" src="${LG.vivasam}" alt="비바샘 원격교육연수원">` : '<b>비바샘 원격교육연수원</b>'}<span class="t">보기를 바꿀 수 있어요 · '↺ 초기화'는 🏢 오피스로</span>`;
@@ -15196,8 +15200,9 @@ window.farm3d = function (host, C) {
           links: {edu: L3('aiep') || L3('orgs'), school: L3('school'), rival: L3('competitor'), today: L3('strategy')}, wx: wt3 ? {cond: wt3.cond, tmin: wt3.tmin, tmax: wt3.tmax, pop: wt3.pop} : null, logos: {visang: LG.visang, vivasam: LG.vivasam}, apps: OFFICE_APPS,
           news: (() => { const L = (window.__NEWSSTAND || {}).lead || {}; return L.headline ? {date: String((window.__NEWSSTAND || {}).date || ''), kicker: L.kicker || '', headline: L.headline, sub: L.sub || '', lede: L.lede || ''} : null; })(),
           keywords: GROUPS.slice(0, 5).map((G, gi) => ({name: G[0], color: G[1], words: officeKeywords(gi)})),
+          alerts: (() => { const A = [], gi = id => GROUPS.slice(0, 5).findIndex(G => G[2].includes(id)); (window.__ECO_TOP || []).slice(0, 2).forEach(x => { const r = x && x.tab ? gi(x.tab) : -1; if (r >= 0 && x.title) A.push({room: r, text: String(x.title).replace(/\s*\([^()]*\)\s*$/, ''), tab: '__news'}); }); return A; })(),
           open: u => { try { const x = new URL(u); const ok = x.protocol === 'https:' && Object.values(OFFICE_APPS).some(a => { try { return new URL(a.url).host === x.host; } catch (e) { return false; } }); if (ok) window.open(x.href, '_blank', 'noopener,noreferrer'); } catch (e) { /* 무시 */ } },
-          openNews: () => { if (window.fmNewsstand) window.fmNewsstand(x => { home = false; gsel = null; go(x); }); }, go: x => { home = false; gsel = null; go(x); }};
+          openNews: () => { if (window.fmNewsstand) window.fmNewsstand(x => { home = false; gsel = null; go(x); }); }, go: x => { if (x === '__news') { if (window.fmNewsstand) window.fmNewsstand(y => { home = false; gsel = null; go(y); }); return; } home = false; gsel = null; go(x); }};
         try { if (window.office3d) window.__o3 = window.office3d(st, o3); else iso3d(st, t); }
         catch (e) { console.warn('office3d', e); st.textContent = ''; try { iso3d(st, t); } catch (e2) { console.warn('office', e2); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 3D 불가(WebGL 없음) → 평면 오피스 → 타일
       } else cancelAnimationFrame(isoRaf);

@@ -179,7 +179,11 @@ def build(labels, live=None, apps=None, status=None):
     live = live or {}
     apps = personal_apps() if apps is None else apps
     groups = []
+    o3 = []   # 관리동 3D(오피스) 방 7개: 관리 그룹 = 방, 관리 칸 = 책상(관리 탭 암호문 안에서만 쓰인다)
     for g, items in GROUPS:
+        tabs = [{"id": k, "name": labels[k], "icon": ic, "k": str(live.get(k, ("", ""))[0] or "")[:14], "sub": str(live.get(k, ("", ""))[1] or "")[:30], "state": "정상"}
+                for k, ic, col, size in items if k in labels]
+        o3.append({"name": g, "color": (items[0][2] if items else "#2563eb"), "tabs": tabs})
         tiles = []
         for k, ic, col, size in items:
             if k not in labels:
@@ -196,8 +200,9 @@ def build(labels, live=None, apps=None, status=None):
     head = ""
     if status:
         head = ('<div class="ah-sw view-toggle" role="group" aria-label="앱 홈 보기" style="display:flex;justify-content:flex-end;gap:4px;margin:0 0 8px;">'
-                '<button type="button" data-ahv="bm" aria-pressed="true">🐄 농장 작업장</button><button type="button" data-ahv="office" aria-pressed="false">🏢 오피스</button><button type="button" data-ahv="tile" aria-pressed="false">🟦 타일</button></div>'
-                f'<div id="admBm" style="margin-bottom:16px;" data-p="{E(json.dumps(status, ensure_ascii=False, separators=(",", ":")))}"></div>')
+                '<button type="button" data-ahv="bm" aria-pressed="true">🐄 농장 작업장</button><button type="button" data-ahv="office" aria-pressed="false">🏢 오피스</button><button type="button" data-ahv="o3" aria-pressed="false">🏢 관리동 3D</button><button type="button" data-ahv="tile" aria-pressed="false">🟦 타일</button></div>'
+                f'<div id="admBm" style="margin-bottom:16px;" data-p="{E(json.dumps(status, ensure_ascii=False, separators=(",", ":")))}"></div>'
+                f'<div id="admO3" hidden style="margin-bottom:16px;" data-g="{E(json.dumps(o3, ensure_ascii=False, separators=(",", ":")))}"></div>')
     return (CSS + head + f'<div class="ah"{" id=admTiles hidden" if status else ""}><div class="ah-top"><div><h3>🔒 관리 앱 홈</h3>'
             f'<p>경영 앱 {n}개 · 개인 앱 {len(apps)}개 — 타일을 누르면 열리고, 위 「🗺️ 메뉴 구조도」로 돌아옵니다</p></div>'
             '<input class="ah-q" type="search" placeholder="앱 검색 (예: 손익, 할 일)" aria-label="앱 검색" '

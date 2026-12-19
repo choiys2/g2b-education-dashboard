@@ -53,6 +53,11 @@ export function buildCity(c) {
   // 횡단보도(앞 큰길 신호 앞뒤)
   const zebra = canvasTex(64, 64, (g, w, h) => { g.fillStyle = 'rgba(0,0,0,0)'; g.clearRect(0, 0, w, h); g.fillStyle = '#f3f4f6'; for (let i = 0; i < 4; i++) g.fillRect(0, i * 16 + 2, w, 9); });
   [-9.2, 9.2].forEach(x => { const m = new THREE.MeshBasicMaterial({ map: zebra, transparent: true, opacity: .92 }); flat(2.2, 9, m, x, -.262, 17); });
+  // 비 오는 날: 웅덩이(하늘빛 반사) — 앞 큰길 위에 얇은 판 14개, 빗방울 파문처럼 천천히 커졌다 작아진다
+  const puddles = [];
+  if (rainy) { const pt = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(190,215,255,.75)'); gr.addColorStop(.6, 'rgba(150,185,235,.38)'); gr.addColorStop(1, 'rgba(150,185,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    const pm = new THREE.MeshBasicMaterial({ map: pt, transparent: true, depthWrite: false }); const pr = mulberry(41);
+    for (let i = 0; i < 14; i++) { const m = flat(1.6 + pr() * 2.2, .9 + pr() * 1.1, pm, -34 + pr() * 68, -.256, 13.2 + pr() * 7.6); m.userData.ph = pr() * 6.28; m.receiveShadow = false; puddles.push(m); } }
   // 점선 중앙선(앞 큰길)
   for (let x = -120; x < 120; x += 5) flat(2.2, .16, dash, x, -.262, 17);
 
@@ -168,6 +173,7 @@ export function buildCity(c) {
   /* ===== 7. 매 프레임 ===== */
   let clock = 0;
   const update = (dt) => {
+    if (puddles.length) { const tt = performance.now() / 1400; puddles.forEach(m => { const k = 1 + Math.sin(tt + m.userData.ph) * .06; m.scale.set(k, k, 1); }); }
     clock += dt; const cyc = clock % 20; const ph = cyc < 12 ? 'green' : cyc < 14 ? 'yellow' : 'red'; if (ph !== phase) setSignal(ph);
     const cars = dyn.cars;
     cars.forEach(a => {
