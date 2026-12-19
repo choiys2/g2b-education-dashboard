@@ -15181,7 +15181,7 @@ window.farm3d = function (host, C) {
         const wc3 = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt3 = wc3 && wc3.today;
         const L3 = x => (btn[x] ? x : null);
         const o3 = {groups: GROUPS.slice(0, 5).map(G => ({name: G[0], color: G[1], tabs: G[2].map(x => { const [k, sub] = num(x), f = fresh(x); return {id: x, name: SHORT[x] || name(x), icon: ICON[x] || '📄', k: String(k || '').slice(0, 14), sub: String(sub || '').slice(0, 30), state: f ? f.state : '없음'}; })})),
-          links: {edu: L3('aiep') || L3('orgs'), school: L3('school'), rival: L3('competitor'), today: L3('strategy')}, wx: wt3 ? {cond: wt3.cond} : null, go: x => { home = false; gsel = null; go(x); }};
+          links: {edu: L3('aiep') || L3('orgs'), school: L3('school'), rival: L3('competitor'), today: L3('strategy')}, wx: wt3 ? {cond: wt3.cond, tmin: wt3.tmin, tmax: wt3.tmax, pop: wt3.pop} : null, logos: {visang: LG.visang, vivasam: LG.vivasam}, go: x => { home = false; gsel = null; go(x); }};
         try { if (window.office3d) window.__o3 = window.office3d(st, o3); else iso3d(st, t); }
         catch (e) { console.warn('office3d', e); st.textContent = ''; try { iso3d(st, t); } catch (e2) { console.warn('office', e2); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 3D 불가(WebGL 없음) → 평면 오피스 → 타일
       } else cancelAnimationFrame(isoRaf);
