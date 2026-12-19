@@ -1,13 +1,14 @@
 // 배경음: 외부 파일 없이 브라우저(WebAudio)가 즉석에서 만드는 짧은 반복곡 6종. 무료·무전송.
 const IV = { M: [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], M7: [0, 4, 7, 11], m7: [0, 3, 7, 10] };
 const PENT = [0, 2, 4, 7, 9];
-export const TRACKS = [
-  { id: 'pop', name: '☀️ 경쾌한 팝', bpm: 118, root: 60, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], lead: 'triangle', drums: 'four', bass: 1, arp: 2, mel: .5 },
-  { id: 'bossa', name: '☕ 보사노바 카페', bpm: 132, root: 57, prog: [[0, 'M7'], [2, 'm7'], [7, '7'], [0, 'M7']], lead: 'sine', drums: 'bossa', bass: 2, arp: 3, mel: .35, swing: .1 },
-  { id: 'lofi', name: '🎧 로파이 라운지', bpm: 82, root: 57, prog: [[0, 'm7'], [5, 'M7'], [3, 'M7'], [7, '7']], lead: 'sine', drums: 'lofi', bass: 1, arp: 1, mel: .3, swing: .16, pad: 1 },
-  { id: 'acoustic', name: '🌤️ 맑은 아침 어쿠스틱', bpm: 104, root: 62, prog: [[0, 'M'], [5, 'M'], [7, 'M'], [5, 'M']], lead: 'triangle', drums: 'soft', bass: 1, arp: 4, mel: .55, bell: 1 },
-  { id: 'funk', name: '🕺 오피스 펑키', bpm: 108, root: 55, prog: [[0, '7'], [5, '7'], [0, '7'], [7, '7']], lead: 'square', drums: 'funk', bass: 3, arp: 0, mel: .4, swing: .06 },
-  { id: 'rain', name: '🌧️ 비 오는 날 재즈', bpm: 72, root: 57, prog: [[0, 'm7'], [5, '7'], [3, 'M7'], [7, 'm7']], lead: 'sine', drums: 'brush', bass: 2, arp: 1, mel: .25, pad: 1, rain: 1 },
+const BLUES = [0, 3, 5, 6, 7, 10];   // 블루스 스케일(재즈 솔로 느낌)
+export const TRACKS = [   // 오피스 배경음은 모두 재즈(사용자 지시 2026-12-19)
+  { id: 'swing', name: '🎷 스윙 재즈', bpm: 124, root: 60, prog: [[2, 'm7'], [7, '7'], [0, 'M7'], [9, '7']], lead: 'triangle', drums: 'ride', bass: 4, comp: 1, mel: .5, swing: .3, scale: BLUES },
+  { id: 'morning', name: '🌅 모닝 재즈 트리오', bpm: 112, root: 62, prog: [[0, 'M7'], [9, 'm7'], [2, 'm7'], [7, '7']], lead: 'sine', drums: 'ride', bass: 4, comp: 1, mel: .4, swing: .26, scale: PENT },
+  { id: 'bossa', name: '☕ 보사노바 재즈 카페', bpm: 132, root: 57, prog: [[0, 'M7'], [2, 'm7'], [7, '7'], [0, 'M7']], lead: 'sine', drums: 'bossa', bass: 2, comp: 1, arp: 3, mel: .35, swing: .1 },
+  { id: 'cool', name: '🌙 쿨 재즈 발라드', bpm: 66, root: 58, prog: [[0, 'M7'], [9, 'm7'], [2, 'm7'], [7, '7']], lead: 'sine', drums: 'brush', bass: 2, comp: 1, mel: .3, pad: 1, swing: .2, scale: BLUES },
+  { id: 'lounge', name: '🍸 재즈 라운지', bpm: 90, root: 57, prog: [[0, 'm7'], [5, 'M7'], [3, 'M7'], [7, '7']], lead: 'triangle', drums: 'brush', bass: 4, comp: 1, mel: .35, swing: .22, pad: 1, scale: BLUES },
+  { id: 'rain', name: '🌧️ 비 오는 날 재즈', bpm: 72, root: 57, prog: [[0, 'm7'], [5, '7'], [3, 'M7'], [7, 'm7']], lead: 'sine', drums: 'brush', bass: 2, comp: 1, arp: 1, mel: .25, pad: 1, rain: 1, swing: .2, scale: BLUES },
 ];
 const hz = n => 440 * Math.pow(2, (n - 69) / 12);
 
@@ -36,18 +37,21 @@ function playStep(T, s, t) {
   else if (dr === 'lofi') { if ([0, 7, 10].includes(k)) kick(t, .4); if (k === 4 || k === 12) noise(t, .14, .18, 1500); if (k % 2) noise(t, .025, .06, 6500); }
   else if (dr === 'soft') { if (k === 0 || k === 8) kick(t, .22); if (k === 4 || k === 12) noise(t, .06, .09, 3000); if (k % 4 === 2) noise(t, .02, .05, 7500); }
   else if (dr === 'funk') { if ([0, 3, 10].includes(k)) kick(t, .42); if (k === 4 || k === 12) noise(t, .1, .24, 1700); noise(t, .02, k % 2 ? .08 : .05, 7000); }
+  else if (dr === 'ride') { if ([0, 4, 6, 8, 12, 14].includes(k)) noise(t, .16, .06, 6500); if (k === 4 || k === 12) noise(t, .05, .05, 3500); if (k === 0) kick(t, .1); }
   else if (dr === 'brush') { if (k % 4 === 0) noise(t, .1, .05, 0, 2200); if (k === 8) kick(t, .12); }
   // 베이스
   const bn = T.root - 24 + ch[0];
   if (T.bass === 1 && (k === 0 || k === 6 || k === 10)) tone('triangle', hz(bn), t, .01, .28, .3, 500);
   if (T.bass === 2 && (k === 0 || k === 8 || k === 11)) tone('sine', hz(bn + (k === 11 ? 7 : 0)), t, .01, .34, .34, 400);
+  if (T.bass === 4 && k % 4 === 0) { const q = [0, 2, 1, 3][(k / 4) | 0], nt = notes[q % notes.length] - 24 + (q === 3 ? -1 : 0); tone('triangle', hz(nt), t, .008, .3, .32, 520); }
   if (T.bass === 3 && [0, 3, 6, 8, 11, 14].includes(k)) tone('sawtooth', hz(bn + ([6, 14].includes(k) ? 12 : 0)), t, .005, .14, .22, 420);
   // 아르페지오·코드
   if (T.arp && k % T.arp === 0 && k % 2 === 0 && T.arp !== 0) { const n = notes[(k / 2) % notes.length] + 12; tone(T.lead, hz(n), t, .004, .2, .17, 2600); }
   if (T.arp === 0 && [2, 5, 7, 10, 13].includes(k)) { notes.slice(1).forEach(n => tone('square', hz(n + 12), t, .004, .07, .05, 1800)); }
+  if (T.comp && (k === 6 || k === 14 || (k === 0 && !T.pad))) notes.forEach((n, i) => tone('triangle', hz(n + (i ? 0 : 12)), t, .006, .38, .06, 1900));
   if (T.pad && k === 0) notes.forEach(n => { tone('sawtooth', hz(n), t, .5, 60 / T.bpm * 3.4, .05, 900); });
   // 멜로디(펜타토닉, 마디마다 같은 패턴으로 반복)
-  if (k % 2 === 0 && r() < T.mel) { const deg = PENT[Math.floor(r() * 5)] + (r() < .35 ? 12 : 0); const n = T.root + 12 + deg; tone(T.lead === 'square' ? 'triangle' : T.lead, hz(n), t, .006, .3, .2, 3200); if (T.bell && r() < .5) tone('sine', hz(n + 12), t, .002, .5, .05); }
+  if (k % 2 === 0 && r() < T.mel) { const SC = T.scale || PENT, deg = SC[Math.floor(r() * SC.length)] + (r() < .35 ? 12 : 0); const n = T.root + 12 + deg; tone(T.lead === 'square' ? 'triangle' : T.lead, hz(n), t, .006, .3, .2, 3200); if (T.bell && r() < .5) tone('sine', hz(n + 12), t, .002, .5, .05); }
 }
 
 function tick() {

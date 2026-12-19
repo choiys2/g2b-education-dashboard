@@ -13621,17 +13621,17 @@ window.farm3d = function (host, C) {
   window.gdBoard = function(C){
     const n = streak(), v = quest(), nn = LS.get('gd.newcnt.v1', {}), g2 = safeSpec('g2bfull', C), todo = [];
     const near = g2 && g2.items ? g2.items.filter(i => i.dd != null && i.dd <= 3).length : 0;
-    const MN = window.__MORNING; if (MN && MN.headline) todo.push(['strategy', `📰 오늘의 조간 · ${MN.headline}`]);
+    const MN = window.__MORNING; if (MN && MN.headline) todo.push(['__news', `📰 오늘의 조간 · ${MN.headline}`]);
     if (near) todo.push(['g2bfull', `⏰ 마감 임박 입찰 ${near}건${g2.today0 ? ` (오늘 ${g2.today0}건)` : ''}`]);
     Object.entries(nn).filter(([, x]) => x && x.d === kday() && x.n > 0).sort((a, b) => b[1].n - a[1].n).slice(0, 2).forEach(([k, x]) => todo.push([k, `🌱 ${x.nm || ''} 새싹 ${x.n}개`]));
-    (window.__ECO_TOP || []).forEach(x => { if (x && x.tab && x.title) todo.push([x.tab, `📰 ${String(x.title).replace(/\s*\([^()]*\)\s*$/, '')}`]); });
+    (window.__ECO_TOP || []).forEach(x => { if (x && x.tab && x.title) todo.push(['__news', `📰 ${String(x.title).replace(/\s*\([^()]*\)\s*$/, '')}`]); });
     const UN = [[3, '🎃 허수아비'], [7, '⛲ 분수'], [30, '🌷 꽃길']], next = UN.find(u => n < u[0]), fri = new Date().getDay() === 5, VL = villageLv(), DX = dex();
     return `<div class="gd-board"><div class="gd-bd-head"><b>📋 마을 소식판</b><span class="gd-streak">🔥 연속 ${n}일 방문</span><span class="gd-unlock">${next ? `다음 선물 ${next[1]} · ${next[0] - n}일 남음` : '마을 장식을 모두 모았어요 🎊'}</span><span class="gd-unlock">🏡 Lv.${VL.lv} ${h(VL.name)}${VL.next > 0 ? ` · ${h(VL.nextName)}까지 ${VL.next}번` : ''}</span><button type="button" class="gd-dexbtn" data-gdex="1">📖 도감 ${DX.r.length}/17</button></div>
       <div class="gd-bd-cols"><div class="gd-bd-col"><h5>오늘 볼 것</h5>${todo.slice(0, 3).map(([k, x]) => `<button type="button" data-gt="${h(k)}">${h(x)}</button>`).join('') || '<p>오늘은 조용한 날이에요 🌤️</p>'}</div>
       <div class="gd-bd-col"><h5>오늘의 퀘스트 ${v.done ? '🎉' : ''}</h5>${QUESTS.map(q => `<div class="gd-q${q[1](v) ? ' ok' : ''}">${q[1](v) ? '✅' : '⬜'} ${h(q[0])} <em>${h(q[2](v))}</em></div>`).join('')}</div>
       <div class="gd-bd-col"><h5>이번 주 수확</h5><p>새싹 <b>${weekN()}</b>개 · 연속 방문 <b>${n}</b>일</p><div class="gd-bd-btns"><button type="button" class="gd-cardbtn${fri ? ' hot' : ''}" data-gcard="1">📸 이번 주 수확 카드${fri ? ' · 금요일!' : ''}</button><button type="button" class="gd-sndbtn" data-gsnd="1">${soundOn() ? '🔊 배경음 켬' : '🔇 배경음 끔'}</button></div></div></div></div>`;
   };
-  window.gdBoardWire = function(root, go){ root.querySelectorAll('.gd-board [data-gt]').forEach(b => b.addEventListener('click', () => go(b.dataset.gt)));
+  window.gdBoardWire = function(root, go){ root.querySelectorAll('.gd-board [data-gt]').forEach(b => b.addEventListener('click', () => { if (b.dataset.gt === '__news' && window.fmNewsstand) window.fmNewsstand(go); else go(b.dataset.gt); }));  // 조간·교육 뉴스 = 신문(조간 브리핑)으로 바로
     root.querySelectorAll('.gd-board [data-gcard]').forEach(b => b.addEventListener('click', () => window.gdCard()));
     root.querySelectorAll('.gd-board [data-gdex]').forEach(b => b.addEventListener('click', () => window.gdDex()));
     root.querySelectorAll('.gd-board [data-gsnd]').forEach(b => b.addEventListener('click', () => { b.textContent = toggleSound() ? '🔊 배경음 켬' : '🔇 배경음 끔'; })); };
@@ -15212,7 +15212,7 @@ window.farm3d = function (host, C) {
     } else if (mode === 'card') {
       const E = window.__ECO_TOP || [];
       const HK = ['g2bfull', 'adopt', 'branch', 'aiep'].filter(x => btn[x]).map(x => { const [k, sub] = num(x); return k ? `<div><div class="l">${h(name(x))}</div><div class="v">${h(k)}</div><div class="s">${h(sub)}</div></div>` : ''; }).join('');
-      box.innerHTML = `<div class="vcardtiles">${tileHome(t, null, true)}</div>${HK ? `<div class="vhero">${HK}</div>` : ''}${E.length ? `<div class="vtoday"><b>오늘 볼 것</b> ${E.slice(0, 3).map(x => `· <button type="button" data-t="${h(x.tab)}">${h(x.title)}</button>`).join(' ')}</div>` : ''}
+      box.innerHTML = `<div class="vcardtiles">${tileHome(t, null, true)}</div>${HK ? `<div class="vhero">${HK}</div>` : ''}${E.length ? `<div class="vtoday"><b>오늘 볼 것</b> ${E.slice(0, 3).map(x => `· <button type="button" data-vnews="1">${h(x.title)}</button>`).join(' ')}</div>` : ''}
         <div class="vcards">${GROUPS.map(G => `<div class="vcol"><h4 style="color:${G[1]}">${h(G[0])}</h4>${G[2].map(x => { const [k, s] = num(x), f = fresh(x), c = f && FC[f.state];
           return `<button type="button" class="vcard" data-t="${x}" style="--gc:${G[1]}" ${x === t ? 'aria-current="page"' : ''}>${c ? `<span class="vfresh" style="background:${c[0]};color:${c[1]}" title="${h(f.name)} · ${h(f.last || '')}">${c[2]}</span>` : ''}<div class="n">${h(name(x))}</div><div class="k">${h(k)}</div><div class="s">${h(s)}</div></button>${EXT(x, 'vcard vext')}`; }).join('')}</div>`).join('')}</div>
         <div class="vmini" style="border:0;"><button type="button" class="vfold">카드 접기</button></div>`;
@@ -15221,6 +15221,7 @@ window.farm3d = function (host, C) {
           return `<button type="button" class="vbook ${f && f.state === '정상' && i % 2 === 0 ? 'new' : ''}" data-t="${x}" ${x === t ? 'aria-current="page"' : ''} style="height:${168 + ((i * 37) % 26)}px;background:${P[i % P.length]}" title="${h(name(x))}"><span class="t">${h(SHORT[x] || name(x)).replace(/\s/g, '')}</span>${k ? `<span class="v">${h(String(k).slice(0, 9))}</span>` : '<span></span>'}</button>`; }).join('')}<span class="nm">${h(G[0])}<small>${G[2].length}권</small></span></div>`).join('')}</div>
         <div class="vmini" style="border:0;"><button type="button" class="vfold">책장 접기</button> 책을 누르면 그 화면이 펼쳐집니다</div>`;
     }
+    box.querySelectorAll('[data-vnews]').forEach(b => b.addEventListener('click', () => { if (window.fmNewsstand) window.fmNewsstand(x => { home = false; gsel = null; go(x); }); }));
     box.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { home = false; const gk = +b.dataset.g, first = GROUPS[gk][2][0];
       if (GD && first && !GROUPS[gk][2].includes(cur())) { gsel = null; go(first); return; }  // 텃밭: 팻말 = 그 밭으로 이동(팻말과 아래 이랑 장면이 늘 같은 밭)
       gsel = gk; draw(); }));

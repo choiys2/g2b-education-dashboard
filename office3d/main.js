@@ -450,14 +450,16 @@ function office3d(host, o) {
 
   /* 🎵 배경음 선택(기본 꺼짐 — 누르면 재생, 오늘 날씨·시간에 맞는 곡을 추천 표시) */
   function musicUI() {
-    const rec = rainy || snowy ? 'rain' : (hour >= 20 || hour < 6) ? 'lofi' : hour < 11 ? 'acoustic' : hour < 14 ? 'bossa' : hour < 17 ? 'pop' : 'funk';
+    const rec = rainy || snowy ? 'rain' : (hour >= 20 || hour < 6) ? 'cool' : hour < 11 ? 'morning' : hour < 14 ? 'bossa' : hour < 17 ? 'swing' : 'lounge';
     const box2 = document.createElement('div'); box2.className = 'o3-mu'; ui.appendChild(box2);
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'o3-mub'; btn.setAttribute('aria-haspopup', 'true'); box2.appendChild(btn);
     const pn = document.createElement('div'); pn.className = 'o3-mup'; pn.hidden = true; box2.appendChild(pn);
     const sync = () => { const id = music.id, T = music.tracks.find(x => x.id === id); btn.textContent = id ? '🎵 ' + T.name.replace(/^\S+\s/, '') : '🎵 배경음'; btn.setAttribute('aria-expanded', String(!pn.hidden)); pn.querySelectorAll('button[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); };
     pn.innerHTML = '<div class="o3-mut">배경음 선택</div>' + music.tracks.map(T => `<button type="button" data-id="${T.id}">${T.name}${T.id === rec ? ' <em>오늘 추천</em>' : ''}</button>`).join('') + '<div class="o3-muv"><span>🔈</span><input type="range" min="0" max="100" value="' + Math.round(music.volume * 100) + '" aria-label="음량"></div><button type="button" data-off="1">⏹ 끄기</button>';
     btn.addEventListener('click', () => { pn.hidden = !pn.hidden; sync(); });
-    pn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.off) music.stop(); else if (b.dataset.id) music.play(b.dataset.id); sync(); });
+    pn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.off) { music.stop(); window.__o3off = 1; } else if (b.dataset.id) music.play(b.dataset.id); sync(); });
+    // 첫 클릭·터치 때 오늘 추천 재즈를 자동 시작(브라우저는 사용자 동작 뒤에만 소리 허용). 끄기를 누르면 다시 켜지 않는다.
+    host.addEventListener('pointerdown', () => { if (!music.id && !window.__o3off) { music.play(rec); sync(); } }, { once: true });
     pn.querySelector('input').addEventListener('input', e => music.setVolume(e.target.value / 100));
     sync();
   }
