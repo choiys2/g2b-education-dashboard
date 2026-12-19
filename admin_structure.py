@@ -619,7 +619,7 @@ def build_html(exec_sources=None):
             + pane("decide", _safe_ip("questions", sec) + blocks["decide"] + cand_html + ob_hand)
             + pane("weekly", weekly_html)
             + pane("schedule", schedule_html)
-            + pane("actions", _safe_wb("first5", sec) + ob_act + aio_act + actions + extra["roles"] + mg_settle + quick_links())
+            + pane("actions", _safe_wb("first5", sec) + _safe_wb("weekly_delta", sec) + _safe_wb("report_draft", sec) + ob_act + aio_act + actions + extra["roles"] + mg_settle + quick_links())
             + pane("comp", _safe_ns("build_share", sec) + _safe_ns("build_promo", sec) + _safe_ip("rival_next", sec) + _safe_comp(sec) + mg_comp + comp)
             + pane("flow", _safe_ip("monday", sec) + _safe_build("flow_chain", sec))
             + pane("partners", _safe_part(sec))

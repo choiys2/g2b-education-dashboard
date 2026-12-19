@@ -174,3 +174,30 @@ def ticker(sec=None):
     for t, _p in (_safe(items, []) or [])[:3]:
         out.append(str(t)[:60])
     return out
+
+
+# ── 주간 보고 초안(규칙 기반, 복사용) — 내부 숫자는 이 관리 화면 안에서만 쓴다
+def report_draft(sec=None):
+    today = date.today()
+    lines = [f"[주간 보고 초안] {today.isoformat()}", "", "1. 이번 주 움직임"]
+    rows = _stats()
+    if len(rows) >= 2:
+        last = rows[-1]
+        try:
+            ref_d = (date.fromisoformat(last["date"]) - timedelta(days=7)).isoformat()
+        except (KeyError, ValueError):
+            ref_d = ""
+        ref = next((r for r in reversed(rows[:-1]) if r.get("date", "") <= ref_d), rows[0])
+        for k, nm in [("g2b_total_detail", "나라장터 추적 공고"), ("ai_rows_count", "AI·디지털 사업 건수"), ("own_pipeline_total", "우리 파이프라인 건수")]:
+            a, b = last.get(k), ref.get(k)
+            if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+                d = a - b
+                lines.append(f"- {nm}: {a:,} ({'+' if d > 0 else ''}{d:,} / 지난주 대비)")
+    lines += ["", "2. 이번 주 할 일"]
+    its = _safe(items, []) or []
+    lines += [f"- {t}" for t, _p in its[:6]] or ["- (급한 일 없음)"]
+    lines += ["", "3. 다음 주 확인", "- (직접 작성)"]
+    txt = "\n".join(lines)
+    return CSS + ("<div class=\"wb\"><h5>📝 주간 보고 초안 <span class=\"s\">· 규칙으로 모은 초안 — 고쳐서 쓰세요</span></h5>"
+                  f"<textarea class=\"wb-ta\" rows=\"9\" readonly style=\"width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;padding:8px;border-radius:10px;border:1px solid #cbd5e1;\">{E(txt)}</textarea>"
+                  "<p><button type=\"button\" class=\"b\" onclick=\"var t=this.parentNode.previousSibling;t.select();try{navigator.clipboard.writeText(t.value);this.textContent='복사됨 ✓'}catch(e){document.execCommand('copy');this.textContent='복사됨 ✓'}\">📋 복사</button></p></div>")
