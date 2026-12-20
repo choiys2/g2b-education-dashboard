@@ -1,7 +1,7 @@
 {
  "date": "2026-12-20",
  "jbe": {
-  "error": "<urlopen error timed out>",
+  "error": "Remote end closed connection without response",
   "last_ok": null,
   "fail_since": "2026-12-16"
  },
@@ -40,7 +40,7 @@
   "last_ok": "2026-12-20"
  },
  "fetched": 104,
- "training": 74,
+ "training": 73,
  "new": 0,
  "total": 915
 }
