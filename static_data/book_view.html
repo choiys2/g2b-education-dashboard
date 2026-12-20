@@ -331,6 +331,11 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
 .bk-q i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#14151a;color:#f3d885;font:900 15px Consolas,monospace;font-style:normal}
 .bk-q.ok i{background:#2e7d32;color:#fff}.bk-q.ok{opacity:.75}
 .bk-q span{flex:1;min-width:0}.bk-q b{display:block;font-size:15.5px}.bk-q small{display:block;font-size:12.5px;color:#4a4a42}.bk-q em{font-style:normal;font-weight:800;font-size:13px;color:#1f3a7a}
+.bk-grid{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:64px}
+.bk-t{min-height:84px}
+.bk-t:hover,.bk-t:active{transform:none!important}
+.bk-t:active{filter:brightness(.96)}
+.bk-grid,.bk-grid *{touch-action:manipulation}
 </style>
 <script id="bkJs">
 (function(){
@@ -446,7 +451,7 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
       cl.innerHTML = '<div class="bk-pg r" style="padding:0;background:none;overflow:visible">' + coverHtml() + '</div><div class="bk-pg bf l"></div>'; slot.appendChild(cl); sync(); } else fill();
     wrap.addEventListener('click', function(ev){
       var rs = ev.target.closest('[data-resume]'); if (rs) { ev.stopPropagation(); var rid = rs.getAttribute('data-resume'); addStamp(rid); o.open(rid); return; }
-      var t = ev.target.closest('[data-id]'); if (t) { var id = t.getAttribute('data-id'); addStamp(id); o.open(id); return; }
+      var t = ev.target.closest('[data-id]'); if (!t && ev.target.closest('.bk-grid') && document.elementsFromPoint) { var hit = document.elementsFromPoint(ev.clientX, ev.clientY).filter(function(n){ return n.classList && n.classList.contains('bk-t'); })[0]; if (hit) t = hit; } if (t) { var id = t.getAttribute('data-id'); addStamp(id); o.open(id); return; }
       var dk = ev.target.closest('[data-desk]'); if (dk) { desk = dk.getAttribute('data-desk'); ls('bk.desk', desk); wrap.setAttribute('data-dk', desk); deskApply(false); return; }
       var ib = ev.target.closest('[data-act="imm"]'); if (ib) { ls('bk.imm', imm() ? '0' : '1'); deskApply(false); ib.setAttribute('aria-pressed', String(imm())); ib.textContent = '🖥️ 몰입 ' + (imm() ? '켬' : '끔'); return; }
       var m = ev.target.closest('[data-ch]'); if (m) { if (!st.open) { st.c = +m.getAttribute('data-ch'); openBook(); } else flip(+m.getAttribute('data-ch')); return; }
@@ -462,7 +467,7 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
     wrap.querySelectorAll('.bk-deskpick button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-desk') === desk); });
     wrap.querySelector('.bk-deskpick').addEventListener('click', function(){ setTimeout(function(){ wrap.querySelectorAll('.bk-deskpick button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-desk') === desk); }); }, 0); });
     wrap.addEventListener('keydown', function(ev){ if (ev.key === 'ArrowRight') { ev.preventDefault(); flip(st.c + 1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); flip(st.c - 1); } else if ((ev.key === 'Enter') && ev.target === wrap && !st.open) openBook(); });
-    var raf = 0; wrap.addEventListener('pointermove', function(ev){ if (raf || ev.pointerType === 'touch' && !ev.buttons) return; raf = requestAnimationFrame(function(){ raf = 0; var r = wrap.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    var raf = 0; wrap.addEventListener('pointermove', function(ev){ if (ev.target && ev.target.closest && ev.target.closest('.bk-grid,.bk-modal')) { if (wrap.style.getPropertyValue('--tx') !== '0') { wrap.style.setProperty('--tx', 0); wrap.style.setProperty('--ty', 0); } return; } if (raf || ev.pointerType === 'touch' && !ev.buttons) return; raf = requestAnimationFrame(function(){ raf = 0; var r = wrap.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
       wrap.style.setProperty('--lx', (x * 100).toFixed(1) + '%'); wrap.style.setProperty('--ly', (y * 100).toFixed(1) + '%'); wrap.style.setProperty('--hue', Math.round(x * 300) + 'deg');
       if (!RM.matches) { wrap.style.setProperty('--tx', ((x - .5) * 6).toFixed(2)); wrap.style.setProperty('--ty', ((.5 - y) * 4).toFixed(2)); } }); });
     wrap.addEventListener('pointerleave', function(){ wrap.style.setProperty('--tx', 0); wrap.style.setProperty('--ty', 0); });
