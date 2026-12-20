@@ -73,7 +73,7 @@ def main():
     try:
         data = compact_inputs()
         status["model"] = gc.model()
-        ai = gc.generate_json(PROMPT + json.dumps(data, ensure_ascii=False))
+        ai = gc.generate_json(PROMPT + json.dumps(data, ensure_ascii=False), public=True)
         model = gc.model()  # 한도·과부하로 대체 모델을 썼을 수 있다
         ai = {"summary": str(ai.get("summary", ""))[:400],
               "actions": [{k: str(a.get(k, ""))[:160] for k in ("title", "why", "owner")} for a in ai.get("actions", [])[:3]],

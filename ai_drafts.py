@@ -87,7 +87,7 @@ def main():
             continue
         try:
             md = gc.generate_json(PROMPT.replace("{name}", t["name"]) + json.dumps(compact(t, rf.get(t["id"], [])), ensure_ascii=False),
-                                  as_text=True)
+                                  as_text=True, public=True)
         except Exception as e:
             print(f"[경고] {t['name']} 초안 실패: {gc.mask(e)[:160]}", file=sys.stderr)
             continue

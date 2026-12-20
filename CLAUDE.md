@@ -145,3 +145,4 @@
 - (2026-12-20) 📱 모바일 홈 '테마' 폴더(🎨): 오피스·텃밭·카드·책장·기본·세로 앱 아이콘으로 기존 테마 전환(설정 앱에도 같은 전환). PC 에서는 보기 막대가 📱 모바일에서도 보이고, 폭 760px 이하에서만 숨긴다.
 - (2026-12-20) 배치 점검(ux_boost.html 하단 CSS): 모바일 보기 막대 한 줄 스크롤(글자 줄바꿈 제거)·그룹 탭 한 줄 스크롤·터치 영역 36~44px·좁은 화면 오피스 한 문장 말풍선 숨김. 점검 스크립트는 모바일·폴드·PC × 7개 보기 조합.
 - (2026-12-20) 오피스 이름표 겹침 해소: office3d flushLabels 가 방 이름표 우선 확정 → 겹치면 위·아래·옆 후보로 빈 자리 탐색 → 없으면 일반 이름표만 잠시 숨김(번들 재생성 필요, 약 2.9MB).
+- (2026-12-20 AI 순서 전환, 사용자 지시): Gemini 무료 사용량이 AI 스튜디오 사용으로 소진될 수 있어 **공개 자료 호출(public=True)은 Workers AI·Groq 를 먼저, Gemini 는 마지막 예비**(gemini_client.generate_json, `AI_ORDER=gemini_first` 로 복귀). 짧은 일 Workers AI → Groq → NVIDIA 라이트닝 → OpenAI → Gemini, 긴 글 Groq → Workers AI → … → Gemini. 상한 상향: CF_AI_MAX_CALLS 30, GROQ_MAX_CALLS 60. 내부 자료·파일 첨부(PDF) 호출은 예전처럼 Gemini 만. 전환된 호출: ai_insights·ai_drafts·teacher_trend2027·curation_weekly·briefing 등 public=True 전부.

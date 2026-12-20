@@ -2,7 +2,7 @@
 """
 Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_KEY).
 
-- 안정판 flash(GEMINI_MODEL, 기본 gemini-2.5-flash)를 먼저 쓰고, 최신 flash 는 예비로(2026-12-05: 최신 모델이 가장 혼잡해 503 잦음)
+- (2026-12-20) 공개 자료 호출은 Workers AI/Groq 를 먼저, Gemini 는 마지막 예비(AI_ORDER=gemini_first 로 복귀). 안정판 flash(GEMINI_MODEL, 기본 gemini-2.5-flash)를 먼저 쓰고, 최신 flash 는 예비로(2026-12-05: 최신 모델이 가장 혼잡해 503 잦음)
 - JSON 응답 강제(responseMimeType), 파일(PDF 등)은 inline_data 로 첨부
 - 무료 등급 분당 호출 제한을 넘지 않게 호출 사이 간격을 둔다(MIN_INTERVAL)
 - 예비 순서(2026-12-05 사용자 승인 변경): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
@@ -86,7 +86,7 @@ _cf_gw_off = [False]
 def cf_ai(prompt, temperature=0.3, as_text=False):
     """Cloudflare Workers AI(2순위, 무료 일일 사용량) -> JSON 또는 원문. 토큰·계정·상한이 없거나 실패하면 None."""
     tok, acc = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
-    cap = int(os.environ.get("CF_AI_MAX_CALLS", "15") or 15)
+    cap = int(os.environ.get("CF_AI_MAX_CALLS", "30") or 15)
     if not tok or not acc or _cf_calls[0] >= cap:
         return None
     _cf_calls[0] += 1
@@ -294,7 +294,7 @@ _groq_calls = [0]
 def groq_chat(prompt, temperature=0.3, as_text=False):
     """Groq(3순위, 무료 등급) -> JSON 또는 원문. 키(GROQ_API_KEY)·상한이 없거나 실패하면 None. 공개 자료 호출에서만 불린다."""
     tok = os.environ.get("GROQ_API_KEY")
-    cap = int(os.environ.get("GROQ_MAX_CALLS", "30") or 30)
+    cap = int(os.environ.get("GROQ_MAX_CALLS", "60") or 30)
     if not tok or _groq_calls[0] >= cap:
         return None
     _groq_calls[0] += 1
@@ -345,6 +345,19 @@ def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False,
     2026-12-16 배치(사용자 결정, EXAONE 제외): 짧은 일 = Workers AI → Groq → NVIDIA 라이트닝 → OpenAI,
     긴 한국어 글(as_text 또는 long=True) = Groq → Workers AI → NVIDIA 라이트닝 → OpenAI."""
     long = as_text if long is None else long
+    # 2026-12-20 사용자 지시: Gemini 무료 사용량이 AI 스튜디오 사용으로 소진될 수 있어, 공개 자료 호출은 다른 무료 AI 를 먼저 쓰고
+    # Gemini 는 마지막 예비로 둔다(AI_ORDER=gemini_first 로 되돌릴 수 있음). 내부 자료·파일 첨부 호출은 예전처럼 Gemini 만.
+    chain = (groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, openai_chat)  # 2026-12-16 EXAONE 제외(사용자 결정)
+    others_first = public and not files and os.environ.get("AI_ORDER", "others_first") != "gemini_first"
+    if others_first:
+        for fb in chain:
+            try:
+                r = fb(prompt, temperature, as_text)
+            except Exception as e:  # noqa: BLE001
+                USED.append((getattr(fb, "__name__", "AI"), False, mask(str(e))[:40]))
+                r = None
+            if r is not None:
+                return r
     try:
         if not key():
             raise RuntimeError("GEMINI_API_KEY 없음")
@@ -353,8 +366,7 @@ def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False,
         return r
     except Exception as e:
         USED.append(("Gemini", False, mask(str(e))[:40]))
-        if public and not files:
-            chain = (groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, openai_chat)  # 2026-12-16 EXAONE 제외(사용자 결정)
+        if public and not files and not others_first:
             for fb in chain:
                 r = fb(prompt, temperature, as_text)
                 if r is not None:
