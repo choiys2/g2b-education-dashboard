@@ -405,7 +405,7 @@ def build_html(exec_sources=None):
     except Exception as e:  # 계획 섹션 오류가 관리 탭 전체를 막지 않게
         print(f"[경고] 2027 경영계획 섹션 실패: {type(e).__name__}: {str(e)[:120]}")
         plan_html = ""
-    panes = [("home", "🏠 앱 홈"), ("flow", "🔗 연결고리 한 장"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("notes", "📝 기록장"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("rebuy", "🔁 재구매 후보"), ("partners", "🤝 컨소 파트너"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("cgplan", "🏢 CG 셀별 계획"), ("kpi", "🎯 Core KPI 진척판"), ("dflow", "🧭 데이터 흐름·해석"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("cwatch", "🛰️ 크리에이터 생태계 움직임"), ("tinf", "📣 교사 블로거 발굴"), ("ipool", "🎓 우리 강사 지도"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판"), ("cfops", "☁️ 클라우드 운영")]
+    panes = [("home", "🏠 앱 홈"), ("flow", "🔗 연결고리 한 장"), ("pano", "🗞️ 오늘의 판세"), ("msgs", "📌 지시·방향 기록"), ("notes", "📝 기록장"), ("exec", "경영 종합"), ("decide", "결정 보드"), ("weekly", "주간보고"), ("schedule", "내 일정"), ("actions", "이번 주 할 일"), ("comp", "경쟁사 변화"), ("edu", "교육청 인사이트"), ("strat", "27 전략실"), ("samall", "샘몰 SET 후보"), ("b2c", "B2C 매출 전략"), ("branch", "총판 성적표"), ("tb3", "3년차 교과서"), ("sales", "영업 도구"), ("rebuy", "🔁 재구매 후보"), ("partners", "🤝 컨소 파트너"), ("mkt", "마케팅 보드"), ("aiops", "AI 업무 도구"), ("cpl", "콘텐츠 손익"), ("plan", "2027 경영계획"), ("cgplan", "🏢 CG 셀별 계획"), ("passport", "📘 월간 패스포트"), ("kpi", "🎯 Core KPI 진척판"), ("dflow", "🧭 데이터 흐름·해석"), ("sys", "시스템 구조"), ("intel", "🧠 전략 인텔리전스"), ("vizm", "📊 시장 지도·재정"), ("salesx", "📈 영업 분석"), ("vizx", "🎨 경영 시각화"), ("qa", "🛡️ 품질 점검"), ("board", "🎭 가상 이사회"), ("usage", "📊 사용 KPI"), ("tseg", "👩‍🏫 교사 세그먼트"), ("member", "👥 회원 분석(매출)"), ("orgw", "🏛️ 교사단체 해석"), ("snsw", "📱 SNS 핵심 계정"), ("cwatch", "🛰️ 크리에이터 생태계 움직임"), ("tinf", "📣 교사 블로거 발굴"), ("ipool", "🎓 우리 강사 지도"), ("pulse", "📡 커뮤니티 동향"), ("sido1", "🗺️ 시도 한 장"), ("bud27", "💰 2027 예산 해석"), ("authors", "📚 교과서 저자"), ("studio", "📝 제안서 스튜디오"), ("apps", "⭐ 개인 앱스토어"), ("keys", "🔑 키 상태판"), ("cfops", "☁️ 클라우드 운영")]
     # 두 단계 메뉴(사용자 결정 2026-11-24: A 업무 흐름형 · 왼쪽 세로 메뉴 · 연계 바로가기) — 묶음(1단) → 칸(2단)
     # 메뉴(사용자 결정 2026-11-24 수정: CP 그룹 보기와 같은 구조) — 위 줄 묶음 카드(1단) → 아래 줄 칸 버튼(2단) + 홈 '메뉴 구조도'
     ADM_GROUPS = [("☀️", "오늘", "#d97706", ["flow", "pano", "actions", "schedule", "weekly"]),
@@ -420,7 +420,7 @@ def build_html(exec_sources=None):
              "msgs": ("📌 지시·기록장", ["msgs", "notes"]),
              "exec": ("경영 종합·시각화", ["exec", "vizx"]),
              "plan": ("2027 계획·예산", ["plan", "cgplan", "bud27"]),
-             "kpi": ("🎯 KPI·데이터 흐름", ["kpi", "dflow"]),
+             "kpi": ("🎯 KPI·패스포트·흐름", ["passport", "kpi", "dflow"]),
              "sido1": ("🗺️ 시도·시장 지도", ["sido1", "vizm"]),
              "strat": ("27 전략실·인텔", ["strat", "intel"]),
              "sales": ("영업 도구·분석", ["sales", "salesx"]),
@@ -649,6 +649,7 @@ def build_html(exec_sources=None):
             + pane("keys", _safe_build("usage_report", sec) + _safe_build("key_status", sec))
             + pane("cfops", _safe_build("cf_ops", sec))
             + pane("cgplan", _safe_build("cg_plan", sec))
+            + pane("passport", _safe_build("monthly_passport", sec))
             + pane("kpi", _safe_wb("kpi_lead", sec) + _safe_build("core_kpi", sec))
             + pane("dflow", _safe_ck_flow(sec))
             + pane("tseg", _safe_build("teacher_segments", sec))

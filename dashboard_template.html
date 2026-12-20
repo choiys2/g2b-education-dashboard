@@ -6550,7 +6550,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const bsc = body.querySelector('#admBranchScore');
       if (bsc && window.renderBranchScore) { try { window.renderBranchScore(bsc); } catch (e) { console.warn('branch score', e); } }
       if (window.notesInit) { window.notesInit(body, base).catch(e => console.warn('notes', e)); }
-      ['tpSimInit', 'tpQuoteInit', 'aiOpsInit', 'tbAuthorsInit', 'bmAdminInit', 'siInit', 'bs27Init'].forEach(f => { if (window[f]) { try { window[f](body); } catch (e) { console.warn(f, e); } } });
+      ['tpSimInit', 'tpQuoteInit', 'aiOpsInit', 'tbAuthorsInit', 'bmAdminInit', 'siInit', 'bs27Init', 'mpInit'].forEach(f => { if (window[f]) { try { window[f](body); } catch (e) { console.warn(f, e); } } });
     } catch (ex) {
       err.textContent = '비밀번호가 맞지 않습니다.';
     } finally { go.disabled = false; document.getElementById('adminPw').value = ''; }
@@ -6720,8 +6720,69 @@ window.notesInit = async function (root, base) {
       li.classList.add('ip-ok'); ol.appendChild(li); });
   };
   drawForm();
-  try { await load(); panoDue(); rbMark(); ipMap(); ipQ(); } catch (e) { say(err(e)); form.querySelector('[type=submit]').disabled = true; }
+  // 📘 월간 경영 패스포트 №05·№06: 기록장(결정·기획서·영업)을 이 브라우저에서 풀어 넘겨 준다(오류면 '저장소 준비 중' 표시)
+  const mpDec = async () => {
+    if (!window.mpFill || !root.querySelector('[data-mp]')) return;
+    const out = {decision: [], plan: [], sales: [], ok: true};
+    for (const k of ['decision', 'plan', 'sales']) {
+      let d; try { d = await api('GET', '?kind=' + k); } catch (e) { out.ok = false; break; }
+      for (const it of d.items || []) { try { out[k].push(JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub(it.iv)}, key, ub(it.ct))))); } catch (e) { /* 이전 비밀번호 기록 */ } }
+    }
+    window.mpFill(root, out);
+  };
+  try { await load(); panoDue(); rbMark(); ipMap(); ipQ(); mpDec(); } catch (e) { say(err(e)); form.querySelector('[type=submit]').disabled = true; if (window.mpFill) window.mpFill(root, {ok: false}); }
 };
+
+// 📘 월간 경영 패스포트(monthly_passport.py 가 쪽 HTML 을 만들고, 여기서는 넘김·월 전환·기록장 채움만)
+window.mpInit = function (root) {
+  const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  root.querySelectorAll('[data-mp]').forEach(host => {
+    if (host.__mp) return;
+    let D; try { D = JSON.parse(host.querySelector('.mp-data').textContent); } catch (e) { return; }
+    const q = s => host.querySelector(s), book = q('.mp-book'), tabs = q('.mp-tabs'), mon = q('.mp-mon'), pv = q('.mp-arw.p'), nx = q('.mp-arw.n');
+    let mi = Math.max(0, D.months.findIndex(m => m.cur)), si = 0, notes = null;
+    const DONE = /완료|취소|중단|수주/, KL = {decision: '결정', plan: '기획서', sales: '영업'};
+    const fill = () => {
+      const dh = book.querySelector('[data-mp-dec]'), ph = book.querySelector('[data-mp-pend]'), n = book.querySelector('[data-mp-n]'), sb = book.querySelector('[data-mp-sub]');
+      if (!notes || notes.ok === false) {
+        if (dh) dh.innerHTML = '<p class="mp-s">기록장 저장소 준비 중입니다(배포 설정이 끝나면 자동으로 열립니다).</p>';
+        if (sb) sb.textContent = '기록장을 열 수 없어 결정 건수를 세지 못했습니다.';
+        return;
+      }
+      const mk = D.months[mi].k, nk = D.months[mi].next;
+      const dec = (notes.decision || []).filter(v => String(v.date || '').startsWith(mk) && !/취소/.test(v.status || ''));
+      if (n) n.textContent = dec.length;
+      if (sb) sb.textContent = `결정 기록장에서 가져온 ${dec.length}건 · 다음 달 기한 ${(() => { let c = 0; for (const k of ['decision', 'plan', 'sales']) c += (notes[k] || []).filter(v => String(v.next || '').startsWith(nk) && !DONE.test(v.status || v.stage || '')).length; return c; })()}건`;
+      if (dh) dh.innerHTML = dec.length ? dec.sort((a, b) => String(a.date) < String(b.date) ? -1 : 1).slice(0, 6).map(v => `<div class="ask"><span>✓</span><div><b>${h(v.title)}</b> <span class="mp-s">${h(String(v.date || '').slice(5))}${v.owner ? ' · ' + h(v.owner) : ''}${v.status ? ' · ' + h(v.status) : ''}</span></div></div>`).join('') + (dec.length > 6 ? `<p class="mp-s">…외 ${dec.length - 6}건(기록장에서 보기)</p>` : '') : '<p class="mp-s">이 달 기록장에 적힌 결정이 없습니다.</p>';
+      const pend = []; for (const k of ['decision', 'plan', 'sales']) for (const v of (notes[k] || [])) if (String(v.next || '').startsWith(nk) && !DONE.test(v.status || v.stage || '')) pend.push({k, v});
+      pend.sort((a, b) => String(a.v.next) < String(b.v.next) ? -1 : 1);
+      if (ph && pend.length) ph.innerHTML = pend.slice(0, 3).map((x, i) => `<div class="ask"><span>${i + 1}</span><div>[${KL[x.k]}] <b>${h(x.v.title)}</b>${x.v.todo ? ' — ' + h(x.v.todo) : ''} <span class="mp-s">${h(String(x.v.next).slice(5))}${x.v.owner ? ' · 담당 ' + h(x.v.owner) : ''}</span></div></div>`).join('') + (pend.length > 3 ? `<p class="mp-s">…외 ${pend.length - 3}건</p>` : '');
+      else if (ph) ph.insertAdjacentHTML('beforeend', '<p class="mp-s">기록장에 다음 달 기한 항목이 없어, 약한 고리 기준으로 제안했습니다.</p>');
+    };
+    const draw = () => {
+      const M = D.months[mi], P = D.pages[M.k];
+      pv.disabled = si === 0; nx.disabled = si === P.length;
+      mon.innerHTML = D.months.map((m, i) => `<button type="button" data-m="${i}" aria-pressed="${i === mi}" class="${i === mi ? 'on' : ''}">${h(m.label)}${m.cur ? ' · 이번' : ''}</button>`).join('');
+      tabs.innerHTML = P.map((s, i) => `<button type="button" class="mp-tab ${i + 1 === si ? 'on' : ''}" data-i="${i + 1}" style="--c:${h(s.c)};--i:${h(s.i)}" ${i + 1 === si ? 'aria-current="page"' : ''}>${h(s.t)}<small>${h(s.n)}</small></button>`).join('');
+      if (si === 0) book.innerHTML = `<div class="cover"><div style="display:flex;justify-content:space-between;width:100%;letter-spacing:2px;font:800 11px Consolas,monospace;opacity:.85"><span>VIVASAM · MANAGEMENT</span><span>${h(M.label)}</span></div><h2>Management<br>Passport</h2><div class="ht" aria-hidden="true">VS</div><div style="margin-top:auto;margin-bottom:12px;font-weight:900;letter-spacing:2px">사업총괄 · 월간 호</div><button type="button" class="go" data-i="1">펼치기 ›</button></div>`;
+      else { const s = P[si - 1]; book.style.setProperty('--c', s.c); book.style.setProperty('--i', s.i); book.innerHTML = `<div class="pg l" style="--c:${h(s.c)};--i:${h(s.i)}">${s.L}</div><div class="pg r" style="--c:${h(s.c)};--i:${h(s.i)}">${s.R}</div><div class="mp-stitch"></div>`; fill(); }
+    };
+    const go = (n, mnth) => { if (mnth != null) { mi = mnth; } si = Math.max(0, Math.min(D.pages[D.months[mi].k].length, n));
+      book.classList.add('sw'); setTimeout(() => { draw(); book.classList.remove('sw'); }, RM && RM.matches ? 0 : 180); };
+    host.addEventListener('click', e => {
+      const t = e.target.closest('[data-i],[data-m]'); if (!t || !host.contains(t)) return;
+      if (t.dataset.m != null) go(0, +t.dataset.m); else go(+t.dataset.i);
+    });
+    pv.addEventListener('click', () => go(si - 1)); nx.addEventListener('click', () => go(si + 1));
+    host.addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(si + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(si - 1); } });
+    let sx = null; book.addEventListener('pointerdown', e => { sx = e.clientX; }); book.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 70 && !e.target.closest('button')) go(si + (d < 0 ? 1 : -1)); });
+    host.__mp = {fill: d => { notes = d; if (si > 0) fill(); }};
+    draw();
+    if (host.__mpPend) { host.__mp.fill(host.__mpPend); host.__mpPend = null; }
+  });
+};
+window.mpFill = function (root, d) { root.querySelectorAll('[data-mp]').forEach(host => { if (host.__mp) host.__mp.fill(d); else host.__mpPend = d; }); };
 
 // 관리 탭 '총판 성적표' > 2027 지사 전략: 평가 점수 시뮬레이터(가중치 × min(달성률,100%))
 window.bs27Init = function (root) {
