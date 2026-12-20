@@ -226,10 +226,13 @@ footer ul{margin:0;padding-left:18px}
       <section class="step" id="s2">
         <h2><span class="n">2</span>사업 정보 · 청구 금액</h2>
         <p class="hint">빨간 칸이 필수입니다. 영업 최종 예산(초기 견적가)을 넘는 금액은 청구서에서 '교육기부'로 빠집니다. 입력값은 이 브라우저에 기억됩니다.</p>
+        <div class="banner" id="caseBanner" role="alert" hidden><span id="caseBannerText"></span>
+          <span class="row3" style="margin-top:6px"><button class="btn small" id="caseReset" type="button">새 건으로 초기화</button><button class="btn ghost small" id="caseKeep" type="button">그대로 사용</button></span></div>
+        <div class="row3" style="align-items:center"><button class="btn ghost small" id="newCase" type="button">새 건 시작(입력 비우기)</button><span class="hint">지난 건의 문서번호·관할청·예산·만족도·후기가 남지 않게 비웁니다. 공급자·결재라인은 유지됩니다.</span></div>
         <div class="prof">
           <label class="f"><span>저장된 교육청 설정 불러오기</span><select id="profSel"><option value="">— 교육청 선택 —</option></select></label>
           <button class="btn ghost small" id="profSave" type="button">지금 입력을 이 교육청 설정으로 저장</button>
-          <span class="hint" id="profMsg">수신처·담당 장학사·단가·예산·명단 형식·공문 참조/결재라인을 교육청별로 저장해 다음 건에 그대로 씁니다(팀 공유).</span>
+          <span class="hint" id="profMsg" role="status">수신처·담당 장학사·단가·예산·명단 형식·공문 참조/결재라인을 교육청별로 저장해 다음 건에 그대로 씁니다(팀 공유).</span>
         </div>
         <fieldset><legend>사업 · 수신</legend><div class="form" id="formA"></div></fieldset>
         <fieldset><legend>금액</legend><div class="form" id="formB"></div>
@@ -253,16 +256,16 @@ footer ul{margin:0;padding-left:18px}
         <h2><span class="n">3</span>결과보고 공문</h2>
         <p class="hint">공문은 <b>붙여넣지 않아도 자동으로 만들어집니다</b> — 사업명·수신·기간·대상·담당은 2단계 입력값, 결과 표는 원본에서 계산합니다. 그룹웨어에서만 나오는 <b>문서번호·발행일자·결재라인</b>은 아래에 공문을 붙여넣거나 직접 적으세요.</p>
         <label class="f"><span>그룹웨어 공문 붙여넣기(선택) — 붙여넣으면 2단계 칸도 공문 값으로 바뀝니다</span><textarea id="letterPaste" style="min-height:420px;font-size:13px" placeholder="문 서 번 호 : VS-2026-965&#10;발 행 일 자 : 2026-10-27&#10;수 신 : …"></textarea></label>
-        <div class="row3"><button class="btn small" id="parseLetter" type="button">붙여넣은 내용으로 채우기</button><span class="hint" id="parseMsg"></span></div>
+        <div class="row3"><button class="btn small" id="parseLetter" type="button">붙여넣은 내용으로 채우기</button><span class="hint" id="parseMsg" role="status"></span></div>
         <div class="form" id="formL"></div>
         <div class="lpv-wrap">
-          <div class="row3" style="justify-content:space-between;align-items:center"><strong>공문 1페이지 미리보기 (A4)</strong><span class="hint" id="lpvMsg"></span></div>
+          <div class="row3" style="justify-content:space-between;align-items:center"><strong>공문 1페이지 미리보기 (A4)</strong><span class="hint" id="lpvMsg" role="status"></span></div>
           <div class="lpv-scroll"><div class="lpv" id="lpv" aria-label="공문 미리보기"></div></div>
         </div>
         <details>
           <summary>공문 본문 텍스트(복사용)</summary>
           <div class="row3" style="margin-top:8px"><button class="btn ghost small" id="copyLetter" type="button">본문 복사</button></div>
-          <textarea id="letter" readonly style="min-height:640px;font-size:13px;margin-top:8px"></textarea>
+          <textarea id="letter" readonly aria-label="공문 본문 텍스트(복사용)" style="min-height:640px;font-size:13px;margin-top:8px"></textarea>
         </details>
       </section>
 
@@ -275,8 +278,8 @@ footer ul{margin:0;padding-left:18px}
         <div><p class="hint" id="rvHint"></p><div class="rv" id="rv"></div></div>
         <fieldset><legend>총평 초안 (결과보고서 마지막 표)</legend>
           <p class="hint">위 만족도 응답 수와 분류한 후기, 원본의 참여·이수 숫자로 총평 문장을 만듭니다. 누를 때마다 표현만 바뀌고 숫자는 그대로입니다. 확인·수정한 뒤 [총평에 적용]을 누르세요.</p>
-          <div class="row3"><button class="btn small" id="genSummary" type="button">총평 초안 만들기</button><button class="btn ghost small" id="applySummary" type="button" disabled>총평에 적용</button><span class="hint" id="sumMsg"></span></div>
-          <textarea id="summaryDraft" style="min-height:220px;font-size:13px" placeholder="[총평 초안 만들기]를 누르면 8줄(제목/연수 전/연수 후 …) 초안이 나옵니다"></textarea>
+          <div class="row3"><button class="btn small" id="genSummary" type="button">총평 초안 만들기</button><button class="btn ghost small" id="applySummary" type="button" disabled>총평에 적용</button><span class="hint" id="sumMsg" role="status"></span></div>
+          <textarea id="summaryDraft" aria-label="총평 초안" style="min-height:220px;font-size:13px" placeholder="[총평 초안 만들기]를 누르면 8줄(제목/연수 전/연수 후 …) 초안이 나옵니다"></textarea>
         </fieldset>
       </section>
 
@@ -284,7 +287,7 @@ footer ul{margin:0;padding-left:18px}
         <h2><span class="n">5</span>검증 · 서류 받기</h2>
         <p class="hint">검증은 실제로 서류를 만들어 다시 읽어 보고, 숫자가 서로 맞는지(청구서·결과보고서·공문·명단), 빠진 입력이나 남은 예전 문구가 없는지 확인합니다.</p>
         <button class="btn big" id="runVerify" type="button">검증 실행</button>
-        <div id="verify" class="vgrp"></div>
+        <div id="verify" class="vgrp" aria-live="polite"></div>
         <div class="card" style="background:var(--bg)">
           <h3>서류 받기</h3>
           <button class="btn big" id="dlAll" type="button">제출 서류 한 번에 받기 (ZIP)</button>
@@ -295,7 +298,7 @@ footer ul{margin:0;padding-left:18px}
             <button class="btn ghost small" data-dl="check" type="button">데이터점검 .xlsx</button>
           </div>
           <p class="hint">ZIP: 공문(.hwpx) · 붙임1 결과보고서(.hwpx) · 붙임2 명단 · 붙임3 청구서 · 붙임4 사업자등록증 · 붙임5 통장사본 · 내부용(분석·점검·검증결과). 공문·결과보고서는 ZIP 안에서만 받을 수 있습니다(브라우저가 .hwpx 단독 저장을 허용하지 않음).</p>
-          <div class="banner" id="outMsg" hidden></div>
+          <div class="banner" id="outMsg" role="status" aria-live="polite" hidden></div>
           <p class="hint" id="dlDiag"></p>
         </div>
         <div class="card" style="background:var(--bg)">
@@ -330,7 +333,7 @@ footer ul{margin:0;padding-left:18px}
   </div>
 
   <section class="step" id="board">
-    <h2><span class="n">B2G</span>정산 현황판 <span class="hint" style="margin-left:auto;font-weight:400" id="boardMsg"></span></h2>
+    <h2><span class="n">B2G</span>정산 현황판 <span class="hint" style="margin-left:auto;font-weight:400" id="boardMsg" role="status"></span></h2>
     <p class="hint">제출 서류 ZIP을 받으면 이 건(교육청·기수)이 자동으로 기록됩니다. 같은 교육청·기수는 덮어씁니다. 팀 전체가 같은 기록을 봅니다.</p>
     <div class="row3" style="align-items:end">
       <label class="f" style="max-width:160px"><span>연도</span><select id="boardYear"></select></label>
@@ -361,8 +364,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.6.1 · 2026-12-12";
+const VERSION = "v1.7 · 2026-12-20";
 const CHANGELOG = [
+  "v1.7 (2026-12-20) 자체 점검 개선: 만족도 예시값이 서류에 섞이지 않게 원본을 올리면 비움, 이전 건 입력값(문서번호·관할청 등) 잔존 경고와 [새 건 시작], 같은 내용 파일 중복 업로드 제외, ZIP 파일명 특수문자 정리, 이수 0명·청구 0원·과정 30개 초과·공문 초과 칸 안내, 화면낭독기 알림",
   "v1.6 (2026-12-12) 총평 초안 만들기: 원본·만족도·분류한 후기의 실제 수치로 결과보고서 총평 8줄 초안을 만들고(누를 때마다 표현만 바뀜), 확인 후 총평에 적용",
   "v1.5 (2026-12-12) 계약 1건에 기수가 여러 개일 때 기수별 원본 파일을 한꺼번에(또는 [기수 파일 추가]로) 합쳐 하나의 결과보고·청구서로 작성, 기수별 건수 표시",
   "v1.4.3 (2026-12-08) 다른 조직 계정은 아티팩트 다운로드가 막힌다는 원인을 안내하고, 동작하지 않는 예비 버튼(브라우저로 받기·새 창)을 없앰음. 오프라인 버전(HTML 파일)에서는 브라우저로 바로 받기",
@@ -986,11 +990,35 @@ function renderForm(){
 }
 function cfg(){ const o={}; [...FIELDS,...FIELDS2].forEach(([k])=>o[k]=$("f_"+k).value.trim()); return o; }
 
+// 화면 시연용 예시(실제 응답이 아님). 실제 원본을 올리면 비워서, 입력 안 한 가짜 수치가 서류에 들어가지 않게 한다.
+const SVY_DEMO={resp:253,c:[[179,61,13,0,0],[172,67,14,0,0],[181,56,16,0,0],[185,56,12,0,0],[184,56,13,0,0],[155,92,6,0,0]]};
+const svyIsDemo=()=>JSON.stringify(surveyInput())===JSON.stringify(SVY_DEMO);
+function clearSurvey(){ $("resp").value=""; SURVEY_ITEMS.forEach((_,i)=>[0,1,2,3,4].forEach(j=>{ $(`sv_${i}_${j}`).value=""; })); }
+const KEEP_ON_RESET=new Set(["공급자담당자","공급자이메일","공급자전화","명단시트","주관부서","결재라인","청구순서"]);
+let LOADED_CFG=false, USER_EDITED=false;
+function applyTplDefaults(){
+  [["f_연수대상","대상"],["f_주제","주제"],["f_총평","총평"],["f_신청기간","신청기간"],["f_발급일","발급일"],["f_독려","독려"]].forEach(([id,k])=>{ const el=$(id); if(!el.value) el.placeholder=TPL_DEFAULTS[k]||""; if(!el.value&&(k==="총평"||k==="독려")) el.value=TPL_DEFAULTS[k]||""; });
+}
+function resetCase(){
+  [...FIELDS,...FIELDS2].forEach(([k,,,def])=>{ if(KEEP_ON_RESET.has(k)) return; $("f_"+k).value=k==="청구일자"?new Date().toISOString().slice(0,10):(def||""); });
+  clearSurvey(); $("reviewsRaw").value=""; REVIEWS=[]; renderReviews(); store.set("reviews","");
+  $("summaryDraft").value=""; $("applySummary").disabled=true; $("letterPaste").value=""; $("parseMsg").textContent=""; $("profSel").value="";
+  applyTplDefaults(); $("caseBanner").hidden=true;
+  store.set("cfg",cfg()); store.set("svy",surveyInput()); if(ST&&ST.s&&!SAMPLE) store.set("caseSig",ST.s.기수.join(","));
+  recompute();
+}
+function checkStaleCase(){
+  if(SAMPLE||!ST||!ST.s) return; const sig=ST.s.기수.join(","), old=store.get("caseSig"), c=cfg();
+  const vals=["문서번호","관할청","연수대상","예산","사업명"].filter(k=>c[k]&&!/^2026\. ○○/.test(c[k])).length;
+  const stale=(old&&old!==sig)||(!old&&LOADED_CFG&&!USER_EDITED&&vals>0);
+  const b=$("caseBanner"); b.hidden=!stale; if(!stale){ store.set("caseSig",sig); return; }
+  $("caseBannerText").textContent=old&&old!==sig?`이전 건(기수 ${old})과 다른 기수(${sig})를 올렸습니다. 이전 건의 문서번호·관할청·예산·만족도·후기가 남아 있을 수 있습니다.`:`이 브라우저에 지난 작업의 입력값이 남아 있습니다(문서번호·관할청·예산·만족도 등). 새 건이면 비워 주세요.`;
+}
 function renderSurvey(){
   const t=$("svy"), saved=store.get("svy");
   t.innerHTML=`<tr><th class="l">항목</th><th>매우 그렇다</th><th>그렇다</th><th>보통</th><th>그렇지 않다</th><th>매우 그렇지 않다</th><th>합계</th></tr>`+
     SURVEY_ITEMS.map(([n],i)=>`<tr><td class="l">${n}</td>${[0,1,2,3,4].map(j=>`<td><input type="number" min="0" id="sv_${i}_${j}" aria-label="${n} ${j+1}번 응답 수"></td>`).join("")}<td id="svs_${i}" class="mono"></td></tr>`).join("");
-  const def=saved||{resp:253,c:[[179,61,13,0,0],[172,67,14,0,0],[181,56,16,0,0],[185,56,12,0,0],[184,56,13,0,0],[155,92,6,0,0]]};
+  const def=saved&&JSON.stringify(saved)!==JSON.stringify(SVY_DEMO)?saved:SVY_DEMO;   // 예시 값은 화면 시연용 — 실제 원본을 올리면 비운다
   $("resp").value=def.resp;
   SURVEY_ITEMS.forEach((_,i)=>[0,1,2,3,4].forEach(j=>{ const el=$(`sv_${i}_${j}`); el.value=def.c[i][j]; el.addEventListener("input",onChange); }));
   $("resp").addEventListener("input",onChange);
@@ -1046,10 +1074,14 @@ function recompute(){
   addLine(ri,"good","정리",`자동 보정 ${fmt(log.length)}건(관할청·직위·학교구분·나이스 대소문자) — 데이터점검 파일 '변경내역'`);
 
   // 제출 전 점검
+  const tot0=s.총;
   const sms=issues.filter(x=>x[0]==="문자요청"), must=issues.filter(x=>x[0]==="필수"), chk=issues.filter(x=>x[0]==="확인");
   const ch=$("checks"); ch.innerHTML="";
   const people=neisPeople(ST);
   if(people.length) addLine(ch,"bad","나이스",`이수자 나이스번호 누락 ${people.length}명(${sms.length}건) — '나이스번호 누락자 연락' 카드`); else addLine(ch,"good","나이스","이수자 나이스번호 모두 있음");
+  const offs=[...new Set(ST.raw.map(r=>S(r["관할교육청"])).filter(Boolean))];
+  if(c.관할청&&offs.length&&!offs.includes(c.관할청)) addLine(ch,"warn","관할청",`입력한 관할청 '${c.관할청}'이(가) 원본의 '${offs.slice(0,2).join("·")}'과 달라 명단의 관할교육청이 모두 바뀝니다 — 새 건이면 [새 건 시작]으로 비우세요`);
+  if(!tot0.이수) addLine(ch,"bad","이수자","이수자가 0명입니다 — 청구 금액이 0원이 됩니다");
   must.forEach(([,r,w])=>addLine(ch,"bad","필수",`${r["성명"]} — ${w}`));
   chk.slice(0,6).forEach(([,r,w])=>addLine(ch,"warn","확인",`${r["성명"]} — ${w}`)); if(chk.length>6) addLine(ch,"warn","확인",`외 ${chk.length-6}건(데이터점검 파일)`);
 
@@ -1075,7 +1107,7 @@ function recompute(){
   updateSteps();
   renderLetterPreview().catch(e=>console.error(e));
 }
-let saveT; function onChange(){ clearTimeout(saveT); saveT=setTimeout(()=>{ store.set("cfg",cfg()); store.set("svy",surveyInput()); },300); recompute(); }
+let saveT; function onChange(){ USER_EDITED=true; clearTimeout(saveT); saveT=setTimeout(()=>{ store.set("cfg",cfg()); store.set("svy",surveyInput()); if(!SAMPLE&&ST&&ST.s) store.set("caseSig",ST.s.기수.join(",")); },300); recompute(); }
 
 /* ── 단계 상태·할 일 ── */
 function updateSteps(){
@@ -1173,7 +1205,12 @@ async function runVerify(){
     const c=cfg(), st=ST, s=st.s, tot=s.총, inv=st.inv, sv=st.sv, D=TPL_DEFAULTS;
     // 입력
     const miss=missingInputs(c); miss.length?add("입력","bad",`필수 입력이 비어 있음: ${miss.join(", ")}`):add("입력","ok","필수 입력 모두 있음");
-    const sin=surveyInput(); if(!sin.resp) add("입력","bad","만족도 조사 인원이 0입니다");
+    const sin=surveyInput(); if(!sin.resp) add("입력","bad","만족도 조사 인원이 0입니다 — 4단계에 RMS 강의평가 통계를 입력하세요");
+    if(svyIsDemo()) add("입력","bad","만족도가 화면 예시 값 그대로입니다 — 실제 RMS 통계로 바꿔 주세요");
+    if(!tot.이수) add("금액","bad","이수자가 0명입니다 — 청구 금액이 0원이 됩니다");
+    else if(!inv.청구금액) add("금액","warn","청구 금액이 0원입니다 — 단가·예산 입력을 확인하세요");
+    if(inv.내역.length>30) add("금액","bad",`과정이 ${inv.내역.length}개라 청구서 양식(30줄)을 넘습니다 — 과정을 나눠 두 건으로 만드세요`);
+    { const offs=[...new Set(st.raw.map(r=>S(r["관할교육청"])).filter(Boolean))]; if(c.관할청&&offs.length&&!offs.includes(c.관할청)) add("데이터","warn",`관할청 통일값 '${c.관할청}'이 원본의 '${offs.slice(0,2).join("·")}'과 달라 명단의 관할교육청이 모두 바뀝니다`); }
     if(sin.resp>s.인원.이수인원) add("입력","warn",`만족도 조사 인원(${fmt(sin.resp)}명)이 이수 실인원(${fmt(s.인원.이수인원)}명)보다 많습니다 — RMS 통계와 대조하세요`);
     SURVEY_ITEMS.forEach(([n],i)=>{ const sum=sin.c[i].reduce((a,b)=>a+b,0); if(sin.resp&&sum!==sin.resp) add("입력","warn",`만족도 '${n}' 응답 합계 ${sum}명 ≠ 조사 인원 ${sin.resp}명`); });
     const end=(s.연수기간[0]||"").split("~").pop().trim(); if(c.청구일자&&end&&c.청구일자<end) add("입력","warn",`청구일자(${c.청구일자})가 연수 종료일(${end})보다 앞섭니다`);
@@ -1206,7 +1243,7 @@ async function runVerify(){
     // 공문
     if(out.letterHwpx){ const lt=await hwpxText(out.letterHwpx);
       add("문서",/【/.test(lt)?"bad":"ok",/【/.test(lt)?"공문에 채워지지 않은 칸이 있습니다":"공문 칸 모두 채움");
-      const fp=fitPlan(letterValues(c,st)); add("문서",fp.over?"bad":"ok",fp.over?"공문이 1페이지를 넘을 수 있습니다 — 사업명·연수대상 문구를 줄이세요":`공문 1페이지 배치 확인(2줄 칸 ${fp.extra}개는 여백으로 흡수)`);
+      const fp=fitPlan(letterValues(c,st)); add("문서",fp.over?"bad":"ok",fp.over?`공문이 1페이지를 넘을 수 있습니다 — ${fp.overFields.join("·")} 문구를 줄이세요`:`공문 1페이지 배치 확인(2줄 칸 ${fp.extra}개는 여백으로 흡수)`);
       add("문서",lt.includes(`${fmt(inv.청구금액)}원`)&&lt.includes(pct(tot.이수율,2))?"ok":"bad",`공문 청구금액·이수율이 청구서·보고서와 ${lt.includes(`${fmt(inv.청구금액)}원`)?"일치":"다름"}`); }
     else add("문서","warn","공문 양식이 없어 공문 한글 파일을 만들지 않습니다");
     // 명단
@@ -1245,13 +1282,15 @@ async function makeAll(){
     analysis: await buildAnalysis(st.rows,sv,sentence),
     check: buildCheck(st)};
 }
+// ZIP 안 파일명: 폴더 구분(/)·윈도우 금지 글자(\ : * ? " < > |)·제어문자를 빼고 길이를 줄인다
+const safeName=s=>String(s||"").replace(/[\\\/:*?"<>|\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().slice(0,80);
 const NAMES={
-  letterHwpx:(k,c)=>`결과보고 공문_${(c.수신처||"").replace(/\s+/g,"")}.hwpx`,
+  letterHwpx:(k,c)=>`결과보고 공문_${safeName(c.수신처).replace(/\s+/g,"")}.hwpx`,
   report:()=>`붙임1. 운영결과보고서(비바샘연수원).hwpx`,
-  list:(k,c)=>`붙임2. ${c.수신처||""} 수강자명단.xlsx`.replace(/\s+/g," "),
-  invoice:(k,c)=>`붙임3. ${c.수신처||""} 최종 청구서.xlsx`.replace(/\s+/g," "),
-  analysis:(k)=>`내부용/이수자분석_${k}.xlsx`,
-  check:(k)=>`내부용/데이터점검_${k}.xlsx`};
+  list:(k,c)=>`붙임2. ${safeName(c.수신처)} 수강자명단.xlsx`.replace(/\s+/g," "),
+  invoice:(k,c)=>`붙임3. ${safeName(c.수신처)} 최종 청구서.xlsx`.replace(/\s+/g," "),
+  analysis:(k)=>`내부용/이수자분석_${safeName(k)}.xlsx`,
+  check:(k)=>`내부용/데이터점검_${safeName(k)}.xlsx`};
 const ATT={biz:{no:4,label:"사업자등록증",tpl:"att4"},bank:{no:5,label:"통장사본",tpl:"att5"}};
 let ATT_STATE={}, ATT_LOCAL={}, ASSETS=null, DB=null;
 
@@ -1338,7 +1377,7 @@ async function onDownload(which, btn){
       for(const [key,{no,label}] of Object.entries(ATT)){ const blob=await attachmentBlob(key);
         if(blob) z.file(`붙임${no}. ${label}_(주)비상교육.pdf`,await blob.arrayBuffer()); else miss.push(label); }
       z.file("내부용/공문_본문.txt",buildLetter(c,ST)); z.file("내부용/검증결과.txt",verifyText());
-      await offer(`결과보고_제출서류_${out.k}${SAMPLE?"_예시":""}.zip`,await z.generateAsync({type:"blob"}));
+      await offer(`결과보고_제출서류_${safeName(out.k)}${SAMPLE?"_예시":""}.zip`,await z.generateAsync({type:"blob"}));
       recordRun(true);
       if(VERIFY&&VERIFY.bad){ const m=$("outMsg"); m.className="banner err"; m.textContent+=` 검증 오류 ${VERIFY.bad}건이 있습니다 — 내용을 확인하세요.`; }
       if(miss.length){ const m=$("outMsg"); m.textContent+=` (붙임 ${miss.join("·")} 없음)`; } }
@@ -1421,8 +1460,14 @@ async function loadFiles(files,append){
   const parts=append&&!SAMPLE?RAW_FILES.slice():[], errs=[];
   for(const f of files){
     if(parts.some(p=>p.name===f.name&&p.size===f.size)){ errs.push(`${f.name}: 이미 올린 파일`); continue; }
-    try{ parts.push({name:f.name,size:f.size,rows:readRaw(new Uint8Array(await f.arrayBuffer()))}); }
-    catch(e){ errs.push(`${f.name}: ${e.message}`); }
+    try{
+      let rows=readRaw(new Uint8Array(await f.arrayBuffer()));
+      const keyOf=r=>[r["기수"],r["성명"],r["생년월일"],r["과정명"]].map(S).join("|"), seen=new Set(parts.flatMap(p=>p.rows.map(keyOf)));
+      const dup=rows.filter(r=>seen.has(keyOf(r))).length;   // 같은 기수·사람·과정이 앞 파일에 이미 있으면 이중 집계가 되므로 제외
+      if(dup&&dup===rows.length){ errs.push(`${f.name}: 이미 올린 파일과 내용이 같아 제외`); continue; }
+      if(dup){ const miss=rows.missing, kept=rows.filter(r=>!seen.has(keyOf(r))); kept.missing=miss; rows=kept; errs.push(`${f.name}: 앞 파일과 겹치는 ${dup}건 제외`); }
+      parts.push({name:f.name,size:f.size,rows});
+    }catch(e){ errs.push(`${f.name}: ${e.message}`); }
   }
   if(!parts.length){ $("fileName").textContent="읽지 못했습니다"; $("fileInfo").textContent=errs.join(" / "); return; }
   RAW_FILES=parts;
@@ -1430,7 +1475,8 @@ async function loadFiles(files,append){
   ST={raw}; SAMPLE=false; $("sampleBanner").hidden=true; $("rawAddLbl").hidden=false;
   $("fileName").textContent=parts.length>1?`파일 ${parts.length}개 합침 — ${parts.map(p=>p.name).join(", ")}`:parts[0].name;
   $("fileInfo").textContent=`${fmt(raw.length)}건 읽음`+(errs.length?` · 제외: ${errs.join(" / ")}`:"");
-  recompute();
+  if(svyIsDemo()) clearSurvey();
+  recompute(); checkStaleCase();
 }
 const loadFile=f=>loadFiles([f],false);
 
@@ -1443,9 +1489,9 @@ async function init(){
   document.querySelectorAll(".pal button").forEach(b=>b.addEventListener("click",()=>setPalette(b.dataset.p)));
   $("ver").textContent=VERSION;
   $("changelog").innerHTML=CHANGELOG.map(x=>`<li>${esc(x)}</li>`).join("");
-  renderForm(); renderSurvey(); renderListFmt();
+  LOADED_CFG=!!store.get("cfg"); renderForm(); renderSurvey(); renderListFmt();
   try{ TPL_DEFAULTS=await readTemplateDefaults(); }catch(e){ console.error(e); TPL_DEFAULTS={org:"",course:"",대상:"",주제:"",총평:"",신청기간:"",발급일:"",독려:""}; }
-  [["f_연수대상","대상"],["f_주제","주제"],["f_총평","총평"],["f_신청기간","신청기간"],["f_발급일","발급일"],["f_독려","독려"]].forEach(([id,k])=>{ const el=$(id); if(!el.value) el.placeholder=TPL_DEFAULTS[k]||""; if(!el.value&&(k==="총평"||k==="독려")) el.value=TPL_DEFAULTS[k]||""; });
+  applyTplDefaults();
   if(!$("f_청구일자").value) $("f_청구일자").value=new Date().toISOString().slice(0,10);
   const ta=$("reviewsRaw"); ta.value=store.get("reviews")||"";
   ta.addEventListener("input",()=>{ REVIEWS=classifyReviews(ta.value); renderReviews(); store.set("reviews",ta.value); updateSteps(); });
@@ -1469,6 +1515,8 @@ async function init(){
   $("smsDraft").addEventListener("input",e=>store.set("smsDraft",e.target.value));
   $("resetSms").addEventListener("click",()=>{ store.set("smsDraft",null); $("smsDraft").value=defaultSms(cfg()); });
   $("runVerify").addEventListener("click",runVerify);
+  $("newCase").addEventListener("click",()=>{ if(confirm("지금 입력한 값(문서번호·예산·만족도·후기 등)을 비우고 새 건을 시작할까요?")) resetCase(); });
+  $("caseReset").addEventListener("click",resetCase); $("caseKeep").addEventListener("click",()=>{ $("caseBanner").hidden=true; if(ST&&ST.s) store.set("caseSig",ST.s.기수.join(",")); });
   $("genSummary").addEventListener("click",()=>{ const t=draftSummary(); $("summaryDraft").value=t; $("applySummary").disabled=!t;
     const N=+$("resp").value||0, done=ST&&ST.s?ST.s.인원.이수인원:0;
     $("sumMsg").textContent=!t?"원본을 먼저 올리세요":SAMPLE?"예시 데이터 기준 초안입니다 — 원본을 올린 뒤 다시 만드세요"
@@ -1518,7 +1566,7 @@ function wrapLines(text,pt,first,rest,bold){
   return lines;
 }
 function fitPlan(v){
-  const sizes={}, lines={}; let extra=0, over=false;
+  const sizes={}, lines={}, overFields=[]; let extra=0, over=false;
   const pick=(key,steps,maxLines,first,rest,prefix="")=>{
     let n=0, s=steps[0];
     for(s of steps){ n=wrapLines(prefix+v[key],s,first(s),rest(s)).length; if(n<=maxLines) break; }
@@ -1530,11 +1578,11 @@ function fitPlan(v){
   }
   for(const [k,label] of Object.entries(ITEM_LABEL)){
     const n=pick(k,[11,10.5,10,9.5,9],2,()=>LT.W-LT.IND-textW(label,11,true),()=>LT.W-LT.IND," : ");
-    extra+=n-1; if(n>2) over=true;
+    extra+=n-1; if(n>2){ over=true; overFields.push(k); }
   }
-  if(pick("대표과정",[10,9.5,9,8.5,8],2,()=>LT.COURSE,()=>LT.COURSE)>2) over=true;
-  if(extra>LT.SPACERS) over=true;
-  return {sizes,lines,extra,remove:Math.min(extra,LT.SPACERS),over};
+  if(pick("대표과정",[10,9.5,9,8.5,8],2,()=>LT.COURSE,()=>LT.COURSE)>2){ over=true; overFields.push("연수과정(대표 과정명)"); }
+  if(extra>LT.SPACERS){ over=true; if(!overFields.length) overFields.push("수신·제목·참조·사업명·연수대상"); }
+  return {sizes,lines,extra,remove:Math.min(extra,LT.SPACERS),over,overFields};
 }
 function charPrIndex(hdr){
   const m={};
@@ -1610,7 +1658,7 @@ async function renderLetterPreview(){
   const fits=!plan.over&&used<=LT.BODY_AVAIL;
   host.classList.toggle("over",!fits);
   const shrunk=Object.entries(plan.sizes).filter(([k,s])=>s<(k==="수신"||k==="제목"||k==="참조"||k==="대표과정"?10:11)).map(([k])=>k);
-  $("lpvMsg").textContent=fits?`1페이지에 맞음${shrunk.length?` · 글자 줄임: ${shrunk.join("·")}`:""}${plan.remove?` · 2줄 칸 ${plan.remove}개(아래 여백으로 흡수)`:""}`:"1페이지를 넘을 수 있습니다 — 사업명·연수대상 문구를 줄여 주세요";
+  $("lpvMsg").textContent=fits?`1페이지에 맞음${shrunk.length?` · 글자 줄임: ${shrunk.join("·")}`:""}${plan.remove?` · 2줄 칸 ${plan.remove}개(아래 여백으로 흡수)`:""}`:`1페이지를 넘을 수 있습니다 — ${plan.overFields.join("·")} 문구를 줄여 주세요`;
   const sc=host.parentNode, z=Math.min(1,(sc.clientWidth-28)/(595*4/3)); host.style.zoom=z>0?String(z):"1";
   LETTER_FIT={fits,plan,used};
 }
