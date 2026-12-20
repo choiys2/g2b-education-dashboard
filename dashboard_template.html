@@ -15180,6 +15180,7 @@ window.farm3d = function (host, C) {
     const GD = mode === 'farm', PH = mode === 'phone', isG = GD || mode === 'group' || PH;  // 텃밭 = 그룹 보기 구조 + 텃밭 색·마을 머리글·이랑 장면
     document.documentElement.classList.toggle('gd-skin', GD);
     document.documentElement.classList.toggle('ph-skin', PH);
+    document.documentElement.classList.toggle('ph-on', PH && home);
     gdSync(GD, t);
     const HI = {group: LG.hero1, card: LG.hero2, shelf: LG.hero3 || LG.hero1}[mode];  // 보기마다 다른 사옥 공간 사진
     if (HI) document.documentElement.style.setProperty('--vs-hero', `url("${HI}")`); else document.documentElement.style.removeProperty('--vs-hero');
