@@ -91,6 +91,12 @@ html.ph-skin button:not(.tabbtn){-webkit-tap-highlight-color:transparent}
 .phn-chips button[aria-current=page]{background:#00B3E3;color:#fff;font-weight:600}
 html.ph-skin .ux-bar{background:rgba(249,249,249,.88)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:.5px solid rgba(60,60,67,.2)!important;box-shadow:none!important}
 html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
+.pH .wk{display:flex;gap:6px;margin:4px 0 8px}
+.pH .wd{flex:1;text-align:center;background:#fff;border-radius:12px;padding:8px 0;position:relative}
+.pH .wd small{display:block;font-size:11px;color:rgba(60,60,67,.6)}
+.pH .wd b{font-size:17px;color:#000}
+.pH .wd.on{background:#00B3E3}.pH .wd.on small,.pH .wd.on b{color:#fff}
+.pH .wd i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ff3b30}
 </style>
 <script>
 /* window.phoneHome(host, o) — 아이폰 앱 홈. o = {groups, news, oneLine, ticker, alerts, wx, fresh, apps, hasAdmin, go, openNews, open, switchView, search}
@@ -147,15 +153,18 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
     apps.news={n:'뉴스',k:'news',b:(o.alerts||[]).length,news:true};
     if(o.hasAdmin)apps.adm={n:'관리',k:'adm',b:0,adm:true};
     apps.set={n:'설정',k:'set',b:0,set:true};
+    apps.today={n:'오늘',k:'today',b:0,today:true};
     function ico(key){var a=apps[key];return '<button type="button" class="ap" data-app="'+key+'"><div class="ico">'+IC(a.k,60)+(a.b?'<span class="bd">'+a.b+'</span>':'')+'</div><span class="lb">'+h(a.n)+'</span></button>';}
+    var WEEK=o.week||[];
+    function weekSoon(){var n=0;WEEK.slice(0,4).forEach(function(d){n+=(d.bids||[]).length;});return n;}
     var THEMES=[['tOff','오피스','office'],['tFarm','텃밭','farm'],['tCard','카드','card'],['tShelf','책장','shelf'],['tBasic','기본','basic'],['tSide','세로','side']];
     var AP=o.apps||{},tools=[];
     if(AP.game)tools.push(['rest',AP.game]);if(AP.meeting)tools.push(['meet',AP.meeting]);
-    var order=['g0','g1','g2','g3','g4','news'];if(apps.adm)order.push('adm');order.push('set');
+    var order=['g1','g3','g4'];if(apps.adm)order.push('adm');order.push('set');
     $('.grid').innerHTML=order.map(ico).join('')+(tools.length?'<button type="button" class="ap" data-fol><div class="ico fol">'+tools.map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">도구</span></button>':'')+'<button type="button" class="ap" data-fth><div class="ico fol">'+THEMES.slice(0,4).map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">테마</span></button>';
     $('.dock').innerHTML=[['today','오늘',null],['g2',null,null],['news',null,null],['g0',null,null]].map(function(d){
-      if(d[0]==='today')return '<button type="button" class="ap" data-app="today" style="text-shadow:none" aria-label="오늘"><div class="ico">'+IC('today',62)+'</div></button>';
-      var a=apps[d[0]];return '<button type="button" class="ap" data-app="'+d[0]+'" style="text-shadow:none" aria-label="'+h(a.n)+'"><div class="ico">'+IC(a.k,62)+'</div></button>';}).join('');
+      if(d[0]==='today'){var tb=weekSoon();return '<button type="button" class="ap" data-app="today" style="text-shadow:none" aria-label="이번 주 일정"><div class="ico">'+IC('today',62)+(tb?'<span class="bd">'+tb+'</span>':'')+'</div></button>';}
+      var a=apps[d[0]];return '<button type="button" class="ap" data-app="'+d[0]+'" style="text-shadow:none" aria-label="'+h(a.n)+'"><div class="ico">'+IC(a.k,62)+(a.b?'<span class="bd">'+a.b+'</span>':'')+'</div></button>';}).join('');
     // 위젯: 오늘 한 문장 · 날씨 · 최신 자료 비율
     var line=o.oneLine||(o.news&&o.news.headline)||(o.ticker&&o.ticker[0])||'';
     var w='<button type="button" class="w big" data-w="news"><small>오늘 볼 것</small><div class="n">'+(line?h(line):'데이터 준비 중')+'</div></button>';
@@ -172,6 +181,12 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
       var a=apps[key];if(!a)return;var body='';
       if(a.g){body='<div class="sec">화면 '+a.g.tabs.length+'개</div><div class="grp">'+a.g.tabs.map(function(t){return row(null,h(t.icon||'📄'),t.name,t.sub,t.k,'data-go="'+h(t.id)+'"',STC[t.state]||STC['없음']);}).join('')+'</div>';
         $('.app h1').textContent=a.n;}
+      else if(a.today){var tdy=(WEEK.find(function(d){return d.today;})||{}).date;
+        var strip='<div class="wk">'+WEEK.map(function(d){return '<div class="wd'+(d.today?' on':'')+'"><small>'+h(d.dow)+'</small><b>'+h(d.day)+'</b>'+((d.bids||[]).length||(d.plans||[]).length?'<i></i>':'')+'</div>';}).join('')+'</div>';
+        var any=false,days=WEEK.map(function(d){var items=[];(d.bids||[]).forEach(function(x){items.push(row(null,'⏰',x.t,(x.dd===0?'오늘 마감':'D-'+x.dd)+(x.org?' · '+x.org:''),'','data-go="g2bfull"'));});(d.plans||[]).forEach(function(x){items.push(row(null,'📅',x.t,'예상 공고'+(x.org?' · '+x.org:''),'','data-go="g2bfull"'));});
+          if(!items.length)return '';any=true;return '<div class="sec">'+h(d.label)+(d.today?' · 오늘':'')+'</div><div class="grp">'+items.join('')+'</div>';}).join('');
+        body=strip+(any?days:'<div class="sec">이번 주에 확인된 마감·예상 공고가 없어요</div>')+'<div class="sec">입찰 마감일과 예상 공고 시기 기준 · 매일 갱신</div>';
+        $('.app h1').textContent='이번 주 일정';}
       else if(a.set){var cur=o.curView||'';
         body='<div class="sec">앱 홈 보기</div><div class="grp">'
           +row(null,'🏢','오피스로 보기','3D 사무실 앱 홈','','data-view="3d"')+row(null,'🟦','타일로 보기','타일 앱 홈','','data-view="tile"')+'</div>'
@@ -185,7 +200,7 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
       appEl.style.transformOrigin=r?(r.left+r.width/2-p.left)+'px '+(r.top+r.height/2-p.top)+'px':'50% 50%';
       appEl.classList.add('on');homeEl.classList.add('away');}
     function activate(key,srcEl){
-      if(key==='today'||key==='news'){if(o.openNews)o.openNews();return;}
+      if(key==='news'){if(o.openNews)o.openNews();return;}
       if(key==='adm'){if(o.go)o.go('admin');return;}
       openSheet(key,srcEl);}
     // 검색(화면 이름·설명)

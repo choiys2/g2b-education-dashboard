@@ -10098,7 +10098,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-draf
 <script>
 /* ---------------- ⑤ 발주 예측 캘린더(나라장터 종합, 강사 매칭 아래) ---------------- */
 (function renderForecast(){
-  const F = __FORECAST_JSON__;
+  const F = __FORECAST_JSON__; window.__FC = F;
   const tab = document.getElementById('panel-g2bfull'); if (!tab || !F || !(F.items || []).length) return;
   const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const won = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '억' : v ? Math.round(v / 1e4).toLocaleString() + '만' : '-';
@@ -15207,6 +15207,11 @@ window.farm3d = function (host, C) {
         const topN = (window.__ECO_TOP || []).slice(0, 2).map(x => x && x.title ? {text: String(x.title).replace(/\s*\([^()]*\)\s*$/, ''), tab: '__news'} : null).filter(Boolean);
         window.__ph = window.phoneHome(ps, {
           groups: GROUPS.slice(0, 5).map(G => ({name: G[0], color: G[1], tabs: G[2].map(x => { const [k, sub] = num(x), f = fresh(x); return {id: x, name: SHORT[x] || name(x), icon: ICON[x] || '📄', k: String(k || '').slice(0, 14), sub: String(sub || '').slice(0, 30), state: f ? f.state : '없음'}; })})),
+          week: (() => { const KD = ['일', '월', '화', '수', '목', '금', '토'], now = new Date(Date.now() + 9 * 36e5), t0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()), mon = t0 - ((now.getUTCDay() + 6) % 7) * 864e5, R = (() => { try { return (RFP_ANALYSIS && RFP_ANALYSIS.items) || []; } catch (e) { return []; } })(), FI = (window.__FC && window.__FC.items) || [];
+            return [0, 1, 2, 3, 4, 5, 6].map(i => { const d = new Date(mon + i * 864e5), iso = d.toISOString().slice(0, 10), dd = Math.round((mon + i * 864e5 - t0) / 864e5);
+              return {date: iso, dow: KD[d.getUTCDay()], day: d.getUTCDate(), label: (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + KD[d.getUTCDay()] + ')', today: dd === 0,
+                bids: R.filter(r => r.close && String(r.close).slice(0, 10) === iso).slice(0, 6).map(r => ({t: String(r.t || '').slice(0, 40), org: String(r.org || r.o || '').slice(0, 14), dd: Math.max(0, dd)})),
+                plans: dd < 0 ? [] : FI.filter(x => x.status === '예상' && String(x.exp).slice(0, 10) === iso).slice(0, 4).map(x => ({t: String(x.t || '').slice(0, 40), org: String(x.org || '').slice(0, 14)}))}; }); })(),
           alerts: topN, wx: wtp ? {cond: wtp.cond, tmin: wtp.tmin, tmax: wtp.tmax} : null, apps: OFFICE_APPS, hasAdmin: !!btn.admin,
           fresh: FR.length ? {ok: FR.filter(r => r.state === '정상').length, total: FR.filter(r => r.state !== '없음').length} : null,
           oneLine: (() => { const x = (window.__ECO_TOP || [])[0]; return x && x.title ? String(x.title).replace(/\s*\([^()]*\)\s*$/, '') : ((window.__MORNING && window.__MORNING.headline) || ''); })(),
