@@ -1,0 +1,38 @@
+name: 데이터 원장 쌓기(매일)
+# 매일 지표·주간보고·경영 실적을 Cloudflare D1 ledger 표에 한 줄씩 쌓는다(사용자 지시 2026-12-20).
+# 공개 지표는 숫자 그대로, 내부 자료(주간보고·경영 실적)는 공개키 암호문만 저장 — 평문은 DB·로그에 남지 않는다.
+# 외부 AI 호출 없음, 비용 0(D1 무료 범위). 로그에는 '행 수'만 찍는다.
+on:
+  schedule:
+    - cron: "40 21 * * *"   # 매일 06:40 KST (교사 동향 05:20·정시 수집 06:00 이후)
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: data-ledger
+  cancel-in-progress: false
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: 비공개 주간보고 가져오기
+        continue-on-error: true
+        env:
+          PRIVATE_DATA_TOKEN: ${{ secrets.PRIVATE_DATA_TOKEN }}
+          PRIVATE_DATA_REPO: ${{ vars.PRIVATE_DATA_REPO || 'choiys2/vs-insight-private' }}
+        run: |
+          if [ -z "$PRIVATE_DATA_TOKEN" ]; then echo "PRIVATE_DATA_TOKEN 없음 - 주간보고 건너뜀"; exit 0; fi
+          rm -rf _private
+          git clone --depth 1 -q "https://x-access-token:${PRIVATE_DATA_TOKEN}@github.com/${PRIVATE_DATA_REPO}.git" _private 2>/dev/null || echo "내려받기 실패"
+      - name: 원장 반영
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MGMT_JSON: ${{ secrets.MGMT_JSON }}
+        run: python data_ledger.py load
