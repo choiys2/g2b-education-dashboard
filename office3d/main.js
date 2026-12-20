@@ -644,12 +644,19 @@ function office3d(host, o) {
   let placed = [], labTick = 0;
   const place = (el, p) => { v3.copy(p).project(camera); if (v3.z > 1) { el.style.display = 'none'; return; } el.style.display = ''; const w = wrap.clientWidth, h = wrap.clientHeight; placed.push({ el, x: (v3.x * .5 + .5) * w, y: (-v3.y * .5 + .5) * h }); };
   const flushLabels = () => {
-    labTick++; const GAP = 3, list = placed.sort((a, b) => b.y - a.y), done = [];
+    labTick++; const GAP = 4, W = wrap.clientWidth, H = wrap.clientHeight, top = mode === 'ov' ? 4 : 50, done = [];
+    /* 방 이름표(점이 있는 것)를 먼저 확정하고 나머지는 아래쪽부터. 겹치면 위·아래·옆으로 후보를 옮겨 빈 자리를 찾고, 없으면 잠시 숨긴다 */
+    const list = placed.sort((a, b) => ((b.el.firstChild && b.el.firstChild.tagName === 'I') - (a.el.firstChild && a.el.firstChild.tagName === 'I')) || (b.y - a.y));
     list.forEach(L => { if (!L.el._w || labTick % 12 === 0) { L.el._w = L.el.offsetWidth || 90; L.el._h = L.el.offsetHeight || 30; }
-      let y = L.y, guard = 0; const hw = L.el._w, hh = L.el._h; L.x = Math.min(wrap.clientWidth - hw / 2 - 4, Math.max(hw / 2 + 4, L.x));
-      while (guard++ < 14 && done.some(D => Math.abs(D.x - L.x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP)) { const hit = done.filter(D => Math.abs(D.x - L.x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP).reduce((m, D) => Math.min(m, D.y - D.h), 1e9); y = hit - GAP; }
-      y = Math.max(y, hh + (mode === 'ov' ? 4 : 50));  /* 화면 밖·위쪽 버튼 줄 가림 방지 */
-      done.push({ x: L.x, y, w: hw, h: hh }); L.el.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; });
+      const hw = L.el._w, hh = L.el._h, room = !!(L.el.firstChild && L.el.firstChild.tagName === 'I');
+      const clampX = x => Math.min(W - hw / 2 - 4, Math.max(hw / 2 + 4, x));
+      const hit = (x, y) => done.some(D => Math.abs(D.x - x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP);
+      const sx = clampX(L.x), step = hh + GAP; let best = null;
+      const cands = []; [0, -1, 1, -2, 2, -3, 3].forEach(k => [0, -1, 1].forEach(m => cands.push([sx + m * (hw / 2 + 6), L.y + k * step])));
+      for (const [cx, cy] of cands) { const x = clampX(cx), y = Math.min(H - 4, Math.max(top + hh, cy)); if (!hit(x, y)) { best = [x, y]; break; } }
+      if (!best) { if (room) best = [sx, Math.max(top + hh, L.y)]; else { L.el.style.opacity = '0'; L.el.style.pointerEvents = 'none'; return; } }
+      L.el.style.opacity = ''; L.el.style.pointerEvents = '';
+      done.push({ x: best[0], y: best[1], w: hw, h: hh }); L.el.style.transform = `translate(${best[0].toFixed(1)}px,${best[1].toFixed(1)}px) translate(-50%,-100%)`; });
     placed = [];
   };
   function frame(now) {
