@@ -15015,7 +15015,7 @@ window.farm3d = function (host, C) {
   const FC = {'정상': ['#10b98133', '#34d399', '최신'], '지연': ['#f59e0b33', '#fbbf24', '지연'], '대체본': ['#f59e0b33', '#fbbf24', '대체본'], '중단': ['#ef444433', '#f87171', '갱신 필요'], '없음': ['#94a3b833', '#94a3b8', '없음']};
   const PAL = {'#4f8cff': ['#2f5fb3', '#3b74d6', '#4f8cff', '#6aa0ff'], '#f59e0b': ['#b45309', '#d97706', '#f59e0b', '#c2710c', '#e08a1e'], '#10b981': ['#047857', '#0f766e', '#10b981', '#14b8a6', '#059669'], '#ef4444': ['#b91c1c', '#dc2626', '#ef4444'], '#8b5cf6': ['#6d28d9', '#7c3aed', '#8b5cf6', '#a78bfa']};
   const bar = document.createElement('div'); bar.id = 'viewBar';
-  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '🏢 오피스'], ['phone', '📱 모바일'], ['farm', '🌱 텃밭'], ['card', '카드'], ['shelf', '📖 책'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
+  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '🏢 오피스'], ['farm', '🌱 텃밭'], ['phone', '📱 모바일'], ['shelf', '📖 책'], ['card', '카드'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
   { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vphone'; pb.textContent = '📱 모바일 홈으로'; pb.setAttribute('aria-label', '모바일 홈 보기로 돌아가기'); pb.hidden = true;  // 모바일 폭에서 다른 보기일 때만 보임(CSS), 눌러서 📱 모바일로
     pb.addEventListener('click', () => { const b = bar.querySelector('.vseg button[data-v="phone"]'); if (b) b.click(); window.scrollTo({top: 0}); }); bar.querySelector('.vseg').before(pb); }
   { const vb = bar.querySelector('.v3dbtn'); const sync = () => vb.setAttribute('aria-pressed', window.v3d && window.v3d.isOn() ? 'true' : 'false'); sync(); vb.addEventListener('click', () => { if (window.v3d) { window.v3d.set(!window.v3d.isOn()); sync(); } }); }
@@ -15235,6 +15235,11 @@ window.farm3d = function (host, C) {
   }
   function draw(){
     document.documentElement.classList.remove('bk-imm', 'bk-read');  // 책 몰입 모드는 책 보기(vsBook/vsBookBand)가 다시 켠다
+    { const H = document.querySelector('header.top'), W = document.getElementById('wxStrip');  // 책 보기에서 옮겨 둔 날씨·로고를 원위치(box 를 비우기 전에)
+      if (H && W && W.parentNode !== H) H.appendChild(W);
+      if (H && brand.parentNode === H) H.before(brand);
+      const SH = mode === 'shelf'; document.documentElement.classList.toggle('bk-shell', SH);  // 책 보기 = 슬림 상단줄 + 책(사용자 지시 2026-12-20)
+      if (SH && H) H.prepend(brand); }
     const t = cur(), gi = GROUPS.findIndex(g => g[2].includes(t)), g = gsel != null ? gsel : (gi < 0 ? 0 : gi);
     bar.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === mode)));
     bar.querySelector('.vreset').hidden = mode === DEF;
@@ -15331,6 +15336,10 @@ window.farm3d = function (host, C) {
         box.innerHTML = '';
         window.vsBook(box, {g, cur: t, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => { const [k] = num(x), f = fresh(x); return {id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄', k: k ? String(k).slice(0, 12) : '', fs: f ? f.state : ''}; })})), open: x => { home = false; gsel = null; folded = true; go(x); }});
         box.insertAdjacentHTML('beforeend', '<div class="vmini" style="border:0;"><button type="button" class="vfold">책 접기</button> 책의 화면을 누르면 그 화면이 펼쳐집니다</div>');
+        { const W = document.getElementById('wxStrip');  // 날씨는 책 아래 '뒤표지' 서랍으로(사용자 선택 A)
+          if (W) { const dr = document.createElement('div'); dr.className = 'bk-wxd'; dr.innerHTML = '<button type="button" class="bk-wxb" aria-expanded="false">🌤 오늘 날씨 · 책 뒤표지 ▾</button><div class="bk-wxh" hidden></div>';
+            box.appendChild(dr); const hb = dr.querySelector('.bk-wxh'); hb.appendChild(W); const wr = W.querySelector('#wxRow'); dr.hidden = W.hidden && !(wr && wr.children.length);  // 날씨 자료가 없으면 서랍도 숨김
+            dr.querySelector('.bk-wxb').addEventListener('click', ev => { const b = ev.currentTarget, o = hb.hidden; hb.hidden = !o; b.setAttribute('aria-expanded', String(o)); }); } }
       } else
       box.innerHTML = `<div class="vshelfwrap">${GROUPS.map(G => `<div class="vshelf">${G[2].map((x, i) => { const [k] = num(x), f = fresh(x), P = PAL[G[1]];
           return `<button type="button" class="vbook ${f && f.state === '정상' && i % 2 === 0 ? 'new' : ''}" data-t="${x}" ${x === t ? 'aria-current="page"' : ''} style="height:${168 + ((i * 37) % 26)}px;background:${P[i % P.length]}" title="${h(name(x))}"><span class="t">${h(SHORT[x] || name(x)).replace(/\s/g, '')}</span>${k ? `<span class="v">${h(String(k).slice(0, 9))}</span>` : '<span></span>'}</button>`; }).join('')}<span class="nm">${h(G[0])}<small>${G[2].length}권</small></span></div>`).join('')}</div>

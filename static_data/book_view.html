@@ -222,6 +222,21 @@ html.bk-read .bkb-fl{width:max-content;max-width:calc(100vw - 16px);white-space:
 html.bk-read .bkb-fl .bkb-pn{white-space:nowrap;flex:none}
 @media (max-width:760px){.bkb-top{gap:6px;padding:8px 10px}.bkb-pill span{display:none}.bkb-seal{width:24px;height:24px}.bkb-visa,.bkb-mrz{display:none}.bkb-t{flex:1;min-width:0;font-size:14px}.bkb-open,.bkb-im{font-size:11px;padding:6px 9px;min-height:32px}.bkb-ch{height:28px;min-height:28px}.bkb-tab{padding:7px 11px;min-height:34px}html.bk-read #viewNav{top:0}.bkb-fl .bkb-pn{padding:8px 12px}html.bk-read .bkb-fl{bottom:84px}html.bk-read .tabpanel.active{padding:16px 12px 20px 26px}html.bk-read .tabpanel.active:before{left:6px;width:12px;opacity:.4}.bkb-chs{order:5;width:100%;justify-content:space-between}.bkb-ch{flex:1;width:auto}}
 @media (prefers-reduced-motion:reduce){html.bk-read .tabpanel.active,.bk-seal,.bk-seal b{animation:none}}
+
+/* 책 보기 앱 셸: 히어로 → 슬림 상단줄(로고·기준일·주간보고·검색·데이터 배지) */
+html.bk-shell.vs-skin.vs-skin.vs-skin header.top{min-height:0 !important;padding:8px 14px !important;margin-bottom:8px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#fffffff0 !important;border-radius:14px;border-top:0;color:#14151a;--ink:#14151a;--ink-2:#2c3040;--muted:#5d6376;--surface:#f1f3f9;--surface-2:#f6f7fb;--border:#d3d8e6;box-shadow:0 8px 18px -10px #0007}
+html.bk-shell header.top .eyebrow,html.bk-shell header.top h1,html.bk-shell header.top .sub,html.bk-shell header.top .palette-switch,html.bk-shell header.top .theme-switch{display:none !important}
+html.bk-shell header.top .header-top-row{order:4;margin:0;display:flex}html.bk-shell header.top .header-tools{margin:0}
+html.bk-shell header.top #vsBrand{order:0;background:none;box-shadow:none;padding:0;margin:0;border-radius:0}
+html.bk-shell header.top #vsBrand img{height:24px;width:auto}html.bk-shell header.top #vsBrand .t{display:none}
+html.bk-shell header.top .meta-row{order:1;margin:0}html.bk-shell header.top .pill{color:#14151a;background:#eef0f7;border:1px solid #d3d8e6;font-size:12px;padding:5px 10px}
+html.bk-shell header.top .head-search{order:2;flex:1 1 220px;min-width:160px;margin:0}html.bk-shell header.top .search-box{height:36px;font-size:13px;color:#14151a;background:#fff;border:1px solid #cfd5e6}
+html.bk-shell #viewBar{margin-bottom:6px}
+.bk-wxd{margin:10px 0 0}.bk-wxb{border:0;border-radius:999px;background:#14264a;color:#fff;font:800 12.5px inherit;font-family:inherit;padding:8px 14px;min-height:36px;cursor:pointer}
+.bk-wxh{margin-top:8px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#14264a,#0b1440);color:#fff;--ink:#fff;--ink-2:#e8edff;--muted:#c3cdf0;--surface:#ffffff1f;--surface-2:#ffffff14;--border:#ffffff38}
+.bk-wxh .wx[hidden]{display:none}
+html.bk-shell header.top .search-box::placeholder{color:#6b7288 !important;opacity:1 !important;-webkit-text-fill-color:#6b7288}
+@media (max-width:760px){html.bk-shell.vs-skin.vs-skin.vs-skin header.top{padding:6px 10px !important;gap:6px 8px}html.bk-shell header.top #vsBrand{flex:0 1 auto;gap:6px}html.bk-shell header.top #vsBrand img{height:18px}html.bk-shell header.top #freshBadge{font-size:11px;padding:4px 8px}html.bk-shell header.top .header-top-row{order:1;margin-left:auto}html.bk-shell header.top .meta-row{order:2}html.bk-shell header.top .meta-row .pill:not(:first-child){display:none}html.bk-shell header.top .head-search{order:3;flex:1 1 110px;min-width:110px}html.bk-shell header.top .search-box{height:34px;font-size:12px}}
 </style>
 <script id="bkJs">
 (function(){
