@@ -121,6 +121,14 @@ def internal_rows(today=None):
                 rows.append((day, ent, "weekly", None, sc.encrypt(body)))
     except Exception as e:  # noqa: BLE001
         print(f"[원장] 주간보고 읽기 실패: {type(e).__name__}")
+    mp = HERE / "history/ledger_manual.enc.jsonl"  # 채팅으로 받은 수치(공개키 암호문만 커밋)
+    if mp.exists():
+        for ln in mp.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(ln)
+                rows.append((r["day"], r["ent"], r["key"], None, r["enc"]))
+            except (ValueError, KeyError):
+                continue
     raw = os.environ.get("MGMT_JSON", "").strip()
     if raw:
         try:
@@ -172,7 +180,7 @@ def load():
         d1(f"INSERT INTO ledger(day, ent, key, val, enc, upd) VALUES {vals} "
            "ON CONFLICT(day, ent, key) DO UPDATE SET val=excluded.val, enc=excluded.enc, upd=excluded.upd")
     n = (d1("SELECT COUNT(*) AS n FROM ledger") or [{"n": "?"}])[0]["n"]
-    print(f"[원장] 오늘 수집 {len(rows)}행 · 새로 쌓음 {len(new)}행 · 원장 전체 {n}행")
+    print(f"[원장] 내부(암호문) {sum(1 for r in rows if r[4])}행 포함 · 오늘 수집 {len(rows)}행 · 새로 쌓음 {len(new)}행 · 원장 전체 {n}행")
     return 0
 
 
@@ -304,23 +312,31 @@ def _tilders_card(data, name, sub, today):
 
 
 def _link_card(data, today):
+    name, sub = "비상 연계(연수→서비스)", "연수 이수자 중 서비스(샘퀴즈·샘보드) 사용 전환율"
+    conv = [(d, p) for d, (v, p) in _series(data, "연계", "conversion") if p and p.get("n")]
+    if conv:
+        rates = [round(p["u"] / p["n"] * 100, 1) for _, p in conv]
+        d, last = conv[-1]
+        age = _age(d, today)
+        flag = _pill("#b45309", f"{age}일 전 값 · 분기 갱신 필요") if age is not None and age > 100 else _pill("#10b981", "최신")
+        body = (f"<div class='lg-big'>{rates[-1]:g}<small>% 전환</small> {_delta(rates[-1], rates[-2] if len(rates) > 1 else None, '%p')}</div>"
+                f"<div>{_spark(rates)}</div>"
+                f"<p class='lg-n'>이수자 {int(last['n']):,}명 중 {int(last['u']):,}명 사용 · 기준 {E(d)} · {len(conv)}회 기록</p>")
+    else:
+        flag = _pill("#94a3b8", "입력 전")
+        body = "<p class='lg-n'>전환율이 아직 입력되지 않았습니다. 이수자 수와 서비스 사용자 수를 알려 주시면 쌓습니다.</p>"
     items = []
-    for (ent, key), s in data.items():
+    for (ent, key), sr in data.items():
         if key != "weekly":
             continue
-        ser = [(d, p) for d, (v, p) in sorted(s.items()) if p]
+        ser = [(dd, p) for dd, (v, p) in sorted(sr.items()) if p]
         if ser and LINK_RE.search((ser[-1][1].get("nm") or "") + (ser[-1][1].get("ms") or "")):
-            items.append((ser[-1][1].get("nm") or ent, ser[-1][1], ser[-1][0]))
-    if not items:
-        return _card("비상 연계(연수→서비스)", "주간보고 중 연계·연동·연결 과제", "<p class='lg-n'>연계 과제가 아직 잡히지 않았습니다.</p>",
-                     _pill("#94a3b8", "기록 없음"))
-    risky = [i for i in items if i[1].get("st") in ("at_risk", "delayed")]
-    li = "".join(f"<li>{E(n)} — {E(STATUS_LAB.get(p.get('st'), ('', str(p.get('st') or '-')))[1])}"
-                 f"{' · ' + str(p.get('pg')) + '%' if p.get('pg') is not None else ''}</li>" for n, p, _ in items[:8])
-    body = (f"<div class='lg-big'>{len(items)}<small> 건 진행</small> "
-            f"{_pill('#dc2626', f'주의·지연 {len(risky)}') if risky else _pill('#10b981', '모두 정상')}</div>"
-            f"<ul class='lg-ul'>{li}</ul>")
-    return _card("비상 연계(연수→서비스)", "주간보고 중 연계·연동·연결 과제 묶음", body)
+            items.append((ser[-1][1].get("nm") or ent, ser[-1][1]))
+    if items:
+        li = "".join(f"<li>{E(n)} — {E(STATUS_LAB.get(p.get('st'), ('', str(p.get('st') or '-')))[1])}"
+                     f"{' · ' + str(p.get('pg')) + '%' if p.get('pg') is not None else ''}</li>" for n, p in items[:6])
+        body += f"<p class='lg-n'>전환을 늘리는 연계 과제 {len(items)}건</p><ul class='lg-ul'>{li}</ul>"
+    return _card(name, sub, body, flag)
 
 
 def _coverage(data, today):
@@ -367,6 +383,15 @@ def build(sec):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "show"
+    if cmd == "add":  # python data_ledger.py add 연계 conversion '{"n":1000,"u":120}' [YYYY-MM-DD]
+        ent, key, body = sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
+        day = sys.argv[5] if len(sys.argv) > 5 else date.today().isoformat()
+        import strategy_crypto as sc
+        mp = HERE / "history/ledger_manual.enc.jsonl"
+        with mp.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"day": day, "ent": ent, "key": key, "enc": sc.encrypt(body)}, ensure_ascii=False) + "\n")
+        print(f"[원장] 수동 입력 1건 추가(암호문): {ent}/{key}/{day}")
+        sys.exit(0)
     if cmd == "load":
         sys.exit(load())
     pr, ir = public_rows(), internal_rows()
