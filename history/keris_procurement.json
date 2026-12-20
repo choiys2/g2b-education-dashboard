@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -26608,11 +26608,7 @@
   "covered_days": 1095,
   "target_days": 1095,
   "diag": [
-   "getBidPblancListInfoThngPPSSrch/dminsttCd 2026-11: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBi",
-   "getBidPblancListInfoThngPPSSrch/dminsttCd 2026-12: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBi",
-   "getBidPblancListInfoThngPPSSrch/ntceInsttCd: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch?serviceKey=**",
-   "getOpengResultListInfoServcPPSSrch/ntceInsttCd: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch?serviceKey=**",
-   "getOpengResultListInfoServcPPSSrch/ntceInsttNm 2026-12: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpeng"
+   "getOpengResultListInfoThngPPSSrch/dminsttCd: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoThngPPSSrch?serviceKey=***"
   ],
   "fields": {
    "bid": [
