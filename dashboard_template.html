@@ -6561,12 +6561,83 @@ document.addEventListener('DOMContentLoaded', () => {
       const bsc = body.querySelector('#admBranchScore');
       if (bsc && window.renderBranchScore) { try { window.renderBranchScore(bsc); } catch (e) { console.warn('branch score', e); } }
       if (window.notesInit) { window.notesInit(body, base).catch(e => console.warn('notes', e)); }
+      if (window.aiChatInit) { try { window.aiChatInit(body); } catch (e) { console.warn('aichat', e); } }
       ['tpSimInit', 'tpQuoteInit', 'aiOpsInit', 'tbAuthorsInit', 'bmAdminInit', 'siInit', 'bs27Init', 'mpInit'].forEach(f => { if (window[f]) { try { window[f](body); } catch (e) { console.warn(f, e); } } });
     } catch (ex) {
       err.textContent = '비밀번호가 맞지 않습니다.';
     } finally { go.disabled = false; document.getElementById('adminPw').value = ''; }
   });
 })();
+
+// 관리 탭 '🗣️ AI 단톡방(교육)'(aichat_room.py 틀 + functions/api/aichat.js). 대화는 저장하지 않고 화면에만 두며, 모든 글은 textContent 로만 넣는다.
+window.aiChatInit = function (root) {
+  const box = root.querySelector('#aiChat');
+  if (!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  const $ = id => box.querySelector('#' + id);
+  const log = $('acLog'), inp = $('acIn'), send = $('acSend'), st = $('acSt'), chips = $('acChips');
+  let models = [], hist = [], busy = false;
+  const ROLE_SEQ = ['draft', 'review', 'summary'], ROLE_KO = {draft: '초벌', review: '검수', summary: '요약'};
+  const PII = [/\d{6}\s*-?\s*[1-4]\d{6}/, /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/, /[\w.+-]+@[\w-]+\.[\w.-]+/, /\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}/];
+  const ERR = {pii: '전화번호·이메일 같은 개인정보로 보여 보내지 않았습니다. 지우고 다시 보내 주세요.', daily_cap: '오늘 호출 한도에 닿았습니다. 내일 다시 이용해 주세요.',
+    free_limit: '무료 사용량을 다 썼습니다. 내일 다시 이용해 주세요.', not_bound: 'AI 연결을 준비 중입니다(배포 뒤 바인딩 필요).', not_ready: '저장소 준비 중입니다.',
+    model_off: '이 AI는 지금 응답하지 못했습니다. 다른 AI를 불러 보세요.', empty: '답이 비어 있습니다. 다시 시도해 주세요.', login: '로그인이 필요합니다.', header: '요청이 거절되었습니다.', server: '일시 오류입니다. 잠시 뒤 다시 시도해 주세요.'};
+  const add = (cls, who, text) => {
+    const e = log.querySelector('.ac-empty'); if (e) e.remove();
+    const d = document.createElement('div'); d.className = 'ac-m ' + cls;
+    const b = document.createElement('b'); b.textContent = who; d.appendChild(b);
+    d.appendChild(document.createTextNode(text)); log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  };
+  const call = async (who, role) => {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+    try {
+      const r = await fetch('/api/aichat', {method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: ctl.signal,
+        headers: {'Content-Type': 'application/json', 'X-VS-Req': '1'}, body: JSON.stringify({who, role, msgs: hist.slice(-8)})});
+      return await r.json().catch(() => ({ok: false, error: 'server'}));
+    } catch (e) { return {ok: false, error: 'server'}; } finally { clearTimeout(tm); }
+  };
+  const setLeft = j => { if (j && typeof j.left === 'number') st.textContent = '오늘 남은 호출 ' + j.left + '회'; };
+  (async () => {
+    try {
+      const r = await fetch('/api/aichat', {credentials: 'same-origin', cache: 'no-store', headers: {'X-VS-Req': '1'}});
+      const j = await r.json();
+      if (!j.ok) { st.textContent = ERR[j.error] || '연결 준비 중입니다.'; return; }
+      models = j.models || [];
+      st.textContent = j.ai ? '오늘 남은 호출 ' + j.left + '회 (하루 ' + j.cap + '회, 자동 수집과 무료 사용량 공유)' : ERR.not_bound;
+      [{k: 'all', name: '전체'}].concat(models).forEach(m => {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = '@' + m.name;
+        bt.onclick = () => { inp.value = ('@' + m.name + ' ' + inp.value.replace(/^@\S+\s*/, '')); inp.focus(); }; chips.appendChild(bt);
+      });
+    } catch (e) { st.textContent = '연결 준비 중입니다.'; }
+  })();
+  $('acClear').onclick = () => { hist = []; log.textContent = ''; const p = document.createElement('p'); p.className = 'ac-empty'; p.textContent = '대화를 지웠습니다.'; log.appendChild(p); };
+  $('acForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (busy) return;
+    let text = inp.value.trim(); if (!text) return;
+    if (PII.some(re => re.test(text))) { add('err', '안내', ERR.pii); return; }
+    const m = text.match(/^@(\S+)\s*/);
+    let targets = models.map(x => x.k);
+    if (m) {
+      const hit = models.find(x => x.name === m[1]);
+      if (hit) targets = [hit.k]; else if (m[1] !== '전체') { add('err', '안내', '@' + m[1] + ' 은(는) 없는 이름입니다. 아래 버튼에서 골라 주세요.'); return; }
+      text = text.slice(m[0].length) || text;
+    }
+    busy = true; send.disabled = true; inp.value = '';
+    add('me', '나', text); hist.push({n: '나', t: text});
+    const useRole = $('acRole').checked && targets.length > 1;
+    for (let i = 0; i < targets.length; i++) {
+      const k = targets[i], nm = (models.find(x => x.k === k) || {}).name || k, role = useRole ? ROLE_SEQ[Math.min(i, 2)] : 'free';
+      const w = add('ai wait', nm + (useRole ? ' · ' + ROLE_KO[role] : ''), '생각 중…');
+      const j = await call(k, role); setLeft(j);
+      w.remove();
+      if (j.ok) { add('ai', nm + (useRole ? ' · ' + ROLE_KO[role] : ''), j.text); hist.push({n: nm, t: j.text}); }
+      else { add('err', nm, ERR[j.error] || ERR.server); if (j.error === 'daily_cap' || j.error === 'free_limit' || j.error === 'not_bound') break; }
+    }
+    busy = false; send.disabled = false; inp.focus();
+  });
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); $('acForm').requestSubmit(); } });
+};
 
 // 관리 탭 '📝 기록장'(notes_book.py 틀 + functions/api/notes.js 저장소). 본문은 관리 비밀번호로 만든 키로 이 브라우저에서 암호화(AES-GCM)해 보낸다.
 window.notesInit = async function (root, base) {

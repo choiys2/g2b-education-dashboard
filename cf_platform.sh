@@ -30,8 +30,11 @@ if [ "$KC" = 200 ]; then
   if [ -z "$KVID" ]; then KN=$(send POST storage/kv/namespaces "{\"title\":\"$KVNAME\"}" "$T/kvn.json"); KVID=$(pick "$T/kvn.json" id title "$KVNAME"); fi
 fi
 if [ -n "$KVID" ]; then
-  BODY=$(python3 -c "import json,os,sys;p={'kv_namespaces':{'KV':{'namespace_id':sys.argv[1]}}};d=os.environ.get('D1ID','');p.update({'d1_databases':{'DB':{'id':d}}} if d else {});print(json.dumps({'deployment_configs':{'production':p}}))" "$KVID")
+  BODY=$(python3 -c "import json,os,sys;p={'kv_namespaces':{'KV':{'namespace_id':sys.argv[1]}};d=os.environ.get('D1ID','');p.update({'d1_databases':{'DB':{'id':d}}} if d else {});print(json.dumps({'deployment_configs':{'production':p}}))" "$KVID")
   SUM+=("KV=연결 $(send PATCH "pages/projects/$PROJECT" "$BODY" "$T/pp.json")")
+  # 관리 탭 'AI 단톡방(교육)': Workers AI 바인딩(AI, 무료 일일 사용량). 위 연결이 먼저 끝난 뒤 별도로 한 번 더(실패해도 KV·기록장 연결은 그대로).
+  BODY_AI=$(python3 -c "import json,os,sys;p={'kv_namespaces':{'KV':{'namespace_id':sys.argv[1]}},'ai_bindings':{'AI':{'project_id':'workers-ai'}}};d=os.environ.get('D1ID','');p.update({'d1_databases':{'DB':{'id':d}}} if d else {});print(json.dumps({'deployment_configs':{'production':p}}))" "$KVID")
+  SUM+=("AI바인딩=$(send PATCH "pages/projects/$PROJECT" "$BODY_AI" "$T/pai.json") (200=연결 · 그 밖이면 Pages 설정 > 바인딩 > Workers AI 에 이름 AI 로 직접 추가)")
 else SUM+=("KV=건너뜀(조회 $KC·만들기 ${KN:--})"); fi
 
 # 2) Web Analytics(쿠키 없는 방문 집계): 사이트를 찾거나 만들고, 배포본 HTML 에 집계 스크립트를 넣는다(관리 › 운영 표의 원자료).
