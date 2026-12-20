@@ -59,6 +59,11 @@ def _blocks(bl):
                 yield from _blocks(col)
 
 
+def _texts_list(secs_or_pages):
+    """logic_check 용: 절/쪽 목록 → 글 조각 목록"""
+    return [t for x in secs_or_pages for t in _texts(x)]
+
+
 def sections(doc):
     out = []
     for ci, ch in enumerate(doc["chapters"]):
@@ -71,7 +76,7 @@ def sections(doc):
     return out
 
 
-def check(doc, spec, rr=None):
+def check(doc, spec, rr=None, plan=None):
     secs = sections(doc)
     by_id = {s["id"]: s for s in secs}
     alltext = "\n".join(s["text"] for s in secs) + "\n" + "\n".join(_texts(doc.get("summary", [])))
@@ -125,6 +130,12 @@ def check(doc, spec, rr=None):
             bare = [pg.get("heading") or "" for pg in sec.get("pages", []) if not pg.get("evidence") and pg.get("blocks") and not any(b.get("type") in evb for b in pg["blocks"])]
             if bare:
                 add("L", "근거", f"표·수치·도식·사진 없는 쪽 {len(bare)}개({', '.join(bare[:3])}{'…' if len(bare) > 3 else ''})", sec.get("id", ""))
+    # 3-2) 논리·도식 점검(2026-12-20): 승부 메시지 반복·평가항목 대응·근거 없는 주장·도식 유형 추천
+    try:
+        from . import logic_check
+        logic_check.run(doc, spec, plan, secs, add, _texts_list, evb, set(DIAGRAM_TYPES))
+    except Exception as e:  # noqa: BLE001 — 새 점검 오류가 기존 점검을 막지 않게
+        print(f"[논리 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
     # 4) 빈칸·금지·모호
     for s in secs:
         for m in set(PLACEHOLDER.findall(s["text"])):
@@ -232,7 +243,9 @@ def run(doc_path, spec_path, out, tid=None):
     out = Path(out)
     rrp = out / f"render_report_{tid}.json"
     rr = json.loads(rrp.read_text(encoding="utf-8")) if rrp.exists() else None
-    q = check(doc, spec, rr)
+    pp = Path(doc_path).parent / "plan.json"
+    plan = json.loads(pp.read_text(encoding="utf-8")) if pp.exists() else None
+    q = check(doc, spec, rr, plan)
     (out / "qa_report.json").write_text(json.dumps(q, ensure_ascii=False, indent=1), encoding="utf-8")
     html, _ = render.render_html(report_doc(doc, spec, q), "summary", tid)
     hp = out / f"점검리포트_{tid}.html"

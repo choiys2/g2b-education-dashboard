@@ -1,0 +1,117 @@
+"""제안서 스튜디오 1~3단계 자체 시험 — python -m unittest proposal_studio.tests.test_stage123 -v
+(렌더링 없이 순수 파이썬으로 도는 점검만. 전체 PDF 생성 시험은 e2e_flow.cjs·studio make 로 따로)"""
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from proposal_studio import diagram_hint, image_prompt, incremental, qa
+
+HERE = Path(__file__).resolve().parent.parent
+DOC = json.loads((HERE / "example.json").read_text(encoding="utf-8"))
+SPEC = {"toc": [], "must": [], "eval": [{"item": "과업이해도", "points": 10, "sections": ["1.1"]},
+                                         {"item": "프로그램 개발", "points": 20, "sections": ["2.1"]}]}
+
+
+def issues(doc, spec=SPEC, plan=None, cats=("논리", "도식")):
+    q = qa.check(doc, spec, None, plan)
+    return [i for i in q["issues"] if i["cat"] in cats]
+
+
+class Logic(unittest.TestCase):
+    def test_missing_win_theme_is_high(self):
+        r = issues(DOC, plan={"win_themes": [{"title": "드론 안전관제 시스템"}]})
+        self.assertTrue(any(i["sev"] == "H" and "승부 메시지" in i["msg"] for i in r))
+
+    def test_present_win_theme_passes(self):
+        r = issues(DOC, plan={"win_themes": [{"title": "데이터 기반 우선 배정"}]})
+        self.assertFalse(any("승부 메시지" in i["msg"] and i["sev"] == "H" for i in r))
+
+    def test_unanswered_eval_item_is_high(self):
+        spec = copy.deepcopy(SPEC)
+        spec["eval"].append({"item": "사업관리", "points": 15, "sections": ["9.9"]})
+        r = issues(DOC, spec)
+        self.assertTrue(any(i["sev"] == "H" and "사업관리" in i["msg"] for i in r))
+
+    def test_claim_without_evidence_flagged(self):
+        d = copy.deepcopy(DOC)
+        d["chapters"][0]["sections"][0]["pages"] = [{"heading": "주장만", "blocks": [{"type": "lead", "text": "우리가 최고입니다"}, {"type": "bullets", "items": ["좋음", "훌륭함"]}]}]
+        r = issues(d)
+        self.assertTrue(any("근거" in i["msg"] for i in r))
+
+    def test_no_plan_no_crash(self):
+        self.assertIsInstance(issues(DOC, plan=None), list)
+
+    def test_broken_plan_does_not_break_qa(self):
+        q = qa.check(DOC, SPEC, None, {"win_themes": "문자열이어도 죽지 않아야 함"})
+        self.assertIn("score", q)
+
+
+class Diagram(unittest.TestCase):
+    def page(self, items, heading="x"):
+        return {"heading": heading, "blocks": [{"type": "bullets", "items": items}]}
+
+    def test_cycle(self):
+        k = diagram_hint.suggest(self.page(["PDCA 기반 환류 체계로 운영", "결과를 다음 차시 개선에 반영하는 선순환 구조"]))
+        self.assertEqual(k[0], "cycle")
+
+    def test_roadmap(self):
+        k = diagram_hint.suggest(self.page(["3월 착수 및 강사 모집을 진행", "6월 1차 운영 후 9월 종료 및 성과 공유"]))
+        self.assertEqual(k[0], "roadmap")
+
+    def test_too_short_no_hint(self):
+        self.assertIsNone(diagram_hint.suggest(self.page(["짧음", "짧음"])))
+
+    def test_pages_with_evidence_skipped(self):
+        d = copy.deepcopy(DOC)
+        self.assertEqual([x for x in diagram_hint.suggest_doc(d, {"table", "kpis", "process", "gantt", "org", "images", "lesson", "cards"})
+                          if x[2] == "cycle"], [])
+
+
+class Image(unittest.TestCase):
+    def test_build_passes_lint(self):
+        p = image_prompt.build("학생들이 도서관에서 책을 읽는 장면", "vivasam", "cover")
+        self.assertEqual(image_prompt.lint(p), [])
+        self.assertIn("2:1", p)
+        self.assertIn("#1E2F86", p)
+
+    def test_lint_catches_risks(self):
+        bad = image_prompt.lint("photorealistic photo of the president with company logo")
+        self.assertGreaterEqual(len(bad), 3)
+
+    def test_unknown_theme_falls_back(self):
+        self.assertIn("palette", image_prompt.build("scene", "없는테마"))
+
+    def test_file_check_low_res(self):
+        try:
+            from PIL import Image as I
+        except ImportError:
+            self.skipTest("Pillow 없음")
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "a.png"
+            I.new("RGB", (400, 400)).save(f)
+            self.assertGreaterEqual(len(image_prompt.check_file(f, "cover")), 2)
+
+
+class Incremental(unittest.TestCase):
+    def test_only_changed_sections_listed(self):
+        with tempfile.TemporaryDirectory() as t:
+            c = Path(t) / "s.json"
+            d = copy.deepcopy(DOC)
+            self.assertEqual(len(incremental.changed(d, c)[0]), 2)  # 처음엔 전부
+            incremental.mark(d, c)
+            self.assertEqual(incremental.changed(d, c)[0], [])
+            d["chapters"][1]["sections"][0]["pages"][0]["heading"] = "바뀜"
+            self.assertEqual(len(incremental.changed(d, c)[0]), 1)
+
+    def test_review_list_is_compact(self):
+        with tempfile.TemporaryDirectory() as t:
+            q = {"issues": [{"sev": "H", "cat": "a", "msg": "x" * 300, "where": "1.1"}, {"sev": "L", "cat": "b", "msg": "y", "where": "1.1"}]}
+            r = incremental.review_list(DOC, q, Path(t) / "s.json")
+            self.assertEqual(len(r["issues"]), 1)           # 낮음 제외
+            self.assertLess(len(r["issues"][0]), 150)       # 메시지 압축
+
+
+if __name__ == "__main__":
+    unittest.main()
