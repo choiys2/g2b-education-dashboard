@@ -3,8 +3,8 @@
 <title>17개 시도교육청 초·중등 교육시장 입체 분석</title>
 <script>/* 처음 화면 깜빡임 방지: 저장된 보기가 기본이 아니면(처음은 그룹) 비상 디자인으로 바로, 어느 보기든 다 그려질 때까지 비상 로고 화면.
    그룹 메뉴·로고·사진이 다 그려질 때까지(renderViews) 화면을 잠깐 가린다 - 기존 화면이 1초 보였다가 바뀌던 문제. 4초 안전장치 */
-(function(){var r=document.documentElement,v="group";try{v=localStorage.getItem("viewMode.v1")||"group";}catch(e){}
-r.classList.add("vs-boot");if(v!=="basic"&&v!=="side")r.classList.add("vs-skin");if(v==="side")r.classList.add("vs-side");if(v==="farm")r.classList.add("gd-skin");  /* 처음 보기 = 🏢 그룹(오피스가 메인, 2026-12-19) — 텃밭은 옥상 정원·보기 막대에서 선택 */  /* 여는 중 로고는 모든 보기(그룹·카드·책장·기본) 공통 */
+(function(){var r=document.documentElement,v="group",MB=false;try{MB=matchMedia("(max-width: 760px)").matches&&matchMedia("(pointer: coarse)").matches;}catch(e){}try{v=localStorage.getItem("viewMode.v1")||(MB?"phone":"group");}catch(e){}
+r.classList.add("vs-boot");if(v!=="basic"&&v!=="side")r.classList.add("vs-skin");if(v==="side")r.classList.add("vs-side");if(v==="farm")r.classList.add("gd-skin");if(v==="phone")r.classList.add("ph-skin");  /* 처음 보기 = 🏢 그룹(오피스가 메인, 2026-12-19) — 텃밭은 옥상 정원·보기 막대에서 선택 */  /* 여는 중 로고는 모든 보기(그룹·카드·책장·기본) 공통 */
 var L=__BOOT_LOGO_JSON__||"";var st=document.createElement("style");
 st.textContent="html.vs-boot body{visibility:hidden}html.vs-boot{background:#fff}"
 +"html.vs-boot::after{content:'';position:fixed;left:0;right:0;top:0;bottom:0;z-index:9;"+(L?"background:url('"+L+"') center 44%/170px auto no-repeat;":"")+"animation:vsBoot 1.2s ease-in-out infinite alternate}"
@@ -14916,7 +14916,8 @@ window.farm3d = function (host, C) {
 (function renderViews(){
   const nav = document.querySelector('nav.tabnav'); if (!nav || typeof activateTab !== 'function') { document.documentElement.classList.remove('vs-boot'); return; }
   const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const DEF = 'group';  // 처음 보기 = 그룹(앱 홈은 🏢 오피스가 메인 · 텃밭은 옥상 정원, 사용자 지시 2026-12-19). 이전: 텃밭(2026-11-20). 그룹·카드·책장 = 비상 디자인, 기본 = 기존 스타일
+  const MOBD = (() => { try { return matchMedia('(max-width: 760px)').matches && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();  // 모바일 접속이면 📱 모바일 테마가 기본(사용자 지시 2026-12-20)
+  const DEF = MOBD ? 'phone' : 'group';  // 처음 보기 = 그룹(앱 홈은 🏢 오피스가 메인 · 텃밭은 옥상 정원, 사용자 지시 2026-12-19). 이전: 텃밭(2026-11-20). 그룹·카드·책장 = 비상 디자인, 기본 = 기존 스타일
   const KEY = 'viewMode.v1', load = () => { try { return localStorage.getItem(KEY) || DEF; } catch (e) { return DEF; } };
   const save = v => { try { v === DEF ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, v); } catch (e) { /* 저장 불가 환경 */ } };
   const GROUPS = [
@@ -14953,7 +14954,7 @@ window.farm3d = function (host, C) {
   const FC = {'정상': ['#10b98133', '#34d399', '최신'], '지연': ['#f59e0b33', '#fbbf24', '지연'], '대체본': ['#f59e0b33', '#fbbf24', '대체본'], '중단': ['#ef444433', '#f87171', '갱신 필요'], '없음': ['#94a3b833', '#94a3b8', '없음']};
   const PAL = {'#4f8cff': ['#2f5fb3', '#3b74d6', '#4f8cff', '#6aa0ff'], '#f59e0b': ['#b45309', '#d97706', '#f59e0b', '#c2710c', '#e08a1e'], '#10b981': ['#047857', '#0f766e', '#10b981', '#14b8a6', '#059669'], '#ef4444': ['#b91c1c', '#dc2626', '#ef4444'], '#8b5cf6': ['#6d28d9', '#7c3aed', '#8b5cf6', '#a78bfa']};
   const bar = document.createElement('div'); bar.id = 'viewBar';
-  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '🏢 오피스'], ['farm', '🌱 텃밭'], ['card', '카드'], ['shelf', '책장'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
+  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '🏢 오피스'], ['phone', '📱 모바일'], ['farm', '🌱 텃밭'], ['card', '카드'], ['shelf', '책장'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
   { const vb = bar.querySelector('.v3dbtn'); const sync = () => vb.setAttribute('aria-pressed', window.v3d && window.v3d.isOn() ? 'true' : 'false'); sync(); vb.addEventListener('click', () => { if (window.v3d) { window.v3d.set(!window.v3d.isOn()); sync(); } }); }
   const box = document.createElement('div'); box.id = 'viewNav';
   nav.before(bar); nav.after(box);
@@ -14971,9 +14972,9 @@ window.farm3d = function (host, C) {
   const HV_KEY = 'appHomeView.v2';
   let homeView = (() => { try { const v = localStorage.getItem(HV_KEY); return v === 'tile' ? v : 'farm'; } catch (e) { return 'farm'; } })();  // 텃밭 보기의 앱 홈은 텃밭이 메인(사용자 지시 2026-12-19)
   const MOB = (() => { try { return matchMedia('(max-width: 760px)').matches && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();  // 모바일 접속이면 아이폰 앱 홈이 기본(사용자 지시 2026-12-20)
-  let homeViewG = (() => { try { const v = localStorage.getItem(HV_KEY + '.g'); return (v === 'tile' || v === '3d' || v === 'phone') ? v : (MOB ? 'phone' : '3d'); } catch (e) { return MOB ? 'phone' : '3d'; } })();  // 그룹 보기의 앱 홈은 오피스가 기본(사용자 지시 2026-12-19)
+  let homeViewG = (() => { try { const v = localStorage.getItem(HV_KEY + '.g'); return (v === 'tile' || v === '3d') ? v : '3d'; } catch (e) { return '3d'; } })();  // 그룹 보기의 앱 홈은 오피스가 기본(사용자 지시 2026-12-19)
     // 그룹 보기의 앱 홈은 타일이 기본(사용자 지시 2026-11-21)
-  const hvNow = () => (mode === 'farm' ? homeView : homeViewG);  // 오피스 테마는 뺐다(2026-11-20)  // 처음엔 🌱 텃밭 마을, 오피스·타일은 선택(사용자 지시 2026-11-20)
+  const hvNow = () => (mode === 'phone' ? 'phone' : mode === 'farm' ? homeView : homeViewG);  // 오피스 테마는 뺐다(2026-11-20)  // 처음엔 🌱 텃밭 마을, 오피스·타일은 선택(사용자 지시 2026-11-20)
   const ROOMC = {'#4f8cff': ['#dbe4ff', '#3b5bdb'], '#f59e0b': ['#fdecc8', '#b45309'], '#10b981': ['#c9f2df', '#047857'], '#ef4444': ['#fde0e0', '#b91c1c'], '#8b5cf6': ['#e6ddff', '#6d28d9']};
   // 자동 업무 캐릭터 - 화면(탭)과 묶인 갱신 상태만 보여 준다(수집 방식·출처 이름은 쓰지 않음)
   const AGENTS = [['🦫', '브리핑 정리', 'strategy'], ['🤖', '입찰 분석', 'g2bfull'], ['🕵️', '경쟁사 변화 확인', 'competitor'], ['🏫', '학교 발주 확인', 'school'], ['📈', '트렌드 갱신', 'trend2027'], ['🗺️', '시장 데이터 갱신', 'market']];
@@ -15128,6 +15129,7 @@ window.farm3d = function (host, C) {
   const homeBar = () => `<div class="cph-view" role="group" aria-label="앱 홈 테마">${(mode === 'farm' ? [['farm', '🌱 텃밭'], ['tile', '🟦 타일']] : [['3d', '🏢 오피스'], ['phone', '📱 아이폰'], ['tile', '🟦 타일']]).map(([k, l]) => `<button type="button" data-hv="${k}" aria-pressed="${hvNow() === k}">${l}</button>`).join('')}</div>`;
   const farmHome = () => `<div class="cph cph-farm"><div class="cph-top"><div><small class="fm-kicker">VIVASAM GARDEN VILLAGE</small><h3>🌱 비바샘 텃밭 마을</h3><p>밭(팻말)을 누르면 이랑별 화면이 나와요 · 열매=최신 · 새싹=새로 열림 · 시든 잎=돌봄 필요 · ＋/－로 확대</p></div>${homeBar()}</div><div class="fm-stage" id="farmStage"></div></div>`;
   const iso3dHome = () => `<div class="cph cph-iso"><div class="cph-top"><div><small class="iso-kicker">VIVASAM INTELLIGENCE OFFICE</small><h3>🏢 비바샘 인텔리전스 오피스</h3><p>방을 눌러 들어가기 · 안에서 책상을 누르면 해당 화면이 열려요</p></div>${homeBar()}</div><div class="iso-stage" id="isoStage"></div></div>`;
+  const phoneNav = (t, g) => `<div class="phn"><div class="phn-top"><button type="button" data-home="1" class="phn-b">‹ 홈</button><b class="phn-t">${h(SHORT[t] || name(t))}</b><button type="button" class="phn-b" data-phs="1" aria-label="화면 검색">🔎</button></div><div class="phn-chips">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(SHORT[x] || name(x))}</button>`).join('')}</div></div>`;
   const phoneHome = () => `<div class="cph cph-phone"><div id="phoneStage"></div></div>`;
   const tileHome = (t, only, noBar) => {
     const tiles = G => G[2].map((x, i) => { const [k, sub] = num(x), sz = TSIZE[i % TSIZE.length], P = PAL[G[1]] || [G[1]];
@@ -15175,8 +15177,9 @@ window.farm3d = function (host, C) {
     nav.style.display = mode === 'basic' ? '' : 'none';  // .tabnav{display:flex} 가 hidden 속성을 덮으므로 직접
     document.documentElement.classList.toggle('vs-skin', mode !== 'basic' && mode !== 'side');
     document.documentElement.classList.toggle('vs-side', mode === 'side');  // 세로: 왼쪽 아이콘 레일(사용자 요청 2026-11-24)  // 그룹·카드·책장 = 비상 디자인, 기본 = 기존 스타일
-    const GD = mode === 'farm', isG = GD || mode === 'group';  // 텃밭 = 그룹 보기 구조 + 텃밭 색·마을 머리글·이랑 장면
+    const GD = mode === 'farm', PH = mode === 'phone', isG = GD || mode === 'group' || PH;  // 텃밭 = 그룹 보기 구조 + 텃밭 색·마을 머리글·이랑 장면
     document.documentElement.classList.toggle('gd-skin', GD);
+    document.documentElement.classList.toggle('ph-skin', PH);
     gdSync(GD, t);
     const HI = {group: LG.hero1, card: LG.hero2, shelf: LG.hero3 || LG.hero1}[mode];  // 보기마다 다른 사옥 공간 사진
     if (HI) document.documentElement.style.setProperty('--vs-hero', `url("${HI}")`); else document.documentElement.style.removeProperty('--vs-hero');
@@ -15191,10 +15194,11 @@ window.farm3d = function (host, C) {
     document.documentElement.classList.toggle('vs-home', isG && home);
     if (isG) {
       box.innerHTML = `<div class="vgroups"><button type="button" data-home="1" style="--gc:#0f6cbd" aria-pressed="${home}">${GD ? '🏡 마을 홈' : '🏠 앱 홈'}<small>${GD ? '텃밭 마을 한눈에' : '타일로 한눈에'}</small>${GD ? '<span class="gd-crop">🏡</span>' : ''}</button>${GROUPS.map((G, i) => `<button type="button" data-g="${i}" style="--gc:${G[1]}" aria-pressed="${!home && i === g}">${GD ? h(G[0]) + ' 밭' : `${i + 1}. ${h(G[0])}`}<small>${GD ? `${h(name(G[2][0] || ''))}${G[2].length > 1 ? ` 외 ${G[2].length - 1}` : ''}` : `${G[2].length}개 탭`}</small>${GD ? `<span class="gd-crop">${['🌽', '🍅', '🥕', '🎃', '🌻'][i % 5]}</span>` : ''}</button>`).join('')}</div>
-        ${home ? (hvNow() === 'farm' ? farmHome() : hvNow() === '3d' ? iso3dHome() : hvNow() === 'phone' ? phoneHome() : tileHome(t)) : `<div class="vsub">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(name(x))}</button>${EXT(x, 'vextl')}`).join('')}</div>`}`;
-      const hb = box.querySelector('[data-home]'); if (hb) hb.addEventListener('click', () => { home = true; gsel = null; draw(); });
+        ${home ? (hvNow() === 'farm' ? farmHome() : hvNow() === '3d' ? iso3dHome() : hvNow() === 'phone' ? phoneHome() : tileHome(t)) : (PH ? phoneNav(t, g) : `<div class="vsub">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(name(x))}</button>${EXT(x, 'vextl')}`).join('')}</div>`)}`;
+      const phs = box.querySelector('[data-phs]'); if (phs) phs.addEventListener('click', () => { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true})); });
+      box.querySelectorAll('[data-home]').forEach(hb => hb.addEventListener('click', () => { home = true; gsel = null; draw(); window.scrollTo({top: 0}); }));
       const fh = box.querySelector('.cph-farm .cph-top'); if (GD && fh && window.gdBoard) { try { fh.insertAdjacentHTML('afterend', window.gdBoard({name})); window.gdBoardWire(box, x => { home = false; gsel = null; go(x); }); } catch (e) { console.warn('gdBoard', e); } }
-      document.documentElement.classList.toggle('ph-on', isG && home && !GD && hvNow() === 'phone');
+      document.documentElement.classList.toggle('ph-on', PH && home);
       if (window.__ph) { try { window.__ph.dispose(); } catch (e) { /* 이미 해제 */ } window.__ph = null; }
       const ps = box.querySelector('#phoneStage');
       if (ps && window.phoneHome) { try {
@@ -15209,7 +15213,7 @@ window.farm3d = function (host, C) {
           openNews: () => { if (window.fmNewsstand) window.fmNewsstand(y => { home = false; gsel = null; go(y); }); },
           open: u => { try { const x = new URL(u); const ok = x.protocol === 'https:' && Object.values(OFFICE_APPS).some(a => { try { return new URL(a.url).host === x.host; } catch (e) { return false; } }); if (ok) window.open(x.href, '_blank', 'noopener,noreferrer'); } catch (e) { /* 무시 */ } },
           setMode: v => { const bb = bar.querySelector(`.vseg button[data-v="${v}"]`); if (bb) bb.click(); },
-          switchView: v => { homeViewG = v; try { localStorage.setItem(HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }
+          switchView: v => { homeViewG = v; try { localStorage.setItem(HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } const gb = bar.querySelector('.vseg button[data-v="group"]'); if (gb) gb.click(); else draw(); }
         });
       } catch (e) { console.warn('phone', e); homeViewG = 'tile'; draw(); return; } }
       const st = box.querySelector('#isoStage');
@@ -15233,7 +15237,7 @@ window.farm3d = function (host, C) {
         const wc = ((typeof WEATHER !== 'undefined' && WEATHER && WEATHER.cities) || []).find(c => c.city === '서울'), wt = wc && wc.today;
         window.farm3d(fs, {groups: GROUPS, name, fresh, icon: ICON, agents: AGENTS, days: Math.max(1, Math.floor((Date.now() - Date.UTC(2026, 7, 13)) / 864e5)), go: x => { home = false; gsel = null; go(x); }, wx: wt ? {cond: wt.cond, icon: wt.icon, tmax: wt.tmax, tmin: wt.tmin} : null});
       } catch (e) { console.warn('farm', e); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 텃밭 오류 시 타일로
-      box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.hv; if (mode === 'farm') homeView = v; else homeViewG = v; try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }));
+      box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.hv; if (v === 'phone') { const pb = bar.querySelector('.vseg button[data-v="phone"]'); if (pb) pb.click(); return; } if (mode === 'farm') homeView = v; else homeViewG = v; try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }));
       const q = box.querySelector('.cph-q'); if (q) q.addEventListener('input', () => { const v = q.value.trim(); box.querySelectorAll('.cph-t[data-q]').forEach(el => el.classList.toggle('cph-hide', !!v && !el.dataset.q.includes(v))); });
     } else if (folded) {
       box.innerHTML = `<div class="vmini">${mode === 'card' ? '카드' : '책장'} 보기 · 지금: <b>${h(name(t))}</b> <button type="button" class="vopen">${mode === 'card' ? '카드' : '책장'} 펼치기</button></div>`;
