@@ -113,5 +113,44 @@ class Incremental(unittest.TestCase):
             self.assertLess(len(r["issues"][0]), 150)       # 메시지 압축
 
 
+
+class PageQuality(unittest.TestCase):
+    def _doc(self, heading, blocks, n=1):
+        return {"chapters": [{"title": "Ⅰ", "sections": [{"id": "1.1", "title": "t", "pages": [{"heading": heading, "blocks": blocks}] * n}]}]}
+
+    def test_label_heading_without_claim(self):
+        r = issues(self._doc("추진 전략", [{"type": "bullets", "items": ["가"]}]), cats=("쪽 품질",))
+        self.assertTrue(any("꼬리표" in i["msg"] for i in r))
+
+    def test_label_heading_with_claim_ok(self):
+        r = issues(self._doc("추진 전략", [{"type": "lead", "text": "160회 운영"}]), cats=("쪽 품질",))
+        self.assertFalse(any("꼬리표" in i["msg"] for i in r))
+
+    def test_long_prose_and_thanks_page(self):
+        long = "가나다라마바사 " * 220
+        r = issues(self._doc("마무리", [{"type": "lead", "text": long + " 감사합니다"}]), cats=("쪽 품질",))
+        msgs = " ".join(i["msg"] for i in r)
+        self.assertIn("서술이", msgs)
+        self.assertIn("감사합니다", msgs)
+
+    def test_vague_adjectives(self):
+        r = issues(self._doc("운영", [{"type": "bullets", "items": ["다양한 체계적인 효율적인 최적의 방식"]}]), cats=("쪽 품질",))
+        self.assertTrue(any("수식어" in i["msg"] for i in r))
+
+
+class Discovery(unittest.TestCase):
+    def test_make_and_check(self):
+        from proposal_studio import discovery
+        md = discovery.make({"title": "독서 특강", "eval": [{"item": "프로그램", "points": 20}], "must": [{"text": "16개 시·도"}]})
+        self.assertIn("scamper", md)
+        self.assertIn("프로그램 (20점)", md)
+        r = discovery.check(md)
+        self.assertTrue(any(s == "H" for s, _ in r))  # 빈 시트는 높음
+        filled = md.replace("| 1-1 |  |  |  |", "| 1-1 | 소방 훈련 | 반복 숙달 | 현장 차이 |")
+        filled = filled.replace("|  |  |  |  |  |", "| 소방 훈련 | 프로그램 | 4년 실적 | 지역 강사망 | ○ |", 1)
+        r2 = discovery.check(filled)
+        self.assertFalse(any("후보가 하나도" in m or "선정(○)된 후보가 없음" in m for _, m in r2))
+
+
 if __name__ == "__main__":
     unittest.main()

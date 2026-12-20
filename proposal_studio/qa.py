@@ -136,6 +136,12 @@ def check(doc, spec, rr=None, plan=None):
         logic_check.run(doc, spec, plan, secs, add, _texts_list, evb, set(DIAGRAM_TYPES))
     except Exception as e:  # noqa: BLE001 — 새 점검 오류가 기존 점검을 막지 않게
         print(f"[논리 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
+    # 3-3) 쪽 품질(2026-12-20): 꼬리표 제목·서술 과다·감사 쪽·막연한 수식어
+    try:
+        from . import page_quality
+        page_quality.run(doc, add, _texts_list)
+    except Exception as e:  # noqa: BLE001
+        print(f"[쪽 품질 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
     # 4) 빈칸·금지·모호
     for s in secs:
         for m in set(PLACEHOLDER.findall(s["text"])):
