@@ -1,0 +1,201 @@
+<style>
+/* 📱 아이폰 앱 홈 — 모바일 기본 앱 홈(그룹 보기). 비바샘 브랜드 시안(#00B3E3) 배경, 평면 그라데이션 스쿼클 아이콘 + 흰색 벡터 기호 */
+.cph-phone{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.cph-phone .cph-top{display:none}
+.pH{--fg:#fff;width:100%;max-width:430px;margin:0 auto;height:min(calc(100dvh - 92px),820px);min-height:520px;position:relative;overflow:hidden;border-radius:36px;color:#fff;background:#0a84ff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;isolation:isolate;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.pH *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.pH .wp{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 18% 12%,#5ac8fa 0,transparent 46%),radial-gradient(circle at 88% 28%,#00B3E3 0,transparent 46%),radial-gradient(circle at 40% 92%,#6c7bff 0,transparent 52%),#0a84ff}
+.pH .st{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:6px 24px 0;font-size:14px;font-weight:600;z-index:29;pointer-events:none}
+.pH .home{position:absolute;inset:0;padding:40px 16px 0;overflow-y:auto;overflow-x:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;padding-bottom:116px;scrollbar-width:none}
+.pH .home::-webkit-scrollbar{display:none}
+.pH .home.away{transform:scale(.93);filter:blur(6px) brightness(.8)}
+.pH .wg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pH .w{background:rgba(255,255,255,.22);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border-radius:22px;padding:11px 12px;min-height:92px;cursor:pointer;border:.5px solid rgba(255,255,255,.35);color:#fff;text-align:left;font:inherit;display:block;width:100%}
+.pH .w.big{grid-column:span 2;min-height:76px}
+.pH .w small{display:block;font-size:11.5px;font-weight:600;opacity:.88}
+.pH .w .n{font-size:26px;font-weight:700;margin-top:4px;line-height:1.1}
+.pH .w .s{font-size:12px;opacity:.9;margin-top:3px;line-height:1.38;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pH .w.big .n{font-size:17px;line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pH .ring{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;margin-top:8px}
+.pH .ring i{width:38px;height:38px;font-size:13px;border-radius:50%;background:rgba(0,70,140,.82);display:grid;place-items:center;font-style:normal;font-weight:700}
+.pH .grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:14px}
+.pH .ap{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:500;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.35);position:relative;background:none;border:0;color:#fff;font-family:inherit;padding:0;min-width:0}
+.pH .ap span.lb{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pH .ico{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;position:relative;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
+.pH .ico svg{display:block}
+.pH .bd{position:absolute;top:-6px;right:-6px;background:#ff3b30;color:#fff;border-radius:99px;min-width:22px;height:22px;font-size:13px;font-weight:600;display:grid;place-items:center;padding:0 5px;z-index:2;filter:none}
+.pH .ico.fol{background:rgba(255,255,255,.3);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);grid-template-columns:1fr 1fr;gap:3px;padding:6px;place-items:center;filter:none}
+.pH .ico.fol svg{width:24px;height:24px}
+.pH .sp{display:block;width:100%;margin:0 0 12px;background:rgba(255,255,255,.28);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer;color:#fff;border:0;font-family:inherit;text-align:left}
+.pH .dock{position:absolute;left:10px;right:10px;bottom:16px;height:88px;border-radius:34px;background:rgba(255,255,255,.26);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px);display:flex;justify-content:space-around;align-items:center;z-index:2;border:.5px solid rgba(255,255,255,.3)}
+.pH .hi{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff;z-index:40;cursor:pointer;border:0;padding:0}
+.pH .hi::before{content:"";position:absolute;left:-20px;right:-20px;top:-14px;bottom:-10px}
+.pH .app{position:absolute;inset:0;background:#F2F2F7;color:#000;z-index:20;transform:scale(.16);opacity:0;border-radius:44px;pointer-events:none;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s,border-radius .38s;overflow:hidden;display:flex;flex-direction:column;visibility:hidden}
+.pH .app.on{transform:none;opacity:1;border-radius:0;pointer-events:auto;visibility:visible}
+.pH .app .st{color:#000}
+.pH .app .bar{flex:none;padding:42px 16px 0;color:#0071c5;font-size:17px;cursor:pointer;background:none;border:0;text-align:left;font-family:inherit}
+.pH .app h1{font-size:32px;font-weight:700;margin:4px 16px 8px;color:#000;letter-spacing:.3px;font-family:inherit}
+.pH .app .sc{flex:1;overflow:auto;padding:0 16px 60px}
+.pH .app .hi{background:#000}
+.pH .sec{font-size:13px;color:rgba(60,60,67,.6);margin:12px 16px 6px}
+.pH .grp{background:#fff;border-radius:12px;overflow:hidden;margin-bottom:6px}
+.pH .li{display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:50px;position:relative;font-size:16px;width:100%;background:none;border:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+.pH .li+.li::before{content:"";position:absolute;left:54px;right:0;top:0;border-top:.5px solid rgba(60,60,67,.18)}
+.pH .li .c{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:17px;flex:none;background:#f2f2f7}
+.pH .li .t{flex:1;min-width:0;word-break:keep-all}
+.pH .li .t small{display:block;font-size:13px;color:rgba(60,60,67,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pH .li .v{font-size:15px;color:rgba(60,60,67,.6);flex:none}
+.pH .li::after{content:"›";color:rgba(60,60,67,.3);font-size:22px;flex:none}
+.pH .li .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.pH .nt{position:absolute;top:36px;left:8px;right:8px;background:rgba(245,245,247,.94);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);color:#000;border-radius:22px;padding:11px 13px;z-index:50;display:flex;gap:10px;font-size:13px;transform:translateY(-320%);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 30px rgba(0,0,0,.25);cursor:pointer;border:0;text-align:left;font-family:inherit;width:calc(100% - 16px)}
+.pH .nt.on{transform:none}
+.pH .nt .ico{width:36px;height:36px}
+.pH .nt b{font-size:13px;display:block}
+.pH .nt span.tx{display:block;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pH .nt em{margin-left:auto;font-style:normal;font-size:11px;opacity:.5;flex:none}
+.pH .ov{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.35);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .25s;padding:54px 14px 20px;overflow:auto;visibility:hidden}
+.pH .ov.on{opacity:1;pointer-events:auto;visibility:visible}
+.pH .sf{background:rgba(255,255,255,.28);border-radius:12px;padding:10px 12px;font-size:16px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.pH .sf input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:16px}
+.pH .sf input::placeholder{color:rgba(255,255,255,.7)}
+.pH .res{background:rgba(255,255,255,.22);border-radius:16px;overflow:hidden}
+.pH .res .li{color:#fff}.pH .res .li::after{color:rgba(255,255,255,.5)}.pH .res .li+.li::before{border-color:rgba(255,255,255,.25)}.pH .res .li .t small{color:rgba(255,255,255,.75)}.pH .res .li .c{background:rgba(255,255,255,.22)}
+.pH .res .none{padding:16px;font-size:14px;opacity:.85}
+.pH .fp{margin-top:70px;background:rgba(255,255,255,.28);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:34px;padding:22px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pH .fp h4{grid-column:span 3;text-align:center;font-size:17px;margin-bottom:2px}
+@media (max-width:760px){.pH{height:calc(100dvh - 92px - env(safe-area-inset-bottom,0px));border-radius:28px}}
+@media (min-width:520px){.pH{border:10px solid #111;box-shadow:0 20px 60px rgba(0,0,0,.25);height:min(calc(100dvh - 140px),820px)}}
+@media (prefers-reduced-motion:reduce){.pH .app,.pH .home,.pH .nt,.pH .ov{transition:none}}
+html:not(.vs-home) .cph-phone{display:none}
+html.ph-on #viewNav .vgroups,html.ph-on header.top,html.ph-on .ux-bar,html.ph-on #vsBrand,html.ph-on #viewBar,html.ph-on .ux-bar{display:none!important}
+html.ph-on .pH{margin-top:2px}
+.cph-phone .ph-bar{display:flex;justify-content:center;margin:0 auto 8px}
+</style>
+<script>
+/* window.phoneHome(host, o) — 아이폰 앱 홈. o = {groups, news, oneLine, ticker, alerts, wx, fresh, apps, hasAdmin, go, openNews, open, switchView, search}
+   모든 문구는 이스케이프(h), 새 창은 https 허용 호스트만(o.open 이 검사) */
+(function(){
+  var NSQ=(function(){var p=[];for(var i=0;i<=72;i++){var t=i/72*2*Math.PI,c=Math.cos(t),s=Math.sin(t),n=2/5;p.push((50+50*Math.sign(c)*Math.pow(Math.abs(c),n)).toFixed(2)+' '+(50+50*Math.sign(s)*Math.pow(Math.abs(s),n)).toFixed(2));}return 'M'+p.join('L')+'Z';})();
+  var GID=0;
+  var G={mkt:['#6fd3ff','#0a84ff'],pro:['#ffe56a','#ffc20a'],sal:['#74e68b','#1fb64a'],com:['#2c2c2e','#000'],lnk:['#d576e8','#4054e6'],news:['#ff6b78','#ff2d55'],adm:['#4a4a4f','#111'],set:['#c9cbd0','#8f9096'],rest:['#9be65d','#34a626'],meet:['#6ec6ff','#0a7cf0'],today:['#fff','#f2f2f2']};
+  var GL={
+  mkt:'<path d="M50 20c-12 0-21 9-21 20 0 15 21 38 21 38s21-23 21-38c0-11-9-20-21-20z" fill="#fff"/><circle cx="50" cy="40" r="8" fill="#1e8fff"/>',
+  pro:'<rect x="0" y="0" width="100" height="30" fill="#ffd60a"/><rect x="0" y="30" width="100" height="70" fill="#fffdf2"/><g stroke="#d8d4c2" stroke-width="2"><path d="M12 46h76M12 60h76M12 74h76M12 88h76"/></g><rect x="0" y="27" width="100" height="3" fill="#e8b400"/>',
+  sal:'<path d="M32 22c-4 0-9 5-8 12 3 21 21 39 42 44 7 1 12-4 12-8l-1-7c0-2-1-3-3-3l-10-4c-1-.5-3-.3-4 .8l-4 4c-9-4-15-11-19-19l4-4c1-1 1.2-3 .6-4l-4-10c-.5-1.5-2-2.8-3.6-2.8z" fill="#fff" transform="translate(2 1) scale(.95)"/>',
+  com:'<path d="M10 70l18-12 14 8 16-26 12 14 20-30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 70l18-12 14 8 16-26 12 14 20-30" fill="none" stroke="#30d158" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="58" cy="40" r="4" fill="#ff9f0a"/>',
+  lnk:'<g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"><rect x="16" y="38" width="38" height="24" rx="12" transform="rotate(-30 35 50)"/><rect x="46" y="38" width="38" height="24" rx="12" transform="rotate(-30 65 50)"/></g>',
+  news:'<rect x="18" y="20" width="64" height="62" rx="8" fill="#fff"/><rect x="26" y="29" width="48" height="12" rx="2" fill="#ff3b5c"/><g fill="#c7c7cc"><rect x="26" y="49" width="22" height="4" rx="2"/><rect x="26" y="58" width="22" height="4" rx="2"/><rect x="26" y="67" width="22" height="4" rx="2"/><rect x="54" y="49" width="20" height="22" rx="3"/></g>',
+  adm:'<rect x="26" y="44" width="48" height="36" rx="8" fill="#fff"/><path d="M34 44V36a16 16 0 0 1 32 0v8" fill="none" stroke="#fff" stroke-width="7"/><circle cx="50" cy="60" r="5" fill="#222"/><rect x="48" y="62" width="4" height="10" rx="2" fill="#222"/>',
+  set:'<g fill="#3a3a3c"><circle cx="50" cy="50" r="27"/>'+[0,45,90,135].map(function(a){return '<rect x="43" y="14" width="14" height="72" rx="4" transform="rotate('+a+' 50 50)"/>';}).join('')+'</g><circle cx="50" cy="50" r="15" fill="#a9abb1"/><circle cx="50" cy="50" r="8" fill="#3a3a3c"/>',
+  rest:'<circle cx="50" cy="50" r="30" fill="#fff"/><path d="M50 36l12 9-5 14H43l-5-14z" fill="#222"/><g stroke="#222" stroke-width="3" stroke-linecap="round"><path d="M50 36V22M62 45l14-5M57 59l8 12M43 59l-8 12M38 45l-14-5"/></g>',
+  meet:'<rect x="14" y="32" width="46" height="36" rx="9" fill="#fff"/><path d="M64 46l22-13v34L64 54z" fill="#fff"/>'};
+  var WD=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  function todayGlyph(){var d=new Date(Date.now()+9*36e5);return '<text x="50" y="30" text-anchor="middle" font-size="15" font-weight="600" fill="#ff3b30" font-family="-apple-system,system-ui,sans-serif">'+WD[d.getUTCDay()]+'</text><text x="50" y="80" text-anchor="middle" font-size="52" font-weight="300" fill="#111" font-family="-apple-system,system-ui,sans-serif">'+d.getUTCDate()+'</text>';}
+  function IC(k,px){var g=G[k]||G.set,id='pg'+(++GID),gl=k==='today'?todayGlyph():(GL[k]||'');return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+g[0]+'"/><stop offset="1" stop-color="'+g[1]+'"/></linearGradient><clipPath id="c'+id+'"><path d="'+NSQ+'"/></clipPath></defs><g clip-path="url(#c'+id+')"><rect width="100" height="100" fill="url(#'+id+')"/>'+gl+'</g></svg>';}
+  function h(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var GK=['mkt','pro','sal','com','lnk'];
+  var STC={'정상':'#34c759','지연':'#ff9500','대체본':'#ff9500','중단':'#ff3b30','없음':'#c7c7cc'};
+
+  window.phoneHome=function(host,o){
+    o=o||{};var groups=o.groups||[],alive=true,hb={};
+    var ok=!!(o.fresh&&o.fresh.total);
+    host.innerHTML='<div class="pH" role="group" aria-label="앱 홈"><div class="wp"></div><div class="st"><span class="clk"></span><span>비바샘</span></div>'
+      +'<button type="button" class="nt" id="pnt"><div class="ico"></div><div style="flex:1;min-width:0"><b>오늘 볼 것</b><span class="tx"></span></div><em>지금</em></button>'
+      +'<div class="home"><button type="button" class="sp" data-sp>🔎 화면 검색</button><div class="wg"></div><div class="grid"></div></div>'
+      +'<div class="dock"></div>'
+      +'<div class="app"><div class="st"><span class="clk"></span><span></span></div><button type="button" class="bar" data-back>‹ 홈</button><h1></h1><div class="sc"></div><button type="button" class="hi" data-back aria-label="홈으로"></button></div>'
+      +'<div class="ov" data-so><div class="sf">🔎 <input type="search" placeholder="화면 검색 (예: 입찰, 경쟁사)" aria-label="화면 검색" autocomplete="off"></div><div class="res"></div></div>'
+      +'<div class="ov" data-fo><div class="fp"><h4>도구</h4></div></div>'
+      +'<button type="button" class="hi" data-hi aria-label="홈으로"></button></div>';
+    var $=function(s){return host.querySelector(s);};
+    var root=$('.pH');
+    // 시계(한국 시간)
+    function clk(){var d=new Date(Date.now()+9*36e5),t=('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);host.querySelectorAll('.clk').forEach(function(e){e.textContent=t;});}
+    clk();var tm=setInterval(function(){if(!host.isConnected){clearInterval(tm);return;}clk();},30000);
+    // 그룹별 '확인 필요' 개수(배지)
+    function needs(g){return g.tabs.filter(function(t){return t.state&&t.state!=='정상'&&t.state!=='없음';}).length;}
+    var apps={};
+    groups.slice(0,5).forEach(function(g,i){apps['g'+i]={n:g.name.replace('영업 B2G·B2S','영업').replace('연결·관리','연결·관리'),k:GK[i],b:needs(g),g:g};});
+    apps.news={n:'뉴스',k:'news',b:(o.alerts||[]).length,news:true};
+    if(o.hasAdmin)apps.adm={n:'관리',k:'adm',b:0,adm:true};
+    apps.set={n:'설정',k:'set',b:0,set:true};
+    function ico(key){var a=apps[key];return '<button type="button" class="ap" data-app="'+key+'"><div class="ico">'+IC(a.k,60)+(a.b?'<span class="bd">'+a.b+'</span>':'')+'</div><span class="lb">'+h(a.n)+'</span></button>';}
+    var AP=o.apps||{},tools=[];
+    if(AP.game)tools.push(['rest',AP.game]);if(AP.meeting)tools.push(['meet',AP.meeting]);
+    var order=['g0','g1','g2','g3','g4','news'];if(apps.adm)order.push('adm');order.push('set');
+    $('.grid').innerHTML=order.map(ico).join('')+(tools.length?'<button type="button" class="ap" data-fol><div class="ico fol">'+tools.map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">도구</span></button>':'');
+    $('.dock').innerHTML=[['today','오늘',null],['g2',null,null],['news',null,null],['g0',null,null]].map(function(d){
+      if(d[0]==='today')return '<button type="button" class="ap" data-app="today" style="text-shadow:none" aria-label="오늘"><div class="ico">'+IC('today',62)+'</div></button>';
+      var a=apps[d[0]];return '<button type="button" class="ap" data-app="'+d[0]+'" style="text-shadow:none" aria-label="'+h(a.n)+'"><div class="ico">'+IC(a.k,62)+'</div></button>';}).join('');
+    // 위젯: 오늘 한 문장 · 날씨 · 최신 자료 비율
+    var line=o.oneLine||(o.news&&o.news.headline)||(o.ticker&&o.ticker[0])||'';
+    var w='<button type="button" class="w big" data-w="news"><small>오늘 볼 것</small><div class="n">'+(line?h(line):'데이터 준비 중')+'</div></button>';
+    var wx=o.wx;
+    w+='<div class="w" style="cursor:default"><small>서울 날씨</small><div class="n">'+(wx&&wx.tmax!=null?h(Math.round(wx.tmax))+'°':'–')+'</div><div class="s">'+(wx?h(wx.cond||'')+(wx.tmin!=null?' · 최저 '+h(Math.round(wx.tmin))+'°':''):'데이터 준비 중')+'</div></div>';
+    if(ok){var pct=Math.round(o.fresh.ok/o.fresh.total*100);w+='<div class="w" style="cursor:default"><small>최신 자료</small><div class="ring" style="background:conic-gradient(#fff 0 '+pct+'%,rgba(255,255,255,.3) '+pct+'%)"><i>'+pct+'%</i></div></div>';}
+    else w+='<div class="w" style="cursor:default"><small>최신 자료</small><div class="s" style="margin-top:12px">데이터 준비 중</div></div>';
+    $('.wg').innerHTML=w;
+    // 앱 열기
+    var appEl=$('.app'),homeEl=$('.home');
+    function closeAll(){appEl.classList.remove('on');homeEl.classList.remove('away');$('[data-so]').classList.remove('on');$('[data-fo]').classList.remove('on');}
+    function row(icoK,emo,title,sub,val,attr,dot){return '<button type="button" class="li" '+attr+'><span class="c">'+(icoK?IC(icoK,30):emo)+'</span><span class="t">'+h(title)+(sub?'<small>'+h(sub)+'</small>':'')+'</span>'+(dot?'<i class="dot" style="background:'+dot+'"></i>':'')+(val?'<span class="v">'+h(val)+'</span>':'')+'</button>';}
+    function openSheet(key,srcEl){
+      var a=apps[key];if(!a)return;var body='';
+      if(a.g){body='<div class="sec">화면 '+a.g.tabs.length+'개</div><div class="grp">'+a.g.tabs.map(function(t){return row(null,h(t.icon||'📄'),t.name,t.sub,t.k,'data-go="'+h(t.id)+'"',STC[t.state]||STC['없음']);}).join('')+'</div>';
+        $('.app h1').textContent=a.n;}
+      else if(a.set){var cur=o.curView||'';
+        body='<div class="sec">앱 홈 보기</div><div class="grp">'
+          +row(null,'🏢','오피스로 보기','3D 사무실 앱 홈','','data-view="3d"')+row(null,'🟦','타일로 보기','타일 앱 홈','','data-view="tile"')+'</div>'
+          +'<div class="sec">전체 화면 보기 방식</div><div class="grp">'+[['farm','🌱','텃밭'],['card','🗂️','카드'],['shelf','📚','책장'],['basic','📋','기본(탭 목록)'],['side','↕️','세로']].map(function(m){return row(null,m[1],m[2]+' 보기','','','data-mode="'+m[0]+'"');}).join('')+'</div>'
+          +'<div class="sec">도움</div><div class="grp">'+row(null,'🔎','화면 찾기','탭 이름·내용으로 검색','','data-search')+'</div>'
+          +'<div class="sec">이 기기에 저장되는 설정입니다 · 모바일 기본 보기는 아이폰 홈입니다</div>';
+        $('.app h1').textContent='설정';}
+      else return;
+      $('.app .sc').innerHTML=body;
+      var r=srcEl?srcEl.getBoundingClientRect():null,p=root.getBoundingClientRect();
+      appEl.style.transformOrigin=r?(r.left+r.width/2-p.left)+'px '+(r.top+r.height/2-p.top)+'px':'50% 50%';
+      appEl.classList.add('on');homeEl.classList.add('away');}
+    function activate(key,srcEl){
+      if(key==='today'||key==='news'){if(o.openNews)o.openNews();return;}
+      if(key==='adm'){if(o.go)o.go('admin');return;}
+      openSheet(key,srcEl);}
+    // 검색(화면 이름·설명)
+    var idx=[];groups.forEach(function(g){g.tabs.forEach(function(t){idx.push({id:t.id,n:t.name,s:t.sub,gn:g.name,ic:t.icon||'📄'});});});
+    var inp=$('[data-so] input'),resEl=$('[data-so] .res');
+    function runSearch(){var q=inp.value.trim().toLowerCase();var hit=q?idx.filter(function(x){return (x.n+' '+(x.s||'')+' '+x.gn).toLowerCase().indexOf(q)>=0;}).slice(0,8):idx.slice(0,6);
+      resEl.innerHTML=hit.length?hit.map(function(x){return row(null,h(x.ic),x.n,x.gn+(x.s?' · '+x.s:''),'','data-go="'+h(x.id)+'"');}).join(''):'<div class="none">찾는 화면이 없어요</div>';}
+    inp.addEventListener('input',runSearch);
+    // 도구 폴더
+    $('[data-fo] .fp').insertAdjacentHTML('beforeend',tools.map(function(t,i){return '<button type="button" class="ap" data-tool="'+i+'"><div class="ico">'+IC(t[0],60)+'</div><span class="lb">'+h(t[1].name||'앱')+'</span></button>';}).join(''));
+    // 알림 배너(세션당 한 번)
+    var al=(o.alerts||[])[0],seen=false;try{seen=sessionStorage.getItem('ph.nt')==='1';}catch(e){}
+    var nt=$('#pnt');nt.querySelector('.ico').innerHTML=IC('news',36);
+    if(al&&al.text&&!seen){nt.querySelector('.tx').textContent=al.text;setTimeout(function(){if(alive)nt.classList.add('on');},700);setTimeout(function(){nt.classList.remove('on');},5200);try{sessionStorage.setItem('ph.nt','1');}catch(e){}}
+    // 이벤트
+    function onClick(e){
+      var t=e.target;
+      var gb=t.closest('[data-go]');if(gb){var id=gb.getAttribute('data-go');closeAll();if(o.go)o.go(id);return;}
+      var md=t.closest('[data-mode]');if(md){if(o.setMode)o.setMode(md.getAttribute('data-mode'));return;}
+      if(t.closest('[data-view]')){var v=t.closest('[data-view]').getAttribute('data-view');if(o.switchView)o.switchView(v);return;}
+      if(t.closest('[data-search]')){closeAll();$('[data-so]').classList.add('on');inp.value='';runSearch();setTimeout(function(){inp.focus();},120);return;}
+      var tl=t.closest('[data-tool]');if(tl){var ap=tools[+tl.getAttribute('data-tool')];if(ap&&o.open)o.open(ap[1].url);return;}
+      if(t.closest('[data-fol]')){$('[data-fo]').classList.add('on');return;}
+      if(t.closest('[data-sp]')){$('[data-so]').classList.add('on');inp.value='';runSearch();setTimeout(function(){inp.focus();},120);return;}
+      var wn=t.closest('[data-w]');if(wn){if(o.openNews)o.openNews();return;}
+      var a=t.closest('[data-app]');if(a&&!$('[data-fo]').classList.contains('on')&&!$('[data-so]').classList.contains('on')){activate(a.getAttribute('data-app'),a.querySelector('.ico')||a);return;}
+      if(t.closest('[data-back]')||t.closest('[data-hi]')||t.hasAttribute('data-so')||t.hasAttribute('data-fo'))closeAll();
+      if(t.closest('#pnt')){nt.classList.remove('on');if(o.openNews)o.openNews();}
+    }
+    root.addEventListener('click',onClick);
+    function onKey(e){if(e.key==='Escape')closeAll();}
+    document.addEventListener('keydown',onKey);
+    // 눌림 물리(스프링 스케일)
+    (function(){var K=190,Cd=12;function sp(el){var x=1,v=0,t=1,run=0,last=0;function step(ts){var dt=Math.min(.032,(ts-last)/1000||.016);last=ts;v+=(-K*(x-t)-Cd*v)*dt;x+=v*dt;el.style.transform='scale('+x+')';if(Math.abs(v)>.001||Math.abs(x-t)>.001)requestAnimationFrame(step);else{run=0;el.style.transform='';}}
+      function go(){if(!run){run=1;last=performance.now();requestAnimationFrame(step);}}
+      el.addEventListener('pointerdown',function(){t=.88;go();});function up(){t=1;v+=2;go();}['pointerup','pointerleave','pointercancel'].forEach(function(ev){el.addEventListener(ev,up);});}
+      if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      root.querySelectorAll('.home .ico,.dock .ico').forEach(sp);})();
+    return {dispose:function(){alive=false;clearInterval(tm);document.removeEventListener('keydown',onKey);host.innerHTML='';}};
+  };
+})();
+</script>
