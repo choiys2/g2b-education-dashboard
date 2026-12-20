@@ -130,6 +130,8 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 | 집필 | humanize-korean(사용자 스킬) · 플레이북 8·12절 | AI 티 문체를 걷어내되 고유명사·수치는 그대로 |
 | 최종 교정 | korean-grammar-checker · korean-style-guide · korean-humanizer | 제출 직전 맞춤법·띄어쓰기·문장부호·문체 점검. 고유명사·수치·RFP 인용은 그대로 |
 | 도식 | diagram-design · doc-figure | 제안서 도식(흐름·체계·일정) 초안, 결론 띠 1줄. doc-figure 는 '의도 한 문장 → 관계 유형 판정(form-catalog) → 후보 2~3개' 기준만 쓴다(그림은 스튜디오가 그림, OpenAI 이미지 경로 금지) |
+| 쪽·요약 슬라이드·차트 품질 | nopurple-slides · nopurple-charts | 한 쪽 한 메시지·제목이 결론 문장·숫자 먼저·막대 0 기준. 제안서 쪽과 발표 요약본의 'AI 티'(빈 형용사·이모지 목록·감사 쪽)를 걷어낸다 |
+| 창의·차별화 발굴 | analogical-thinking · scamper · backcasting · six-thinking-hats · premortem | 승부 메시지·차별 기능·로드맵(목표에서 거꾸로)·평가위원 관점·위험 대응을 후보로 넓힌 뒤 하나로 수렴. 수동 호출, 후보는 사람이 확정 |
 | 검토 | egm-review(맥락 없는 검토) · 스튜디오 '처음 읽는 위원 3명' | 위원이 처음 10분에 걸릴 곳을 잡는다 |
 | 디자인 | hallmark · ui-ux-pro-max · web-design-guidelines | 비바샘 토큰 우선, 공공 문서 단정형. 점검·참고로만 |
 | 한글 서식 제출 | hwpx-editing · hwp5-reading · hwpx 계열(사용자 스킬) · hwpx_export.py | 휴먼명조·쪽수 한도가 있는 서식형 공고는 HWPX 로 마무리. 만든 HWPX 가 한글에서 안 열리거나 쪽이 틀어지면 hwpx-editing 가이드의 '흔한 실패 TOP'(재압축·linesegarray·id 중복·itemCnt)부터 대조. 발주처가 준 .hwp 서식은 hwp5-reading 으로 읽기만(편집은 HWPX 로 변환 후) |
