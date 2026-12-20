@@ -15173,6 +15173,7 @@ window.farm3d = function (host, C) {
     return Object.keys(cnt).map(w => ({w, n: cnt[w]})).filter(x => x.n >= 1).sort((a, b) => b.n - a.n).slice(0, 26);
   }
   function draw(){
+    document.documentElement.classList.remove('bk-imm', 'bk-read');  // 책 몰입 모드는 책 보기(vsBook/vsBookBand)가 다시 켠다
     const t = cur(), gi = GROUPS.findIndex(g => g[2].includes(t)), g = gsel != null ? gsel : (gi < 0 ? 0 : gi);
     bar.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === mode)));
     bar.querySelector('.vreset').hidden = mode === DEF;
