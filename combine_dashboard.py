@@ -1253,6 +1253,15 @@ def main():
         html = html.replace("<!--__UXBOOST__-->", _u, 1)
     except OSError:
         html = html.replace("<!--__UXBOOST__-->", "", 1)
+    # 오늘의 키워드(CP '오늘의 소식', 공개 자료·규칙 기반, 실패해도 배포는 계속)
+    try:
+        import daily_keywords as _dk
+        _kw = json.dumps(_dk.build(), ensure_ascii=False).replace("</", "<\\/")
+        _kv = open("static_data/keyword_view.html", encoding="utf-8").read().replace("__KEYWORDS_JSON__", _kw)
+        html = html.replace("<!--__KEYWORDS__-->", _kv, 1)
+    except Exception as _e:
+        print("[오늘의 키워드 건너뜀]", type(_e).__name__)
+        html = html.replace("<!--__KEYWORDS__-->", "", 1)
     # 📖 3D 책 보기(static_data/book_view.html, 화면 맨 끝에서 책장 보기를 교체)
     try:
         _bk = open("static_data/book_view.html", encoding="utf-8").read()
