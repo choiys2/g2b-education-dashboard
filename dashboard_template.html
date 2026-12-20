@@ -14954,7 +14954,7 @@ window.farm3d = function (host, C) {
   const FC = {'정상': ['#10b98133', '#34d399', '최신'], '지연': ['#f59e0b33', '#fbbf24', '지연'], '대체본': ['#f59e0b33', '#fbbf24', '대체본'], '중단': ['#ef444433', '#f87171', '갱신 필요'], '없음': ['#94a3b833', '#94a3b8', '없음']};
   const PAL = {'#4f8cff': ['#2f5fb3', '#3b74d6', '#4f8cff', '#6aa0ff'], '#f59e0b': ['#b45309', '#d97706', '#f59e0b', '#c2710c', '#e08a1e'], '#10b981': ['#047857', '#0f766e', '#10b981', '#14b8a6', '#059669'], '#ef4444': ['#b91c1c', '#dc2626', '#ef4444'], '#8b5cf6': ['#6d28d9', '#7c3aed', '#8b5cf6', '#a78bfa']};
   const bar = document.createElement('div'); bar.id = 'viewBar';
-  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '🏢 오피스'], ['phone', '📱 모바일'], ['farm', '🌱 텃밭'], ['card', '카드'], ['shelf', '책장'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
+  bar.innerHTML = `<span class="vlab">보기</span><div class="vseg" role="group" aria-label="목차 보기 방식">${[['group', '🏢 오피스'], ['phone', '📱 모바일'], ['farm', '🌱 텃밭'], ['card', '카드'], ['shelf', '📖 책'], ['basic', '기본'], ['side', '세로']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><button type="button" class="vreset" title="처음 상태(🏢 오피스 메인)로 되돌리고 기억도 지웁니다">↺ 초기화</button><button type="button" class="v3dbtn" title="차트를 입체(3D)로 보기 — 누르면 끄고 켬">🧊 입체</button>`;
   { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vphone'; pb.textContent = '📱 모바일 홈으로'; pb.setAttribute('aria-label', '모바일 홈 보기로 돌아가기'); pb.hidden = true;  // 모바일 폭에서 다른 보기일 때만 보임(CSS), 눌러서 📱 모바일로
     pb.addEventListener('click', () => { const b = bar.querySelector('.vseg button[data-v="phone"]'); if (b) b.click(); window.scrollTo({top: 0}); }); bar.querySelector('.vseg').before(pb); }
   { const vb = bar.querySelector('.v3dbtn'); const sync = () => vb.setAttribute('aria-pressed', window.v3d && window.v3d.isOn() ? 'true' : 'false'); sync(); vb.addEventListener('click', () => { if (window.v3d) { window.v3d.set(!window.v3d.isOn()); sync(); } }); }
@@ -15254,7 +15254,7 @@ window.farm3d = function (host, C) {
       box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.hv; if (v === 'phone') { const pb = bar.querySelector('.vseg button[data-v="phone"]'); if (pb) pb.click(); return; } if (mode === 'farm') homeView = v; else homeViewG = v; try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }));
       const q = box.querySelector('.cph-q'); if (q) q.addEventListener('input', () => { const v = q.value.trim(); box.querySelectorAll('.cph-t[data-q]').forEach(el => el.classList.toggle('cph-hide', !!v && !el.dataset.q.includes(v))); });
     } else if (folded) {
-      box.innerHTML = `<div class="vmini">${mode === 'card' ? '카드' : '책장'} 보기 · 지금: <b>${h(name(t))}</b> <button type="button" class="vopen">${mode === 'card' ? '카드' : '책장'} 펼치기</button></div>`;
+      box.innerHTML = `<div class="vmini">${mode === 'card' ? '카드' : '책'} 보기 · 지금: <b>${h(name(t))}</b> <button type="button" class="vopen">${mode === 'card' ? '카드' : '책'} 펼치기</button></div>`;
     } else if (mode === 'card') {
       const E = window.__ECO_TOP || [];
       const HK = ['g2bfull', 'adopt', 'branch', 'aiep'].filter(x => btn[x]).map(x => { const [k, sub] = num(x); return k ? `<div><div class="l">${h(name(x))}</div><div class="v">${h(k)}</div><div class="s">${h(sub)}</div></div>` : ''; }).join('');
@@ -15263,6 +15263,11 @@ window.farm3d = function (host, C) {
           return `<button type="button" class="vcard" data-t="${x}" style="--gc:${G[1]}" ${x === t ? 'aria-current="page"' : ''}>${c ? `<span class="vfresh" style="background:${c[0]};color:${c[1]}" title="${h(f.name)} · ${h(f.last || '')}">${c[2]}</span>` : ''}<div class="n">${h(name(x))}</div><div class="k">${h(k)}</div><div class="s">${h(s)}</div></button>${EXT(x, 'vcard vext')}`; }).join('')}</div>`).join('')}</div>
         <div class="vmini" style="border:0;"><button type="button" class="vfold">카드 접기</button></div>`;
     } else {
+      if (window.vsBook) {  // 📖 점토풍 3D 책(static_data/book_view.html) — 없으면 아래 옛 책장
+        box.innerHTML = '';
+        window.vsBook(box, {g, cur: t, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => { const [k] = num(x), f = fresh(x); return {id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄', k: k ? String(k).slice(0, 12) : '', fs: f ? f.state : ''}; })})), open: x => { home = false; gsel = null; folded = true; go(x); }});
+        box.insertAdjacentHTML('beforeend', '<div class="vmini" style="border:0;"><button type="button" class="vfold">책 접기</button> 책의 화면을 누르면 그 화면이 펼쳐집니다</div>');
+      } else
       box.innerHTML = `<div class="vshelfwrap">${GROUPS.map(G => `<div class="vshelf">${G[2].map((x, i) => { const [k] = num(x), f = fresh(x), P = PAL[G[1]];
           return `<button type="button" class="vbook ${f && f.state === '정상' && i % 2 === 0 ? 'new' : ''}" data-t="${x}" ${x === t ? 'aria-current="page"' : ''} style="height:${168 + ((i * 37) % 26)}px;background:${P[i % P.length]}" title="${h(name(x))}"><span class="t">${h(SHORT[x] || name(x)).replace(/\s/g, '')}</span>${k ? `<span class="v">${h(String(k).slice(0, 9))}</span>` : '<span></span>'}</button>`; }).join('')}<span class="nm">${h(G[0])}<small>${G[2].length}권</small></span></div>`).join('')}</div>
         <div class="vmini" style="border:0;"><button type="button" class="vfold">책장 접기</button> 책을 누르면 그 화면이 펼쳐집니다</div>`;
@@ -15524,3 +15529,4 @@ window.farm3d = function (host, C) {
 @media (prefers-reduced-motion:no-preference){.cph-floors button{transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .12s;}.cph-floors button:active{transform:scale(.96);}}
 </style>
 <!--__UXBOOST__-->
+<!--__BOOKVIEW__-->

@@ -1253,6 +1253,12 @@ def main():
         html = html.replace("<!--__UXBOOST__-->", _u, 1)
     except OSError:
         html = html.replace("<!--__UXBOOST__-->", "", 1)
+    # 📖 3D 책 보기(static_data/book_view.html, 화면 맨 끝에서 책장 보기를 교체)
+    try:
+        _bk = open("static_data/book_view.html", encoding="utf-8").read()
+        html = html.replace("<!--__BOOKVIEW__-->", _bk, 1)
+    except OSError:
+        html = html.replace("<!--__BOOKVIEW__-->", "", 1)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
 
