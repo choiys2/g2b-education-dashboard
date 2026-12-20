@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "bids": {
   "R26BK01597241-000": {
    "t": "인공지능 맞춤형 교수학습 플랫폼(AIEP) 연계 통합 포털 임차 및 계정 관리 용역 사업",
@@ -46,7 +46,7 @@
    "d": "2026-11-03",
    "budget": 160500000,
    "method": "제한경쟁",
-   "kw": "AIEP",
+   "kw": "아이로",
    "u": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01802851&bidPbancOrd=000"
   },
   "R26BK01708034-000": {
@@ -422,49 +422,8 @@
    "하이러닝"
   ],
   "stop07": {},
-  "diag": [
-   "getBidPblancListInfoServcPPSSrch AI 맞춤형 09-14~09-20: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AI 맞춤형 10-02~10-08: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AI 맞춤형 10-20~10-26: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AI 맞춤형 12-07~12-13: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AIEP 10-02~10-08: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AI맞춤형 09-02~09-08: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AI맞춤형 11-07~11-13: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch AI맞춤형 12-01~12-07: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수·학습 플랫폼 10-08~10-14: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수·학습 플랫폼 11-19~11-25: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 09-14~09-20: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 10-02~10-08: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 10-26~11-01: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습 플랫폼 11-19~11-25: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습지원 플랫폼 09-20~09-26: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습지원 플랫폼 10-08~10-14: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습플랫폼 10-14~10-20: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoServcPPSSrch 교수학습플랫폼 12-07~12-13: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoServc",
-   "getBidPblancListInfoThngPPSSrch AIEP 09-26~10-02: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getBidPblancListInfoThngPPSSrch AIEP 11-07~11-13: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getBidPblancListInfoThngPPSSrch AIEP 11-25~12-01: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getBidPblancListInfoThngPPSSrch 교수학습 플랫폼 09-02~09-08: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getBidPblancListInfoThngPPSSrch 교수학습 플랫폼 09-26~10-02: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getBidPblancListInfoThngPPSSrch 교수학습 플랫폼 10-20~10-26: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getBidPblancListInfoThngPPSSrch 교수학습 플랫폼 12-01~12-07: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngP",
-   "getScsbidListSttusServcPPSSrch AI 맞춤형 08-27~09-02: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AI 맞춤형 11-19~11-25: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AIEP 08-21~08-27: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AIEP 09-14~09-20: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AIEP 10-26~11-01: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AIEP 11-13~11-19: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AIEP 12-01~12-07: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AI맞춤형 09-26~10-02: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch AI맞춤형 10-20~10-26: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch 교수·학습 플랫폼 08-21~08-27: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch 교수·학습 플랫폼 09-14~09-20: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch 교수학습 플랫폼 08-27~09-02: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch 교수학습 플랫폼 10-26~11-01: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch 교수학습지원 플랫폼 09-02~09-08: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr",
-   "getScsbidListSttusServcPPSSrch 교수학습지원 플랫폼 11-01~11-07: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusServcPPSSr"
-  ],
+  "diag": [],
   "note": "완료",
-  "sec": 1719
+  "sec": 1331
  }
 }
