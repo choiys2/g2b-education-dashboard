@@ -74,16 +74,18 @@ def main():
         data = compact_inputs()
         status["model"] = gc.model()
         ai = gc.generate_json(PROMPT + json.dumps(data, ensure_ascii=False), public=True)
-        model = gc.model()  # 한도·과부하로 대체 모델을 썼을 수 있다
+        prov = gc.last_provider() or "Gemini"  # 2026-12-20: 실제로 쓴 AI(Workers AI·Groq 우선 순서 이후 기록용)
+        model = gc.model() if prov == "Gemini" else prov  # 한도·과부하로 대체 모델·예비 AI 를 썼을 수 있다
         ai = {"summary": str(ai.get("summary", ""))[:400],
               "actions": [{k: str(a.get(k, ""))[:160] for k in ("title", "why", "owner")} for a in ai.get("actions", [])[:3]],
               "watch": [str(w)[:200] for w in ai.get("watch", [])[:3]],
-              "model": model.split("/")[-1], "date": date.today().isoformat()}
+              "model": model.split("/")[-1], "provider": prov, "date": date.today().isoformat()}
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(ai, ensure_ascii=False), encoding="utf-8")
         LAST.write_text(json.dumps(ai, ensure_ascii=False), encoding="utf-8")
         status["ok"] = True
-        print(f"AI 브리핑 생성: {model}")
+        status["provider"] = prov
+        print(f"AI 브리핑 생성: {prov} ({model})")
     except Exception as e:
         status["ok"] = False
         status["error"] = gc.mask(e)[:300]

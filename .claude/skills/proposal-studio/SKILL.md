@@ -126,13 +126,15 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 | 단계 | 스킬 | 쓰는 법 |
 |---|---|---|
 | 공고 판단·과업 이해 | content-research-writer | 정책·통계·기사 같은 **공개 근거**만 찾아 출처와 함께 붙인다(내부 자료 금지). 지어낸 수치 금지 |
-| 1차 기획 | doc-coauthoring(사용자 스킬) · egm-brainstorm | 맥락 모으기 → 구조 다듬기. 승부 메시지 후보를 여러 개 낸 뒤 고른다 |
+| 1차 기획 | **창의 발굴 시트**(`python -m proposal_studio.discovery make <spec.json> <시트.md>` → Claude 가 5가지 방법으로 채움 → `discovery check`) · doc-coauthoring(사용자 스킬) · egm-brainstorm | 맥락 모으기 → 구조 다듬기. 승부 메시지 후보를 여러 개 낸 뒤 고른다 |
 | 집필 | humanize-korean(사용자 스킬) · 플레이북 8·12절 | AI 티 문체를 걷어내되 고유명사·수치는 그대로 |
 | 최종 교정 | korean-grammar-checker · korean-style-guide · korean-humanizer | 제출 직전 맞춤법·띄어쓰기·문장부호·문체 점검. 고유명사·수치·RFP 인용은 그대로 |
-| 도식 | diagram-design | 제안서 도식(흐름·체계·일정) 초안, 결론 띠 1줄 |
+| 도식 | diagram-design · doc-figure | 제안서 도식(흐름·체계·일정) 초안, 결론 띠 1줄. doc-figure 는 '의도 한 문장 → 관계 유형 판정(form-catalog) → 후보 2~3개' 기준만 쓴다(그림은 스튜디오가 그림, OpenAI 이미지 경로 금지) |
+| 쪽·요약 슬라이드·차트 품질 | nopurple-slides · nopurple-charts | 한 쪽 한 메시지·제목이 결론 문장·숫자 먼저·막대 0 기준. 제안서 쪽과 발표 요약본의 'AI 티'(빈 형용사·이모지 목록·감사 쪽)를 걷어낸다 |
+| 창의·차별화 발굴 | analogical-thinking · scamper · backcasting · six-thinking-hats · premortem | 승부 메시지·차별 기능·로드맵(목표에서 거꾸로)·평가위원 관점·위험 대응을 후보로 넓힌 뒤 하나로 수렴. 수동 호출, 후보는 사람이 확정 |
 | 검토 | egm-review(맥락 없는 검토) · 스튜디오 '처음 읽는 위원 3명' | 위원이 처음 10분에 걸릴 곳을 잡는다 |
 | 디자인 | hallmark · ui-ux-pro-max · web-design-guidelines | 비바샘 토큰 우선, 공공 문서 단정형. 점검·참고로만 |
-| 한글 서식 제출 | hwpx 계열(사용자 스킬) · hwpx_export.py | 휴먼명조·쪽수 한도가 있는 서식형 공고는 HWPX 로 마무리 |
+| 한글 서식 제출 | hwpx-editing · hwp5-reading · hwpx 계열(사용자 스킬) · hwpx_export.py | 휴먼명조·쪽수 한도가 있는 서식형 공고는 HWPX 로 마무리. 만든 HWPX 가 한글에서 안 열리거나 쪽이 틀어지면 hwpx-editing 가이드의 '흔한 실패 TOP'(재압축·linesegarray·id 중복·itemCnt)부터 대조. 발주처가 준 .hwp 서식은 hwp5-reading 으로 읽기만(편집은 HWPX 로 변환 후) |
 | 새 기능이 필요할 때 | find-skills | 검색·추천만 자유, 설치는 승인 후 문서만 |
 
 ## 입찰 제안 기법(2026-12-13, 외부 표서 작성 기법을 우리 말로 정리)
@@ -148,3 +150,9 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 - `incremental.py`: `python -m proposal_studio.incremental <실행폴더> [--mark]` — 마지막 검수 이후 바뀐 절의 높음·중간 항목만 압축 출력(Claude 검수에는 이 목록만 넘긴다). 검수를 마치면 `--mark` 로 기준 저장.
 - 시험: `python -m unittest proposal_studio.tests.test_stage123 -v`(16건). 전체 생성은 `studio make`.
 - 주의: 점검이 늘수록 경고를 무시하게 되므로 새 점검은 근거가 분명한 것만 '높음', 나머지는 낮음·중간.
+
+## 고도화 연결(2026-12-20) — 설치한 스킬을 엔진에 붙인 곳
+- **창의 발굴 시트**(`discovery.py`): 1차 기획 승인 전에 만든다. 방법 5가지(analogical-thinking·scamper·backcasting·six-thinking-hats·premortem)마다 후보 3개 이상 → 평가항목·근거·모방 난이도로 수렴 → 사람이 승부 메시지 최대 3개 확정 → plan.win_themes 로 옮긴다(logic_check 가 장마다 반복되는지 점검). 시트는 실행 폴더(비공개)에만 둔다.
+- **쪽 품질 점검**(`page_quality.py`, qa 카테고리 '쪽 품질'): nopurple 규칙의 한국어판 — 꼬리표만 있는 쪽 제목, 서술 1,100자 초과, '감사합니다' 마지막 쪽, 수치 없는 막연한 수식어. 점검에 걸린 쪽은 제목을 결론 문장으로, 서술은 표·도식으로 바꾼다.
+- **한글 제출 전**: HWPX 가 한글에서 안 열리면 hwpx-editing 가이드 '흔한 실패 TOP' 부터 대조. 도식은 doc-figure 의 의도 한 문장·관계 유형 판정을 먼저.
+- **board 도식**(조립 도식, diagrams.js `board`): 이름표 열 + 행마다 두 층 칸(머리띠·본문), 스윔레인(`cols`+`empty`), 큰 숫자(`n`·`u`), 결론 띠(`result`). 데이터 작성법·웹 학습 노하우는 플레이북 §16. 점검: 강조 3칸 초과·결론 띠 없음·칸 90자 초과·행 5개 초과(page_quality.boards). 샘플 데이터 구조는 `proposal_studio/example_board.json`.

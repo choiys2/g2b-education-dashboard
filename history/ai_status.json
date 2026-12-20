@@ -1,51 +1,30 @@
 {
- "at": "2026-12-20 13:12",
+ "at": "2026-12-21 06:25",
  "gemini_key": true,
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-20 05:30",
+  "at": "2026-12-21 05:28",
   "made": [
-   "조간",
    "전략"
   ],
   "ai": [
    {
-    "n": "Gemini",
-    "ok": false,
-    "m": "HTTP 402: b'{\\n  \"error\": {\\n    \"code\":"
-   },
-   {
     "n": "Cloudflare Workers AI",
     "ok": true,
     "m": ""
    },
    {
-    "n": "Gemini",
-    "ok": false,
-    "m": "HTTP 402: b'{\\n  \"error\": {\\n    \"code\":"
-   },
-   {
     "n": "Cloudflare Workers AI",
     "ok": false,
-    "m": "Expecting ',' delimiter: line 1 column 1"
+    "m": "Extra data: line 1 column 1740 (char 173"
    },
    {
     "n": "Groq",
-    "ok": false,
-    "m": "400 json_validate_failed"
-   },
-   {
-    "n": "NVIDIA 라이트닝",
     "ok": true,
     "m": ""
    }
-  ],
-  "auto_check": {
-   "day": "2026-12-20",
-   "fixed": 0,
-   "at": "2026-12-20 05:30"
-  }
+  ]
  },
  "groq_key": true,
  "exaone": {

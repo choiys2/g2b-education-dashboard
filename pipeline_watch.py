@@ -2,7 +2,7 @@
 """
 B1 수집 장애 감시 - 매일 배포 끝에 실행(deploy.yml, if: always()).
 
-  - 핵심 점검: 나라장터 건전성, 입찰공고·낙찰 0건, 대시보드 조합 성공, Cloudflare 배포 성공
+  - 핵심 점검: 나라장터 건전성, 입찰공고·낙찰·사전규격 0건, 경쟁사 낙찰 조회 전부 실패, 대시보드 조합 성공, Cloudflare 배포 성공
   - 결과를 history/pipeline_watch.jsonl 에 1줄 누적(최근 120일) - 관리 탭 '시스템 구조'에서 표로 본다
   - SENTRY_DSN 이 있으면 Sentry 크론 감시(daily-deploy)에 ok/error 체크인 → 실패·미실행 시 Sentry 가 메일 알림
     (무료 요금제 크론 감시 1개 안에서 사용. DSN 은 시크릿에만, 로그에는 '설정됨/미설정'만)
@@ -37,6 +37,19 @@ def checks():
     nb, nw, ns = len(a.get("입찰공고") or []), len(a.get("낙찰정보") or []), len(a.get("사전규격") or [])
     out.append(("나라장터 건전성", env("HEALTHY") == "true", f"입찰 {nb} · 낙찰 {nw} · 사전규격 {ns}", True))
     out.append(("입찰공고·낙찰 수집", nb > 0 and nw > 0, "0건이면 조회 조건 변경 의심(g2b_probe_api.yml)", True))
+    # 2026-12-18: 사전규격이 137건→0건이어도 '정상'으로 보였다(입찰·낙찰만 봤기 때문). 0건이면 실패로 표시.
+    out.append(("사전규격 수집", ns > 0, f"{ns}건" + (" (조회 실패 의심)" if ns == 0 else ""), True))
+    # 2026-12-18: 경쟁사 낙찰 조회가 100회 중 100회 실패해도 감시에 항목이 없어 '정상'이었다.
+    #   전부 실패 = 실패(Sentry 알림), 절반 이상 실패 = 경고, 실행 기록이 오늘이 아니면 경고.
+    cw = _j("history/competitor_wins_status.json", {}) or {}
+    _calls, _failed = int(cw.get("calls") or 0), int(cw.get("failed") or 0)
+    _cw_today = cw.get("date") == datetime.now(KST).date().isoformat()
+    _all_fail = _calls > 0 and _failed >= _calls
+    out.append(("경쟁사 낙찰 조회", not _all_fail, f"{_calls}회 중 {_failed}회 실패" + (" → 전부 실패" if _all_fail else ""), True))
+    if not _all_fail:
+        _warn = (not _cw_today) or (_calls > 0 and _failed * 2 >= _calls)
+        _wm = f"마지막 실행 {cw.get('date') or '기록 없음'}" if not _cw_today else f"{_calls}회 중 {_failed}회 실패"
+        out.append(("경쟁사 낙찰 조회 상태", not _warn, _wm if _warn else "정상", False))
     out.append(("대시보드 조합", env("COMBINE") == "success", env("COMBINE") or "-", True))
     out.append(("Cloudflare 배포", env("CFDEPLOY") == "success", env("CFDEPLOY") or "-", True))
     ec = _j("history/edu_contracts_status.json", {}) or {}
@@ -44,9 +57,10 @@ def checks():
     ai = _j("history/ai_insights_status.json", {}) or {}
     _ad = ai.get("date", "")
     _today = datetime.now(KST).date().isoformat()
-    _am = ("오늘 해석 정상" if ai.get("ok") else f"오늘 실패({str(ai.get('error', ''))[:30]}) → 이전 해석본 사용") if _ad == _today \
+    _pv = ai.get("provider") or "Gemini"
+    _am = (f"오늘 해석 정상({_pv})" if ai.get("ok") else f"오늘 실패({str(ai.get('error', ''))[:30]}) → 이전 해석본 사용") if _ad == _today \
         else f"오늘 실행 기록 없음(마지막 {_ad or '-'}) → 이전 해석본 사용"
-    out.append(("AI 해석(Gemini)", bool(ai.get("ok")) and _ad == _today, _am, False))
+    out.append(("AI 해석", bool(ai.get("ok")) and _ad == _today, _am, False))  # False=경고 단계(이전 해석본 유지)
     # 2026-11-30 토큰 절약형: 무료 AI 상태·브리핑 초벌을 매일 감시 → 이상이면 비공개 저장소 알림(source_alert)으로 미리 안내
     st = _j("history/ai_status.json", {}) or {}
     # 2026-12-16: EXAONE 은 무료 AI 사용에서 빠져 감시 항목도 뺌

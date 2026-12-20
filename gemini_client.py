@@ -339,6 +339,14 @@ def gh_models(prompt, temperature=0.3, as_text=False):
         return None
 
 
+def last_provider():
+    """가장 최근에 성공한 AI 이름(결과에 '어느 AI가 썼는지' 기록용, 2026-12-20). 없으면 ""."""
+    for name, ok, _ in reversed(USED):
+        if ok:
+            return name
+    return ""
+
+
 def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False, long=None):
     """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
     public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 예비 AI 로 한 번씩 더(파일 첨부 호출은 제외).
