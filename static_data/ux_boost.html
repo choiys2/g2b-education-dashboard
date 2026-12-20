@@ -45,6 +45,39 @@
  .s1-picks button,.btn-csv,.fresh-badge,.vfold,.theme-btn{min-height:38px;}
  .theme-btn{min-width:42px;}
  .pal-btn{min-width:32px;min-height:32px;}
+ /* 터치 영역 보강(2026-12-20 점검: 36px 아래였던 곳) — 모바일 오늘 닫기 · 텃밭 도감·배경음·확대·조간 · 카드 오늘 볼 것 줄 */
+ .mob-am .ma-hd button{min-height:40px;min-width:64px;padding:8px 12px;}
+ .vtoday button[data-vnews]{display:block;width:100%;min-height:40px;padding:10px 0;}
+ .gd-dexbtn{min-height:36px;padding:8px 12px;}
+ .gd-cardbtn,.gd-sndbtn{min-height:40px;}
+ .gd-bd-col button[data-gt]{min-height:40px;text-align:left;}
+ .fm-bgm>button,.fm-zoom button{flex:none;width:40px;height:40px;line-height:40px;}
+ button.pill,a.pill{min-height:36px;}
+ a.pill{display:inline-flex;align-items:center;}
+ .g3d-sel,#methodPw,.cph-q{min-height:40px;}
+}
+
+/* 📱 모바일로 돌아오는 작은 버튼(보기 막대, 모바일 폭·다른 테마일 때만) */
+#viewBar .vphone{display:none;}
+@media (max-width:760px){
+ html:not(.ph-skin) #viewBar .vphone:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin-right:auto;border:1px solid var(--border,#ccc);border-radius:999px;background:var(--surface,#fff);color:var(--accent,#2563eb);font:inherit;font-size:13px;font-weight:800;cursor:pointer;}
+}
+
+/* 표 → 카드(일반 사용자 화면, 모바일 폭만). 헤더 한 줄·병합 없는 표만 바꾸고 '표로 보기'로 되돌릴 수 있다 */
+.ux-tbar{display:none;}
+@media (max-width:760px){
+ .ux-tbar:not([hidden]){display:flex;justify-content:flex-end;margin:8px 0 6px;}
+ .ux-tbar button{appearance:none;min-height:40px;padding:0 14px;border:1px solid var(--border,#ccc);border-radius:999px;background:var(--surface,#fff);color:var(--ink,#0f172a);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+ html.ux-card .tbl-wrap.ux-c{overflow:visible;max-height:none;border:0;border-radius:0;}
+ html.ux-card .tbl-wrap.ux-c table{display:block;width:100%;min-width:0!important;}
+ html.ux-card .tbl-wrap.ux-c thead{display:none;}
+ html.ux-card .tbl-wrap.ux-c tbody{display:block;}
+ html.ux-card .tbl-wrap.ux-c tr{display:block;margin:0 0 10px;padding:8px 12px;border:1px solid var(--border,#ddd);border-radius:12px;background:var(--surface,#fff);}
+ html.ux-card .tbl-wrap.ux-c td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0!important;border:0!important;text-align:right!important;font-size:13px;word-break:keep-all;overflow-wrap:anywhere;}
+ html.ux-card .tbl-wrap.ux-c td::before{content:attr(data-l);flex:0 0 36%;max-width:36%;text-align:left;font-weight:700;font-size:12px;opacity:.62;}
+ html.ux-card .tbl-wrap.ux-c td[data-l=""]::before,html.ux-card .tbl-wrap.ux-c td:not([data-l])::before{display:none;}
+ html.ux-card .tbl-wrap.ux-c td:first-child{font-weight:800;text-align:left!important;justify-content:flex-start;}
+ html.ux-card .tbl-wrap.ux-c td:first-child::before{display:none;}
 }
 </style>
 <script>
@@ -129,7 +162,30 @@
     document.querySelectorAll('button:not([aria-label]):not([aria-labelledby]),a[href]:not([aria-label]):not([aria-labelledby]),[role="button"]:not([aria-label])').forEach(b => { if (b.textContent.trim() || b.getAttribute('title') === null && !b.querySelector('img[alt],svg')) { if (!b.textContent.trim()) b.setAttribute('aria-label', '버튼'); return; } const t = b.getAttribute('title') || (b.querySelector('img[alt]') || {}).alt; if (t) b.setAttribute('aria-label', t); });
     document.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby])').forEach(i => { if (i.id && document.querySelector('label[for="' + i.id + '"]')) return; if (i.closest('label')) return; const t = i.getAttribute('placeholder') || i.getAttribute('title'); if (t) i.setAttribute('aria-label', t); });
   }
-  let tm = null; const tick = () => { clearTimeout(tm); tm = setTimeout(() => { hook(); aria(); chips(); }, 400); };
+  // 표 → 카드(모바일 폭, 일반 사용자 화면만). 관리 화면 표는 건드리지 않는다. 칸 이름표(data-l)는 다시 그려진 행에도 매번 채운다.
+  const TBL_KEY = 'ux.tbl', root = document.documentElement;
+  const tblPref = () => { try { return localStorage.getItem(TBL_KEY) === 'table' ? 'table' : 'card'; } catch (e) { return 'card'; } };
+  root.classList.toggle('ux-card', tblPref() === 'card');
+  function syncBars() { const card = root.classList.contains('ux-card'); document.querySelectorAll('.ux-tbar button').forEach(b => { b.textContent = card ? '📋 표로 보기' : '🃏 카드로 보기'; b.setAttribute('aria-pressed', String(card)); b.setAttribute('aria-label', card ? '표 형태로 바꾸기' : '카드 형태로 바꾸기'); }); }
+  function t2c() {
+    document.querySelectorAll('.tbl-wrap > table').forEach(tb => {
+      if (tb.closest('#panel-admin,#adminBody')) return;
+      const wrap = tb.parentElement, hr = tb.tHead && tb.tHead.rows.length === 1 ? tb.tHead.rows[0] : null;
+      const ok = !!hr && hr.cells.length >= 2 && !hr.querySelector('[colspan],[rowspan]') && tb.tBodies.length > 0 && tb.rows.length <= 600;
+      wrap.classList.toggle('ux-c', ok);
+      let bar = wrap.previousElementSibling; if (bar && !bar.classList.contains('ux-tbar')) bar = null;
+      if (!ok) { if (bar) bar.hidden = true; return; }
+      if (!bar) {
+        bar = document.createElement('div'); bar.className = 'ux-tbar'; const bt = document.createElement('button'); bt.type = 'button';
+        bt.addEventListener('click', () => { const card = !root.classList.contains('ux-card'); root.classList.toggle('ux-card', card); try { if (card) localStorage.removeItem(TBL_KEY); else localStorage.setItem(TBL_KEY, 'table'); } catch (e) {} syncBars(); });
+        bar.appendChild(bt); wrap.before(bar); syncBars();
+      }
+      bar.hidden = false;
+      const labs = [...hr.cells].map(c => clean(c.textContent).replace(/[▲▼↕⇅↑↓]/g, '').trim());
+      for (const body of tb.tBodies) for (const tr of body.rows) { if (tr.dataset.l === '1') continue; [...tr.cells].forEach((td, i) => { td.dataset.l = labs[i] || ''; }); tr.dataset.l = '1'; }
+    });
+  }
+  let tm = null; const tick = () => { clearTimeout(tm); tm = setTimeout(() => { hook(); aria(); chips(); t2c(); }, 400); };
   new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); tick();
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);

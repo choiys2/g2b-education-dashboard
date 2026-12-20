@@ -29,6 +29,7 @@
 .pH .sp{display:block;width:100%;margin:0 0 12px;background:rgba(255,255,255,.28);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer;color:#fff;border:0;font-family:inherit;text-align:left}
 .pH .dock{position:absolute;left:10px;right:10px;bottom:16px;height:88px;border-radius:34px;background:rgba(255,255,255,.26);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px);display:flex;justify-content:space-around;align-items:center;z-index:2;border:.5px solid rgba(255,255,255,.3)}
 .pH .hi{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#fff;z-index:40;cursor:pointer;border:0;padding:0}
+.pH .hi::after{content:"";position:absolute;left:-24px;right:-24px;top:-22px;bottom:-8px}  /* 5px 막대의 누르는 범위만 넓힘(보이는 모양은 그대로) */
 .pH .hi::before{content:"";position:absolute;left:-20px;right:-20px;top:-14px;bottom:-10px}
 .pH .app{position:absolute;inset:0;background:#F2F2F7;color:#000;z-index:20;transform:scale(.16);opacity:0;border-radius:44px;pointer-events:none;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s,border-radius .38s;overflow:hidden;display:flex;flex-direction:column;visibility:hidden}
 .pH .app.on{transform:none;opacity:1;border-radius:0;pointer-events:auto;visibility:visible}
@@ -145,6 +146,61 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
 .pH.dk .seg{background:rgba(118,118,128,.35)}.pH.dk .seg button{color:#fff}.pH.dk .seg button.on{background:#636366}
 .pH.dk .qm{background:rgba(44,44,46,.96);color:#fff}.pH.dk .qm .li .c{background:#3a3a3c}.pH.dk .qm h6{color:rgba(235,235,245,.6)}
 .pH.dk .wp{filter:brightness(.7)}
+
+/* ---- 2026-12-20 디자인 보강: 처음 모습(밝은 아이폰 톤) 기본, 라이트/다크 반영, 컨트롤 센터·바로가기, 폴드 펼침(패드) ---- */
+.pH .stl{display:flex;align-items:center;gap:8px}
+.pH .st .ccb{pointer-events:auto;display:grid;place-items:center;width:34px;height:34px;margin:-6px -8px 0 0;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:inherit;cursor:pointer}
+.pH .app .st .ccb{display:none}
+.pH .sc4{background:rgba(255,255,255,.2);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:.5px solid rgba(255,255,255,.35);border-radius:22px;padding:8px 6px 6px;margin:0 0 12px;color:#fff}
+.pH .sc4 h5{font-size:11.5px;font-weight:600;opacity:.9;margin:0 10px 5px}
+.pH .sq4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pH .sq{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 0;min-width:0;min-height:44px}
+.pH .sqi{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;font-size:21px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pH .sqd{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff9500;border:2px solid #fff}
+.pH .sql{font-size:11px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pH .cc{margin:56px auto 0;max-width:420px;background:rgba(245,245,247,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:30px;padding:16px 14px 12px;color:#000}
+.pH .cc h4{text-align:center;font-size:16px;margin:0 0 12px}
+.pH .ctg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pH .ct{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:58px;padding:8px 12px;border:0;border-radius:18px;background:#fff;font:inherit;color:#000;cursor:pointer}
+.pH .ct .ci{grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(118,118,128,.14);font-size:22px}
+.pH .ct b{font-size:14px;align-self:end}.pH .ct small{font-size:12px;color:rgba(60,60,67,.65);align-self:start}
+.pH .ct.on{background:#0a84ff;color:#fff}.pH .ct.on small{color:rgba(255,255,255,.85)}.pH .ct.on .ci{background:rgba(255,255,255,.25)}
+.pH .cch{text-align:center;font-size:12px;color:rgba(60,60,67,.55);margin-top:10px}
+/* 다크 모드: 홈 위젯·독·알림·컨트롤도 어둡게, 전체 화면(탭)도 같이 */
+.pH.dk .w,.pH.dk .bw,.pH.dk .sc4{background:rgba(28,28,30,.55);border-color:rgba(255,255,255,.14)}
+.pH.dk .dock{background:rgba(28,28,30,.55)}
+.pH.dk .sp,.pH.dk .sf{background:rgba(28,28,30,.55)}
+.pH.dk .nt{background:rgba(44,44,46,.96);color:#fff}
+.pH.dk .cc{background:rgba(28,28,30,.94);color:#fff}.pH.dk .ct{background:#2c2c2e;color:#fff}.pH.dk .ct small,.pH.dk .cch{color:rgba(235,235,245,.6)}.pH.dk .ct .ci{background:rgba(118,118,128,.36)}
+.pH.dk .wd{background:#1c1c1e}.pH.dk .wd b{color:#fff}.pH.dk .wd small{color:rgba(235,235,245,.6)}
+html.ph-skin.ph-dk body{background:#000!important;color:#fff}
+html.ph-dk .phn{background:rgba(28,28,30,.86);border-bottom-color:rgba(84,84,88,.6)}
+html.ph-dk .phn-t{color:#fff}html.ph-dk .phn-b{color:#4db8ff}
+html.ph-dk .phn-chips button{background:rgba(118,118,128,.32);color:#fff}
+html.ph-dk.ph-skin .ux-bar{background:rgba(28,28,30,.88)!important;border-top-color:rgba(84,84,88,.6)!important}
+html.ph-dk.ph-skin .ux-bar button{color:#ebebf5!important}
+/* 앱 홈에서는 아래 한 줄 메시지·방법론 참고를 숨겨 아이폰 느낌을 살림 */
+html.ph-on #kmBar,html.ph-on footer{display:none!important}
+html.ph-on .mob-am{display:none!important}  /* 같은 내용이 알림 배너·위젯에 있어, 앱 홈에서는 폰 틀을 밀어내지 않게 숨김 */
+html.ph-dk .mob-am{background:#1c1c1e;color:#fff;border-color:rgba(84,84,88,.6)}
+.pH [data-cc-o]{z-index:60}
+/* 폴드를 펼친 넓은 화면(600px~) = 아이패드 느낌: 넓은 틀, 6열 아이콘, 위젯 4열, 가운데 독, 시트는 가운데 카드 */
+@media (min-width:600px){
+ .pH{max-width:1000px;border-radius:34px;height:min(calc(100dvh - 120px),880px)}
+ .pH .home,.pH .home2{padding:52px 32px 200px}
+ .pH .wg{grid-template-columns:repeat(4,1fr);gap:14px}.pH .w.big{grid-column:span 2}.pH .w{min-height:112px}
+ .pH .sc4{padding:14px 12px 12px}.pH .sq4{max-width:560px;margin:0 auto}.pH .sqi{width:56px;height:56px;font-size:28px}.pH .sql{font-size:12.5px}
+ .pH .grid{grid-template-columns:repeat(6,1fr);row-gap:26px}
+ .pH .ico{width:72px;height:72px}.pH .ico svg{width:100%;height:100%}.pH .ico.fol svg{width:32px;height:32px}.pH .ap{font-size:12.5px}
+ .pH .dock{left:50%;right:auto;width:min(560px,calc(100% - 48px));transform:translateX(-50%)}
+ .pH .home2{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-content:start}.pH .home2 .bw{margin:0}
+ .pH .pdots{bottom:122px}
+ .pH .app{inset:5% 9%;border-radius:26px;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+ .pH .app .bar{padding:26px 24px 0}.pH .app h1{margin:4px 24px 10px}.pH .app .sc{padding:0 24px 40px;max-width:820px;margin:0 auto;width:100%}
+ .pH .app .st{display:none}
+ .pH .cc{max-width:520px}.pH .fp{max-width:560px;margin-left:auto;margin-right:auto}
+ html.ph-skin .wrap,html.ph-skin main{max-width:960px}
+}
 </style>
 <script>
 /* window.phoneHome(host, o) — 아이폰 앱 홈. o = {groups, news, oneLine, ticker, alerts, wx, fresh, apps, hasAdmin, go, openNews, open, switchView, search}
@@ -180,14 +236,15 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
   window.phoneHome=function(host,o){
     o=o||{};var groups=o.groups||[],alive=true,hb={};
     var ok=!!(o.fresh&&o.fresh.total);
-    host.innerHTML='<div class="pH" role="group" aria-label="앱 홈"><div class="wp"></div><div class="st"><span class="clk"></span><span>비바샘</span></div>'
+    host.innerHTML='<div class="pH" role="group" aria-label="앱 홈"><div class="wp"></div><div class="st"><span class="clk"></span><span class="stl">비바샘<button type="button" class="ccb" data-cc aria-label="컨트롤 센터 열기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="7.5" r="2" fill="currentColor"/><rect x="2" y="13" width="20" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="16.5" r="2" fill="currentColor"/></svg></button></span></div>'
       +'<button type="button" class="nt" id="pnt"><div class="ico"></div><div style="flex:1;min-width:0"><b>오늘 볼 것</b><span class="tx"></span></div><em>지금</em></button>'
-      +'<div class="home"><button type="button" class="sp" data-sp>🔎 화면 검색</button><div class="wg"></div><div class="grid"></div></div><div class="home2"><div class="bw" data-b="week"></div><div class="bw" data-b="need"></div><div class="bw" data-b="news"></div></div><div class="pdots"><i></i><i></i></div><div class="qm" data-qm></div>'
+      +'<div class="home"><button type="button" class="sp" data-sp>🔎 화면 검색</button><div class="wg"></div><div class="sc4" data-sc4></div><div class="grid"></div></div><div class="home2"><div class="bw" data-b="week"></div><div class="bw" data-b="need"></div><div class="bw" data-b="news"></div></div><div class="pdots"><i></i><i></i></div><div class="qm" data-qm></div>'
       +'<div class="dock"></div>'
       +'<div class="app"><div class="st"><span class="clk"></span><span></span></div><button type="button" class="bar" data-back>‹ 홈</button><h1></h1><div class="sc"></div><button type="button" class="hi" data-back aria-label="홈으로"></button></div>'
       +'<div class="ov" data-so><div class="sf">🔎 <input type="search" placeholder="화면 검색 (예: 입찰, 경쟁사)" aria-label="화면 검색" autocomplete="off"></div><div class="res"></div></div>'
       +'<div class="ov" data-fo><div class="fp"><h4>도구</h4></div></div>'
       +'<div class="ov" data-ft><div class="fp"><h4>🎨 테마 바꾸기</h4></div></div>'
+      +'<div class="ov" data-cc-o><div class="cc" role="dialog" aria-label="컨트롤 센터"></div></div>'
       +'<button type="button" class="hi" data-hi aria-label="홈으로"></button></div>';
     var $=function(s){return host.querySelector(s);};
     var root=$('.pH');
@@ -223,17 +280,30 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
       var rest=POOL.filter(function(k){return dk.indexOf(k)<0&&apps[k]&&k!=='today';});if(apps.adm)rest.push('adm');rest.push('set');
       $('.grid').innerHTML=rest.map(ico).join('')+(tools.length?'<button type="button" class="ap" data-fol><div class="ico fol">'+tools.map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">도구</span></button>':'')+'<button type="button" class="ap" data-fth><div class="ico fol">'+THEMES.slice(0,4).map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">테마</span></button>';
       $('.dock').innerHTML=dk.map(dockIco).join('');
+      renderShort();
       if(typeof attachSp==='function')attachSp();}
+    // 자주 여는 화면 4개(사용 기록이 없으면 각 그룹의 첫 화면) — 이 기기에만 저장되는 사용 횟수 기준
+    function renderShort(){var all=[];groups.forEach(function(g,gi){g.tabs.forEach(function(t,ti){all.push({t:t,gi:gi,ti:ti});});});
+      var top=all.filter(function(x){return tuse[x.t.id];}).sort(function(a,b){return tuse[b.t.id]-tuse[a.t.id];}).slice(0,4);
+      if(top.length<4)groups.slice(0,5).forEach(function(g,gi){var f=all.filter(function(x){return x.gi===gi;})[0];if(f&&top.length<4&&!top.some(function(x){return x.t.id===f.t.id;}))top.push(f);});
+      var box=$('[data-sc4]');if(!box)return;
+      box.innerHTML='<h5>⭐ 자주 여는 화면</h5><div class="sq4">'+top.map(function(x){var c=G[GK[x.gi]]||G.set;return '<button type="button" class="sq" data-go="'+h(x.t.id)+'"><span class="sqi" style="background:linear-gradient(160deg,'+c[0]+','+c[1]+')">'+h(x.t.icon||'📄')+(x.t.state&&x.t.state!=='정상'&&x.t.state!=='없음'?'<i class="sqd"></i>':'')+'</span><span class="sql">'+h(x.t.name)+'</span></button>';}).join('')+'</div>';}
+    // 컨트롤 센터: 자주 쓰는 설정을 큰 버튼으로(라이트/다크·글자 크기·진동·배경·검색·오늘·테마)
+    function renderCC(){var dm=LS('ph.dm','light'),ts=LS('ph.ts','0'),hp=LS('ph.hp','1'),wpc=LS('ph.wp','viva');
+      var dmL={light:'☀️|라이트',dark:'🌙|다크',auto:'🌓|자동'}[dm].split('|'),tsL=['보통','크게','아주 크게'][+ts]||'보통',wpN=(WPS.filter(function(w){return w[0]===wpc;})[0]||['','비바샘'])[1];
+      function tile(act,ic,t,s,on){return '<button type="button" class="ct'+(on?' on':'')+'" data-ccact="'+act+'"><span class="ci">'+ic+'</span><b>'+t+'</b><small>'+s+'</small></button>';}
+      $('.cc').innerHTML='<h4>컨트롤 센터</h4><div class="ctg">'+tile('dm',dmL[0],'화면 모드',dmL[1],dm==='dark')+tile('ts','🔠','글자 크기',tsL,ts!=='0')+tile('hp',hp==='1'?'📳':'🔕','진동',hp==='1'?'켬':'끔',hp==='1')+tile('wp','🖼️','배경화면',h(wpN),false)
+        +tile('search','🔎','화면 검색','어디든 바로',false)+tile('today','📅','이번 주 일정','입찰 마감',false)+tile('theme','🎨','테마 폴더','오피스·텃밭…',false)+tile('news','📰','오늘 볼 것','뉴스·알림',false)+'</div><div class="cch">바깥을 누르면 닫혀요</div>';}
     // 배경화면: 자동(시간대·날씨) 또는 직접 선택, 이 기기에만 저장
     var WPS=[['auto','자동','시간대·날씨'],['viva','비바샘','#0a84ff'],['dawn','아침','#6fb6f2'],['sunset','노을','#ff7a6b'],['forest','숲','#2e9e5a'],['night','밤하늘','#1b2150'],['mono','단색','#2b2d33']];
     function kstHour(){return new Date(Date.now()+9*36e5).getUTCHours();}
     function autoWp(){var hr=kstHour();return hr>=5&&hr<9?'dawn':hr<17&&hr>=9?'viva':hr>=17&&hr<20?'sunset':'night';}
-    function applyWp(){var c=LS('ph.wp','auto'),k=c==='auto'?autoWp():c,w=$('.wp');w.setAttribute('data-wp',k);
+    function applyWp(){var c=LS('ph.wp','viva'),k=c==='auto'?autoWp():c,w=$('.wp');w.setAttribute('data-wp',k);
       var cond=(o.wx&&o.wx.cond)||'';w.classList.toggle('rain',/비|소나기|rain/i.test(cond));w.classList.toggle('snow',/눈|snow/i.test(cond)&&!/비/.test(cond));
       var hr=kstHour();root.classList.toggle('night',(hr>=21||hr<5)&&c==='auto'&&k!=='night');}
     // 읽기 쉬운 모드: 글자 크기·다크
-    function applyRead(){var ts=LS('ph.ts','0'),dm=LS('ph.dm','auto');root.classList.remove('ts1','ts2');if(ts==='1'||ts==='2')root.classList.add('ts'+ts);
-      var dark=dm==='dark'||(dm==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);root.classList.toggle('dk',!!dark);}
+    function applyRead(){var ts=LS('ph.ts','0'),dm=LS('ph.dm','light');root.classList.remove('ts1','ts2');if(ts==='1'||ts==='2')root.classList.add('ts'+ts);
+      var dark=dm==='dark'||(dm==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);root.classList.toggle('dk',!!dark);var R=document.documentElement;R.classList.toggle('ph-dk',!!dark);R.setAttribute('data-theme',dark?'dark':'light');R.setAttribute('data-ph-t','1');}
     // 위젯: 오늘 한 문장 · 날씨 · 최신 자료 비율
     var line=o.oneLine||(o.news&&o.news.headline)||(o.ticker&&o.ticker[0])||'';
     var w='<button type="button" class="w big" data-w="news"><small>오늘 볼 것</small><div class="n">'+(line?h(line):'데이터 준비 중')+'</div></button>';
@@ -246,7 +316,7 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
     // 앱 열기
     var appEl=$('.app'),homeEl=$('.home');
     function row(icoK,emo,title,sub,val,attr,dot){return '<button type="button" class="li" '+attr+'><span class="c">'+(icoK?IC(icoK,30):emo)+'</span><span class="t">'+h(title)+(sub?'<small>'+h(sub)+'</small>':'')+'</span>'+(dot?'<i class="dot" style="background:'+dot+'"></i>':'')+(val?'<span class="v">'+h(val)+'</span>':'')+'</button>';}
-    function closeAll(){hideQm();appEl.classList.remove('on');homeEl.classList.remove('away');$('.home2').classList.remove('away');$('[data-so]').classList.remove('on');$('[data-fo]').classList.remove('on');$('[data-ft]').classList.remove('on');renderHome();}
+    function closeAll(){hideQm();appEl.classList.remove('on');homeEl.classList.remove('away');$('.home2').classList.remove('away');$('[data-so]').classList.remove('on');$('[data-fo]').classList.remove('on');$('[data-ft]').classList.remove('on');$('[data-cc-o]').classList.remove('on');renderHome();}
     function openSheet(key,srcEl){
       var a=apps[key];if(!a)return;var body='';
       if(a.g){body='<div class="sec">화면 '+a.g.tabs.length+'개</div><div class="grp">'+a.g.tabs.map(function(t){return row(null,h(t.icon||'📄'),t.name,t.sub,t.k,'data-go="'+h(t.id)+'"',STC[t.state]||STC['없음']);}).join('')+'</div>';
@@ -258,9 +328,9 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
         body=strip+(any?days:'<div class="sec">이번 주에 확인된 마감·예상 공고가 없어요</div>')+'<div class="sec">입찰 마감일과 예상 공고 시기 기준 · 매일 갱신</div>';
         $('.app h1').textContent='이번 주 일정';}
       else if(a.set){var cur=o.curView||'';
-        var wpc=LS('ph.wp','auto'),tsc=LS('ph.ts','0'),dmc=LS('ph.dm','auto'),hpc=LS('ph.hp','1');
+        var wpc=LS('ph.wp','viva'),tsc=LS('ph.ts','0'),dmc=LS('ph.dm','light'),hpc=LS('ph.hp','1');
         body='<div class="sec">배경화면 · 자동은 시간대·날씨에 맞춰 바뀝니다</div><div class="grp"><div class="wps">'+WPS.map(function(w){var bg=w[0]==='auto'?'linear-gradient(135deg,#6fb6f2,#ff7a6b 55%,#1b2150)':'';return '<button type="button" data-wpk="'+w[0]+'" class="'+(wpc===w[0]?'on':'')+'" style="background:'+(bg||w[2])+'" data-bgw="'+w[0]+'">'+h(w[1])+'</button>';}).join('')+'</div></div>'
-          +'<div class="sec">읽기 쉬운 모드</div><div class="grp" style="padding:8px 10px"><div class="seg" role="group" aria-label="글자 크기">'+[['0','보통'],['1','크게'],['2','아주 크게']].map(function(x){return '<button type="button" data-ts="'+x[0]+'" class="'+(tsc===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="화면 밝기">'+[['auto','자동'],['light','라이트'],['dark','다크']].map(function(x){return '<button type="button" data-dm="'+x[0]+'" class="'+(dmc===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="진동">'+[['1','진동 켬'],['0','진동 끔']].map(function(x){return '<button type="button" data-hp="'+x[0]+'" class="'+(hpc===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div></div>'
+          +'<div class="sec">읽기 쉬운 모드</div><div class="grp" style="padding:8px 10px"><div class="seg" role="group" aria-label="글자 크기">'+[['0','보통'],['1','크게'],['2','아주 크게']].map(function(x){return '<button type="button" data-ts="'+x[0]+'" class="'+(tsc===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="화면 밝기">'+[['light','☀️ 라이트'],['dark','🌙 다크'],['auto','🌓 자동']].map(function(x){return '<button type="button" data-dm="'+x[0]+'" class="'+(dmc===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div><div class="seg" role="group" aria-label="진동">'+[['1','📳 진동 켬'],['0','🔕 진동 끔']].map(function(x){return '<button type="button" data-hp="'+x[0]+'" class="'+(hpc===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div></div>'
           +'<div class="sec">앱 홈 보기</div><div class="grp">'
           +row(null,'🏢','오피스로 보기','3D 사무실 앱 홈','','data-view="3d"')+row(null,'🟦','타일로 보기','타일 앱 홈','','data-view="tile"')+'</div>'
           +'<div class="sec">전체 화면 보기 방식</div><div class="grp">'+[['farm','🌱','텃밭'],['card','🗂️','카드'],['shelf','📚','책장'],['basic','📋','기본(탭 목록)'],['side','↕️','세로']].map(function(m){return row(null,m[1],m[2]+' 보기','','','data-mode="'+m[0]+'"');}).join('')+'</div>'
@@ -269,6 +339,7 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
         $('.app h1').textContent='설정';}
       else return;
       $('.app .sc').innerHTML=body;
+      if(a.g){var gc=G[a.k]||G.set;$('.app .sc').querySelectorAll('.li .c').forEach(function(c){c.style.background='linear-gradient(160deg,'+gc[0]+','+gc[1]+')';});}
       var r=srcEl?srcEl.getBoundingClientRect():null,p=root.getBoundingClientRect();
       appEl.style.transformOrigin=r?(r.left+r.width/2-p.left)+'px '+(r.top+r.height/2-p.top)+'px':'50% 50%';
       appEl.classList.add('on');homeEl.classList.add('away');$('.home2').classList.add('away');}
@@ -324,6 +395,17 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
       var t=e.target;
       if(lpHit){lpHit=0;if(t.closest('[data-app]'))return;}
       if(qm.classList.contains('on')&&!t.closest('[data-qm]')){hideQm();return;}
+      if(t.closest('[data-cc]')){hideQm();renderCC();$('[data-cc-o]').classList.add('on');buzz(8);return;}
+      var cca=t.closest('[data-ccact]');if(cca){var ac=cca.getAttribute('data-ccact');buzz(10);
+        if(ac==='dm'){LSset('ph.dm',{light:'dark',dark:'auto',auto:'light'}[LS('ph.dm','light')]||'light');applyRead();renderCC();}
+        else if(ac==='ts'){LSset('ph.ts',String((+LS('ph.ts','0')+1)%3));applyRead();renderCC();}
+        else if(ac==='hp'){LSset('ph.hp',LS('ph.hp','1')==='1'?'0':'1');renderCC();}
+        else if(ac==='wp'){var ks=WPS.map(function(w){return w[0];}),ni=(ks.indexOf(LS('ph.wp','viva'))+1)%ks.length;LSset('ph.wp',ks[ni]);applyWp();renderCC();}
+        else if(ac==='search'){closeAll();$('[data-so]').classList.add('on');inp.value='';runSearch();setTimeout(function(){inp.focus();},120);}
+        else if(ac==='today'){closeAll();activate('today',null);}
+        else if(ac==='theme'){closeAll();$('[data-ft]').classList.add('on');}
+        else if(ac==='news'){closeAll();if(o.openNews)o.openNews();}
+        return;}
       var wpb=t.closest('[data-wpk]');if(wpb){LSset('ph.wp',wpb.getAttribute('data-wpk'));applyWp();openSheet('set',null);return;}
       var tsb=t.closest('[data-ts]');if(tsb){LSset('ph.ts',tsb.getAttribute('data-ts'));applyRead();openSheet('set',null);return;}
       var dmb=t.closest('[data-dm]');if(dmb){LSset('ph.dm',dmb.getAttribute('data-dm'));applyRead();openSheet('set',null);return;}
@@ -339,7 +421,7 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
       if(t.closest('[data-sp]')){$('[data-so]').classList.add('on');inp.value='';runSearch();setTimeout(function(){inp.focus();},120);return;}
       var wn=t.closest('[data-w]');if(wn){if(o.openNews)o.openNews();return;}
       var a=t.closest('[data-app]');if(a&&!$('[data-fo]').classList.contains('on')&&!$('[data-ft]').classList.contains('on')&&!$('[data-so]').classList.contains('on')){activate(a.getAttribute('data-app'),a.querySelector('.ico')||a);return;}
-      if(t.closest('[data-back]')||t.closest('[data-hi]')||t.hasAttribute('data-so')||t.hasAttribute('data-fo')||t.hasAttribute('data-ft'))closeAll();
+      if(t.closest('[data-back]')||t.closest('[data-hi]')||t.hasAttribute('data-so')||t.hasAttribute('data-fo')||t.hasAttribute('data-ft')||t.hasAttribute('data-cc-o'))closeAll();
       if(t.closest('#pnt')){nt.classList.remove('on');if(o.openNews)o.openNews();}
     }
     root.addEventListener('click',onClick);
