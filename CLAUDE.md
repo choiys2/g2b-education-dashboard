@@ -53,6 +53,7 @@
 - (2026-12-15 추가) `documentation-and-adrs`(결정 기록 양식)·`context-engineering`(지시문·맥락 토큰 절약)·`idea-refine`(1쪽 기획서 다듬기 — 결과는 공개 저장소에 저장 금지, scripts 제외) — addyosmani/agent-skills, MIT, 문서만.
 - (2026-12-19) `headroom`(headroomlabs-ai, Apache-2.0 — 무료 AI 호출 앞 긴 수집물 압축 지침. 패키지 설치는 승인 뒤·항상 `HEADROOM_OFFLINE=1`)·`task-observer`(rebelytics, CC-BY-4.0 — 작업 중 교정·반복을 근거 있는 스킬 개선안으로 정리. **수동 호출만**, scripts 미설치, 관찰 기록은 비공개 저장소에만, 수정은 승인 뒤). 모두 문서만.
 - (2026-12-19) `apple-design-hig`(dickwu, MIT — 애플 HIG 123쪽 기준 What·Why·Fix 리뷰)·`apple-design-motion`(emilkowalski, MIT — WWDC 유동 모션 점검). 이름이 같아 바꿔 설치, **비바샘 브랜드 토큰 우선·수동 호출·목록 먼저**, 문서만. `liquid-glass-js`(WebGL 외부 라이브러리)는 성능·보안·접근성 이유로 미설치(필요 시 승인 뒤 한 곳만).
+- (2026-12-20) `hwpx`(kist-aix/hwpx, MIT — 한글 HWPX 보고서 XML 구조·양식, **문서·양식만**, scripts 미설치·pip 자동설치 단계 실행 금지, 스크립트는 검토 뒤 별도 승인)·마케팅 16종 `copywriting`·`copy-editing`·`marketing-psychology`·`content-strategy`·`product-marketing`·`pricing`·`lead-magnets`·`emails`·`social`·`cro`·`customer-research`·`launch`·`referrals`·`marketing-plan`·`offers`·`marketing-ideas`(coreyhaines31/marketingskills, MIT — 문서만, evals·scripts 제외, 샘몰·B2C·연수원몰 카피·기획용, 공개 근거만·내부 자료 외부 전송 금지). 나머지 37종은 스킬 목록 토큰 절약을 위해 미설치.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 보기·앱 홈 구조 (사용자 지시 2026-12-19, 이전 '층 안내'안 폐기)
