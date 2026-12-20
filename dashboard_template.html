@@ -15253,6 +15253,8 @@ window.farm3d = function (host, C) {
       } catch (e) { console.warn('farm', e); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 텃밭 오류 시 타일로
       box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.hv; if (v === 'phone') { const pb = bar.querySelector('.vseg button[data-v="phone"]'); if (pb) pb.click(); return; } if (mode === 'farm') homeView = v; else homeViewG = v; try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }));
       const q = box.querySelector('.cph-q'); if (q) q.addEventListener('input', () => { const v = q.value.trim(); box.querySelectorAll('.cph-t[data-q]').forEach(el => el.classList.toggle('cph-hide', !!v && !el.dataset.q.includes(v))); });
+    } else if (folded && mode === 'shelf' && window.vsBookBand && window.vsBookBand(box, {cur: t, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => ({id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄'}))})), go: x => { home = false; gsel = null; folded = true; go(x); }})) {
+      /* 📘 책 머리띠(static_data/book_view.html)가 위쪽에 붙었다 — 아래 본문은 그대로 */
     } else if (folded) {
       box.innerHTML = `<div class="vmini">${mode === 'card' ? '카드' : '책'} 보기 · 지금: <b>${h(name(t))}</b> <button type="button" class="vopen">${mode === 'card' ? '카드' : '책'} 펼치기</button></div>`;
     } else if (mode === 'card') {

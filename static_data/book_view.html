@@ -139,6 +139,36 @@
  .bk-ht{font-size:120px}.bk-cv-h{font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){.bk-shade,.bk-cv-go{animation:none!important;}.bk-leaf,.bk-book,.bk-base,.bk-tilt{transition:none!important;}}
+
+/* 📘 책 머리띠 — 화면을 연 뒤에도 패스포트 안에 있는 느낌(장 색 띠·비자 번호·책갈피 탭·쪽 넘김·도장). 본문은 건드리지 않는다 */
+.bkb{--pc:#4c63f2;--pi:#fff;position:relative;margin:2px 0 10px;border-radius:16px;overflow:hidden;background:#f4efe1;border:1px solid #cdbf98;box-shadow:0 8px 20px -12px #0007;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;touch-action:pan-y}
+.bkb-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--pc);color:var(--pi)}
+.bkb-pill{font-family:Consolas,"Courier New",monospace;font-size:11px;font-weight:800;letter-spacing:.08em;background:#ffffff33;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.bkb-pill span{margin-left:6px;opacity:.75}
+.bkb-visa{font-family:Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.1em;opacity:.85;white-space:nowrap}
+.bkb-t{flex:1;min-width:120px;font-size:15px;font-weight:900;word-break:keep-all}
+.bkb-mrz{font-family:Consolas,"Courier New",monospace;font-size:10px;letter-spacing:.06em;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.bkb button{appearance:none;font:inherit;cursor:pointer}
+.bkb-open{border:0;background:#ffffff2e;color:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:999px;min-height:36px;white-space:nowrap}
+.bkb-open:hover{background:#ffffff48}
+.bkb-tabs{display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none;background:#e9e0c6;border-bottom:1px solid #cdbf98}
+.bkb-tabs::-webkit-scrollbar{display:none}
+.bkb-tab{border:0;white-space:nowrap;font-size:12.5px;font-weight:800;color:#6a5f45;background:#d9cda9;padding:8px 13px;border-radius:10px 10px 0 0;min-height:36px;position:relative;top:1px;box-shadow:inset 0 3px 0 var(--tc,#bbb)}
+.bkb-tab[aria-current=page]{background:#f4efe1;color:#1b1b22}
+.bkb-tab:focus-visible,.bkb-open:focus-visible,.bkb-pn:focus-visible{outline:2px solid #14151a;outline-offset:2px}
+.bkb-turn{display:flex;align-items:center;gap:8px;padding:8px 12px;background:repeating-linear-gradient(90deg,#0000 0 6px,#0000000a 6px 7px)}
+.bkb-pn{border:1px solid #bfb08a;background:#fffaf0;color:#2a2518;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:999px;min-height:36px}
+.bkb-pn:hover:not([disabled]){border-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 30%,transparent)}
+.bkb-pn[disabled]{opacity:.35;cursor:default}
+.bkb-pg{flex:1;text-align:center;font-size:11.5px;color:#6a5f45;font-weight:700}
+.bkb-stamp{position:absolute;right:14px;top:46px;width:64px;height:64px;border:3px double var(--pc);color:var(--pc);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:11px;line-height:1.15;text-align:center;background:#fffaf0cc;transform:rotate(-14deg);opacity:0;pointer-events:none}
+.bkb-stamp.go{animation:bkbSt .8s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes bkbSt{0%{opacity:0;transform:rotate(-14deg) scale(2.2)}40%{opacity:.95;transform:rotate(-14deg) scale(1)}100%{opacity:0;transform:rotate(-14deg) scale(1)}}
+.bk-resume{all:unset;cursor:pointer;margin-top:10px;font-size:12px;font-weight:800;color:#14264a;background:#f3e3a8;padding:6px 12px 6px 22px;border-radius:4px 12px 12px 4px;position:relative;max-width:86%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:28px;box-sizing:border-box}
+.bk-resume::before{content:"";position:absolute;left:8px;top:-6px;width:8px;height:44px;background:#d94a4a;border-radius:0 0 4px 4px}
+.bk-resume:focus-visible{outline:2px solid #fff}
+@media (max-width:700px){.bkb-mrz{display:none}.bkb-top{padding:9px 12px}.bkb-stamp{width:54px;height:54px;font-size:10px;top:48px}}
+@media (prefers-reduced-motion:reduce){.bkb-stamp.go{animation:none;opacity:.6}}
 </style>
 <script id="bkJs">
 (function(){
@@ -149,7 +179,7 @@
   function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (x) { return null; } }
   function today(){ var d = new Date(); return 'bk.st.' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function stamps(){ try { return JSON.parse(ls(today()) || '[]'); } catch (x) { return []; } }
-  function addStamp(id){ var s = stamps(); if (s.indexOf(id) < 0) { s.push(id); ls(today(), JSON.stringify(s)); } }
+  function addStamp(id){ var s = stamps(); if (s.indexOf(id) < 0) { s.push(id); ls(today(), JSON.stringify(s)); } ls('bk.last', id); }
   var FS = {'정상': ['ok','최신'], '지연': ['warn','지연'], '대체본': ['warn','대체본'], '중단': ['bad','갱신 필요'], '없음': ['none','없음']};
   window.vsBook = function(box, o){
     var G = o.groups, n = G.length; if (st.c == null || st.c >= n) st.c = Math.max(0, Math.min(n - 1, o.g || 0));
@@ -168,7 +198,8 @@
         + '<div class="bk-grid">' + g.items.map(function(it, i){ var f = FS[it.fs];
           return '<button type="button" class="bk-t" data-id="' + e(it.id) + '"' + (it.id === o.cur ? ' aria-current="page"' : '') + '><span class="bk-tl">VISA · ' + (c + 1) + '-' + (i + 1) + '</span><span class="bk-n">' + e(it.icon) + ' ' + e(it.name) + '</span><span class="bk-k">' + e(it.k || '') + '</span>' + (f ? '<span class="bk-f ' + f[0] + '">' + f[1] + '</span>' : '') + '</button>'; }).join('') + '</div>'
         + '<div class="bk-foot">화면을 누르면 바로 열려요 · TAP A VISA</div><div class="bk-stk' + (full ? ' full' : '') + '">' + (full ? '<span>오늘<b>완료!</b></span>' : '<span>오늘 도장<b>' + got + '/' + g.items.length + '</b></span>') + '</div><span class="bk-vt">VS INSIGHT · 2027</span><span class="bk-pn">' + (2 * c + 2) + '</span>'; }
-    function coverHtml(){ return '<div class="bk-cover"><div class="bk-cv-t"><span>VIVASAM</span><span>2027</span></div><h3 class="bk-cv-h">Insight<br>Passport</h3><div class="bk-ht">VS</div><div class="bk-cv-n"><span class="nm">' + e(nm) + '</span><button type="button" data-act="name" aria-label="표지에 이름 새기기">✎ 이름</button></div><div class="bk-cv-go">눌러서 펼치기 ›</div></div>'; }
+    function resume(){ var id = ls('bk.last'), hit = null; G.forEach(function(g){ g.items.forEach(function(it){ if (it.id === id) hit = it; }); }); return hit ? '<button type="button" class="bk-resume" data-resume="' + e(hit.id) + '">이어 읽기 · ' + e(hit.name) + '</button>' : ''; }
+    function coverHtml(){ return '<div class="bk-cover"><div class="bk-cv-t"><span>VIVASAM</span><span>2027</span></div><h3 class="bk-cv-h">Insight<br>Passport</h3><div class="bk-ht">VS</div><div class="bk-cv-n"><span class="nm">' + e(nm) + '</span><button type="button" data-act="name" aria-label="표지에 이름 새기기">✎ 이름</button></div>' + resume() + '<div class="bk-cv-go">눌러서 펼치기 ›</div></div>'; }
     wrap.innerHTML = '<div class="bk-rule t" aria-hidden="true">' + ruler() + '</div><div class="bk-rule b" aria-hidden="true">' + ruler() + '</div>'
       + '<div class="bk-cap"><b>📘 인사이트 패스포트</b><span class="bk-capr"></span><span class="bk-deskpick" role="group" aria-label="책상 색 고르기"><button type="button" data-desk="green" style="background:#3f9a63" aria-label="초록 책상"></button><button type="button" data-desk="navy" style="background:#3b63b3" aria-label="남색 책상"></button><button type="button" data-desk="sand" style="background:#d8c59b" aria-label="베이지 책상"></button></span></div>'
       + '<div class="bk-marks" role="group" aria-label="장 이동 탭">' + G.map(function(g, i){ var pc = PC[i % PC.length]; return '<div class="bk-mkw" style="--gc:' + pc[0] + ';--pi:' + pc[1] + '"><button type="button" class="bk-mk" data-ch="' + i + '" aria-pressed="false">№ 0' + (i + 1) + '<small>' + e(g.n) + '</small></button></div>'; }).join('') + '</div>'
@@ -203,6 +234,7 @@
     if (!st.open) { var cl = document.createElement('div'); cl.className = 'bk-leaf fwd';
       cl.innerHTML = '<div class="bk-pg r" style="padding:0;background:none;overflow:visible">' + coverHtml() + '</div><div class="bk-pg bf l"></div>'; slot.appendChild(cl); sync(); } else fill();
     wrap.addEventListener('click', function(ev){
+      var rs = ev.target.closest('[data-resume]'); if (rs) { ev.stopPropagation(); var rid = rs.getAttribute('data-resume'); addStamp(rid); o.open(rid); return; }
       var t = ev.target.closest('[data-id]'); if (t) { var id = t.getAttribute('data-id'); addStamp(id); o.open(id); return; }
       var dk = ev.target.closest('[data-desk]'); if (dk) { desk = dk.getAttribute('data-desk'); ls('bk.desk', desk); wrap.setAttribute('data-dk', desk); return; }
       var m = ev.target.closest('[data-ch]'); if (m) { if (!st.open) { st.c = +m.getAttribute('data-ch'); openBook(); } else flip(+m.getAttribute('data-ch')); return; }
@@ -220,6 +252,41 @@
     wrap.addEventListener('pointerleave', function(){ wrap.style.setProperty('--tx', 0); wrap.style.setProperty('--ty', 0); });
     var sx = null, sy = 0; wrap.addEventListener('pointerdown', function(ev){ sx = ev.clientX; sy = ev.clientY; });
     wrap.addEventListener('pointerup', function(ev){ if (sx == null) return; var dx = ev.clientX - sx, dy = ev.clientY - sy; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (!st.open) openBook(); else flip(st.c + (dx < 0 ? 1 : -1)); } });
+  };
+
+  /* 📘 책 머리띠: 화면을 열어 둔 동안 위쪽에 붙는 패스포트 띠. o = {groups, cur, go(id), unfold()} — 본문은 건드리지 않음 */
+  var turned = false, bandBound = false, bandO = null;
+  window.vsBookBand = function(box, o){
+    var G = o.groups, gi = -1, ii = -1;
+    G.forEach(function(g, a){ g.items.forEach(function(it, b){ if (it.id === o.cur) { gi = a; ii = b; } }); });
+    if (gi < 0) return false;
+    var g = G[gi], it = g.items[ii], pc = PC[gi % PC.length], tot = g.items.length;
+    st.c = gi; st.open = true;
+    function seq(d){ var a = gi, b = ii + d; if (b < 0) { a--; if (a < 0) return null; b = G[a].items.length - 1; } else if (b >= G[a].items.length) { a++; if (a >= G.length) return null; b = 0; } return {g: a, i: b, it: G[a].items[b]}; }
+    var pv = seq(-1), nx = seq(1);
+    function lab(x, d){ if (!x) return d < 0 ? '‹ 처음' : '마지막 ›'; var cross = x.g !== gi; return d < 0 ? '‹ ' + (cross ? '이전 장' : '이전 쪽') : (cross ? '다음 장 №0' + (x.g + 1) : '다음 쪽') + ' ›'; }
+    var mrz = 'P<VSI<<' + String(it.name).replace(/\s+/g, '<').slice(0, 18).toUpperCase() + '<<CH0' + (gi + 1) + '-' + (ii + 1) + '<<<<<<';
+    var d = document.createElement('div'); d.className = 'bkb'; d.setAttribute('role', 'navigation'); d.setAttribute('aria-label', '책 머리띠 — 같은 장의 화면 이동');
+    d.style.setProperty('--pc', pc[0]); d.style.setProperty('--pi', pc[1]);
+    d.innerHTML = '<div class="bkb-top"><span class="bkb-pill">№ 0' + (gi + 1) + '<span>CHAPTER</span></span><span class="bkb-visa">VISA · ' + (gi + 1) + '-' + (ii + 1) + '</span><b class="bkb-t">' + e(it.icon) + ' ' + e(it.name) + '</b><span class="bkb-mrz" aria-hidden="true">' + e(mrz) + '</span><button type="button" class="vopen bkb-open">📘 책 펼치기</button></div>'
+      + '<div class="bkb-tabs" role="group" aria-label="' + e(g.n) + ' 책갈피">' + g.items.map(function(x, i){ return '<button type="button" class="bkb-tab" data-bid="' + e(x.id) + '" style="--tc:' + pc[0] + '"' + (i === ii ? ' aria-current="page"' : '') + '>' + (gi + 1) + '-' + (i + 1) + ' ' + e(x.name) + '</button>'; }).join('') + '</div>'
+      + '<div class="bkb-turn"><button type="button" class="bkb-pn" data-bd="-1"' + (pv ? '' : ' disabled') + '>' + lab(pv, -1) + '</button><span class="bkb-pg">' + (ii + 1) + ' / ' + tot + ' 쪽 · ' + e(g.n) + '</span><button type="button" class="bkb-pn" data-bd="1"' + (nx ? '' : ' disabled') + '>' + lab(nx, 1) + '</button></div><div class="bkb-stamp" aria-hidden="true">VS<br>확인</div>';
+    box.innerHTML = ''; box.appendChild(d);
+    var cu = d.querySelector('.bkb-tab[aria-current="page"]'), tb = d.querySelector('.bkb-tabs'); if (cu && tb) tb.scrollLeft = Math.max(0, cu.offsetLeft - (tb.clientWidth - cu.offsetWidth) / 2);
+    if (turned) { turned = false; var sp = d.querySelector('.bkb-stamp'); if (sp) sp.classList.add('go'); }
+    function to(x){ if (!x) return; addStamp(x.id || x.it.id); turned = true; o.go(x.id || x.it.id); }
+    d.addEventListener('click', function(ev){
+      var t = ev.target.closest('[data-bid]'); if (t) { var id = t.getAttribute('data-bid'); if (id !== o.cur) { turned = true; addStamp(id); o.go(id); } return; }
+      var b = ev.target.closest('[data-bd]'); if (b) to(+b.getAttribute('data-bd') < 0 ? pv : nx); });
+    var sx = null, sy = 0; d.addEventListener('pointerdown', function(ev){ sx = ev.clientX; sy = ev.clientY; });
+    d.addEventListener('pointerup', function(ev){ if (sx == null) return; var dx = ev.clientX - sx, dy = ev.clientY - sy; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) to(dx < 0 ? nx : pv); });
+    bandO = {pv: pv, nx: nx, to: to};
+    if (!bandBound) { bandBound = true; document.addEventListener('keydown', function(ev){
+      if (!bandO || !document.querySelector('.bkb') || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      var t = ev.target; if (t && t !== document.body && !t.closest('.bkb')) return;  // 입력칸·표 스크롤 등은 건드리지 않음
+      ev.preventDefault(); bandO.to(ev.key === 'ArrowRight' ? bandO.nx : bandO.pv); }); }
+    return true;
   };
   try { var sb = document.querySelector('#viewBar .vseg button[aria-pressed="true"][data-v="shelf"]'); if (sb) sb.click(); } catch (x) { /* 첫 그리기 뒤 책 보기로 교체 */ }
 })();
