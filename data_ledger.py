@@ -121,6 +121,11 @@ def internal_rows(today=None):
                 rows.append((day, ent, "weekly", None, sc.encrypt(body)))
     except Exception as e:  # noqa: BLE001
         print(f"[원장] 주간보고 읽기 실패: {type(e).__name__}")
+    try:  # 2027 CG 실행안 과제 목록(계획이 바뀐 이력도 남김)
+        import exec_tracker as et
+        rows += et.registry_rows(sc.encrypt)
+    except Exception as e:  # noqa: BLE001
+        print(f"[원장] 실행안 목록 실패: {type(e).__name__}")
     mp = HERE / "history/ledger_manual.enc.jsonl"  # 채팅으로 받은 수치(공개키 암호문만 커밋)
     if mp.exists():
         for ln in mp.read_text(encoding="utf-8").splitlines():
@@ -363,6 +368,15 @@ CSS = ("<style>.lg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(2
        ".lg-ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6}</style>")
 
 
+def _exec_html(data, today):
+    try:
+        import exec_tracker as et
+        return et.build_html(data, today)
+    except Exception as e:  # noqa: BLE001
+        print(f"[원장] 실행안 화면 실패: {type(e).__name__}")
+        return ""
+
+
 def build(sec):
     today = (datetime.now(timezone.utc) + timedelta(hours=9)).date()
     data, src = read_all()
@@ -373,7 +387,8 @@ def build(sec):
              + _link_card(data, today))
     ndays = len({d for s in data.values() for d in s})
     body = (CSS + f"<div class='lg-g'>{cards}</div>"
-            "<h4 style='margin:8px 0'>📚 원장에 쌓인 것</h4>" + _coverage(data, today)
+            + _exec_html(data, today)
+            + "<h4 style='margin:16px 0 8px'>📚 원장에 쌓인 것</h4>" + _coverage(data, today)
             + "<p class='lg-n' style='margin-top:10px'>다음 단계: 기록장의 결정에 '기대 지표·확인일'을 붙여 이 원장 값과 만기에 대조(결정→결과 추적), "
               "이름이 다른 주간보고 프로젝트는 별칭 표에 추가합니다.</p>")
     return sec("📅 시계열 원장 — 연계 미래 연결고리 모니터",
