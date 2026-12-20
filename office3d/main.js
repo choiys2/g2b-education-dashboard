@@ -443,7 +443,7 @@ function office3d(host, o) {
     const sn = new THREE.Mesh(new THREE.PlaneGeometry(260, 180), new THREE.MeshStandardMaterial({ color: '#eef4fa', roughness: 1 })); sn.rotation.x = -Math.PI / 2; sn.position.y = -.305; sn.receiveShadow = true; world.add(sn);
     box(BW + .2, .12, upD + .6, std('#f4f8fc', 1), 0, roofY + .06, -1.6, world, false);
   }
-  const dnow = new Date(), xmas = dnow.getMonth() === 11 && dnow.getDate() <= 26 || (dnow.getMonth() === 0 && dnow.getDate() <= 3);
+  const dnow = new Date(), xmas = (dnow.getMonth() === 11 && dnow.getDate() >= 10) || (dnow.getMonth() === 0 && dnow.getDate() <= 7) || /[?&]season=/.test(location.search);
   if (xmas) {
     const cols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8'], bulbs = cols.map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.2 }));
     const bg = new THREE.SphereGeometry(.09, 8, 6), N = 46; const parts = cols.map((c, k) => new THREE.InstancedMesh(bg, bulbs[k], Math.ceil(N / 4) + 1)), cnt = [0, 0, 0, 0], m4 = new THREE.Matrix4();
@@ -453,11 +453,20 @@ function office3d(host, o) {
     [[1.5, 1.4, 1.0], [1.15, 1.2, 2.0], [.8, 1.0, 2.9]].forEach(([r, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 10), std('#2f7d3a', .9)); c.position.y = y; c.castShadow = true; tree.add(c); });
     box(.3, .5, .3, std('#7c4a21', .9), 0, .25, 0, tree);
     const star = new THREE.Mesh(new THREE.OctahedronGeometry(.22), new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#facc15', emissiveIntensity: 1.5 })); star.position.y = 3.6; tree.add(star);
+    // 시즌 장식: 현관 리스, 트리 밑 선물, 눈사람, 가로수 전구
+    const wr = new THREE.Mesh(new THREE.TorusGeometry(.5, .13, 8, 20), std('#1f8a4c', .8)); wr.position.set(0, 2.5, RD / 2 + .35); world.add(wr);
+    const rb = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#ef4444', emissiveIntensity: .5 })); rb.position.set(0, 2.0, RD / 2 + .4); world.add(rb);
+    [['#ef4444', 0, .45, 0], ['#38bdf8', .6, .35, .3], ['#facc15', -.6, .3, .35]].forEach(([c, gx, s2, gz]) => { box(s2, s2, s2, std(c, .6), -15.5 + gx + 1.6, s2 / 2, 10 + gz + .6, world); box(s2 + .02, .06, .1, std('#fff', .5), -15.5 + gx + 1.6, s2 / 2 + .01, 10 + gz + .6, world); });
+    const sm = new THREE.Group(); sm.position.set(-12.2, 0, 11.2); world.add(sm);
+    [[.55, .55], [.4, 1.25], [.28, 1.85]].forEach(([r, y]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), std('#f8fafc', .95)); b.position.y = y; b.castShadow = true; sm.add(b); });
+    const nz = new THREE.Mesh(new THREE.ConeGeometry(.06, .3, 6), std('#f97316', .8)); nz.rotation.x = Math.PI / 2; nz.position.set(0, 1.85, .3); sm.add(nz);
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(.28, .5, 10), std('#ef4444', .8)); hat.position.y = 2.25; sm.add(hat);
+    fx.push(now => { sm.rotation.z = Math.sin(now / 900) * .04; });
     fx.push(now => { bulbs.forEach((b, k) => { b.emissiveIntensity = .6 + .9 * Math.abs(Math.sin(now / 520 + k * 1.3)); }); star.rotation.y = now / 600; });
   }
   // 5. 로비 전광판: 오늘의 한 줄·주간 변화·시즌 안내가 흐른다(캔버스 1장, 10fps)
   {
-    const mo = dnow.getMonth() + 1, SEASON = mo >= 12 || mo <= 2 ? '2027 교육청 업무계획·연수 공고 시즌' : mo <= 4 ? '신학기 연수·운영 점검 시즌' : mo <= 6 ? '상반기 연수 계약 시즌' : mo <= 8 ? '방학 연수·하반기 입찰 준비 시즌' : '연수 결과 정리·내년 계획 시즌';
+    const mo = dnow.getMonth() + 1, SEASON = window.__SEASON ? window.__SEASON.msg : mo >= 12 || mo <= 2 ? '2027 교육청 업무계획·연수 공고 시즌' : mo <= 4 ? '신학기 연수·운영 점검 시즌' : mo <= 6 ? '상반기 연수 계약 시즌' : mo <= 8 ? '방학 연수·하반기 입찰 준비 시즌' : '연수 결과 정리·내년 계획 시즌';
     const lines = [SEASON].concat((o.ticker || []).map(String)).concat(o.oneLine ? [String(o.oneLine)] : []).filter(Boolean).slice(0, 6), text = '   ●   ' + lines.join('   ●   ') + '   ';
     const W = 1024, H = 128, cvT = document.createElement('canvas'); cvT.width = W; cvT.height = H; const gx = cvT.getContext('2d');
     gx.font = '800 54px system-ui,"Malgun Gothic",sans-serif'; const tw = Math.max(W, gx.measureText(text).width);

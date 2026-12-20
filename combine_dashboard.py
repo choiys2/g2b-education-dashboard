@@ -1268,6 +1268,11 @@ def main():
         html = html.replace("<!--__BOOKVIEW__-->", _bk, 1)
     except OSError:
         html = html.replace("<!--__BOOKVIEW__-->", "", 1)
+    # 시즌 분위기(성탄·송년·새해, static_data/season.html — 날짜로 자동 켜고 끔)
+    try:
+        html = html.replace("<!--__SEASON__-->", open("static_data/season.html", encoding="utf-8").read(), 1)
+    except OSError:
+        html = html.replace("<!--__SEASON__-->", "", 1)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
 

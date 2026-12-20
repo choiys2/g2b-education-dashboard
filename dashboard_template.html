@@ -973,6 +973,7 @@ select.vs-seg-src{position:absolute!important;width:1px!important;height:1px!imp
 .adm-lk-h{font-weight:800;color:var(--muted);}.adm-lk-sep{width:1px;height:16px;background:var(--border,#d1d5db);margin:0 4px;}
 </style>
 <!--__OFFICE3D__-->
+<!--__SEASON__-->
 <!--__PHONEHOME__-->
 
 <div class="wrap">
@@ -15267,6 +15268,7 @@ window.farm3d = function (host, C) {
     { const pb = bar.querySelector('.vphone'); if (pb) pb.hidden = mode === 'phone'; }
     nav.style.display = mode === 'basic' ? '' : 'none';  // .tabnav{display:flex} 가 hidden 속성을 덮으므로 직접
     document.documentElement.classList.toggle('vs-skin', mode !== 'basic' && mode !== 'side');
+    document.documentElement.setAttribute('data-vm', mode);
     document.documentElement.classList.toggle('vs-side', mode === 'side');  // 세로: 왼쪽 아이콘 레일(사용자 요청 2026-11-24)  // 그룹·카드·책장 = 비상 디자인, 기본 = 기존 스타일
     const GD = mode === 'farm', PH = mode === 'phone', isG = GD || mode === 'group' || PH;  // 텃밭 = 그룹 보기 구조 + 텃밭 색·마을 머리글·이랑 장면
     document.documentElement.classList.toggle('gd-skin', GD);

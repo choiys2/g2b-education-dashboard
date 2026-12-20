@@ -106,6 +106,7 @@ html.ph-skin .ux-bar button{color:#3c3c43!important;font-weight:600!important}
 .pH .wp[data-wp="sunset"]{background:radial-gradient(circle at 70% 96%,#ffb347 0,transparent 55%),radial-gradient(circle at 20% 20%,#c06cff 0,transparent 50%),linear-gradient(#5b4bb7,#ff7a6b)}
 .pH .wp[data-wp="forest"]{background:radial-gradient(circle at 25% 15%,#9be65d 0,transparent 45%),radial-gradient(circle at 85% 80%,#1f8f6a 0,transparent 55%),linear-gradient(#2e9e5a,#0f5f4a)}
 .pH .wp[data-wp="night"]{background:radial-gradient(circle at 80% 14%,#5b6bd6 0,transparent 42%),radial-gradient(circle at 15% 90%,#2a2f6b 0,transparent 55%),linear-gradient(#0b1030,#1b2150)}
+.pH .wp[data-wp="xmas"]{background:radial-gradient(circle at 18% 12%,#2f9e5a 0,transparent 42%),radial-gradient(circle at 85% 85%,#c8283c 0,transparent 52%),linear-gradient(#0f2a1f,#3a1020)}
 .pH .wp[data-wp="mono"]{background:linear-gradient(#3a3d45,#1d1f24)}
 .pH .wp::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
 .pH .wp.rain::after{opacity:1;background-image:linear-gradient(105deg,transparent 48%,rgba(255,255,255,.55) 50%,transparent 52%);background-size:14px 46px;animation:phrain .55s linear infinite}
@@ -348,11 +349,11 @@ html.ph-dk .mob-am{background:#1c1c1e;color:#fff;border-color:rgba(84,84,88,.6)}
       $('.cc').innerHTML='<h4>컨트롤 센터</h4><div class="ctg">'+tile('dm',dmL[0],'화면 모드',dmL[1],dm==='dark')+tile('ts','🔠','글자 크기',tsL,ts!=='0')+tile('hp',hp==='1'?'📳':'🔕','진동',hp==='1'?'켬':'끔',hp==='1')+tile('wp','🖼️','배경화면',h(wpN),false)
         +tile('search','🔎','화면 검색','어디든 바로',false)+tile('today','📅','이번 주 일정','입찰 마감',false)+tile('theme','🎨','테마 폴더','오피스·텃밭…',false)+tile('news','📰','오늘 볼 것','뉴스·알림',false)+'</div><div class="cch">바깥을 누르면 닫혀요</div>';}
     // 배경화면: 자동(시간대·날씨) 또는 직접 선택, 이 기기에만 저장
-    var WPS=[['auto','자동','시간대·날씨'],['viva','비바샘','#0a84ff'],['dawn','아침','#6fb6f2'],['sunset','노을','#ff7a6b'],['forest','숲','#2e9e5a'],['night','밤하늘','#1b2150'],['mono','단색','#2b2d33']];
+    var WPS=[['auto','자동','시간대·날씨'],['viva','비바샘','#0a84ff'],['dawn','아침','#6fb6f2'],['sunset','노을','#ff7a6b'],['forest','숲','#2e9e5a'],['night','밤하늘','#1b2150'],['xmas','성탄','#c8283c'],['mono','단색','#2b2d33']];
     function kstHour(){return new Date(Date.now()+9*36e5).getUTCHours();}
-    function autoWp(){var hr=kstHour();return hr>=5&&hr<9?'dawn':hr<17&&hr>=9?'viva':hr>=17&&hr<20?'sunset':'night';}
-    function applyWp(){var c=LS('ph.wp','viva'),k=c==='auto'?autoWp():c,w=$('.wp');w.setAttribute('data-wp',k);
-      var cond=(o.wx&&o.wx.cond)||'';w.classList.toggle('rain',/비|소나기|rain/i.test(cond));w.classList.toggle('snow',/눈|snow/i.test(cond)&&!/비/.test(cond));
+    function autoWp(){var hr=kstHour();if(document.documentElement.getAttribute('data-season'))return 'xmas';return hr>=5&&hr<9?'dawn':hr<17&&hr>=9?'viva':hr>=17&&hr<20?'sunset':'night';}
+    function applyWp(){var c=LS('ph.wp','viva'),k=c==='auto'?autoWp():c,w=$('.wp');try{if(!localStorage.getItem('ph.wp')&&document.documentElement.getAttribute('data-season'))k='xmas';}catch(e){}w.setAttribute('data-wp',k);
+      var cond=(o.wx&&o.wx.cond)||'';w.classList.toggle('rain',/비|소나기|rain/i.test(cond));w.classList.toggle('snow',(/눈|snow/i.test(cond)&&!/비/.test(cond))||(k==='xmas'&&!!document.documentElement.getAttribute('data-season')));
       var hr=kstHour();root.classList.toggle('night',(hr>=21||hr<5)&&c==='auto'&&k!=='night');}
     // 읽기 쉬운 모드: 글자 크기·다크
     function applyRead(){var ts=LS('ph.ts','0'),dm=LS('ph.dm','light');root.classList.remove('ts1','ts2');if(ts==='1'||ts==='2')root.classList.add('ts'+ts);
