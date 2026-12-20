@@ -155,3 +155,4 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 - **창의 발굴 시트**(`discovery.py`): 1차 기획 승인 전에 만든다. 방법 5가지(analogical-thinking·scamper·backcasting·six-thinking-hats·premortem)마다 후보 3개 이상 → 평가항목·근거·모방 난이도로 수렴 → 사람이 승부 메시지 최대 3개 확정 → plan.win_themes 로 옮긴다(logic_check 가 장마다 반복되는지 점검). 시트는 실행 폴더(비공개)에만 둔다.
 - **쪽 품질 점검**(`page_quality.py`, qa 카테고리 '쪽 품질'): nopurple 규칙의 한국어판 — 꼬리표만 있는 쪽 제목, 서술 1,100자 초과, '감사합니다' 마지막 쪽, 수치 없는 막연한 수식어. 점검에 걸린 쪽은 제목을 결론 문장으로, 서술은 표·도식으로 바꾼다.
 - **한글 제출 전**: HWPX 가 한글에서 안 열리면 hwpx-editing 가이드 '흔한 실패 TOP' 부터 대조. 도식은 doc-figure 의 의도 한 문장·관계 유형 판정을 먼저.
+- **board 도식**(조립 도식, diagrams.js `board`): 이름표 열 + 행마다 두 층 칸(머리띠·본문), 스윔레인(`cols`+`empty`), 큰 숫자(`n`·`u`), 결론 띠(`result`). 데이터 작성법·웹 학습 노하우는 플레이북 §16. 점검: 강조 3칸 초과·결론 띠 없음·칸 90자 초과·행 5개 초과(page_quality.boards). 샘플 데이터 구조는 `proposal_studio/example_board.json`.

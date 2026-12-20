@@ -94,7 +94,7 @@ def run(doc, spec, plan, secs, add, texts, evidence_types, diagram_types):
             for pg in sec.get("pages", []):
                 bl = pg.get("blocks", [])
                 if any(b.get("type") in diagram_types or b.get("type") in ("process", "cycle", "hub") for b in bl) and \
-                        not any(b.get("type") in ("band", "callout", "summary", "note") for b in bl):
+                        not any(b.get("type") in ("band", "callout", "summary", "note") or b.get("result") for b in bl):
                     add("L", "도식", f"'{pg.get('heading', '')}' 도식 아래에 결론 한 줄(band·callout)이 없음", sid)
                     break
     # 5) 도식 유형 추천(근거 없는 글머리 쪽)

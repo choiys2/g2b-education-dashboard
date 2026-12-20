@@ -152,5 +152,37 @@ class Discovery(unittest.TestCase):
         self.assertFalse(any("후보가 하나도" in m or "선정(○)된 후보가 없음" in m for _, m in r2))
 
 
+
+class BoardLint(unittest.TestCase):
+    def _doc(self, board):
+        return {"chapters": [{"title": "Ⅰ", "sections": [{"id": "1.1", "title": "t", "pages": [{"heading": "h", "blocks": [board]}]}]}]}
+
+    def _msgs(self, board):
+        return " | ".join(i["msg"] for i in issues(self._doc(board), cats=("도식",)))
+
+    def test_good_board_clean(self):
+        b = {"type": "board", "title": "200개교를 어떻게 만나는가", "result": "결론 한 줄",
+             "rows": [{"label": "현안", "cells": [{"h": "A", "t": "내용", "hi": True}, {"h": "B", "t": "내용"}]}]}
+        self.assertEqual(self._msgs(b), "")
+
+    def test_generic_title_no_result_too_many_hi(self):
+        rows = [{"label": "행", "cells": [{"h": "A", "t": "x", "hi": True}] * 4}]
+        m = self._msgs({"type": "board", "title": "체계도", "rows": rows})
+        self.assertIn("꼬리표", m)
+        self.assertIn("결론 띠", m)
+        self.assertIn("강조 칸", m)
+
+    def test_long_cell_and_too_many_rows(self):
+        rows = [{"label": "행" * 15, "cells": [{"h": "A", "t": "가" * 100}]}] * 6
+        m = self._msgs({"type": "board", "title": "제목입니다", "result": "r", "rows": rows})
+        self.assertIn("90자", m)
+        self.assertIn("5행", m)
+        self.assertIn("14자", m)
+
+    def test_board_in_columns_found(self):
+        d = self._doc({"type": "columns", "cols": [[{"type": "board", "rows": [{"label": "a", "cells": [{"h": "A", "t": "x"}]}]}], []]})
+        self.assertTrue(any("제목이 없거나" in i["msg"] for i in issues(d, cats=("도식",))))
+
+
 if __name__ == "__main__":
     unittest.main()

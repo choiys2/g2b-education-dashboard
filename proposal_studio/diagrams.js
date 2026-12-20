@@ -208,7 +208,23 @@
         return '<div class="prow">' + cell(r[0], "l") + cell(r[1], "r") + "</div>";
       }).join("") + "</div>" + (b.result ? band({ text: b.result }) : "");
   }
-  var X = { arch: arch, pair: pair, band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
+  // 조립 도식(board, 2026-12-20): 왼쪽 이름표 열 + 행마다 칸(진한 머리띠 + 옅은 본문의 두 층), 칸 사이 ›, 행 사이 ▼, 맨 아래 결론 띠.
+  // 칸: {h:머리, t:본문(줄바꿈 \n), n:큰 숫자, u:단위, hi:강조(도식 전체 1~2개), tag:꼬리표}. 행: {label, sub, cells, flow(칸 사이 화살표), cols(열 수 고정)}
+  function board(b) {
+    var rows = b.rows || [], lw = b.label_w || 26;
+    var head = b.cols ? '<div class="xbr xbhd" style="grid-template-columns:' + lw + 'mm 1fr"><div class="xbl0">' + esc(b.corner || "") + '</div><div class="xbc" style="grid-template-columns:repeat(' + b.cols.length + ',1fr)">' + b.cols.map(function (c) { return "<span>" + m(c) + "</span>"; }).join("") + "</div></div>" : "";
+    return '<div class="xbd">' + head + rows.map(function (r, i) {
+      var cs = r.cells || [], n = r.cols || cs.length, flow = r.flow, tpl = [];
+      for (var k = 0; k < cs.length; k++) { tpl.push("1fr"); if (flow && k < cs.length - 1) tpl.push("11px"); }
+      var inner = cs.map(function (c, k) {
+        var body = (c.n != null ? '<div class="xbn"><strong>' + esc(c.n) + "</strong>" + (c.u ? "<em>" + esc(c.u) + "</em>" : "") + "</div>" : "") + (c.t ? '<div class="xbt">' + m(c.t) + "</div>" : "");
+        if (c.empty) return (flow && k ? "<div></div>" : "") + "<div></div>";
+        return (flow && k ? '<div class="xarr">›</div>' : "") + '<div class="xbx' + (c.hi ? " hi" : "") + '">' + (c.tag ? '<span class="xbtag">' + esc(c.tag) + "</span>" : "") + (c.h ? '<div class="xbh">' + m(c.h) + "</div>" : "") + '<div class="xbb">' + body + "</div></div>";
+      }).join("");
+      return (i && b.down !== false ? '<div class="xdown s">▼</div>' : "") + '<div class="xbr' + (r.hi ? " hi" : "") + '" style="grid-template-columns:' + lw + 'mm 1fr"><div class="xbl"><b>' + m(r.label || "") + "</b>" + (r.sub ? "<small>" + m(r.sub) + "</small>" : "") + '</div><div class="xbc" style="grid-template-columns:' + (r.cols ? "repeat(" + r.cols + ",1fr)" : tpl.join(" ")) + '">' + inner + "</div></div>";
+    }).join("") + "</div>" + (b.result ? '<div class="xdown">▼</div>' + band({ text: b.result }) : "");
+  }
+  var X = { board: board, arch: arch, pair: pair, band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
   var R = { cycle: cycle, pyramid: pyramid, venn: venn, roadmap: roadmap, funnel: funnel, hub: hub, bars: bars, donut: donut };
   function render(b) {
     var x = X[b && b.type];
