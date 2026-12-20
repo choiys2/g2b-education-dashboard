@@ -14996,7 +14996,7 @@ window.farm3d = function (host, C) {
   const grouped = new Set(GROUPS.flatMap(g => g[2])); const rest = Object.keys(btn).filter(t => !grouped.has(t));
   if (rest.length) GROUPS[GROUPS.length - 1][2].push(...rest);  // 새 탭이 생기면 '연결·관리'에 자동 포함
   const cur = () => (document.querySelector('.tabbtn.active') || {}).dataset ? document.querySelector('.tabbtn.active').dataset.tab : 'market';
-  const go = t => { activateTab(t); if (typeof writeHashState === 'function') writeHashState({tab: t}); draw(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); window.scrollTo({top: nav.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth'}); };
+  const go = t => { activateTab(t); if (typeof writeHashState === 'function') writeHashState({tab: t}); draw(); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); window.scrollTo({top: (mode === 'shelf' ? Math.max(0, box.getBoundingClientRect().bottom + window.scrollY - innerHeight * .45) : nav.getBoundingClientRect().top + window.scrollY - 60), behavior: 'smooth'}); };
   // 카드·책장 숫자: 탭별 대표 숫자(있으면) -> 없으면 그 탭 첫 KPI
   const num = t => { try {
     const AD = window.__ADOPT, BR = window.__BRANCH, AP = window.__AIEP_P;
@@ -15021,6 +15021,13 @@ window.farm3d = function (host, C) {
   { const vb = bar.querySelector('.v3dbtn'); const sync = () => vb.setAttribute('aria-pressed', window.v3d && window.v3d.isOn() ? 'true' : 'false'); sync(); vb.addEventListener('click', () => { if (window.v3d) { window.v3d.set(!window.v3d.isOn()); sync(); } }); }
   const box = document.createElement('div'); box.id = 'viewNav';
   nav.before(bar); nav.after(box);
+  const bkPop = document.createElement('div'); bkPop.className = 'bk-pop'; bkPop.setAttribute('role', 'dialog'); bkPop.setAttribute('aria-label', '보기 전환·검색');
+  const bkGear = document.createElement('button'); bkGear.type = 'button'; bkGear.className = 'bk-gear'; bkGear.setAttribute('aria-label', '보기 전환·검색'); bkGear.setAttribute('aria-expanded', 'false'); bkGear.innerHTML = '⚙<span>보기·검색</span>';
+  document.body.append(bkPop, bkGear);
+  const bkPopSet = o => { document.documentElement.classList.toggle('bk-popon', o); bkGear.setAttribute('aria-expanded', String(o)); };
+  bkGear.addEventListener('click', () => bkPopSet(!document.documentElement.classList.contains('bk-popon')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') bkPopSet(false); });
+  document.addEventListener('click', e => { if (document.documentElement.classList.contains('bk-popon') && !bkPop.contains(e.target) && !bkGear.contains(e.target)) bkPopSet(false); });
   const LG = __BRAND_LOGOS_JSON__ || {};  window.__BRAND_LG = LG;
   const OFFICE_APPS = __OFFICE_APPS_JSON__ || {};  // 오피스 휴게실·회의실 앱(https만, 새 창 noopener)
   const brand = document.createElement('div'); brand.id = 'vsBrand';
@@ -15028,6 +15035,7 @@ window.farm3d = function (host, C) {
   const hdr = document.querySelector('header.top'); (hdr || bar).before(brand);
   let mode = load(), gsel = null, folded = false;
   let home = !(typeof parseHashState === 'function' && parseHashState().tab);  // 처음 열면 앱 홈(주소에 탭이 있으면 그 탭)
+  if (mode === 'shelf' && !home) folded = true;  // 주소에 탭이 있으면 책 아래 화면도 열린 상태로
   const TSIZE = ['l', 'w', 's', 's', 'w', 's', 's'];
   const ICON = {market: '🗺️', strategy: '🧭', trend2027: '📈', member: '👥', orgs: '🏛️', biz2027: '🏢', g2bfull: '🏛️', keris: '💾', g2b: '🤖', school: '🏫', aiep: '🧩',
     pipeline: '🤝', branch: '📍', adopt: '📚', leading: '🌟', b2s: '🛒', competitor: '🔍', neti: '🎓', content: '💰', eco: '🌱',
@@ -15235,11 +15243,12 @@ window.farm3d = function (host, C) {
   }
   function draw(){
     document.documentElement.classList.remove('bk-imm', 'bk-read');  // 책 몰입 모드는 책 보기(vsBook/vsBookBand)가 다시 켠다
-    { const H = document.querySelector('header.top'), W = document.getElementById('wxStrip');  // 책 보기에서 옮겨 둔 날씨·로고를 원위치(box 를 비우기 전에)
-      if (H && W && W.parentNode !== H) H.appendChild(W);
+    { const H = document.querySelector('header.top'), SH = mode === 'shelf', R = document.documentElement;  // 책 보기 앱 셸: 책만 + ⚙ 서랍(사용자 지시 2026-12-20)
+      if (H && H.parentNode === bkPop) { nav.before(H); nav.before(bar); }  // 서랍에 넣어 둔 머리글·보기 막대를 원위치
       if (H && brand.parentNode === H) H.before(brand);
-      const SH = mode === 'shelf'; document.documentElement.classList.toggle('bk-shell', SH);  // 책 보기 = 슬림 상단줄 + 책(사용자 지시 2026-12-20)
-      if (SH && H) H.prepend(brand); }
+      bkPopSet(false); document.querySelectorAll('.bk-mini').forEach(x => x.remove());
+      R.classList.toggle('bk-shell', SH); R.classList.toggle('bk-main', SH && !folded);
+      if (SH && H) { H.prepend(brand); bkPop.append(H, bar); } }
     const t = cur(), gi = GROUPS.findIndex(g => g[2].includes(t)), g = gsel != null ? gsel : (gi < 0 ? 0 : gi);
     bar.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === mode)));
     bar.querySelector('.vreset').hidden = mode === DEF;
@@ -15320,9 +15329,9 @@ window.farm3d = function (host, C) {
       } catch (e) { console.warn('farm', e); if (mode === 'farm') homeView = 'tile'; else homeViewG = 'tile'; draw(); return; } }  // 텃밭 오류 시 타일로
       box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.hv; if (v === 'phone') { const pb = bar.querySelector('.vseg button[data-v="phone"]'); if (pb) pb.click(); return; } if (mode === 'farm') homeView = v; else homeViewG = v; try { localStorage.setItem(mode === 'farm' ? HV_KEY : HV_KEY + '.g', v); } catch (e) { /* 저장 불가 */ } draw(); }));
       const q = box.querySelector('.cph-q'); if (q) q.addEventListener('input', () => { const v = q.value.trim(); box.querySelectorAll('.cph-t[data-q]').forEach(el => el.classList.toggle('cph-hide', !!v && !el.dataset.q.includes(v))); });
-    } else if (folded && mode === 'shelf' && window.vsBookBand && window.vsBookBand(box, {cur: t, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => ({id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄'}))})), go: x => { home = false; gsel = null; folded = true; go(x); }})) {
+    } else if (false && folded && mode === 'shelf' && window.vsBookBand && window.vsBookBand(box, {cur: t, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => ({id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄'}))})), go: x => { home = false; gsel = null; folded = true; go(x); }})) {
       /* 📘 책 머리띠(static_data/book_view.html)가 위쪽에 붙었다 — 아래 본문은 그대로 */
-    } else if (folded) {
+    } else if (folded && !(mode === 'shelf' && window.vsBook)) {
       box.innerHTML = `<div class="vmini">${mode === 'card' ? '카드' : '책'} 보기 · 지금: <b>${h(name(t))}</b> <button type="button" class="vopen">${mode === 'card' ? '카드' : '책'} 펼치기</button></div>`;
     } else if (mode === 'card') {
       const E = window.__ECO_TOP || [];
@@ -15334,12 +15343,7 @@ window.farm3d = function (host, C) {
     } else {
       if (window.vsBook) {  // 📖 점토풍 3D 책(static_data/book_view.html) — 없으면 아래 옛 책장
         box.innerHTML = '';
-        window.vsBook(box, {g, cur: t, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => { const [k] = num(x), f = fresh(x); return {id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄', k: k ? String(k).slice(0, 12) : '', fs: f ? f.state : ''}; })})), open: x => { home = false; gsel = null; folded = true; go(x); }});
-        box.insertAdjacentHTML('beforeend', '<div class="vmini" style="border:0;"><button type="button" class="vfold">책 접기</button> 책의 화면을 누르면 그 화면이 펼쳐집니다</div>');
-        { const W = document.getElementById('wxStrip');  // 날씨는 책 아래 '뒤표지' 서랍으로(사용자 선택 A)
-          if (W) { const dr = document.createElement('div'); dr.className = 'bk-wxd'; dr.innerHTML = '<button type="button" class="bk-wxb" aria-expanded="false">🌤 오늘 날씨 · 책 뒤표지 ▾</button><div class="bk-wxh" hidden></div>';
-            box.appendChild(dr); const hb = dr.querySelector('.bk-wxh'); hb.appendChild(W); const wr = W.querySelector('#wxRow'); dr.hidden = W.hidden && !(wr && wr.children.length);  // 날씨 자료가 없으면 서랍도 숨김
-            dr.querySelector('.bk-wxb').addEventListener('click', ev => { const b = ev.currentTarget, o = hb.hidden; hb.hidden = !o; b.setAttribute('aria-expanded', String(o)); }); } }
+        window.vsBook(box, {g, cur: t, detail: folded, close: () => { folded = false; draw(); window.scrollTo({top: 0}); }, groups: GROUPS.map(G => ({n: G[0], c: G[1], items: G[2].map(x => { const [k] = num(x), f = fresh(x); return {id: x, name: name(x), icon: (typeof ICON !== 'undefined' && ICON[x]) || '📄', k: k ? String(k).slice(0, 12) : '', fs: f ? f.state : ''}; })})), open: x => { home = false; gsel = null; folded = true; go(x); }});
       } else
       box.innerHTML = `<div class="vshelfwrap">${GROUPS.map(G => `<div class="vshelf">${G[2].map((x, i) => { const [k] = num(x), f = fresh(x), P = PAL[G[1]];
           return `<button type="button" class="vbook ${f && f.state === '정상' && i % 2 === 0 ? 'new' : ''}" data-t="${x}" ${x === t ? 'aria-current="page"' : ''} style="height:${168 + ((i * 37) % 26)}px;background:${P[i % P.length]}" title="${h(name(x))}"><span class="t">${h(SHORT[x] || name(x)).replace(/\s/g, '')}</span>${k ? `<span class="v">${h(String(k).slice(0, 9))}</span>` : '<span></span>'}</button>`; }).join('')}<span class="nm">${h(G[0])}<small>${G[2].length}권</small></span></div>`).join('')}</div>

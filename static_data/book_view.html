@@ -223,20 +223,59 @@ html.bk-read .bkb-fl .bkb-pn{white-space:nowrap;flex:none}
 @media (max-width:760px){.bkb-top{gap:6px;padding:8px 10px}.bkb-pill span{display:none}.bkb-seal{width:24px;height:24px}.bkb-visa,.bkb-mrz{display:none}.bkb-t{flex:1;min-width:0;font-size:14px}.bkb-open,.bkb-im{font-size:11px;padding:6px 9px;min-height:32px}.bkb-ch{height:28px;min-height:28px}.bkb-tab{padding:7px 11px;min-height:34px}html.bk-read #viewNav{top:0}.bkb-fl .bkb-pn{padding:8px 12px}html.bk-read .bkb-fl{bottom:84px}html.bk-read .tabpanel.active{padding:16px 12px 20px 26px}html.bk-read .tabpanel.active:before{left:6px;width:12px;opacity:.4}.bkb-chs{order:5;width:100%;justify-content:space-between}.bkb-ch{flex:1;width:auto}}
 @media (prefers-reduced-motion:reduce){html.bk-read .tabpanel.active,.bk-seal,.bk-seal b{animation:none}}
 
-/* 책 보기 앱 셸: 히어로 → 슬림 상단줄(로고·기준일·주간보고·검색·데이터 배지) */
-html.bk-shell.vs-skin.vs-skin.vs-skin header.top{min-height:0 !important;padding:8px 14px !important;margin-bottom:8px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#fffffff0 !important;border-radius:14px;border-top:0;color:#14151a;--ink:#14151a;--ink-2:#2c3040;--muted:#5d6376;--surface:#f1f3f9;--surface-2:#f6f7fb;--border:#d3d8e6;box-shadow:0 8px 18px -10px #0007}
-html.bk-shell header.top .eyebrow,html.bk-shell header.top h1,html.bk-shell header.top .sub,html.bk-shell header.top .palette-switch,html.bk-shell header.top .theme-switch{display:none !important}
-html.bk-shell header.top .header-top-row{order:4;margin:0;display:flex}html.bk-shell header.top .header-tools{margin:0}
-html.bk-shell header.top #vsBrand{order:0;background:none;box-shadow:none;padding:0;margin:0;border-radius:0}
-html.bk-shell header.top #vsBrand img{height:24px;width:auto}html.bk-shell header.top #vsBrand .t{display:none}
-html.bk-shell header.top .meta-row{order:1;margin:0}html.bk-shell header.top .pill{color:#14151a;background:#eef0f7;border:1px solid #d3d8e6;font-size:12px;padding:5px 10px}
-html.bk-shell header.top .head-search{order:2;flex:1 1 220px;min-width:160px;margin:0}html.bk-shell header.top .search-box{height:36px;font-size:13px;color:#14151a;background:#fff;border:1px solid #cfd5e6}
-html.bk-shell #viewBar{margin-bottom:6px}
-.bk-wxd{margin:10px 0 0}.bk-wxb{border:0;border-radius:999px;background:#14264a;color:#fff;font:800 12.5px inherit;font-family:inherit;padding:8px 14px;min-height:36px;cursor:pointer}
-.bk-wxh{margin-top:8px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#14264a,#0b1440);color:#fff;--ink:#fff;--ink-2:#e8edff;--muted:#c3cdf0;--surface:#ffffff1f;--surface-2:#ffffff14;--border:#ffffff38}
-.bk-wxh .wx[hidden]{display:none}
-html.bk-shell header.top .search-box::placeholder{color:#6b7288 !important;opacity:1 !important;-webkit-text-fill-color:#6b7288}
-@media (max-width:760px){html.bk-shell.vs-skin.vs-skin.vs-skin header.top{padding:6px 10px !important;gap:6px 8px}html.bk-shell header.top #vsBrand{flex:0 1 auto;gap:6px}html.bk-shell header.top #vsBrand img{height:18px}html.bk-shell header.top #freshBadge{font-size:11px;padding:4px 8px}html.bk-shell header.top .header-top-row{order:1;margin-left:auto}html.bk-shell header.top .meta-row{order:2}html.bk-shell header.top .meta-row .pill:not(:first-child){display:none}html.bk-shell header.top .head-search{order:3;flex:1 1 110px;min-width:110px}html.bk-shell header.top .search-box{height:34px;font-size:12px}}
+
+/* ===== 책 보기 앱 셸 v2: 책만 + ⚙(보기·검색) 서랍 + 따라붙는 미니 띠 ===== */
+html:not(.bk-shell) .bk-gear,html:not(.bk-shell) .bk-pop,html:not(.bk-shell) .bk-mini{display:none!important}
+.bk-gear{position:fixed;top:12px;right:14px;z-index:62;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:0 15px;min-height:42px;font:800 13px "Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:linear-gradient(180deg,#1b2a55,#0b1440);color:#f3d885;box-shadow:0 10px 20px -8px #000b,inset 0 0 0 1px #f3d88566,inset 0 1px 0 #ffffff33;cursor:pointer}
+.bk-pop{display:none;position:fixed;top:62px;right:14px;z-index:61;width:min(470px,calc(100vw - 20px));max-height:calc(100vh - 150px);overflow:auto;padding:12px;border-radius:18px;background:#fbf8ee;border:1px solid #cdbf98;box-shadow:0 26px 44px -14px #000c,inset 0 0 0 4px #f3ecd6}
+html.bk-popon .bk-pop{display:block}
+html.bk-shell #kmBar{display:none!important}
+html.bk-shell.vs-skin.vs-skin.vs-skin .bk-pop header.top{min-height:0!important;padding:10px!important;margin:0 0 10px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px;background:#fff!important;border:1px solid #e2d9bd;border-radius:12px;color:#14151a;box-shadow:none;--ink:#14151a;--ink-2:#2c3040;--muted:#5d6376;--surface:#f1f3f9;--surface-2:#f6f7fb;--border:#d3d8e6}
+.bk-pop header.top .eyebrow,.bk-pop header.top h1,.bk-pop header.top .sub,.bk-pop header.top .palette-switch,.bk-pop header.top .theme-switch,.bk-pop header.top #wxStrip{display:none!important}
+.bk-pop header.top .header-top-row,.bk-pop header.top .header-tools{margin:0;display:flex}
+.bk-pop header.top #vsBrand{background:none;box-shadow:none;padding:0;margin:0;border-radius:0;flex:1 1 auto}
+.bk-pop header.top #vsBrand img{height:22px;width:auto}.bk-pop header.top #vsBrand .t{display:none}
+.bk-pop header.top .meta-row{margin:0}.bk-pop header.top .pill{color:#14151a;background:#eef0f7;border:1px solid #d3d8e6;font-size:12.5px;padding:6px 10px}
+.bk-pop header.top .head-search{flex:1 1 100%;margin:0}
+.bk-pop header.top .search-box{height:40px;font-size:14px;color:#14151a;background:#fff;border:1px solid #cfd5e6;width:100%}
+.bk-pop header.top .search-box::placeholder{color:#6b7288!important;opacity:1!important;-webkit-text-fill-color:#6b7288}
+.bk-pop #viewBar{background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;justify-content:flex-start}
+.bk-pop #viewBar .vseg{flex-wrap:wrap}
+html.bk-shell #viewNav{position:static!important;margin:0!important}
+html.bk-shell .wrap{padding-top:54px}
+html.bk-main .tabpanel{display:none!important}
+.bk-mini{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 140px);padding:6px 8px 6px 7px;border-radius:999px;background:linear-gradient(180deg,#1b2a55f5,#0b1440f5);color:#f3d885;box-shadow:0 12px 24px -10px #000c,inset 0 0 0 1px #f3d88555;font:800 13.5px "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.bk-mini[hidden]{display:none!important}
+.bk-mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6d8}.bk-mn b{font-family:Consolas,monospace;color:#f3d885;margin-right:4px}
+.bk-mini button{border:0;border-radius:999px;min-height:34px;min-width:34px;padding:0 12px;font:inherit;background:#ffffff1f;color:inherit;cursor:pointer;white-space:nowrap}
+.bk-mini button:hover{background:#ffffff38}.bk-mini button[disabled]{opacity:.35;cursor:default}
+@media (max-width:760px){.bk-gear span{display:none}.bk-gear{padding:0 13px}html.bk-shell .wrap{padding-top:58px}.bk-mini .bk-top{display:none}}
+
+/* ===== 여권 질감·가독성 ===== */
+.bk-stage{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.bk-mk{font-size:13px}.bk-mk small{font-size:12.5px}
+.bk-tl{font-size:10.5px;color:#3a392f}
+.bk-n{font-size:15.5px;color:#0f1117;text-shadow:0 1px 0 #ffffff88;letter-spacing:-.2px}
+.bk-k{font-size:20px;color:#0f1117}
+.bk-f{font-size:11px;padding:2px 7px}
+.bk-t{min-height:98px}
+.bk-bigt{font-size:21px}.bk-bigt small{font-size:14px;opacity:.9}
+.bk-two{font-size:14px}
+.bk-mrz{font-size:11px;opacity:.85;letter-spacing:.9px}
+.bk-big{text-shadow:2px 2px 0 #ffffff59,-1px -1px 0 #00000030}
+.bk-pg.l .bk-pill,.bk-pg.r .bk-pill{font-size:11.5px}
+.bk-pg.r .bk-rt{font-size:27px;letter-spacing:-.6px;color:#14151a;text-shadow:0 1px 0 #fff}
+.bk-pg.r .bk-rt:after{content:"";display:block;height:3px;margin-top:7px;background:repeating-linear-gradient(90deg,#1f3a7a 0 6px,#0000 6px 9px);opacity:.45}
+.bk-rs{font-size:11.5px;letter-spacing:1.6px;color:#4a4a42}
+.bk-grid{padding:7px;border-radius:14px;background:repeating-linear-gradient(45deg,#1f3a7a0d 0 1px,#0000 1px 7px),repeating-linear-gradient(-45deg,#1f3a7a0d 0 1px,#0000 1px 7px);box-shadow:inset 0 0 0 1px #1f3a7a1f}
+.bk-foot{font-size:12px;color:#4a4a42}
+.bk-cap b{font-size:15px}.bk-capr{font-size:13px}
+.bk-cv-t{color:#e9c15a;font-size:12px}
+.bk-cv-h{background:linear-gradient(180deg,#fff4c2 0%,#e9c15a 38%,#b98a22 62%,#f3d885 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #0009) drop-shadow(0 2px 3px #0008);font-size:36px}
+.bk-cv-k{margin-top:8px;font-size:17px;font-weight:900;letter-spacing:7px;color:#f3d885;text-shadow:0 1px 1px #000a,0 0 8px #e9c15a55;padding-left:7px}
+.bk-ht{background-image:radial-gradient(circle,#fff6d0 0 36%,#0000 40%),linear-gradient(135deg,#fff1b8,#c99a2e 58%,#8a6414)!important}
+.bk-cover:after{border:1px solid #e9c15a77!important;box-shadow:inset 0 0 0 4px #0000,0 0 0 3px #0000}
+.bk-cv-n{color:#f3d885}.bk-cv-go{color:#fff2c4;font-size:13px}
 </style>
 <script id="bkJs">
 (function(){
@@ -252,7 +291,8 @@ html.bk-shell header.top .search-box::placeholder{color:#6b7288 !important;opaci
   function addStamp(id){ var s = stamps(); if (s.indexOf(id) < 0) { s.push(id); ls(today(), JSON.stringify(s)); } ls('bk.last', id); }
   var FS = {'정상': ['ok','최신'], '지연': ['warn','지연'], '대체본': ['warn','대체본'], '중단': ['bad','갱신 필요'], '없음': ['none','없음']};
   window.vsBook = function(box, o){
-    var G = o.groups, n = G.length; if (st.c == null || st.c >= n) st.c = Math.max(0, Math.min(n - 1, o.g || 0));
+    var G = o.groups, n = G.length; if (o.detail) { G.forEach(function(g, a){ g.items.forEach(function(it){ if (it.id === o.cur) st.c = a; }); }); st.open = true; }
+    if (st.c == null || st.c >= n) st.c = Math.max(0, Math.min(n - 1, o.g || 0));
     var desk = ls('bk.desk') || 'green', nm = (ls('bk.name') || 'VIVASAM').slice(0, 14);
     var wrap = document.createElement('div'); wrap.className = 'bk-stage'; wrap.tabIndex = 0; wrap.setAttribute('data-dk', desk); wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', '인사이트 패스포트 — 좌우 방향키로 장을 넘깁니다');
     function ruler(){ var s = ''; for (var i = 1; i <= 12; i++) s += '<span>' + i + '</span>'; return s; }
@@ -269,14 +309,14 @@ html.bk-shell header.top .search-box::placeholder{color:#6b7288 !important;opaci
           var stp = sd.indexOf(it.id) >= 0; return '<button type="button" class="bk-t' + (stp ? ' st' : '') + '" data-id="' + e(it.id) + '"' + (it.id === o.cur ? ' aria-current="page"' : '') + '><span class="bk-tl">VISA · ' + (c + 1) + '-' + (i + 1) + '</span><span class="bk-n">' + e(it.icon) + ' ' + e(it.name) + '</span><span class="bk-k">' + e(it.k || '') + '</span>' + (f ? '<span class="bk-f ' + f[0] + '">' + f[1] + '</span>' : '') + (stp ? '<i class="bk-ink" aria-hidden="true">오늘<br>확인</i>' : '') + '</button>'; }).join('') + '</div>'
         + '<div class="bk-foot">화면을 누르면 바로 열려요 · TAP A VISA</div><div class="bk-stk' + (full ? ' full' : '') + '">' + (full ? '<span>오늘<b>완료!</b></span>' : '<span>오늘 도장<b>' + got + '/' + g.items.length + '</b></span>') + '</div><span class="bk-vt">VS INSIGHT · 2027</span><span class="bk-pn">' + (2 * c + 2) + '</span>'; }
     function resume(){ var id = ls('bk.last'), hit = null; G.forEach(function(g){ g.items.forEach(function(it){ if (it.id === id) hit = it; }); }); return hit ? '<button type="button" class="bk-resume" data-resume="' + e(hit.id) + '">이어 읽기 · ' + e(hit.name) + '</button>' : ''; }
-    function coverHtml(){ return '<div class="bk-cover"><div class="bk-cv-t"><span>VIVASAM</span><span>2027</span></div><h3 class="bk-cv-h">Insight<br>Passport</h3><div class="bk-ht">VS</div><div class="bk-cv-n"><span class="nm">' + e(nm) + '</span><button type="button" data-act="name" aria-label="표지에 이름 새기기">✎ 이름</button></div>' + resume() + '<div class="bk-cv-go">눌러서 펼치기 ›</div></div>'; }
+    function coverHtml(){ return '<div class="bk-cover"><div class="bk-cv-t"><span>VIVASAM</span><span>2027</span></div><h3 class="bk-cv-h">Insight<br>Passport</h3><div class="bk-cv-k">인사이트 패스포트</div><div class="bk-ht">VS</div><div class="bk-cv-n"><span class="nm">' + e(nm) + '</span><button type="button" data-act="name" aria-label="표지에 이름 새기기">✎ 이름</button></div>' + resume() + '<div class="bk-cv-go">눌러서 펼치기 ›</div></div>'; }
     wrap.innerHTML = '<div class="bk-rule t" aria-hidden="true">' + ruler() + '</div><div class="bk-rule b" aria-hidden="true">' + ruler() + '</div>'
-      + '<div class="bk-cap"><b>📘 인사이트 패스포트</b><span class="bk-capr"></span><button type="button" class="bk-imm-b" data-act="imm" aria-pressed="' + imm() + '" title="책상이 화면 전체를 덮는 몰입 모드">🖥️ 몰입 ' + (imm() ? '켬' : '끔') + '</button><span class="bk-deskpick" role="group" aria-label="책상 색 고르기"><button type="button" data-desk="green" style="background:#3f9a63" aria-label="초록 책상"></button><button type="button" data-desk="navy" style="background:#3b63b3" aria-label="남색 책상"></button><button type="button" data-desk="sand" style="background:#d8c59b" aria-label="베이지 책상"></button></span></div>'
+      + '<div class="bk-cap"><b>📘 인사이트 패스포트</b><span class="bk-capr"></span>' + (o.detail ? '<button type="button" class="bk-imm-b" data-act="closeScreen" title="화면을 닫고 책만 보기">✕ 화면 닫기</button>' : '') + '<button type="button" class="bk-imm-b" data-act="imm" aria-pressed="' + imm() + '" title="책상이 화면 전체를 덮는 몰입 모드">🖥️ 몰입 ' + (imm() ? '켬' : '끔') + '</button><span class="bk-deskpick" role="group" aria-label="책상 색 고르기"><button type="button" data-desk="green" style="background:#3f9a63" aria-label="초록 책상"></button><button type="button" data-desk="navy" style="background:#3b63b3" aria-label="남색 책상"></button><button type="button" data-desk="sand" style="background:#d8c59b" aria-label="베이지 책상"></button></span></div>'
       + '<div class="bk-marks" role="group" aria-label="장 이동 탭">' + G.map(function(g, i){ var pc = PC[i % PC.length]; return '<div class="bk-mkw" style="--gc:' + pc[0] + ';--pi:' + pc[1] + '"><button type="button" class="bk-mk" data-ch="' + i + '" aria-pressed="false">№ 0' + (i + 1) + '<small>' + e(g.n) + '</small></button></div>'; }).join('') + '</div>'
       + '<div class="bk-scene"><button type="button" class="bk-arw p" data-act="prev" aria-label="이전 장">‹</button><button type="button" class="bk-arw n" data-act="next" aria-label="다음 장">›</button><div class="bk-tilt"><div class="bk-book' + (st.open ? '' : ' closed') + '"><div class="bk-base"></div><div class="bk-ptab"></div><div class="bk-pg l"></div><div class="bk-pg r"></div><div class="bk-spine"></div><div class="bk-slot"></div><div class="bk-light"></div></div></div></div>'
       + '<div class="bk-dots" aria-hidden="true">' + G.map(function(){ return '<i></i>'; }).join('') + '</div><div class="bk-tip">드래그·스와이프, 방향키(← →), 위쪽 탭으로 장을 넘길 수 있어요</div><div class="bk-shade" aria-hidden="true"></div><div class="bk-live" aria-live="polite" style="position:absolute;left:-9999px"></div>';
     box.appendChild(wrap);
-    deskApply(false);
+    deskApply(!!o.detail);
     var book = wrap.querySelector('.bk-book'), L = wrap.querySelector('.bk-pg.l'), R = wrap.querySelector('.bk-pg.r'), slot = wrap.querySelector('.bk-slot'), live = wrap.querySelector('.bk-live'), ptab = wrap.querySelector('.bk-ptab');
     function paint(){ var pc = PC[st.c % PC.length]; wrap.style.setProperty('--pc', pc[0]); wrap.style.setProperty('--pi', pc[1]); }
     function sync(){ var g = G[st.c]; paint(); ptab.textContent = 'CHAPTER 0' + (st.c + 1);
@@ -313,7 +353,7 @@ html.bk-shell header.top .search-box::placeholder{color:#6b7288 !important;opaci
       var a = ev.target.closest('[data-act]');
       if (a && a.getAttribute('data-act') === 'name') { ev.stopPropagation(); var v = window.prompt('표지에 새길 이름(최대 14자)', nm); if (v != null) { nm = String(v).replace(/[<>&"']/g, '').slice(0, 14) || 'VIVASAM'; ls('bk.name', nm); var sp = wrap.querySelector('.bk-cv-n .nm'); if (sp) sp.textContent = nm; } return; }
       if (!st.open && ev.target.closest('.bk-cover')) { openBook(); return; }
-      if (!a) return; var act = a.getAttribute('data-act');
+      if (!a) return; var act = a.getAttribute('data-act'); if (act === 'closeScreen') { if (o.close) o.close(); return; }
       if (act === 'next') { if (!st.open) openBook(); else flip(st.c + 1); } else if (act === 'prev') flip(st.c - 1); });
     wrap.querySelectorAll('.bk-deskpick button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-desk') === desk); });
     wrap.querySelector('.bk-deskpick').addEventListener('click', function(){ setTimeout(function(){ wrap.querySelectorAll('.bk-deskpick button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-desk') === desk); }); }, 0); });
@@ -324,6 +364,17 @@ html.bk-shell header.top .search-box::placeholder{color:#6b7288 !important;opaci
     wrap.addEventListener('pointerleave', function(){ wrap.style.setProperty('--tx', 0); wrap.style.setProperty('--ty', 0); });
     var sx = null, sy = 0; wrap.addEventListener('pointerdown', function(ev){ sx = ev.clientX; sy = ev.clientY; });
     wrap.addEventListener('pointerup', function(ev){ if (sx == null) return; var dx = ev.clientX - sx, dy = ev.clientY - sy; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (!st.open) openBook(); else flip(st.c + (dx < 0 ? 1 : -1)); } });
+    document.querySelectorAll('.bk-mini').forEach(function(x){ x.remove(); });
+    if (o.detail) { var flat = [], ix = -1; G.forEach(function(g, a){ g.items.forEach(function(it){ if (it.id === o.cur) ix = flat.length; flat.push({a: a, it: it}); }); });
+      if (ix >= 0) { var cu = flat[ix], pv = flat[ix - 1], nx = flat[ix + 1], pc2 = PC[cu.a % PC.length];
+        var mini = document.createElement('div'); mini.className = 'bk-mini'; mini.hidden = true; mini.setAttribute('role', 'navigation'); mini.setAttribute('aria-label', '패스포트 미니 띠');
+        mini.innerHTML = '<i class="bkb-seal" aria-hidden="true">VS</i><span class="bk-mn"><b>№ 0' + (cu.a + 1) + '</b>' + e(G[cu.a].n) + ' · ' + e(cu.it.icon + ' ' + cu.it.name) + '</span>'
+          + '<button type="button" data-mm="-1" aria-label="이전 화면"' + (pv ? '' : ' disabled') + '>‹</button><button type="button" data-mm="1" aria-label="다음 화면"' + (nx ? '' : ' disabled') + '>›</button><button type="button" data-mm="top">📘 책</button>';
+        document.body.appendChild(mini);
+        mini.addEventListener('click', function(ev){ var b = ev.target.closest('[data-mm]'); if (!b) return; var k = b.getAttribute('data-mm');
+          if (k === 'top') { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+          var tg = k === '-1' ? pv : nx; if (tg) { addStamp(tg.it.id); o.open(tg.it.id); } });
+        if (window.IntersectionObserver) { var io = new IntersectionObserver(function(es){ if (!wrap.isConnected) { io.disconnect(); mini.remove(); return; } mini.hidden = es[0].isIntersecting; }, {threshold: 0}); io.observe(wrap); } } }
   };
 
   /* 📘 책 머리띠: 화면을 열어 둔 동안 위쪽에 붙는 패스포트 띠. o = {groups, cur, go(id), unfold()} — 본문은 건드리지 않음 */
