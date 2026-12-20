@@ -313,6 +313,24 @@ html.bk-read .tabpanel.active:after{content:"";position:absolute;right:30px;top:
 html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px 3px 0 #e9e0c4,4px 4px 0 #bdb088,5px 5px 0 #e3d9bb,7px 8px 0 #cfc7a8,0 26px 40px -16px #000c,inset 0 0 0 1px #d9cfae}
 @media (max-width:760px){.bk-idm{font-size:9.5px;letter-spacing:.3px}.bk-idb{grid-template-columns:104px 1fr}.bk-pst{right:8%;top:38%;width:92px;height:92px}.bk-cap{gap:6px}}
 @media (prefers-reduced-motion:reduce){.bk-pst,.bk-mc{animation:none}}
+
+/* 수집 보상·퀘스트 */
+.bk-bdgs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.bk-bdg{font:800 11.5px "Malgun Gothic",sans-serif;border-radius:999px;padding:3px 10px;letter-spacing:.3px}
+.bk-bdg.gold{background:linear-gradient(180deg,#fff4c2,#e9c15a 55%,#b98a22);color:#3a2800;box-shadow:0 0 10px #e9c15a88}
+.bk-bdg.silver{background:linear-gradient(180deg,#fff,#cfd5e4 60%,#98a0b8);color:#23283a}
+.bk-bdg.bronze{background:linear-gradient(180deg,#ffe1c7,#d99a63 60%,#a0622c);color:#341a05}
+.bk-bdg.none{background:#ffffff1f;color:#dbe3ff}.bk-bdg.fire{background:#ff6a3d;color:#fff}
+.bk-mst{position:absolute;left:18px;top:60px;z-index:3;transform:rotate(-10deg);display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:3px double #7a4a00;color:#7a4a00;font:900 10px Consolas,monospace;letter-spacing:1px;background:radial-gradient(circle,#fff4c2aa,#e9c15a66);box-shadow:0 2px 6px #0004}
+.bk-mst b{font-size:20px;line-height:.8}
+.bk-sk{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;gap:2px;padding:10px;color:var(--c,#b3261e);border:3px double var(--c,#b3261e);transform:rotate(var(--r,0deg));mix-blend-mode:multiply;opacity:.92}
+.bk-sk:hover{transform:rotate(var(--r,0deg)) scale(1.08);opacity:1}.bk-sk:focus-visible{outline:3px solid #0A5FD1;outline-offset:3px}
+.bk-ql{display:grid;gap:10px}
+.bk-q{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1.5px dashed #b9a982;min-height:60px}
+.bk-q:hover{background:#fff3d6}.bk-q:focus-visible{outline:3px solid #0A5FD1}
+.bk-q i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#14151a;color:#f3d885;font:900 15px Consolas,monospace;font-style:normal}
+.bk-q.ok i{background:#2e7d32;color:#fff}.bk-q.ok{opacity:.75}
+.bk-q span{flex:1;min-width:0}.bk-q b{display:block;font-size:15.5px}.bk-q small{display:block;font-size:12.5px;color:#4a4a42}.bk-q em{font-style:normal;font-weight:800;font-size:13px;color:#1f3a7a}
 </style>
 <script id="bkJs">
 (function(){
@@ -330,6 +348,11 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
   function dkey(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function logStamp(id){ try { var L = JSON.parse(ls('bk.log') || '[]'), k = dkey(); if (!L.some(function(x){ return x.i === id && x.d === k; })) { L.push({i: id, d: k}); if (L.length > 240) L = L.slice(-240); ls('bk.log', JSON.stringify(L)); } } catch (x) { /* 저장 불가 */ } }
   function addStamp(id){ var s = stamps(); if (s.indexOf(id) < 0) { s.push(id); ls(today(), JSON.stringify(s)); } ls('bk.last', id); fresh = true; logStamp(id); }
+  function logAll(){ try { return JSON.parse(ls('bk.log') || '[]'); } catch (x) { return []; } }
+  function uniqSeen(ids){ var L = logAll(), m = {}; L.forEach(function(x){ m[x.i] = 1; }); return ids ? ids.filter(function(i){ return m[i]; }).length : Object.keys(m).length; }
+  function streak(){ var L = logAll(), days = {}; L.forEach(function(x){ days[x.d] = 1; }); var n = 0, d = new Date(); if (!days[d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()]) d.setDate(d.getDate() - 1);
+    for (var i = 0; i < 400; i++) { var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); if (days[k]) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
+  function tier(c){ return c >= 15 ? ['gold', '금', 15] : c >= 10 ? ['silver', '은', 10] : c >= 5 ? ['bronze', '동', 5] : null; }
   function fxOn(){ return ls('bk.fx') !== '0'; }
   function buzz(p){ if (fxOn() && navigator.vibrate) { try { navigator.vibrate(p); } catch (x) { /* 미지원 */ } } }
   function paper(){ if (!fxOn()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var len = Math.floor(AC.sampleRate * .14), b = AC.createBuffer(1, len, AC.sampleRate), d = b.getChannelData(0); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
@@ -363,7 +386,7 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
     function counts(c){ var g = G[c], r = {ok: 0, warn: 0, bad: 0}; g.items.forEach(function(it){ var f = FS[it.fs]; if (f && r[f[0]] != null) r[f[0]]++; }); return r; }
     function mrz(c){ var s = 'P<VSI<<INSIGHT<<2027<<CH0' + (c + 1) + '<<' + G[c].items.length + 'SCREENS'; while (s.length < 44) s += '<'; return s; }
     function pageL(c){ var g = G[c], k = counts(c), pc = PC[c % PC.length], t = g.items.length;
-      return '<i class="grain"></i><i class="bk-seal" aria-hidden="true"><b>VS</b></i><div class="bk-pill">№ 0' + (c + 1) + '<span>CHAPTER</span></div><div class="bk-big">' + k.ok + '</div>'
+      return '<i class="grain"></i>' + (uniqSeen(g.items.map(function(i){ return i.id; })) === g.items.length && g.items.length ? '<span class="bk-mst" title="이 챕터의 모든 화면을 확인했어요">MASTER<b>★</b></span>' : '') + '<i class="bk-seal" aria-hidden="true"><b>VS</b></i><div class="bk-pill">№ 0' + (c + 1) + '<span>CHAPTER</span></div><div class="bk-big">' + k.ok + '</div>'
         + '<p class="bk-bigt">' + e(g.n) + '<br>화면 ' + t + '개 중 ' + k.ok + '개가 최신이에요.<small>숫자를 눌러 보지 않아도 한눈에 보이게 정리했어요.</small></p>'
         + '<div class="bk-two"><b>' + (k.warn + k.bad) + '</b><span>확인이 필요한 화면<br>(지연 ' + k.warn + ' · 갱신 필요 ' + k.bad + ')</span></div><div class="bk-mrz">' + e(mrz(c)) + '</div><span class="bk-pn">' + (2 * c + 1) + '</span>'; }
     function pageR(c){ var g = G[c], pc = PC[c % PC.length], k = counts(c), sd = stamps(), got = g.items.filter(function(it){ return sd.indexOf(it.id) >= 0; }).length, full = got === g.items.length;
@@ -372,14 +395,23 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
         + '<div class="bk-grid">' + g.items.map(function(it, i){ var f = FS[it.fs];
           var stp = sd.indexOf(it.id) >= 0; return '<button type="button" class="bk-t' + (stp ? ' st' : '') + '" data-id="' + e(it.id) + '"' + (it.id === o.cur ? ' aria-current="page"' : '') + '><span class="bk-tl">VISA · ' + (c + 1) + '-' + (i + 1) + '</span><span class="bk-n">' + e(it.icon) + ' ' + e(it.name) + '</span><span class="bk-k">' + e(it.k || '') + '</span>' + (f ? '<span class="bk-f ' + f[0] + '">' + f[1] + '</span>' : '') + (stp ? '<i class="bk-ink" aria-hidden="true">오늘<br>확인</i>' : '') + '</button>'; }).join('') + '</div>'
         + '<div class="bk-foot">화면을 누르면 바로 열려요 · TAP A VISA</div><div class="bk-stk' + (full ? ' full' : '') + '">' + (full ? '<span>오늘<b>완료!</b></span>' : '<span>오늘 도장<b>' + got + '/' + g.items.length + '</b></span>') + '</div><span class="bk-vt">VS INSIGHT · 2027</span><span class="bk-pn">' + (2 * c + 2) + '</span>'; }
+    function questN(){ return quests().filter(function(x){ return x.done; }).length; }
     function skHtml(){ var L = []; try { L = JSON.parse(ls('bk.log') || '[]'); } catch (x) { L = []; } var nmz = {}, tot = 0; G.forEach(function(g){ g.items.forEach(function(it){ nmz[it.id] = it.name; tot++; }); });
       var seen = {}; L.forEach(function(x){ seen[x.i] = 1; }); var got = Object.keys(seen).filter(function(k){ return nmz[k]; }).length, cols = ['#b3261e', '#1f4fb0', '#2e7d32', '#7a3db8'];
-      var cells = L.slice(-48).reverse().map(function(x){ var r = (hash(x.i + x.d) % 21) - 10, nm = nmz[x.i] || x.i; return '<div class="bk-sk" style="--r:' + r + 'deg;--c:' + cols[hash(x.i) % 4] + '"><b>' + e(String(nm).slice(0, 9)) + '</b><i>' + e(x.d.replace(/-/g, '.')) + '</i></div>'; }).join('');
+      var cells = L.slice(-48).reverse().map(function(x){ var r = (hash(x.i + x.d) % 21) - 10, nm = nmz[x.i] || x.i; return '<button type="button" class="bk-sk" data-go="' + e(x.i) + '" title="이 화면 열기" style="--r:' + r + 'deg;--c:' + cols[hash(x.i) % 4] + '"><b>' + e(String(nm).slice(0, 9)) + '</b><i>' + e(x.d.replace(/-/g, '.')) + '</i></button>'; }).join('');
       return '<div class="bk-skb"><h3>📒 입국 도장첩</h3><p>모은 화면 <b>' + got + '</b> / ' + tot + ' · 최근 도장 ' + Math.min(48, L.length) + '개</p><div class="bk-skg">' + (cells || '<div class="bk-sk0">아직 도장이 없어요. 비자를 눌러 첫 도장을 받아 보세요.</div>') + '</div></div>'; }
+    function coverBadge(){ var c = uniqSeen(), t = tier(c), sk = streak(), h = '';
+      if (t) h += '<span class="bk-bdg ' + t[0] + '" title="모은 화면 ' + c + '개">★ ' + t[1] + ' 배지 · ' + c + '</span>'; else h += '<span class="bk-bdg none" title="화면 5개를 모으면 동 배지">모은 화면 ' + c + '/5</span>';
+      if (sk >= 2) h += '<span class="bk-bdg fire" title="연속 방문">🔥 ' + sk + '일 연속</span>'; return '<div class="bk-bdgs">' + h + '</div>'; }
+    function quests(){ var all = [], sd = stamps(), dk = dkey(); G.forEach(function(g, a){ g.items.forEach(function(it){ var f = FS[it.fs]; all.push({it: it, a: a, need: f && (f[0] === 'warn' || f[0] === 'bad') ? 0 : 1, h: hash(dk + it.id)}); }); });
+      all.sort(function(x, y){ return x.need - y.need || x.h - y.h; }); return all.slice(0, 3).map(function(q){ q.done = sd.indexOf(q.it.id) >= 0; return q; }); }
+    function questHtml(){ var q = quests(), n = q.filter(function(x){ return x.done; }).length;
+      return '<div class="bk-skb bk-qs"><h3>🎯 오늘의 퀘스트</h3><p>확인이 필요한 화면부터 골랐어요 · <b>' + n + '/3</b> 완료' + (n === 3 ? ' · 🎉 오늘 완료!' : '') + '</p><div class="bk-ql">' + q.map(function(x, i){ return '<button type="button" class="bk-q' + (x.done ? ' ok' : '') + '" data-go="' + e(x.it.id) + '"><i>' + (x.done ? '✔' : i + 1) + '</i><span><b>' + e(x.it.icon + ' ' + x.it.name) + '</b><small>№ 0' + (x.a + 1) + ' ' + e(G[x.a].n) + (FS[x.it.fs] ? ' · ' + e(FS[x.it.fs][1]) : '') + '</small></span><em>' + (x.done ? '확인함' : '열기 ›') + '</em></button>'; }).join('') + '</div></div>'; }
+    function goFromModal(m){ m.addEventListener('click', function(ev){ var b = ev.target.closest('[data-go]'); if (!b) return; var id = b.getAttribute('data-go'); closeModal(); addStamp(id); o.open(id); }); }
     function resume(){ var id = ls('bk.last'), hit = null; G.forEach(function(g){ g.items.forEach(function(it){ if (it.id === id) hit = it; }); }); return hit ? '<button type="button" class="bk-resume" data-resume="' + e(hit.id) + '">이어 읽기 · ' + e(hit.name) + '</button>' : ''; }
-    function coverHtml(){ return '<div class="bk-cover"><div class="bk-cv-t"><span>VIVASAM</span><span>2027</span></div><h3 class="bk-cv-h">Insight<br>Passport</h3><div class="bk-cv-k">인사이트 패스포트</div><div class="bk-ht">VS</div><div class="bk-cv-n"><span class="nm">' + e(nm) + '</span><button type="button" data-act="name" aria-label="표지에 이름 새기기">✎ 이름</button></div>' + resume() + '<div class="bk-cv-go">눌러서 펼치기 ›</div></div>'; }
+    function coverHtml(){ return '<div class="bk-cover"><div class="bk-cv-t"><span>VIVASAM</span><span>2027</span></div><h3 class="bk-cv-h">Insight<br>Passport</h3><div class="bk-cv-k">인사이트 패스포트</div><div class="bk-ht">VS</div>'+ coverBadge() +'<div class="bk-cv-n"><span class="nm">' + e(nm) + '</span><button type="button" data-act="name" aria-label="표지에 이름 새기기">✎ 이름</button></div>' + resume() + '<div class="bk-cv-go">눌러서 펼치기 ›</div></div>'; }
     wrap.innerHTML = '<div class="bk-rule t" aria-hidden="true">' + ruler() + '</div><div class="bk-rule b" aria-hidden="true">' + ruler() + '</div>'
-      + '<div class="bk-cap"><b>📘 인사이트 패스포트</b><span class="bk-capr"></span><button type="button" class="bk-imm-b" data-act="idp" title="여권 사진면">🪪 사진면</button><button type="button" class="bk-imm-b" data-act="skb" title="입국 도장첩">📒 도장첩</button><button type="button" class="bk-imm-b" data-act="fx" aria-pressed="' + fxOn() + '" title="종이 소리·진동">' + (fxOn() ? '🔊 효과 켬' : '🔇 효과 끔') + '</button>' + (o.detail ? '<button type="button" class="bk-imm-b" data-act="closeScreen" title="화면을 닫고 책만 보기">✕ 화면 닫기</button>' : '') + '<button type="button" class="bk-imm-b" data-act="imm" aria-pressed="' + imm() + '" title="책상이 화면 전체를 덮는 몰입 모드">🖥️ 몰입 ' + (imm() ? '켬' : '끔') + '</button><span class="bk-deskpick" role="group" aria-label="책상 색 고르기"><button type="button" data-desk="green" style="background:#3f9a63" aria-label="초록 책상"></button><button type="button" data-desk="navy" style="background:#3b63b3" aria-label="남색 책상"></button><button type="button" data-desk="sand" style="background:#d8c59b" aria-label="베이지 책상"></button><button type="button" data-desk="night" style="background:#1b2540" aria-label="밤 책상"></button></span></div>'
+      + '<div class="bk-cap"><b>📘 인사이트 패스포트</b><span class="bk-capr"></span><button type="button" class="bk-imm-b" data-act="idp" title="여권 사진면">🪪 사진면</button><button type="button" class="bk-imm-b" data-act="qst" title="오늘 확인할 3가지">🎯 퀘스트 ' + questN() + '/3</button><button type="button" class="bk-imm-b" data-act="skb" title="입국 도장첩">📒 도장첩</button><button type="button" class="bk-imm-b" data-act="fx" aria-pressed="' + fxOn() + '" title="종이 소리·진동">' + (fxOn() ? '🔊 효과 켬' : '🔇 효과 끔') + '</button>' + (o.detail ? '<button type="button" class="bk-imm-b" data-act="closeScreen" title="화면을 닫고 책만 보기">✕ 화면 닫기</button>' : '') + '<button type="button" class="bk-imm-b" data-act="imm" aria-pressed="' + imm() + '" title="책상이 화면 전체를 덮는 몰입 모드">🖥️ 몰입 ' + (imm() ? '켬' : '끔') + '</button><span class="bk-deskpick" role="group" aria-label="책상 색 고르기"><button type="button" data-desk="green" style="background:#3f9a63" aria-label="초록 책상"></button><button type="button" data-desk="navy" style="background:#3b63b3" aria-label="남색 책상"></button><button type="button" data-desk="sand" style="background:#d8c59b" aria-label="베이지 책상"></button><button type="button" data-desk="night" style="background:#1b2540" aria-label="밤 책상"></button></span></div>'
       + '<div class="bk-marks" role="group" aria-label="장 이동 탭">' + G.map(function(g, i){ var pc = PC[i % PC.length]; return '<div class="bk-mkw" style="--gc:' + pc[0] + ';--pi:' + pc[1] + '"><button type="button" class="bk-mk" data-ch="' + i + '" aria-pressed="false">№ 0' + (i + 1) + '<small>' + e(g.n) + '</small></button></div>'; }).join('') + '</div>'
       + '<div class="bk-scene"><button type="button" class="bk-arw p" data-act="prev" aria-label="이전 장">‹</button><button type="button" class="bk-arw n" data-act="next" aria-label="다음 장">›</button><div class="bk-tilt"><div class="bk-book' + (st.open ? '' : ' closed') + '"><div class="bk-base"></div><div class="bk-ptab"></div><div class="bk-pg l"></div><div class="bk-pg r"></div><div class="bk-spine"></div><div class="bk-slot"></div><div class="bk-light"></div></div></div></div>'
       + '<div class="bk-dots" aria-hidden="true">' + G.map(function(){ return '<i></i>'; }).join('') + '</div><div class="bk-tip">드래그·스와이프, 방향키(← →), 위쪽 탭으로 장을 넘길 수 있어요</div><div class="bk-shade" aria-hidden="true"></div><div class="bk-live" aria-live="polite" style="position:absolute;left:-9999px"></div>';
@@ -423,7 +455,8 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
       if (!st.open && ev.target.closest('.bk-cover')) { openBook(); return; }
       if (!a) return; var act = a.getAttribute('data-act'); if (act === 'closeScreen') { if (o.close) o.close(); return; }
       if (act === 'idp') { showId(); return; }
-      if (act === 'skb') { modal(skHtml(), 'sk'); return; }
+      if (act === 'skb') { goFromModal(modal(skHtml(), 'sk')); return; }
+      if (act === 'qst') { goFromModal(modal(questHtml(), 'sk')); return; }
       if (act === 'fx') { ls('bk.fx', fxOn() ? '0' : '1'); a.setAttribute('aria-pressed', String(fxOn())); a.textContent = fxOn() ? '🔊 효과 켬' : '🔇 효과 끔'; if (fxOn()) { paper(); buzz(10); } return; }
       if (act === 'next') { if (!st.open) openBook(); else flip(st.c + 1); } else if (act === 'prev') flip(st.c - 1); });
     wrap.querySelectorAll('.bk-deskpick button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-desk') === desk); });

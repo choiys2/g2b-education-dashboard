@@ -4480,9 +4480,13 @@ const hasProg = (r, p) => (r.사업 || []).includes(p);
       const av = a[sortKey] == null ? '' : String(a[sortKey]), bv = b[sortKey] == null ? '' : String(b[sortKey]);
       return sortDir * (av.localeCompare(bv, 'ko') || a.학교명.localeCompare(b.학교명, 'ko'));
     });
-    rowCountEl.textContent = `${fmt(current.length)}교 표시 중`;
+    lim = 200; paint();
+  }
+  let lim = 200;
+  function paint(){  // 한 번에 200교만 그린다(요소 수↓·속도↑). 더 보기로 300교씩 추가. CSV·건수는 전체 기준
+    rowCountEl.textContent = current.length > lim ? `${fmt(current.length)}교 중 ${fmt(lim)}교 표시` : `${fmt(current.length)}교 표시 중`;
     tbody.innerHTML = '';
-    current.forEach(r => {
+    current.slice(0, lim).forEach(r => {
       const tr = document.createElement('tr');
       const tdName = document.createElement('td');
       const wrap = document.createElement('div'); wrap.className = 'school-name';
@@ -4507,6 +4511,13 @@ const hasProg = (r, p) => (r.사업 || []).includes(p);
       tr.lastChild.className = 'title';
       tbody.appendChild(tr);
     });
+    if (current.length > lim) {
+      const tr = document.createElement('tr'), td = document.createElement('td'), bt = document.createElement('button');
+      td.colSpan = 9; td.style.textAlign = 'center'; bt.type = 'button'; bt.className = 'btn-csv'; bt.style.margin = '8px 0';
+      bt.textContent = `▼ 더 보기 (+${fmt(Math.min(300, current.length - lim))}교 · 남은 ${fmt(current.length - lim)}교)`;
+      bt.addEventListener('click', () => { lim += 300; paint(); });
+      td.appendChild(bt); tr.appendChild(td); tbody.appendChild(tr);
+    }
   }
 
   function downloadCsv(rows, name){
