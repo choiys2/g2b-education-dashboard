@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-21",
  "title": "샘메이드 추천 · 바이브 코딩 HOT",
  "note": "교사가 실제로 배우고 쓰는 에듀테크, 교사가 바이브 코딩으로 직접 만드는 수업 도구, 이를 샘메이드·샘몰 상품으로 바꾸는 기획안. 에듀테크 순위는 교원연수 강좌 제목에 나온 횟수(배포 때마다 다시 계산).",
  "tools": [
@@ -263,79 +263,57 @@
  ],
  "curated_as_of": "2026-11-22",
  "weekly": {
-  "date": "2026-12-14",
+  "date": "2026-12-21",
   "signals": [
    {
-    "q": "바이브 코딩",
-    "t": "바이브코딩스쿨, 한양대 ERICA와 기가레인 재직자 생성형 AI 업무자동화교육 운영",
-    "u": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9UTU8tbkxFZjB3VjZMNy13dF90NzFVM04xS0pyb1V1UmQ0enQxdmNWV24tWG1XMWZFZjRPWklFZVVTZmxjcENJZldKVzI1QQ?oc=5",
-    "d": "2026-12-14"
-   },
-   {
-    "q": "바이브 코딩",
-    "t": "전남창의융합교육원, 학교 현장 ‘숨은 고수’ 한자리에…AI·디지털 기반 교원 해커톤 성료",
-    "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1oLU12NkxWVFJ3ZUNLU3djTGRZMnVIeVRpdXo3Yk11V2FiUnlsN24ybHBXMFFGaWJiNmZ5elJtNzh3UFJJNjBOY3dMNjBNTDZ2eHB1ZExqQU9hSFp2RUNZRXlXTk41VG5T?oc=5",
-    "d": "2026-12-14"
-   },
-   {
-    "q": "바이브 코딩",
-    "t": "여수한려초등학교, 학생 발표·체험으로 AI·디지털 교육 성과 나눠",
-    "u": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5LbjIyMHVNNEhhakFiaG1CdWh3N0c1aWRQcXlSUmluUEp4Rk8zaHRWVTFJdjFBdy1ncXBnbHk1dGZKYWJ2TkNjTWRnY2VhMW5fMGZWeFJjYkY4R3liU0NnY0ZLdW1OWDJx?oc=5",
-    "d": "2026-12-14"
-   },
-   {
-    "q": "바이브 코딩",
-    "t": "전남광주 사서교사 200명 ‘미래형 학교도서관 구축’ 모색",
-    "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE56b2lwY0lmZ3NFSzFZbVpYWF9vcVFQU0FyekpnemtIV3EtT3ByMHpGU3dNbnYwTnhKWDdneTNnbjZLTHBmWGdFeHNyODd6TC1waUxSX0FhTi13TVhENTZYdjZaZzN5bWN2aDJWYg?oc=5",
-    "d": "2026-12-14"
+    "q": "에듀테크",
+    "t": "AI 접목 강좌 1275개… 대학 교육 혁신 앞장",
+    "u": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNdHRsOThZMC1aTE9iRUUzNDBreEphYWlUdW1iNDZ6OFY2elhQbW52SkYtLXdHcjJwcTlNWEVPNkZ6LWZpQjU0bmRrbEdQTFduZUpNSm11SHpLbE9hd1Y0MFl0MUxlQV9CQW1KZU5FRUNyeTFjaWZlWk9UY0FGSk41YzdXQ1VyZWVaRjVUUWln?oc=5",
+    "d": "2026-12-20"
    },
    {
     "q": "에듀테크",
-    "t": "경남교육청, '2026 에듀테크 시연·설명회'…41개 기업 참여",
-    "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE0wOGMyYWt4bmpvbko4a2laYXR1ckl4QTBkNWpXejlHdUxvMzloRHUxZUtYQV8yRWVyVzJ1MVd4TkRpSUtxekhqS0M0OU9zUVZvckRPWjdXUTYtdHfSAWBBVV95cUxQZERLR2JWNWFDWlN1ekdLLXE2Um9NbUQtNHJocnpGUS1EbUM0VmRRNVVTSmtpYzNIQjZSQjNJQ0t3Ri0xRy1YbGhud3kwUjcxalpsQkIwM3M0RlNTV2Juc1o?oc=5",
-    "d": "2026-12-14"
+    "t": "아이스크림에듀, 아이들 도전과 성장 응원하는 ‘내일도 홈런’ 공개",
+    "u": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5uYWJsR1lpT3FrZFdCbngzYzZDb0Z1T2NYMFJjUWFLVFNsV3RYM25VYjRFSTRGb21xVXpyaV9oSEZZVEg0UXJBRUdFQnRSQUlZb0tXV2JMSFFjRkZuckphZTN4cDdOTTRSQVpQeDBpa3BLdngzSVg0b0JtY2c?oc=5",
+    "d": "2026-12-20"
+   },
+   {
+    "q": "AI 디지털교과서",
+    "t": "학교 AX 전략은 무엇을 하지 않기로 할 때 시작될까?",
+    "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBnTFBEZFc1Wml0cG93TXotZnE4YmZESVdmYlpsaDFEeU9UandzaGE4Z2k0SUg0cTBKb1k3enpLSVhsYVN6MmpOeFdwX212ZW1vb2ZEc1IxVmxpMS1HNmxVb2hGTVpqZ1NQNGdaOQ?oc=5",
+    "d": "2026-12-20"
+   },
+   {
+    "q": "수업 도구",
+    "t": "AI·디지털 도구로 IB 탐구수업 설계…대전 교원 80명, 먼저 묻고 직접 만들어 봤다!",
+    "u": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE84c0V4eXdoeEVTQ3dPQnlFc3BTZTRWclYwRVlYYnlVWURRT1Z3TkdKeGZUVTUySXlmaFRXNzNLMlVlc1dXTzNkQjNFMkRMRmh2blVR?oc=5",
+    "d": "2026-12-20"
+   },
+   {
+    "q": "수업 도구",
+    "t": "급식 잔반 예측부터 도면 자동 채점까지…대구 교사들, AI로 수업 도구 직접 만들었다!",
+    "u": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1MQjNSMkxuT0dPTUxxWmFLenJzT2pxeEM0S3N0R0EwVFVuRi1lSHNmSmU0Q29wWFotbzJNVFJNYjRMclJIOGI5cUk3UGYtZThfVGdF?oc=5",
+    "d": "2026-12-20"
    },
    {
     "q": "에듀테크",
-    "t": "경남교육청, 수업에 필요한 인공지능․디지털 수업 도구 교원이 직접 체험하고 고른다",
-    "u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjUzYxSDN6U3llbXQxM1hYaWxxUEFaamJmWTdYNnpPNFFHNkNpXzhwN3lRcUg1VzRjMGxEY2IwZE5ubjJuV3piTGxtcWEydXZ4Rl96RElwSVdtM3o0?oc=5",
-    "d": "2026-12-14"
+    "t": "1일 서울 여의도 국회의원회관에서 열린 'AI 대전환·에듀테크 혁신을 위한 국회 포럼'에서 참석자들이 '에듀테크 화이팅'을 외치고 있다. 앞줄 왼쪽 두번째부터 노",
+    "u": "https://news.google.com/rss/articles/CBMi-hFBVV95cUxQb3pxTmFfczZGcDlJbXBGd0ZxYTBfb1Y5TkFWQWdtcEVWQzBPRkY5VlRxMWxaZWFlYURueFFSZnRJNEU1cXJja3FYRlVsTGlQeWM2UGp4OGdqeWlmUFMyQmpZcWVnYjhucnpiVTVEYU81Ql8yb2dQeEE5Q0t4N2I1SFh2Yy16WlBjcWRBZFlSc0ZIcVc5MDJORV81X2pxeDNmOVRnQlozUjJHUFNUczZPZ2xDaWJpeFlmOGdRd3p2UmU1YzNDa0Y3ekNPWjhEVm95S0lzYmk4ckk2Q0JORXhTUjZTRVhUNGZudEUyeF9BbUxIbWhEcDlPbWNwSk9YLXBIZVR3WXJfM3pZcTRZLW93US1OWWxpQkNnRnM0cGhsMEpLdlB3OEJIR0JRTENlOGtVdGRJekVUT01kVklxQVd1anRFNUIwRW1IbG5IcURDU1FOY0VKcDdiVUtGRWFYbDdBNlBCZXI2Zjh0NGI4YXVJdnFMZk1odUJabzZBZVM5XzZSLXFLNlYwMTY0N1pXMUVRamFKOVFfejktX2dCVWdfaUFTUG9MbG9TeE5YZ3RWT3VXSkZUWjBNMGZyTTUwei02TkFqaURyajJKRF9BQ2pmM2E2VklmWWE5N0wxNGg2RVNNZFEzazJTSDhqUEtsUE1ocEJsVm5XdUJuZlBBQXJ4RjZ5c3hNUFhHVGRtOGFybFRXc2k2bl9ySlk0TjNOOU9rNENIR2h1TGFJeTdHZHV3VXBTLTkzTHUtdzdzSUNSMjVHZGwyYUZUYWxQYnM3TUxva3hzM3J1TGEtYkpTa3lPZ3drdzZUTmdheTI1XzR1U1RGbElMemhwWkgwOVdiNk1uUklocFNJbWQ2Yk51TTIwQ1JFSWRqZVBxcXdDYVJZd0dtYjNIa0JhUWtZQmV0aFFXNWlWbnNMUDUyaHVWbzlNbHpXU1RUc2ZRY0JXSGMtZ1V5LTlxNjFMVkxxRmxzdVZOS3lkeV8xTVRRQmlyOVNZUnpDVEZMRExiajJoTG01NFFaVV9XNHFUdWVJeThHZTVtSHdUTzc4eWFBeG1Sal9KMk9qYXFNRUtvRUhQTmlrTW01M3ppTklkQzQ2QlVyQ0ZrVWVtbl92ZzJLQkJXeVpWS0E3R3ZkVHk0LUU3dm1yNFozZ0VGdHl5WFZqZFpuREpXX0lXOU10cnBpZk5Kc2ducmRJc3pqY2tmdGxEYWFnUXZnTllWQ2hSYW05aThBZWMyRktPMzlvc0RJbmh1bmhBemRrMWN5T25QR2N2dUZjTWI5LUp3M0lvZUdxczUzVmpxcU9JbnM3NHM4clNzRjloWWxHUzJ1a0tHLUJaRlpRWWdKazlvWDk5TzNhWkE4ZV9RT0FKdFJMMlJ3SjI0NzBXMFV6QzVJMVhFOE53dG5hOThYVkpwaWtnMTJZVVpDSmZRa0E2NVljTzZaY3lqVHM0NHVKbFk1dHoyQkFuR1NWOEFVY1JRX2dYb3pON2tkYUlRNUh4c0ZCSm5RVzJzTUJBVmRLVnlKc21UMF9CaVNCcm5sdWpsSklXdjhOQy1HZlhURmlpLWJtTXVIemF0Wi01WVZ6em1Zc0ZqbFF1dkVOcE15dXRRaWNBV0xHRGlGZ3lLVWUxVHpHbUNHNzJBTHVWdHZ3YXRNMExxNzZhSGh1QVpSVU5yVk1kRGFENUEtOHBpRXJHQ1NYU1A1Yy0zYkI1WVhxell3Sm5NNXJlenI3RklnZmNVeFN3TExpNHY5Z3JRT1JPa0ZJUDMwdWNpWmcwdFRWaHZHOEVIemVibjlFVU9MV2xEdi1DLWhrQnkyZmlYaERjdjlpa0pudm1La2JHck9hZHFoSDB2VXJKVUtwanZwVE1Sd1lCNXBwNHNqbnZ0Y1ZZdUN2SnJ0Yl9WVVYyTHBpZmx6Y0RFMGZiQWR6Njd5bXZSWFlnTEdEdmpQbVdlTjNPM0VVMVNWZFQtdG84MEpKLVg3SGMtRnhncUJvQzRqQ1dtVUxyMkppZkVmckxveHhzMXdrN21Mdm0yS256NlZoUFJYOF9yYi1RZURhbmw4cTJiNWNZUXAzdFYxZElmSERrS3E2dVVuNndFNDJySk93OEhfZ3Zmd1NaeUh6RnVoYzRiN2VyRm85Y1FaZi1OQ0N2SDQwQk92aGF5RW1tTTVVeXRsUnhSYmRNRFd6c25ibGdYLU15UXA3R05jZkVFTERVS1hIOEpVOXE5YXVJeDhMUUxYLTEwekloc1FNNHYxMEZCdjFXOHZDdTNDMFJsN3pYSjJKZkhPYlh3WFZ1TVpIdHV6YzFXY1RIRTdBT3ZWa01TNHN6N0NfZDRMVWxBdVBEeVZyRTlwQkg5OThTN3Ntdkl5STdEVzBBdlpuOVVrRm5URzZPM1RsUXFtUkZkbFB2ZTBKWTg0dTlCMXRDbTN1NkNVdGFEQlBpNzFQa1VJWnhmREZXc3RMak1OMDlZeV9FamhQa0UyMWQ4bEw5dmlFU3o3OENIVUNpZlZDM0RxclhtdlJjd3V0eURWcnpjcHc2RWJUR2VqUTNFUUIya0QwY3U1ZlZSazhaZU9obUxBa1J1c3BBX2owNFVBQ1JPVDhiWmxsS25DX1pNeS1tLWtKSzF5Sno4bXI0aGM2NDhMRmFZSGR2dTUyWVR4U0JKTTlQcWxvQmdTX1RVak1nQjBsTFg3b2Y2QVloWnFSektoNktTMFo5MTA2VjRpdTB3WG8yLXRvUXQ1QnNHY000YXlyRkhGTXo0UkdpazlBUUFFT0llMXFUSTcxdGJDc2pUTkREaHFIWWV1ZmxDUFJQWTBLLTV5bmh1dXZZUGk4UjFLbHJlbkt2YUE4dFZHUkdDbklGMDk3RXVRd0kxUlZBS3l6M2FrWk9FaTVCaUd2bUpwZEU2ODVVdWN4Yzlvd3I0MG9lcV9aNnlMd2dJMUtBcW9EMmVrZmxaNUxwUk5WbHczMjRJQV9Gb0ZkMDFVV0t5aV9PS2ZVbTNUR1ZMdkg3RzQ2aE5mRTNkaDdFcFcwYVVBNUtqdnhOM3d0RDFtSDJXa2RTcHJDa2pSY2REMjhyaEtZMWdBcnoxTXc?oc=5",
+    "d": "2026-12-19"
    },
    {
     "q": "에듀테크",
-    "t": "경남교육청, 교원이 직접 고르는 AI·디지털 수업 도구…내년 구독 지원 확대",
-    "u": "https://news.google.com/rss/articles/CBMic0FVX3lxTE45bU03Wi0yanJmcU14dVpyT3ZwOG9hWVJaOXB3cUJhRWFCWjVCa2p5LW55N1lKd3NKNWZGaHU4U01WcVpnQWVad2RvMWZkeEthQk9rQXVWSXpTYVAxREVtTFNzVm5FQ3FUZmJfZUtvREEzYjA?oc=5",
-    "d": "2026-12-14"
+    "t": "1일 서울 여의도 국회의원회관에서 'AI 대전환·에듀테크 혁신을 위한 국회 포럼'이 진행되고 있다. 박종진기자",
+    "u": "https://news.google.com/rss/articles/CBMiughBVV95cUxNV1FEZGQ3dXN2S2xIeHYtTUFrNWpYR3dYNHVLOUNHT0dnZXVwSERUekdQUEg5MmpRcUdKcWtyOHRzS1BfRVpHM1JrdXFrUXM3clh1WDdidmZIOXdIYnZmZjNIalFuRnZ1TEhXZXc3dDN2SjBabE5UUUhlWHIzZUlIcWctWUlzN1VkZkU4UzRTd05UVGgxaWRaMlh0YlZRYW5rNC1LUU1RMk44c3Q1bUFuUEFTMTUyX082ak00NE13RnQxWWZPTWxxY0NZdE9seDZ6c3ZxUVUyTC11dXU4a1c2X0I1MzYwN2lURm9FNDI1VURmcDM3QjE4bkR1TlZfSkJyazhSa1dRWnFqNWtRdU5uQ29sSndxSE41NjJDRUNOXzR3Y2hKZ1cwc05GR0U3TEpoa3lQdjQwNi1FSHd0SkRZNnRMT1d4eDNWNXN5VmpsRS1sM3ZkOEJrVWx1WHFLTEJ1dEt6Ql9URVVFWjdNY2Jja21qVzIyblRGZGdabGluOXk0QzJWMjc5U3o2V050V2ZWNWhfRE8xT0ZTZmJxcEdQeHlDTHp6OG0wbExyYm1uWUdoWmlEYk5EYU8ySUZyYnR3TjJ5cWtQM2gtWGpBOVduTkU0ck5QN1BXTGhOV3F3MThKbU00aXo0M1lDX1hfeUZMakhvUjBYZjBQci1PSWhUU1UxTnZaR0ZTcjg3V3FPWkQwelAzRGZDazg1NDR5a3cyUng0YjlBZnRMdE9xaWNHTjhCd3MwbkpUOEQyWGxsMlVPV0JCZ0FvLUhCUHZ2WWU2ZTJrdElNajVCWXFKTHoyQURDLXdQU1BqeldRbHN3cHZlbXllY1lYNnExZE5KZU83TE9Cajhyem9BMVZEUzZUWDZEZThTNjIteDJ4N2dReUtUeDlRZThZczd1SW9zdHItU0MzTDBiM2ZWN1RHdkgxN0dSRVVBcVMyQ1I1MWJTT1B3SDlrb21qaVFrYjNPYTA1VVBhUS1PS0NBaW85Zy1YbV82eXY2YUV0dGgxS044X1Buak5wQkxBbk96WUlMOGJkRnRSNWlYYjFURnh0NW5henIzYWVJQy1YVFUyRlVsaVJSbXYwblpSU1hhVl94R1JXWnlGbjF5ZWN3ZjlpdHRlZ292TmJFdy1sWU1mX3lxX2NqQ1ZobkNacWw4V2RaMmdWNkdRNENBUXlVb2pPSFZlTF9xSmtRNm5OOVlHb1k2Zl9YYkdyUUhXclhyQXNuSlBhYU5VWURiQ1VtQXZRUDBNZDJLaTRDM1pjbU9sSG94UHVkYV9iVlZOaFNxODEzX1A0c0RDc0RVdnRiVjZDOGFfVFcxRWVqMEZXTXRKMko3T0tmV0R0TFgyajhnWkRxVG9VbGdTU21YaS03bEdMamV5MzdPcWM4UnJ1SzRrc3RPckd1dWduREZVZHQySTgtUXNLQ1VBQTREcVZBZw?oc=5",
+    "d": "2026-12-19"
    },
    {
     "q": "에듀테크",
-    "t": "상명대 교육서비스 유비온과 MOU…AI 활용 교육혁신 이룬다",
-    "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5fOGl5eS1WLTd4UEoxZjBIVVJtM0dsVmFDZW5vWjgzRkpQeWxtRExOZmpDZTJFd29uUUM2S0RxN2ZUV2tyLXJFeG5jWTUxbGMwWXdwenIyYmRLVGNwR2ZpX05JY0s0RzdrM2hNdA?oc=5",
-    "d": "2026-12-14"
+    "t": "19일 서울 호텔리베라 청담에서 열린 한국교육학술정보원(KERIS)·한국디지털교육협회 주최 '제2차 에듀테크 산업계 포럼'에서 이형세 디지털교육협회장(앞줄 왼쪽 ",
+    "u": "https://news.google.com/rss/articles/CBMipA9BVV95cUxQMF9mRnJodkJqVloxWXY5QkV6QUxpSl9CLVJWM2dzdVp5bkVxTDJDUDRHV3hqWkFULTc4LUtzTEVaQzhwOVlxbHR0V1VEOHZLRjVlT0JaYVU5MnZRWHl0SndLTUF2UVdLTDl5UkVpakQ1a3E1T05ieHdTRTlYdjkwWnJ3bmlBcGVxMmd0Y0hTM2lWTHVocER2RGFSNk8xV2RIb01GNEhsX0J5TUFlaHJDaHFaVmROdGFXR0tvWWtrQno4WENEandXTWdiV1JpLVVjNWJCWHFPWWR1LUgxTFpDNmZHdXpORHdIWFJkLXY5OWczQU9leFF0OV9hdmVVYlZROG1idXNUaHdZMWhBc2lEckJjV2xma0VBVUFoZWlpRUZuZEJoR1FqckI0dzlGWGhZZGQ3V3hXUkcwbUJEVmxJaGJ3MXFjUEpqeVlJZFhBekVBYmthanFUNF8yWHZRLXgyUF9OY3F0cGdLQVZUOU1kV1JsTDlWUTBEMmFNTnBpNkZfVktrOXlFckFzTzZiZWtGbXZ1S0gyOVc4d01EUHVvZUtYNVI3WFRLclhFZmkyS0RWUVhqc1hqVkE0MDdTd012MTRpYUVSd05lcnkzc0RKUmJlcHE4LXhzQm1hcnhQSmFfUXJDWEFQNllSQ08xbWk1d1hTZVFTMVVXd0hlLUc4Z2gxZm9jaXUxRFV3YkRUT0RqalBleTA2MEFWUU8xeEd5SUcwd3lPMWxnbUtlY1o4WHl3QXFCRHRpbXFIalZLTG03Uk92OHhpUTVKeUw4NDlkc3pYTXJGWUN4b084dHNheW9MOG5MVXNwa1VTZ1hnWDUwYW5Db3BsazB3WlVHaHZCWHBUZXRnSXFXa01RSmtOVWpVcWdVUHhUX3ZmaC1qMXNjTnlaX1VXb1lkVzZKMFdYMmpOZXF0blF1YTIyb0ZpRUF0dklLTXA0NTFZT0FfNGhicG9wcFNaaVRVZVhjYTE0d2pKYmswajNKdDF4enh6d01CejFCZF83a2ktdTVhbFpic1FmNjRRX280SEdZb21IVEw0VENyWVdDZGdnbjVZcDFsQWdIN01WUmdPYmRzdTgzZFBEdHV1NERsZFc0cTlRM2tKZFdLdVpWNUtKeWF2OWQ4Yld5b2NYcDZ5SlNBOTU2cU5fY1R1TFNTY1pIcU53cy1LQ25pb3Q4ZHJxQ1hCMF9hdGtLQXpyN0JPYzU4QktYWllrcVhJUTlHMW03cXlldjduUU80QUpiQ3hHcmNnSEhCcWZuVzZueHpQU1lEQ0Z1LURSbHRTZS1UQnJRZllNWmVRclIwWE1xalNSN3g5TjYyQzN4cXlRak8yclBycDk3M05CNENLbkxlLWFESWJFTmF3VElxQ0VNdUNZLXFqdHZ4bXE0ZGtxTmtUbmZFOEtCbEwtV0t1RmZQRUZocE5vMG1Tc1FqVnZqNkNSbUdSSlY0MV9JSU1oekE0aFFoRGxEZ3RfQ1RQTHp5Y1pZZlZOcF9BT0cwdlhYMzloVVNQdU4yMnd2ZGZvVnRoYTk3VktCV0M3X0VUc2puZ1ZwZXNEYTlIZWM1MkR3Q3RoSmFSOGlBOW41TGxxYlV3SVRvLWlGV2dINzQtUWd5TW9veDhPOTBRRWpwNVlnWm1DR1NBMnVKSHlzMmJLbllITDBiQ1c2ZWFKTDMyQUdsbHR3MjlFS0J2dVRkdWM4Z1JnN1RQZHNsR1o2c2g3MjRZZTN0TGlmcHdwMG5NQ2l1Tm9OV3ZzbFBNSHdyYWp4ajJrYTlDWU5tcTE5S2hyazN5Z2hvVGY2UUpESUZ4WVZRNWstWWVreFZhdlBBY3ljV2o4VE1FYlpUUk9lWGgxalg3QVNRMDd5ZG5obGV4LWxLTVZLVWZSX0NCWUpYYVBReUZNWXhQV3hsbEtJUThHWHF5aVhzY2dWQjNQSFBtNUM4cXFYSXl6RE5oa0MzUGZ3azFndHlEbXFrZXBUMkpvZTc5UUhXVVZ2elZGQ0JzdjhaZm5KN2dNLVdkOXN2X1JMd1k4dldLOXVQSFdFZTFHT2hXTUR0dWNFV25iQmlZU3hlZHhhZkEybHoydldORkVUd1pacEZ0RmZOUExmT2l6LUxYWGpaMzVYMHlKM3ppYnE1RFhlb0ppRF9GT3k2N2plQVFjSFBHS0xvSi1BdzJrN1ZGTTVrelhycjRiU04xRFZWRWpzTU0yYkF3dFFSSDdzaHJ4Ry03MElCS2JLMWVwNlE4bDJ4ekdZeWljX2Z0MGt4NDE0RWJNYUQxcTZOUnhFMWZOUW96dVNoVHVDVnRwV0c5SWF1amlJRGVONVdrdXIya1lFWG9pTjdWRHZldWRYcWZtV0hsYk9ocGZtM2UzOHhVRVZkaFU0cUdHX2N1X1hnNzItaFdMZFlFUE1GT1NIMG5mNHdaT3RXMXItRjhQV0p0N25RaGliMkpMQTNVVi1oNUpjenhCUFJSVWFUQXYxemVubVZzbWQyWGlIS2ZsRGk1RW9pM3kwQ3lMOHdfcl9rLWV1Yy1VX042LWJHS0JQb1dORHh5aWgwRUNUa2ZzUExpWWZkSEstUWJIWHpWZWVoOFNiMFFBOWhobk1sRjVRV2pwQzlQTVh2Q0E?oc=5",
+    "d": "2026-12-19"
    }
   ],
-  "picks": [
-   {
-    "n": "바이브코딩 업무자동화 키트",
-    "why": "생성형 AI를 활용한 업무 자동화 교육과 학교 현장의 디지털 역량 강화 흐름에 맞추어 교사가 직접 도구를 만들 수 있기 때문이다.",
-    "t": "바이브코딩스쿨, 한양대 ERICA와 기가레인 재직자 생성형 AI 업무자동화교육 운영",
-    "u": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9UTU8tbkxFZjB3VjZMNy13dF90NzFVM04xS0pyb1V1UmQ0enQxdmNWV24tWG1XMWZFZjRPWklFZVVTZmxjcENJZldKVzI1QQ?oc=5",
-    "ev": "AI 초안"
-   },
-   {
-    "n": "AI·디지털 수업 도구 연수",
-    "why": "경남교육청 등에서 교원이 직접 AI·디지털 수업 도구를 체험하고 고르는 구독 지원과 행사가 확대되고 있기 때문이다.",
-    "t": "경남교육청, 수업에 필요한 인공지능․디지털 수업 도구 교원이 직접 체험하고 고른다",
-    "u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjUzYxSDN6U3llbXQxM1hYaWxxUEFaamJmWTdYNnpPNFFHNkNpXzhwN3lRcUg1VzRjMGxEY2IwZE5ubjJuV3piTGxtcWEydXZ4Rl96RElwSVdtM3o0?oc=5",
-    "ev": "AI 초안"
-   },
-   {
-    "n": "미래형 학교도서관 구축 묶음",
-    "why": "사서교사들이 미래형 학교도서관 구축을 모색하는 등 현장의 디지털 기반 공간 및 도구 수요가 높기 때문이다.",
-    "t": "전남광주 사서교사 200명 ‘미래형 학교도서관 구축’ 모색",
-    "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTE56b2lwY0lmZ3NFSzFZbVpYWF9vcVFQU0FyekpnemtIV3EtT3ByMHpGU3dNbnYwTnhKWDdneTNnbjZLTHBmWGdFeHNyODd6TC1waUxSX0FhTi13TVhENTZYdjZaZzN5bWN2aDJWYg?oc=5",
-    "ev": "AI 초안"
-   }
-  ]
+  "picks": []
  }
 }
