@@ -19,6 +19,49 @@ MODES = [("group", 1280), ("farm", 1280), ("phone", 390), ("shelf", 1280), ("car
 GZ_MAX = int(os.environ.get("UI_GUARD_GZ_MAX", str(3_300_000)))
 
 
+def gate_check(root, pw="ci-test-pw"):
+    """잠금 화면 왕복 점검: 틀린 비밀번호 거부 → 맞는 비밀번호로 열림 → 오피스에서 보조 파일(.bin) 해독·3D 표시 → 모바일은 보조 파일 안 받음."""
+    import functools
+    import http.server
+    import threading
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
+    h.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+    fails = []
+    with sync_playwright() as pw_:
+        br = pw_.chromium.launch(executable_path=os.environ.get("UI_GUARD_CHROME") or None,
+                                 args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        for mode, w, want_asset in (("group", 1280, True), ("phone", 390, False)):
+            ctx = br.new_context(viewport={"width": w, "height": 800})
+            pg = ctx.new_page()
+            errs, assets = [], []
+            pg.on("pageerror", lambda e: errs.append(str(e)[:100]))
+            pg.on("response", lambda r: assets.append(r.status) if "/assets/" in r.url else None)
+            pg.add_init_script(f"try{{if(!localStorage.getItem('viewMode.v1'))localStorage.setItem('viewMode.v1','{mode}')}}catch(e){{}}")
+            pg.goto(url, wait_until="load")
+            pg.fill("#pw", "wrong-pw"); pg.click("#go"); pg.wait_for_timeout(1500)
+            if "맞지 않" not in (pg.text_content("#err") or ""):
+                fails.append(f"{mode}: 틀린 비밀번호가 거부되지 않음")
+            pg.fill("#pw", pw); pg.click("#go"); pg.wait_for_timeout(5000)
+            opened = pg.evaluate("!document.getElementById('gate') && document.title.length > 0")
+            canv = pg.evaluate("document.querySelectorAll('canvas').length")
+            print(f"  잠금 {mode:6s} 열림 {opened}, 보조 파일 응답 {assets}, 캔버스 {canv}, 오류 {len(errs)}건")
+            if not opened:
+                fails.append(f"{mode}: 맞는 비밀번호로 안 열림")
+            if want_asset and (assets != [200] or canv < 1):
+                fails.append(f"{mode}: 오피스 보조 파일/3D 실패")
+            if not want_asset and assets:
+                fails.append(f"{mode}: 불필요하게 보조 파일을 받음")
+            if errs:
+                fails.append(f"{mode}: 오류 {len(errs)}건")
+            ctx.close()
+        br.close()
+    srv.shutdown()
+    return fails
+
+
 def main(path):
     p = Path(path).resolve()
     raw = p.read_bytes()
@@ -60,4 +103,8 @@ def main(path):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--gate":
+        f = gate_check(sys.argv[2])
+        print("실패: " + "; ".join(f) if f else "잠금 왕복 통과")
+        sys.exit(1 if f else 0)
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "_guard/index.html"))

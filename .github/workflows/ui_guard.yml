@@ -27,9 +27,22 @@ jobs:
           echo '{"records":[]}' > live/own_pipeline_export.json
           PRIVATE_DATA_DIR=pd python combine_dashboard.py dashboard_template.html _guard/index.html
           rm -rf live
+      - name: 잠금·보조 파일 만들기(시험용 비밀번호)
+        run: |
+          pip install --quiet cryptography
+          mkdir -p live _gate
+          echo '{"school_counts":[]}' > live/neis_full_export.json
+          echo '{"analytics":{"입찰공고":[],"낙찰정보":[],"사전규격":[]}}' > live/full_live.json
+          echo '{"region":[],"detail":[],"biz":[],"competitor":[],"monthly":[],"agency":[],"type":[],"kw":[]}' > live/g2b_full_export.json
+          echo '{"records":[]}' > live/own_pipeline_export.json
+          SPLIT_ASSETS=1 PRIVATE_DATA_DIR=pd python combine_dashboard.py dashboard_template.html _gate/index.html
+          rm -rf live
+          DASHBOARD_PASSWORD=ci-test-pw python encrypt_pages.py _gate
       - name: 브라우저 준비
         run: |
           pip install --quiet playwright
           playwright install --with-deps chromium
       - name: 보기 7종 점검
         run: python ui_guard.py _guard/index.html
+      - name: 잠금 화면 왕복 점검
+        run: python ui_guard.py --gate _gate
