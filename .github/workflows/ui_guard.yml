@@ -20,6 +20,7 @@ jobs:
           python-version: "3.12"
       - name: 빈 자료로 화면 만들기
         run: |
+          pip install --quiet openpyxl reportlab olefile cryptography google-auth
           mkdir -p live _guard pd
           echo '{"school_counts":[]}' > live/neis_full_export.json
           echo '{"analytics":{"입찰공고":[],"낙찰정보":[],"사전규격":[]}}' > live/full_live.json
