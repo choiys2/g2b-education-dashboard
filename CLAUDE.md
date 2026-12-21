@@ -58,6 +58,7 @@
 - (2026-12-20 추가) 제안서 품질: `nopurple-slides`·`nopurple-charts`(techwithtk/nopurple, MIT — AI 티 없는 쪽·차트 규칙), 창의 발굴 5종 `analogical-thinking`·`scamper`·`premortem`·`backcasting`·`six-thinking-hats`(aleknitka/agent-creative-thinking-skills, MIT). 모두 문서만(scripts 미설치), 폴더별 SOURCE.md. 제외: visual-explainer(OpenAI·Gemini 유료 이미지 API 호출), ai-proposal-claude(영문 영업 제안·PDF 스크립트), 창의 35종(목록 토큰 절약).
 - (2026-12-20 추가) `business-figures-ja`(yuukiishikawa, MIT, 일본어 문서 — 도식 형식 선택·배치·점검표, 문서만·scripts 미설치). 스튜디오에 `board` 도식 블록(행·열 판 도식)과 쪽 품질 점검(board 규칙) 추가, 웹 학습 노하우·board 데이터 작성법은 playbook §16. KERIS 건 도식·창의 발굴 시트는 공개 저장소에 넣지 않음.
 - (2026-12-21) Chrome DevTools MCP(ChromeDevTools, BSD-3-Clause)를 프로젝트 `.mcp.json` 에 버전 고정(1.17.0)으로 설치 — 화면 성능·콘솔·네트워크 점검용, 새 세션부터 로드(승인 필요). 헤드리스·격리 프로필, **구글 사용 통계·업데이트 확인·CrUX 전송(성능 기록 주소를 구글로 보냄) 모두 끔**, 점검 대상은 로컬 빌드·공개 화면만(관리·내부 자료 화면 금지). 비용 0, 비밀값 없음.
+- (2026-12-21) `.claude/skills/gsd`(gsd-build/get-shit-done, MIT — 큰 작업을 단계·계획·작업으로 쪼개고 STATE·ROADMAP·PLAN 파일로 기억해 새 세션에서 이어가는 방식). **양식 6종·참고 2종 + 새로 쓴 SKILL.md 만**, 명령(60여 개)·에이전트(30여 개)·훅·npx 설치기 미설치(검토·별도 승인 뒤). 계획 파일은 공개 저장소에 `.planning/` 으로 두지 않고 승인 뒤 비공개 `strategy_room/gsd/` 에만(내부 자료 외부 AI 금지). 여러 세션에 걸친 큰 작업에만 사용, 출처·범위는 VENDORED.md.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 보기·앱 홈 구조 (사용자 지시 2026-12-19, 이전 '층 안내'안 폐기)
