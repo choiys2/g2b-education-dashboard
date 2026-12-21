@@ -327,8 +327,8 @@ html.ph-dk .mob-am{background:#1c1c1e;color:#fff;border-color:rgba(84,84,88,.6)}
     function dockKeys(){var tot=0;POOL.forEach(function(k){tot+=use[k]||0;});if(tot<6)return DEFAULT_DOCK.filter(function(k){return apps[k];});
       var ord=POOL.filter(function(k){return apps[k];}).sort(function(a,b){return (use[b]||0)-(use[a]||0)||POOL.indexOf(a)-POOL.indexOf(b);});return ord.slice(0,4);}
     function buzz(ms){try{if(navigator.vibrate&&LS('ph.hp','1')==='1')navigator.vibrate(ms);}catch(e){}}
-    function dockIco(k){var a=apps[k];if(k==='today'){var tb=weekSoon();return '<button type="button" class="ap" data-app="today" style="text-shadow:none" aria-label="이번 주 일정"><div class="ico">'+IC('today',62)+(tb?'<span class="bd">'+tb+'</span>':'')+'</div></button>';}
-      return '<button type="button" class="ap" data-app="'+k+'" style="text-shadow:none" aria-label="'+h(a.n)+'"><div class="ico">'+IC(a.k,62)+(a.b?'<span class="bd">'+a.b+'</span>':'')+'</div></button>';}
+    function dockIco(k){var a=apps[k];if(k==='today'){var tb=weekSoon();return '<button type="button" class="ap" data-app="today" style="text-shadow:none" aria-label="이번 주 일정'+(tb?' '+tb+'건':'')+'"><div class="ico" aria-hidden="true">'+IC('today',62)+(tb?'<span class="bd">'+tb+'</span>':'')+'</div></button>';}
+      return '<button type="button" class="ap" data-app="'+k+'" style="text-shadow:none" aria-label="'+h(a.n)+(a.b?' '+a.b+'건':'')+'"><div class="ico" aria-hidden="true">'+IC(a.k,62)+(a.b?'<span class="bd">'+a.b+'</span>':'')+'</div></button>';}
     function renderHome(){var dk=dockKeys();
       var rest=POOL.filter(function(k){return dk.indexOf(k)<0&&apps[k]&&k!=='today';});if(apps.adm)rest.push('adm');rest.push('set');
       $('.grid').innerHTML=rest.map(ico).join('')+(tools.length?'<button type="button" class="ap" data-fol><div class="ico fol">'+tools.map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">도구</span></button>':'')+'<button type="button" class="ap" data-fth><div class="ico fol">'+THEMES.slice(0,4).map(function(t){return IC(t[0],24);}).join('')+'</div><span class="lb">테마</span></button>';

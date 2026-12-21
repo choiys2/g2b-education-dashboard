@@ -1,3 +1,6 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>17개 시도교육청 초·중등 교육시장 입체 분석</title>
@@ -3262,7 +3265,7 @@ function tipContent(r){
   const left = 92, right = 40, top = 10, bottom = 20;
   const rows = [...DATA].sort((a,b) => b.total - a.total);
   const rowH = (H - top - bottom) / rows.length;
-  const maxV = Math.max(...rows.map(r=>r.total));
+  const maxV = Math.max(1, ...rows.map(r=>r.total));  // 빈 자료일 때 0 나눗셈(NaN) 방지
   const xScale = v => (v / maxV) * (W - left - right);
 
   let gridlines = '';
@@ -3305,8 +3308,8 @@ function tipContent(r){
   const W = 620, H = 480;
   const m = {l:52, r:20, t:20, b:46};
   const plotW = W-m.l-m.r, plotH = H-m.t-m.b;
-  const maxX = Math.max(...DATA.map(r=>r.total)) * 1.08;
-  const maxY = Math.max(...DATA.map(r=>r.activity)) * 1.15;
+  const maxX = Math.max(1, ...DATA.map(r=>r.total)) * 1.08;  // 빈 자료 방어
+  const maxY = Math.max(1, ...DATA.map(r=>r.activity)) * 1.15;
   const xs = v => m.l + (v/maxX)*plotW;
   const ys = v => m.t + plotH - (v/maxY)*plotH;
   const medX = [...DATA].map(r=>r.total).sort((a,b)=>a-b)[Math.floor(DATA.length/2)];
@@ -3359,7 +3362,7 @@ function tipContent(r){
   const rows = [...DATA].sort((a,b)=>b.g2b_notice - a.g2b_notice);
   const plotW = W-m.l-m.r, plotH = H-m.t-m.b;
   const bandW = plotW/rows.length;
-  const maxV = Math.max(...rows.map(r=>Math.max(r.g2b_notice, r.g2b_award)));
+  const maxV = Math.max(1, ...rows.map(r=>Math.max(r.g2b_notice, r.g2b_award)));  // 빈 자료 방어
   const yScale = v => (v/maxV)*plotH;
 
   let axes='';
@@ -7575,7 +7578,7 @@ window.__ownerQ.push(function renderExec(){
 });
 
 (function renderInsightList(){
-  document.getElementById('insightList').innerHTML = G2B_FULL.insights.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('insightList').innerHTML = ((G2B_FULL && G2B_FULL.insights) || []).map(t => `<li>${t}</li>`).join('');
 })();
 
 // 2027 연수 개발 추천: 입찰공고 최근 12개월의 주제·학교급·운영형태(training_topics.py)
@@ -7986,7 +7989,8 @@ window.__ownerQ.push(function renderExec(){
 
 (function renderG2BTrendChart(){
   const svg = document.getElementById('g2bTrendChart');
-  const T = G2B_FULL.trend;
+  const T = G2B_FULL && G2B_FULL.trend;
+  if (!T || !T.months) return;  // 자료 준비 전에는 그리지 않음
   const months = T.months;
   const series = [
     {key:'사전규격', color:'var(--neutral-side)'},
@@ -8061,7 +8065,7 @@ window.__ownerQ.push(function renderExec(){
   const detailByOrg = {};
   (G2B_FULL.detail || []).forEach(d => { if (d.기관) (detailByOrg[d.기관] = detailByOrg[d.기관] || []).push(d); });
 
-  tbody.innerHTML = G2B_FULL.org.map(r => {
+  tbody.innerHTML = (G2B_FULL.org || []).map(r => {
     const items = (detailByOrg[r.기관] || []).slice().sort((a,b) => (b.날짜||'').localeCompare(a.날짜||''));
     const itemsHtml = items.length ? `
       <ul class="insight-list" style="margin:2px 0;">
@@ -8231,7 +8235,7 @@ window.__ownerQ.push(function renderExec(){
 })();
 
 (function renderKeywordCloud(){
-  document.getElementById('keywordCloud').innerHTML = G2B_FULL.keyword.map(k =>
+  document.getElementById('keywordCloud').innerHTML = (G2B_FULL.keyword || []).map(k =>
     `<span class="kw" style="font-size:${k.size}px;">${k.키워드}<sub>${k.빈도}</sub></span>`
   ).join('');
 })();
@@ -12770,24 +12774,15 @@ window.renderBranchScore = function(tab){
    스타일 10종 + 🎲 랜덤 + 🌦️ 날씨 맞춤. 텃밭 보기(gd-skin)를 벗어나거나 창을 숨기면 자동으로 멈춘다. 선택은 이 브라우저에만 기억. */
 window.fmBgm = (function () {
   const KEY = 'farmBgm.v1';
-  const ST = [
-    {id: 'dawn', n: '🌅 아침 들판', root: 261.63, sc: [0, 2, 4, 7, 9], bpm: 76, v: 'pluck', d: .45, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .5},
-    {id: 'sun', n: '☀️ 햇살 산책', root: 196, sc: [0, 2, 4, 7, 9], bpm: 100, v: 'marimba', d: .6, pad: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], nz: null, birds: .25},
-    {id: 'rain', n: '🌧️ 비 오는 오후', root: 220, sc: [0, 3, 5, 7, 10], bpm: 64, v: 'bell', d: .3, pad: [[0, 3, 7], [5, 8, 12], [3, 7, 10], [7, 10, 14]], nz: ['rain', .22]},
-    {id: 'storm', n: '⛈️ 소나기', root: 174.61, sc: [0, 3, 5, 7, 10], bpm: 58, v: 'pad', d: .18, pad: [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]], nz: ['rain', .4], thunder: .06},
-    {id: 'snow', n: '❄️ 눈 내리는 밤', root: 329.63, sc: [0, 2, 4, 7, 9, 12], bpm: 56, v: 'bell', d: .32, pad: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], nz: ['wind', .05]},
-    {id: 'wind', n: '🍃 바람 부는 언덕', root: 146.83, sc: [0, 2, 3, 5, 7, 9, 10], bpm: 70, v: 'pluck', d: .35, pad: [[0, 3, 7], [5, 9, 12], [3, 7, 10], [0, 3, 7]], nz: ['wind', .16]},
-    {id: 'dusk', n: '🌇 노을 기타', root: 174.61, sc: [0, 2, 4, 7, 9], bpm: 68, v: 'pluck', d: .5, pad: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], nz: null, birds: .1},
-    {id: 'star', n: '🌙 별밤 자장가', root: 523.25, sc: [0, 2, 4, 7, 9, 12], bpm: 60, v: 'box', d: .55, pad: [[0, 4, 7], [5, 9, 12], [0, 4, 7], [7, 11, 14]], nz: ['brown', .04], crickets: .4},
-    {id: 'fest', n: '🎉 수확 축제', root: 220, sc: [0, 2, 4, 7, 9, 12], bpm: 120, v: 'marimba', d: .75, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .15},
-    {id: 'focus', n: '🎧 집중 lo-fi', root: 130.81, sc: [0, 3, 5, 7, 10], bpm: 72, v: 'pad', d: .22, pad: [[0, 3, 7, 10], [5, 8, 12, 15], [3, 7, 10, 14], [7, 10, 14, 17]], nz: ['brown', .07]}];
-  const load = () => { try { return Object.assign({on: true, pick: 'weather', vol: .5}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {on: true, pick: 'weather', vol: .5}; } };
+  const ST = [  // 텃밭 배경음은 한 곡만(사용자 지시 2026-12-21)
+    {id: 'dawn', n: '🌅 아침 들판', root: 261.63, sc: [0, 2, 4, 7, 9], bpm: 76, v: 'pluck', d: .45, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .5}];
+  const load = () => { try { return Object.assign({on: true, pick: 'dawn', vol: .5}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {on: true, pick: 'dawn', vol: .5}; } };
   const S = load(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 불가 */ } };
   let ac = null, out = null, nzSrc = null, timer = null, cur = null, step = 0, nextT = 0, ctx = {cond: '', night: false, dusk: false}, randomPick = null;
   const hz = (st, semi) => st.root * Math.pow(2, semi / 12);
   const weatherId = c => { const t = c.cond || ''; if (/소나기|뇌우|천둥/.test(t)) return 'storm'; if (/비/.test(t)) return 'rain'; if (/눈/.test(t)) return 'snow';
     if (c.night) return 'star'; if (c.dusk) return 'dusk'; if (/흐림|구름많|바람/.test(t)) return 'wind'; const h = new Date(Date.now() + 9 * 36e5).getUTCHours(); return h < 10 ? 'dawn' : 'sun'; };
-  const resolve = () => S.pick === 'weather' ? weatherId(ctx) : S.pick === 'random' ? (randomPick || (randomPick = ST[Math.floor(Math.random() * ST.length)].id)) : S.pick;
+  const resolve = () => ST[0].id;
   const note = (f, t, dur, kind, g) => { const o = ac.createOscillator(), e = ac.createGain(), o2 = kind === 'pad' || kind === 'box' ? ac.createOscillator() : null;
     o.type = {pluck: 'triangle', marimba: 'sine', bell: 'sine', pad: 'sawtooth', box: 'sine'}[kind]; o.frequency.value = f;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'pad' ? 900 : 3200;
@@ -12833,7 +12828,7 @@ window.fmBgm = (function () {
     .observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
   return {
     styles: ST, state: S, current: () => cur, weatherId: () => weatherId(ctx),
-    setContext(c) { ctx = Object.assign(ctx, c || {}); if (S.on && S.pick === 'weather' && cur && cur.id !== weatherId(ctx)) restart(); },
+    setContext(c) { ctx = Object.assign(ctx, c || {}); },
     setOn(v) { S.on = !!v; save(); if (S.on) restart(); else stop(); emit(); return S.on; },
     toggle() { return this.setOn(!S.on); },
     pick(id) { S.pick = id; if (id === 'random') randomPick = null; save(); if (S.on) restart(); emit(); },
@@ -13262,12 +13257,10 @@ window.farm3d = function (host, C) {
   if (window.fmBgm) {  // 🎵 배경음 조절(텃밭 전용) — 기본 켜짐·날씨 맞춤, 끄면 꺼진 채로 기억
     const M = window.fmBgm, S0 = M.state; M.setContext({cond, night, dusk});
     const nm = () => { const c = M.current(); const id = S0.pick === 'weather' ? M.weatherId() : S0.pick; const st = M.styles.find(x => x.id === (c ? c.id : id)); return st ? st.n : ''; };
-    const bg = ov('fm-bgm', `<button type="button" class="fm-bgm-on" aria-pressed="${S0.on}" title="배경음 켜기/끄기">${S0.on ? '🔊' : '🔇'}</button><span class="fm-bgm-nm"></span><button type="button" class="fm-bgm-more" aria-expanded="false" title="스타일 고르기">🎵</button>
-      <div class="fm-bgm-pop" hidden><div class="fm-bgm-row"><button type="button" data-bp="weather">🌦️ 날씨 맞춤</button><button type="button" data-bp="random">🎲 랜덤</button></div>
-      <div class="fm-bgm-grid">${M.styles.map(s => `<button type="button" data-bp="${s.id}">${h(s.n)}</button>`).join('')}</div>
-      <label class="fm-bgm-vol">음량 <input type="range" min="0" max="1" step="0.05" value="${S0.vol}" aria-label="배경음 음량"></label><small>외부 음원 없이 즉석 합성 · 텃밭 보기에서만 재생</small></div>`);
+    const bg = ov('fm-bgm', `<button type="button" class="fm-bgm-on" aria-pressed="${S0.on}" title="배경음 켜기/끄기">${S0.on ? '🔊' : '🔇'}</button><span class="fm-bgm-nm"></span><button type="button" class="fm-bgm-more" aria-expanded="false" title="음량">🎵</button>
+      <div class="fm-bgm-pop" hidden>      <label class="fm-bgm-vol">음량 <input type="range" min="0" max="1" step="0.05" value="${S0.vol}" aria-label="배경음 음량"></label><small>외부 음원 없이 즉석 합성 · 텃밭 보기에서만 재생</small></div>`);
     const sync = () => { bg.querySelector('.fm-bgm-on').textContent = S0.on ? '🔊' : '🔇'; bg.querySelector('.fm-bgm-on').setAttribute('aria-pressed', String(S0.on));
-      bg.querySelector('.fm-bgm-nm').textContent = (S0.pick === 'weather' ? '🌦️ ' : S0.pick === 'random' ? '🎲 ' : '') + nm().replace(/^\S+\s/, '');
+      bg.querySelector('.fm-bgm-nm').textContent = nm().replace(/^\S+\s/, '');
       bg.querySelectorAll('[data-bp]').forEach(b => b.classList.toggle('on', b.dataset.bp === S0.pick)); };
     bg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('fm-bgm-on')) M.toggle();
