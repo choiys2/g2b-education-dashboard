@@ -14621,11 +14621,28 @@ window.farm3d = function (host, C) {
   function baseline(){ panels().forEach(([k, p]) => { const it = items(p);
       if (!S[k]) { S[k] = {src: src(k), keys: [...it.keys()].slice(0, 900), kv: Object.fromEntries(Object.entries(kpis(p)).map(([l, x]) => [l, x.v])), seen: F.built || ''}; return; }
       if (it.size && S[k].keys && S[k].keys.length) { const prev = new Set(S[k].keys); NEWC[k] = [...it.keys()].filter(x => !prev.has(x)).length; } });
-    save(); decorate(); }
+    save(); decorate(); strip(); }
   // 메뉴(탭 줄·그룹·세로·카드·책장·타일) 배지
   function badge(k){ const cs = changedSrc(k), n = NEWC[k] || 0; if (!cs.length && !n) return null;
     const tip = [n ? `새 항목 ${n}개` : '', ...cs.map(c => `${c.l}: ${fmt(c.from)} → ${fmt(c.to)}`)].filter(Boolean).join('\n');
     return {txt: 'NEW', tip}; }
+  // 🆕 오늘 달라진 것 띠(사용자 지시 2026-12-21): 이 브라우저에서 마지막으로 본 뒤 새 항목·갱신이 있는 화면을 한 줄로 모은다(숫자만, 해석 없음).
+  let dbar = null; const DKEY = 'vsDiff.dis';
+  const tabLabel = k => { const b = document.querySelector('.tabbtn[data-tab="' + k + '"]'); return b ? norm(b.textContent).replace(/NEW$/, '').trim().slice(0, 16) : k; };
+  function strip(){
+    const first = document.querySelector('.tabpanel'); if (!first || !first.parentNode) return;
+    const L = panels().map(([k]) => [k, (NEWC[k] || 0) + changedSrc(k).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    const sig = L.map(x => x[0] + x[1]).join(',');
+    let dis = ''; try { dis = sessionStorage.getItem(DKEY) || ''; } catch (e) { /* 저장 불가 */ }
+    if (!dbar) { dbar = document.createElement('div'); dbar.className = 'vs-diffbar'; dbar.setAttribute('role', 'status'); first.parentNode.insertBefore(dbar, first); }
+    const act = document.querySelector('.tabpanel.active'); const shown = act && act.offsetParent !== null;
+    if (!L.length || sig === dis || !shown) { dbar.hidden = true; return; }
+    dbar.hidden = false;
+    dbar.innerHTML = '<b>🆕 지난 방문 이후 달라진 화면 ' + L.length + '곳</b>' + L.slice(0, 6).map(x => '<button type="button" data-k="' + h(x[0]) + '">' + h(tabLabel(x[0])) + ' <small>+' + x[1] + '</small></button>').join('')
+      + (L.length > 6 ? '<span>외 ' + (L.length - 6) + '곳</span>' : '') + '<button type="button" class="x" data-x>확인</button>';
+    dbar.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; if (typeof window.activateTab === 'function') window.activateTab(k); else { const t = document.querySelector('.tabbtn[data-tab="' + k + '"]'); if (t) t.click(); } }));
+    dbar.querySelector('[data-x]').addEventListener('click', () => { try { sessionStorage.setItem(DKEY, sig); } catch (e) { /* 저장 불가 */ } dbar.hidden = true; });
+  }
   function decorate(){ document.querySelectorAll('.tabbtn[data-tab], #viewNav [data-t]').forEach(el => {
       const k = el.dataset.tab || el.dataset.t, b = badge(k); let s = el.querySelector(':scope > .vs-newb');
       if (!b) { if (s) s.remove(); return; }
@@ -14651,7 +14668,7 @@ window.farm3d = function (host, C) {
       let i = 0; const go = bar.querySelector('[data-go]'); if (go) go.addEventListener('click', () => { const L = [...p.querySelectorAll('.vs-new-row')].filter(e => e.offsetParent !== null); if (!L.length) return; const e = L[i++ % L.length]; e.scrollIntoView({behavior: 'smooth', block: 'center'}); e.classList.add('vs-new-flash'); setTimeout(() => e.classList.remove('vs-new-flash'), 1200); });
       bar.querySelector('[data-ok]').addEventListener('click', () => { bar.remove(); p.querySelectorAll('.vs-new-row').forEach(e => e.classList.remove('vs-new-row')); p.querySelectorAll('.vs-new-pill').forEach(e => e.remove()); }); }
     S[k] = {src: src(k), keys: [...it.keys()].slice(0, 900), kv: Object.fromEntries(Object.entries(kv).map(([l, x]) => [l, x.v])), seen: F.built || new Date().toISOString().slice(0, 16).replace('T', ' ')};
-    NEWC[k] = 0; save(); decorate(); }
+    NEWC[k] = 0; save(); decorate(); strip(); }
   let cur = null, tm = null;
   const check = () => { const p = document.querySelector('.tabpanel.active[id^="panel-"]'); if (!p) return; const k = p.id.slice(6); if (k === cur || k === 'admin') return; cur = k;
     clearTimeout(tm); tm = setTimeout(() => visit(k, p), 1800); };  // 화면이 다 그려진 뒤 비교

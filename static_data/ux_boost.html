@@ -120,6 +120,20 @@ a.vcard.vext{overflow:hidden;text-overflow:ellipsis;}
  html.ux-card .tbl-wrap.ux-c td:first-child{font-weight:800;text-align:left!important;justify-content:flex-start;}
  html.ux-card .tbl-wrap.ux-c td:first-child::before{display:none;}
 }
+
+/* 자료 줄이기(사용자 지시 2026-12-21): 긴 표는 5줄만, 비어 있는 칸은 한 줄로 접는다. 일반 사용자 화면만(관리 화면 제외) */
+.ux-fold:not(.ux-open) tr.ux-fh{display:none!important;}
+.ux-more{display:block;margin:6px auto 12px;padding:8px 18px;min-height:36px;font:inherit;font-size:13px;font-weight:700;color:var(--accent,#0a84c6);background:var(--card,#fff);border:1px solid rgba(127,127,127,.35);border-radius:999px;cursor:pointer;}
+.ux-more:hover{background:rgba(0,181,226,.08);}
+.ux-empty{padding-top:10px!important;padding-bottom:10px!important;opacity:.8;cursor:pointer;}
+.ux-empty:not(.ux-eo)>*{display:none!important;}
+.ux-empty:not(.ux-eo)>.panel-title,.ux-empty:not(.ux-eo)>.tp-hd{display:block!important;margin:0!important;}
+.ux-empty:not(.ux-eo)::after{content:"데이터 준비 중 · 눌러서 펼치기";display:block;margin-top:2px;font-size:12px;color:var(--muted,#64748b);}
+.vs-diffbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0;padding:9px 12px;border-radius:12px;background:rgba(0,181,226,.08);border:1px solid rgba(0,181,226,.28);font-size:13px;}
+.vs-diffbar[hidden]{display:none;}
+.vs-diffbar b{font-weight:800;}
+.vs-diffbar button{font:inherit;font-size:12.5px;padding:5px 11px;min-height:32px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:var(--card,#fff);color:inherit;cursor:pointer;}
+.vs-diffbar button.x{margin-left:auto;border-color:transparent;background:transparent;color:var(--muted,#64748b);}
 </style>
 <script>
 (function () {
@@ -226,7 +240,38 @@ a.vcard.vext{overflow:hidden;text-overflow:ellipsis;}
       for (const body of tb.tBodies) for (const tr of body.rows) { if (tr.dataset.l === '1') continue; [...tr.cells].forEach((td, i) => { td.dataset.l = labs[i] || ''; }); tr.dataset.l = '1'; }
     });
   }
-  let tm = null; const tick = () => { clearTimeout(tm); tm = setTimeout(() => { hook(); aria(); chips(); t2c(); }, 400); };
+
+  // 긴 표 접기: 줄이 8개를 넘으면 5줄만 보이고 '더 보기'. 검색·선택 칸이 붙은 표와 정렬 표는 건드리지 않는다(다시 그려져도 매번 맞춰 둔다).
+  function fold() {
+    document.querySelectorAll('.tbl-wrap > table').forEach(tb => {
+      if (tb.closest('#panel-admin,#adminBody,details,.vs-nofold')) return;
+      const wrap = tb.parentElement, host = tb.closest('.panel,section') || wrap.parentElement;
+      const rows = [...tb.tBodies].flatMap(b => [...b.rows]);
+      const filterable = !!(host && host.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=range]),select')) || !!tb.querySelector('th[onclick],th[data-sort],th.sortable');
+      let btn = wrap.nextElementSibling && wrap.nextElementSibling.classList.contains('ux-more') ? wrap.nextElementSibling : null;
+      if (filterable || rows.length <= 8) { tb.classList.remove('ux-fold', 'ux-open'); rows.forEach(r => r.classList.remove('ux-fh')); if (btn) btn.remove(); return; }
+      tb.classList.add('ux-fold'); rows.forEach((r, i) => r.classList.toggle('ux-fh', i >= 5));
+      const label = () => tb.classList.contains('ux-open') ? '접기 ▲' : '더 보기 (+' + (rows.length - 5) + '줄) ▼';
+      if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ux-more';
+        btn.addEventListener('click', () => { tb.classList.toggle('ux-open'); btn.textContent = label(); btn.setAttribute('aria-expanded', String(tb.classList.contains('ux-open'))); }); wrap.after(btn); }
+      btn.textContent = label(); btn.setAttribute('aria-expanded', String(tb.classList.contains('ux-open')));
+    });
+  }
+  // 비어 있는 칸('데이터 준비 중')은 제목 한 줄로 접는다. 눌러서 펼칠 수 있고, 나중에 자료가 채워지면 자동으로 펴진다.
+  function emptyFold() {
+    document.querySelectorAll('.tabpanel:not(#panel-admin) section.panel, .tabpanel:not(#panel-admin) .panel').forEach(el => {
+      if (el.closest('#adminBody,details')) return;
+      const txt = el.textContent.replace(/\s+/g, ' ').trim();
+      const has = /데이터 준비 중/.test(txt), real = el.querySelector('tbody tr, canvas, img, svg *, li, input, select, button:not(.ux-more)');
+      const titled = !!el.querySelector(':scope > .panel-title, :scope > .tp-hd');
+      const should = has && !real && titled && txt.length < 260;
+      if (should && !el.classList.contains('ux-empty')) { el.classList.add('ux-empty'); el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-expanded', 'false');
+        const tg = () => { el.classList.toggle('ux-eo'); el.setAttribute('aria-expanded', String(el.classList.contains('ux-eo'))); };
+        el.addEventListener('click', tg); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } }); }
+      if (!should && el.classList.contains('ux-empty')) { el.classList.remove('ux-empty', 'ux-eo'); el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-expanded'); }
+    });
+  }
+  let tm = null; const tick = () => { clearTimeout(tm); tm = setTimeout(() => { hook(); aria(); chips(); t2c(); fold(); emptyFold(); }, 400); };
   new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); tick();
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
