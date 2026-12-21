@@ -1,25 +1,25 @@
 {
  "2026Q4": {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "rank": [
    {
     "id": "ai",
-    "score": 70,
-    "stage": "성숙"
+    "score": 75,
+    "stage": "확산"
    },
    {
     "id": "subject",
-    "score": 50,
-    "stage": "성숙"
+    "score": 48,
+    "stage": "확산"
    },
    {
     "id": "lesson",
-    "score": 46,
+    "score": 43,
     "stage": "성숙"
    },
    {
     "id": "inclusive",
-    "score": 34,
+    "score": 35,
     "stage": "성숙"
    },
    {
@@ -43,14 +43,14 @@
     "stage": "성숙"
    },
    {
-    "id": "neulbom",
-    "score": 18,
-    "stage": "확산"
+    "id": "citizen",
+    "score": 19,
+    "stage": "성숙"
    },
    {
-    "id": "citizen",
+    "id": "neulbom",
     "score": 18,
-    "stage": "성숙"
+    "stage": "부상"
    },
    {
     "id": "leader",
@@ -58,12 +58,12 @@
     "stage": "관망"
    },
    {
-    "id": "career",
-    "score": 16,
-    "stage": "부상"
+    "id": "basic",
+    "score": 13,
+    "stage": "관망"
    },
    {
-    "id": "basic",
+    "id": "career",
     "score": 13,
     "stage": "관망"
    },
@@ -73,6 +73,11 @@
     "stage": "부상"
    },
    {
+    "id": "history",
+    "score": 12,
+    "stage": "관망"
+   },
+   {
     "id": "science",
     "score": 12,
     "stage": "부상"
@@ -80,11 +85,6 @@
    {
     "id": "parent",
     "score": 9,
-    "stage": "관망"
-   },
-   {
-    "id": "history",
-    "score": 8,
     "stage": "관망"
    },
    {
