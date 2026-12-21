@@ -1,0 +1,35 @@
+name: 화면 회귀 점검 (푸시마다)
+
+# 빈 자료로 화면을 만들어 보기 7종을 열고 스크립트 오류·가로 넘침·용량(gzip)·문서 선언을 점검한다.
+# 비밀값을 쓰지 않고 외부 서버에 접속하지 않는다(화면 점검 때 바깥 요청은 막음). 로그에는 보기 이름과 개수만 남는다.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: 빈 자료로 화면 만들기
+        run: |
+          mkdir -p live _guard pd
+          echo '{"school_counts":[]}' > live/neis_full_export.json
+          echo '{"analytics":{"입찰공고":[],"낙찰정보":[],"사전규격":[]}}' > live/full_live.json
+          echo '{"region":[],"detail":[],"biz":[],"competitor":[],"monthly":[],"agency":[],"type":[],"kw":[]}' > live/g2b_full_export.json
+          echo '{"records":[]}' > live/own_pipeline_export.json
+          PRIVATE_DATA_DIR=pd python combine_dashboard.py dashboard_template.html _guard/index.html
+          rm -rf live
+      - name: 브라우저 준비
+        run: |
+          pip install --quiet playwright
+          playwright install --with-deps chromium
+      - name: 보기 7종 점검
+        run: python ui_guard.py _guard/index.html

@@ -1238,7 +1238,12 @@ def main():
     # 오피스 3D 번들(three.js 포함 한 파일, office3d/build.sh 로 만든 static_data/office3d.bundle.js). 없으면 평면 오피스로 대체된다.
     try:
         _b = open("static_data/office3d.bundle.js", encoding="utf-8").read().replace("</script", "<\\/script")
-        html = html.replace("<!--__OFFICE3D__-->", "<script>" + _b + "</script>", 1)
+        # 지연 로딩: 번들은 실행하지 않는 상자(text/plain)에 담아 두고, 오피스를 처음 그릴 때 한 번만 실행한다(모바일·다른 보기는 파싱·실행 비용 0).
+        _stub = ("window.office3d=function(h,o){var b=document.getElementById('o3src');if(!b)throw new Error('no3d');"
+                 "var s=document.createElement('script');s.textContent=b.textContent;b.remove();document.head.appendChild(s);"
+                 "if(typeof window.office3d!=='function'||window.office3d.__stub)throw new Error('no3d');return window.office3d(h,o);};"
+                 "window.office3d.__stub=1;")
+        html = html.replace("<!--__OFFICE3D__-->", '<script type="text/plain" id="o3src">' + _b + "</script><script>" + _stub + "</script>", 1)
     except OSError:
         html = html.replace("<!--__OFFICE3D__-->", "", 1)
     # 아이폰 앱 홈(모바일 기본, static_data/phone_home.html)
