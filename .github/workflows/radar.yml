@@ -33,6 +33,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         env:
+          AI_ORDER: gemini_first   # 2026-12-22: 조간·전략 초벌은 긴 JSON 이라 작은 모델(Workers AI·Groq)이 형식 오류로 연달아 실패 → 이 단계(하루 2~4회)만 Gemini 먼저
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
