@@ -57,6 +57,7 @@
 - (2026-12-20) `hwpx-editing`·`hwp5-reading`(kangdacool/hwpx-editing-skill, MIT — 한글 HWPX 편집 함정·.hwp 읽기), `doc-figure`(parkjui92, MIT — 도식 의도·관계 유형 판정) 설치. 모두 문서만, scripts·훅·유료 이미지(OpenAI) 경로 미설치. 각 폴더 SOURCE.md 에 출처·범위. 후보였으나 제외: contentriumkorea/hwp-skill(동봉 실행 파일 38MB), GPL-3.0·무라이선스 저장소.
 - (2026-12-20 추가) 제안서 품질: `nopurple-slides`·`nopurple-charts`(techwithtk/nopurple, MIT — AI 티 없는 쪽·차트 규칙), 창의 발굴 5종 `analogical-thinking`·`scamper`·`premortem`·`backcasting`·`six-thinking-hats`(aleknitka/agent-creative-thinking-skills, MIT). 모두 문서만(scripts 미설치), 폴더별 SOURCE.md. 제외: visual-explainer(OpenAI·Gemini 유료 이미지 API 호출), ai-proposal-claude(영문 영업 제안·PDF 스크립트), 창의 35종(목록 토큰 절약).
 - (2026-12-20 추가) `business-figures-ja`(yuukiishikawa, MIT, 일본어 문서 — 도식 형식 선택·배치·점검표, 문서만·scripts 미설치). 스튜디오에 `board` 도식 블록(행·열 판 도식)과 쪽 품질 점검(board 규칙) 추가, 웹 학습 노하우·board 데이터 작성법은 playbook §16. KERIS 건 도식·창의 발굴 시트는 공개 저장소에 넣지 않음.
+- (2026-12-21) Chrome DevTools MCP(ChromeDevTools, BSD-3-Clause)를 프로젝트 `.mcp.json` 에 버전 고정(1.17.0)으로 설치 — 화면 성능·콘솔·네트워크 점검용, 새 세션부터 로드(승인 필요). 헤드리스·격리 프로필, **구글 사용 통계·업데이트 확인·CrUX 전송(성능 기록 주소를 구글로 보냄) 모두 끔**, 점검 대상은 로컬 빌드·공개 화면만(관리·내부 자료 화면 금지). 비용 0, 비밀값 없음.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 보기·앱 홈 구조 (사용자 지시 2026-12-19, 이전 '층 안내'안 폐기)
