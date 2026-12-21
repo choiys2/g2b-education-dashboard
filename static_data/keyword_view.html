@@ -1,6 +1,6 @@
 <section class="panel kwv" id="kwPanel" style="margin-top:22px;display:none">
 <style>
-.kwv{--kb:#1E2F86;--ks:#00A3E0;--kp:#8A509C;--kc:#FFFAEC;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif}
+.kwv{--kb:#1E2F86;--ks:#00A3E0;--kp:#8A509C;--kc:#FFFAEC;font-family:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}
 .kwv .kw-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px}
 .kwv .kw-title{margin:0;font-size:18px;font-weight:800;color:#14204f;letter-spacing:-.3px}
 .kwv .kw-title em{font-style:normal;color:#0b8a5f}
@@ -104,6 +104,54 @@
 .kwv .ml-line{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .kwv .stn{width:84px}
 @media (max-width:520px){.kwv .kw-title{font-size:16px}.kwv .pp-lead{font-size:22px}}
+/* 글꼴·크기 정리 */
+.kwv *{letter-spacing:-.012em;word-break:keep-all}
+.kwv button{font-family:inherit}
+.kwv .kw-title{font-size:21px;font-weight:800;letter-spacing:-.03em}
+.kwv .kw-desc{font-size:13px}
+.kwv .kw-cnt{font-size:13px}
+.kwv .kw-t{font-size:13.5px;font-weight:600;padding:8px 14px;min-height:38px}
+.kwv .kw-chip{font-size:13px;font-weight:600;padding:7px 13px;min-height:36px}
+.kwv .kw-stage{padding:16px 14px}
+.kwv .kw-new{font-size:10px;font-weight:800;padding:1px 5px;letter-spacing:0;vertical-align:.12em}
+.kwv .kw-up,.kwv .kw-dn{font-size:.72em;font-weight:800;margin-left:3px;letter-spacing:0}
+.kwv .kw-detail{font-size:14px;line-height:1.6;padding:14px 16px}
+.kwv .kw-detail b{font-size:17px;font-weight:800}
+.kwv .kw-foot{font-size:12px}
+.kwv .cloud{gap:6px 16px;padding:10px 4px}
+.kwv .cloud .kw-item{font-weight:800;line-height:1.2}
+.kwv .brow{margin:9px 0}
+.kwv .bub{font-size:15.5px;font-weight:800;padding:10px 14px;line-height:1.3}
+.kwv .bub small{font-size:11.5px;margin-top:2px;font-weight:600}
+.kwv .av{font-size:13px;width:36px;height:36px}
+.kwv .gb-h{font-size:15.5px;font-weight:800}
+.kwv .gb-h span{font-size:12px}
+.kwv .gb-k .kw-item{font-size:13.5px;font-weight:700;padding:7px 11px}
+.kwv .gb-k .kw-item i{font-size:11.5px;font-weight:800}
+.kwv .st-paper{font-family:inherit}
+.kwv .pp-top b{font-size:23px;font-weight:900;letter-spacing:.06em}
+.kwv .pp-top span{font-size:12px}
+.kwv .pp-lead{font-size:27px;font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.kwv .pp-col h4{font-size:12.5px;font-weight:800;letter-spacing:.04em}
+.kwv .pp-col .kw-item{font-size:14.5px;font-weight:700;padding:7px 0}
+.kwv .pp-col .kw-item small{font-size:12px;font-weight:600;opacity:.7}
+.kwv .ml-name{font-size:13px;font-weight:800}
+.kwv .stn{font-size:13px;font-weight:700;width:96px;line-height:1.35}
+.kwv .stn small{font-size:11.5px;font-weight:600;color:#5b6797}
+.kwv .tk-bar{font-size:13px}
+.kwv .tk b{font-size:15px;font-weight:800;line-height:1.3}
+.kwv .tk.big b{font-size:19px}
+.kwv .tk span{font-size:12px;font-weight:700;opacity:.92}
+.kwv .sc strong{font-size:27px;font-weight:800;letter-spacing:-.035em}
+.kwv .sc small{font-size:12px}
+.kwv .sc p{font-size:13.5px}
+.kwv table.kl{font-size:14px}
+.kwv table.kl th{font-size:12px}
+.kwv table.kl .kw-item{font-weight:700}
+.kwv table.kl .kw-up,.kwv table.kl .kw-dn{font-size:13px;margin:0}
+.kwv .tk{min-height:66px}.kwv .tk.big{min-height:84px}
+@media (max-width:520px){.kwv .kw-title{font-size:19px}.kwv .pp-lead{font-size:24px}.kwv .sc strong{font-size:25px}.kwv .tk.big b{font-size:17px}}
+
 </style>
 <div class="kw-head">
   <div><p class="kw-title">오늘의 <em>키워드</em></p><p class="kw-desc" id="kwDesc"></p></div>
@@ -142,7 +190,7 @@
   var R = {
     cloud: function(){ stage.className='kw-stage st-cloud';
       var s=all.slice().sort(function(a,b){return b.w-a.w;}).slice(0,34).sort(function(a,b){return (a.k.charCodeAt(0)*7+a.w)%23-(b.k.charCodeAt(0)*7+b.w)%23;});
-      return '<div class="cloud">'+s.map(function(x){return btn(x,'','<span style="font-size:'+sizeOf(x.w,13,40)+'px;color:'+h(x.g.color)+'">'+h(x.k)+'</span>'+arrow(x));}).join('')+'</div>'; },
+      return '<div class="cloud">'+s.map(function(x){return btn(x,'','<span style="font-size:'+sizeOf(x.w,15,32)+'px;color:color-mix(in srgb,'+h(x.g.color)+' 68%,#0f1a40)">'+h(x.k)+'</span>'+arrow(x));}).join('')+'</div>'; },
     bubble: function(){ stage.className='kw-stage st-bubble';
       var s=all.slice().sort(function(a,b){return b.w-a.w;}).slice(0,16);
       return s.map(function(x,i){ var r=i%2; var av='<span class="av" style="background:'+h(x.g.color)+'">'+h(x.g.name.charAt(0))+'</span>'; var b='<span class="bub" style="background:'+h(x.g.color)+'">'+h(x.k)+arrow(x)+'<small>'+h(x.g.name)+' · '+x.w+'건</small></span>';
@@ -162,7 +210,7 @@
       var s=all.slice().sort(function(a,b){return b.w-a.w;});
       var bar=s.slice(0,12).map(function(x){return h(x.k)+' <b class="'+(x.nw||x.w>x.p?'kw-up':'kw-dn')+'">'+arrowTxt(x)+'</b>';}).join(' &nbsp;·&nbsp; ');
       return '<div class="tk-bar"><span>'+bar+'</span></div><div class="tk-grid">'+s.map(function(x,i){ var up=x.nw||x.w>=x.p; var bg=up?'#c92a4b':'#1c6dd0'; if(x.p>0&&x.w===x.p) bg='#4a5578';
-        return btn(x,'tk'+(i<4?' big':''),'<b>'+h(x.k)+'</b><span>'+h(x.g.name)+' · '+x.w+'건 '+arrowTxt(x)+'</span>','background:'+bg+';'+'min-height:'+(i<4?96:70)+'px'); }).join('')+'</div>'; },
+        return btn(x,'tk'+(i<4?' big':''),'<b>'+h(x.k)+'</b><span>'+h(x.g.name)+' · '+x.w+'건 '+arrowTxt(x)+'</span>','background:'+bg+';'+'min-height:'+(i<4?84:66)+'px'); }).join('')+'</div>'; },
     story: function(){ stage.className='kw-stage st-story';
       var s=all.slice().sort(function(a,b){return b.w-a.w;}).slice(0,14);
       return '<div class="sty">'+s.map(function(x,i){ return '<div class="sc" style="--c:'+h(x.g.color)+'"><div><small>'+(i+1)+' / '+s.length+' · '+h(x.g.name)+'</small>'+btn(x,'','<strong>'+h(x.k)+'</strong>')+'<div style="font-size:12.5px;font-weight:800">최근 7일 '+x.w+'건 '+arrow(x)+'</div></div><div><p>'+h(x.t||'')+'</p>'+(x.u?'<a href="'+h(x.u)+'" target="_blank" rel="noopener noreferrer">원문 보기 ›</a>':'')+'</div></div>'; }).join('')+'</div>'; },
