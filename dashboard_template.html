@@ -15028,7 +15028,7 @@ window.farm3d = function (host, C) {
   const SHORT = {strategy: '전략브리핑', trend2027: '교사트렌드2027', member: '회원분석', orgs: '교사단체', biz2027: '기업·대학2027', g2bfull: '나라장터종합', g2b: 'AI발주', school: '학교단위발주',
     aiep: '시도AIEP', pipeline: 'B2G영업', branch: '지역총판', adopt: '교과서채택', leading: 'AI중점학교', b2s: 'B2S·샘몰', competitor: '경쟁사분석',
     neti: '이수현황', content: '콘텐츠·매출', eco: '교사생태계', network: '생태계', beta: '베타', admin: '관리'};
-  const btn = {}; nav.querySelectorAll('.tabbtn').forEach(b => { if (!b.hidden) btn[b.dataset.tab] = b; });
+  const btn = {}; nav.querySelectorAll('.tabbtn').forEach(b => { if (!b.hidden || b.dataset.tab === 'admin') btn[b.dataset.tab] = b; });  // 관리는 맨 위 탭줄·검색에서만 숨기고 '연결·관리' 묶음 안에는 둔다(사용자 지시 2026-12-22)
   const name = t => (btn[t] ? btn[t].textContent.trim() : t);
   GROUPS.forEach(g => { g[2] = g[2].filter(t => btn[t]); });
   const grouped = new Set(GROUPS.flatMap(g => g[2])); const rest = Object.keys(btn).filter(t => !grouped.has(t));
