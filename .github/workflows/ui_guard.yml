@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
+      - name: 오피스 3D 에셋·번들 용량 점검
+        run: python office3d/asset_budget.py
       - name: 빈 자료로 화면 만들기
         run: |
           pip install --quiet openpyxl reportlab olefile cryptography google-auth
