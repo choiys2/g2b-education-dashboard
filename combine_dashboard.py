@@ -54,7 +54,7 @@ def _branch(opp):
 
 
 def _office_apps():
-    """오피스 휴게실·회의실에 연결할 앱 카드. 비공개 개인 앱 목록(app_home.personal_apps: https·허용 도메인 검증됨)에서 두 개만 고른다."""
+    """오피스 휴게실·회의실에 연결할 앱 카드. 비공개 개인 앱 목록(app_home.personal_apps: https·허용 도메인 검증됨)에서 휴게실(축구·자동차)·회의실 앱만 고른다."""
     try:
         import app_home
         apps = app_home.personal_apps()
@@ -64,7 +64,7 @@ def _office_apps():
     out = {}
     for a in apps:
         n = str(a.get("name") or "")
-        key = "game" if any(w in n for w in ("축구", "게임", "피파", "FIFA")) else ("meeting" if any(w in n for w in ("회의", "전략")) else None)
+        key = ("car" if any(w in n for w in ("자동차", "레이싱", "드라이브")) else "game" if any(w in n for w in ("축구", "게임", "피파", "FIFA")) else ("meeting" if any(w in n for w in ("회의", "전략")) else None))
         if key and key not in out:
             out[key] = {k: a[k] for k in ("name", "desc", "icon", "color", "url")}
     print(f"오피스 앱: {len(out)}개")
