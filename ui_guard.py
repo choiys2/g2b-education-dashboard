@@ -16,6 +16,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 MODES = [("group", 1280), ("farm", 1280), ("phone", 390), ("shelf", 1280), ("card", 1280), ("basic", 1280), ("side", 1280)]
+SM_MAX = int(os.environ.get("UI_GUARD_SM_MAX", "20"))
+TINY_MAX = int(os.environ.get("UI_GUARD_TINY_MAX", "10"))
 GZ_MAX = int(os.environ.get("UI_GUARD_GZ_MAX", str(3_300_000)))
 
 
@@ -91,6 +93,15 @@ def main(path):
                 print("     -", e)
             if errs:
                 fails.append(f"{mode} 스크립트 오류 {len(errs)}건")
+            if mode == "basic":  # UX 바닥선: 작은 터치 대상·12px 미만 글자·건너뛰기·제목 계층
+                m = pg.evaluate("""() => { const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+                  const sm = [...document.querySelectorAll('button,[role=button],input:not([type=hidden]),select')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.height < 32 || r.width < 32; }).length;
+                  let tiny = 0; document.querySelectorAll('body *').forEach(e => { if (!vis(e) || e.namespaceURI !== 'http://www.w3.org/1999/xhtml') return; if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return; if (parseFloat(getComputedStyle(e).fontSize) < 12) tiny++; });
+                  return {sm, tiny, skip: !!document.querySelector('.ux-skip'), h2: document.querySelectorAll('h2').length}; }""")
+                print(f"         UX: 작은 터치 대상 {m['sm']}(상한 {SM_MAX}), 12px 미만 글자 {m['tiny']}(상한 {TINY_MAX}), 건너뛰기 {m['skip']}, h2 {m['h2']}")
+                if m["sm"] > SM_MAX: fails.append(f"작은 터치 대상 {m['sm']} > {SM_MAX}")
+                if m["tiny"] > TINY_MAX: fails.append(f"12px 미만 글자 {m['tiny']} > {TINY_MAX}")
+                if not m["skip"] or m["h2"] < 1: fails.append("건너뛰기 링크·h2 없음")
             if over > 4:
                 fails.append(f"{mode} 가로 넘침 {over}px")
             pg.close()
