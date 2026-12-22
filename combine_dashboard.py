@@ -1273,6 +1273,10 @@ def main():
     # 화면 찾기(Ctrl+K)·즐겨찾기·모바일 바닥 탭·접근성 이름 채우기(static_data/ux_boost.html)
     try:
         _u = open("static_data/ux_boost.html", encoding="utf-8").read()
+        try:
+            _u += open("static_data/ux_work.html", encoding="utf-8").read()
+        except OSError:
+            pass
         html = html.replace("<!--__UXBOOST__-->", _u, 1)
     except OSError:
         html = html.replace("<!--__UXBOOST__-->", "", 1)

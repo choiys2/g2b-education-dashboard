@@ -1,0 +1,156 @@
+<style id="uxWorkCss">
+.ux-work{margin:8px 0 12px;padding:9px 12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.35);font-size:13px;line-height:1.45;}
+.ux-work[hidden]{display:none;}
+.ux-work .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;}
+.ux-work .row + .row{margin-top:7px;}
+.ux-work b.t{font-weight:800;margin-right:2px;}
+.ux-work .chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.5);background:rgba(127,127,127,.1);font-size:12.5px;font-weight:700;min-height:20px;max-width:100%;}
+.ux-work .chip.due{background:#fef3c7;border-color:#d97706;color:#78350f;}
+.ux-work .chip.mine{outline:2px solid #00B3E3;}
+.ux-work .chip.rem{background:#fee2e2;border-color:#dc2626;color:#7f1d1d;}
+.ux-work .chip[aria-pressed="true"]{background:#0f172a;color:#fff;border-color:#0f172a;}
+.ux-work .chip small{font-weight:600;opacity:.75;}
+.ux-work .chip span.tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34ch;}
+.ux-work .pin{all:unset;cursor:pointer;padding:4px 6px;font-size:14px;min-width:20px;text-align:center;}
+.ux-pop{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.09);border:1px solid rgba(127,127,127,.3);}
+.ux-pop h4{margin:0 0 6px;font-size:13.5px;}
+.ux-pop label{font-size:12.5px;font-weight:700;margin-right:6px;}
+.ux-pop select,.ux-pop input[type=text]{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid rgba(127,127,127,.5);background:var(--card,#fff);color:inherit;min-height:32px;}
+.ux-pop ul{list-style:none;margin:6px 0 0;padding:0;}
+.ux-pop li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed rgba(127,127,127,.35);}
+.ux-pop li .tt{flex:1 1 220px;min-width:0;font-weight:700;}
+.ux-pop li small{opacity:.7;}
+.ux-pop .note{font-size:12px;opacity:.75;margin:6px 0 0;}
+.ux-mine{box-shadow:inset 3px 0 0 #00B3E3;}
+.ux-pinb{all:unset;cursor:pointer;margin-left:4px;font-size:13px;opacity:.7;}
+body.ux-newonly .ux-hasnew tbody tr:not(.vs-new-row){opacity:.4;}
+.ux-tour{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:14px;}
+.ux-tour[hidden]{display:none;}
+.ux-tour > div{width:min(440px,100%);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:16px;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(15,23,42,.45);}
+.ux-tour h3{margin:0 0 8px;font-size:17px;}
+.ux-tour ol{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.7;}
+.ux-tour button{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;font-size:13.5px;min-height:20px;}
+@media (max-width:760px){.ux-work .chip span.tt{max-width:20ch;}}
+</style>
+<script>
+(function uxWork() {  // 활용성 묶음(사용자 지시 2026-12-22): 마감 임박 띠·내 관점·역할별 첫 화면·관심 공고·주간 변화·새 것만 보기·30초 안내. 모두 이 기기(localStorage)에만 저장, 외부 전송 없음.
+  const hq = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const SV = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 */ } };
+  const kst = () => new Date(Date.now() + 9 * 36e5), ymd = d => d.toISOString().slice(0, 10);
+  const todayMs = () => { const n = kst(); return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()); };
+  const dday = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - todayMs()) / 864e5) : null; };
+  const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)g2b\.go\.kr$/.test(x.hostname) ? u : ''; } catch (e) { return ''; } };
+  const SIDO = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+  const TOPICS = ['AI', '에듀테크', '연수', '콘텐츠', '교과서', '디지털', '원격', '직무'];
+  const ROLES = {'영업': ['pipeline', 'g2bfull', 'competitor', 'school'], '기획': ['market', 'trend2027', 'strategy', 'content'], '경영': ['market', 'competitor', 'member', 'neti']};
+  let my = LS('ux.my', {region: '', topic: '', role: ''}), track = LS('ux.track', []), wk = LS('ux.wk', {}), newOnly = !!LS('ux.newonly', false), pop = '';
+  const tabBtn = k => document.querySelector('.tabbtn[data-tab="' + k + '"]');
+  const tabLab = k => { const b = tabBtn(k); return b ? b.textContent.replace(/\s+/g, ' ').replace(/NEW$/, '').trim().slice(0, 14) : ''; };
+  const goTab = k => { if (typeof window.activateTab === 'function') window.activateTab(k); else { const b = tabBtn(k); if (b) b.click(); } };
+
+  function collect() {  // 마감 임박(0~3일) 공고 + 7일 안 예상 공고. 공개 목록만.
+    const out = [], seen = new Set(), add = (t, o, close, a, u, r, kind) => { const d = dday(close); if (d == null || d < 0) return; const k = (t || '') + '|' + close; if (seen.has(k)) return; seen.add(k); out.push({t: String(t || '').slice(0, 60), o: String(o || '').slice(0, 24), close: String(close).slice(0, 10), d, a: +a || 0, u: okUrl(u), r: r || '', kind}); };
+    try { ((typeof RFP_ANALYSIS !== 'undefined' && RFP_ANALYSIS && RFP_ANALYSIS.items) || []).forEach(x => x && x.close && add(x.t, x.o, x.close, x.a, x.u, x.r, 'bid')); } catch (e) { /* 자료 없음 */ }
+    try { ((typeof G2B_FULL !== 'undefined' && G2B_FULL && G2B_FULL.detail) || []).forEach(x => x && x.마감일 && add(x.공고명 || x.사업명 || x.제목, x.기관 || x.발주기관, x.마감일, x.예산, x.url, x.지역, 'bid')); } catch (e) { /* 자료 없음 */ }
+    try { ((window.__FC && window.__FC.items) || []).forEach(x => x && x.status === '예상' && x.exp && add(x.t, x.org, x.exp, x.a, '', '', 'plan')); } catch (e) { /* 자료 없음 */ }
+    return out;
+  }
+  const mine = x => { const s = (x.t + ' ' + x.o + ' ' + x.r); return (!my.region || s.includes(my.region)) && (!my.topic || s.toLowerCase().includes(my.topic.toLowerCase())) && !!(my.region || my.topic); };
+  const won = v => v >= 1e8 ? (v / 1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v / 1e4).toLocaleString() + '만' : '';
+  const tid = x => (x.t + '|' + x.close).slice(0, 120);
+  const tracked = id => track.some(t => t.id === id);
+  function addTrack(x) { const id = tid(x); if (tracked(id)) return; track.push({id, t: x.t, o: x.o || '', close: x.close || '', u: x.u || '', st: '검토', memo: ''}); SV('ux.track', track.slice(-60)); }
+
+  let bar = null;
+  function ensure() { if (bar) return bar; const first = document.querySelector('.tabpanel'); if (!first || !first.parentNode) return null;
+    bar = document.createElement('section'); bar.className = 'ux-work'; bar.setAttribute('aria-label', '오늘 볼 것'); bar.hidden = true; first.parentNode.insertBefore(bar, first);
+    bar.addEventListener('click', onClick); bar.addEventListener('change', onChange); bar.addEventListener('input', onInput); return bar; }
+
+  function render() {
+    const b = ensure(); if (!b) return;
+    const act = document.querySelector('.tabpanel.active[id^="panel-"]'), shown = act && act.id !== 'panel-admin' && act.offsetParent !== null;
+    if (!shown) { b.hidden = true; return; }
+    const all = collect(), dueAll = all.filter(x => x.kind === 'bid' && x.d <= 3), planAll = all.filter(x => x.kind === 'plan' && x.d <= 7);
+    const rank = (a, c) => (tracked(tid(c)) - tracked(tid(a))) || (mine(c) - mine(a)) || a.d - c.d || c.a - a.a;
+    const due = dueAll.sort(rank), plan = planAll.sort(rank);
+    const chip = (x, cls) => '<span class="row" style="display:inline-flex;gap:0;align-items:center;flex-wrap:nowrap">' + (x.u ? '<a class="chip ' + cls + (mine(x) ? ' mine' : '') + '" href="' + hq(x.u) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">' : '<span class="chip ' + cls + '">')
+      + (tracked(tid(x)) ? '🔔' : '') + '<span class="tt">' + hq(x.t) + '</span><small>' + (x.d === 0 ? '오늘' : 'D-' + x.d) + (x.a ? ' · ' + won(x.a) : '') + '</small>' + (x.u ? '</a>' : '</span>')
+      + '<button type="button" class="pin" data-pin="' + hq(tid(x)) + '" aria-label="관심 공고에 담기" title="관심 공고에 담기">📌</button></span>';
+    const rem = track.filter(t => { const d = dday(t.close); return d != null && d >= 0 && d <= 3 && t.st !== '제외'; });
+    let h1 = '<div class="row"><b class="t">🔔 마감 임박</b>' + (due.length ? due.slice(0, 4).map(x => chip(x, 'due')).join('') + (due.length > 4 ? '<small>외 ' + (due.length - 4) + '건</small>' : '') : '<small>3일 안에 마감되는 공고 없음</small>') + '</div>';
+    if (plan.length) h1 += '<div class="row"><b class="t">🗓️ 7일 안 예상 공고</b>' + plan.slice(0, 3).map(x => chip(x, '')).join('') + (plan.length > 3 ? '<small>외 ' + (plan.length - 3) + '건</small>' : '') + '</div>';
+    if (my.role && ROLES[my.role]) h1 += '<div class="row"><b class="t">🧭 ' + hq(my.role) + ' 추천 화면</b>' + ROLES[my.role].filter(k => tabBtn(k) && !tabBtn(k).hidden).map(k => '<button type="button" class="chip" data-tab="' + k + '">' + hq(tabLab(k)) + '</button>').join('') + '</div>';
+    const myLab = my.region || my.topic ? ' · ' + hq([my.region, my.topic].filter(Boolean).join('·')) : '';
+    h1 += '<div class="row"><button type="button" class="chip" data-pop="my" aria-pressed="' + (pop === 'my') + '">🎯 내 관점' + myLab + '</button><button type="button" class="chip' + (rem.length ? ' rem' : '') + '" data-pop="track" aria-pressed="' + (pop === 'track') + '">📌 관심 공고 ' + track.length + (rem.length ? ' · 마감 임박 ' + rem.length : '') + '</button>'
+      + '<button type="button" class="chip" data-pop="week" aria-pressed="' + (pop === 'week') + '">📊 주간 변화</button><button type="button" class="chip" data-newonly aria-pressed="' + newOnly + '">👁 새 것만 강조</button><button type="button" class="chip" data-tour>❓ 안내</button></div>';
+    h1 += pop ? '<div class="ux-pop" role="region">' + popHtml() + '</div>' : '';
+    if (b.dataset.sig !== h1) { const keep = document.activeElement && b.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus') : null; b.innerHTML = h1; b.dataset.sig = h1; if (keep) { const e = b.querySelector('[data-focus="' + keep + '"]'); if (e) e.focus(); } }
+    b.hidden = false;
+  }
+  function popHtml() {
+    if (pop === 'my') return '<h4>🎯 내 관점 · 이 기기에만 저장</h4><div class="row"><label>지역 <select data-my="region" data-focus="r"><option value="">전체</option>' + SIDO.map(s => '<option' + (my.region === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label>'
+      + '<label>주제 <input type="text" list="uxTopics" data-my="topic" data-focus="t" value="' + hq(my.topic) + '" placeholder="예: AI" maxlength="14" aria-label="관심 주제"></label><datalist id="uxTopics">' + TOPICS.map(t => '<option value="' + t + '">').join('') + '</datalist></div>'
+      + '<div class="row" style="margin-top:6px"><label>역할</label>' + ['영업', '기획', '경영', ''].map(r => '<button type="button" class="chip" data-role="' + r + '" aria-pressed="' + (my.role === r) + '">' + (r || '선택 안 함') + '</button>').join('') + '</div>'
+      + '<p class="note">지역·주제는 마감 임박 순서와 표의 줄 표시(왼쪽 파란 선)에 쓰입니다. 역할을 고르면 위에 추천 화면이 나옵니다.</p>';
+    if (pop === 'track') return '<h4>📌 관심 공고 · 이 기기에만 저장</h4>' + (track.length ? '<ul>' + track.map((t, i) => { const d = dday(t.close); return '<li><span class="tt">' + (t.u && okUrl(t.u) ? '<a href="' + hq(okUrl(t.u)) + '" target="_blank" rel="noopener noreferrer">' + hq(t.t) + '</a>' : hq(t.t)) + '<br><small>' + hq(t.o) + (t.close ? ' · 마감 ' + hq(t.close.slice(5)) + (d != null ? (d >= 0 ? ' (D-' + d + ')' : ' (지남)') : '') : '') + '</small></span>'
+      + '<select data-st="' + i + '" aria-label="진행 상태">' + ['검토', '제안', '제외', '완료'].map(s => '<option' + (t.st === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select><input type="text" data-memo="' + i + '" data-focus="m' + i + '" value="' + hq(t.memo) + '" placeholder="메모" maxlength="60" aria-label="메모">'
+      + '<button type="button" class="chip" data-del="' + i + '" aria-label="삭제">✕</button></li>'; }).join('') + '</ul><div class="row" style="margin-top:8px"><button type="button" class="chip" data-ics>📅 캘린더 파일(마감 3일 전 알림)</button></div>' : '<p class="note">마감 임박 띠나 표의 📌을 누르면 여기에 담깁니다.</p>')
+      + '<p class="note">알림은 마감 3일 전부터 위 띠에 🔔로 표시됩니다. 기기 밖 알림이 필요하면 캘린더 파일을 내려받아 일정 앱에 넣으세요.</p>';
+    if (pop === 'week') { const days = Object.keys(wk).sort().slice(-7), tot = {}; days.forEach(d => Object.keys(wk[d]).forEach(k => { tot[k] = (tot[k] || 0) + wk[d][k]; }));
+      const L = Object.entries(tot).sort((a, c) => c[1] - a[1]).slice(0, 8);
+      return '<h4>📊 최근 7일 변화 · 이 기기에서 열어 본 기준</h4>' + (L.length ? '<div class="row">' + L.map(([k, n]) => '<button type="button" class="chip" data-tab="' + hq(k) + '">' + hq(tabLab(k) || k) + ' <small>+' + n + '</small></button>').join('') + '</div>' : '<p class="note">아직 쌓인 변화가 없습니다. 화면을 열어 볼수록 채워집니다.</p>') + '<p class="note">숫자는 방문할 때 새로 보인 항목 수의 합이며, 열어 보지 않은 날은 포함되지 않습니다.</p>'; }
+    return '';
+  }
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.pop) { pop = pop === t.dataset.pop ? '' : t.dataset.pop; render(); }
+    else if (t.dataset.pin != null) { const x = collect().find(y => tid(y) === t.dataset.pin); if (x) { addTrack(x); pop = 'track'; render(); } }
+    else if (t.dataset.tab) goTab(t.dataset.tab);
+    else if (t.dataset.role != null) { my.role = t.dataset.role; SV('ux.my', my); render(); }
+    else if (t.dataset.del != null) { track.splice(+t.dataset.del, 1); SV('ux.track', track); render(); }
+    else if (t.hasAttribute('data-newonly')) { newOnly = !newOnly; SV('ux.newonly', newOnly); document.body.classList.toggle('ux-newonly', newOnly); render(); }
+    else if (t.hasAttribute('data-tour')) tour(true);
+    else if (t.hasAttribute('data-ics')) ics();
+  }
+  function onChange(e) { const t = e.target;
+    if (t.dataset.my === 'region') { my.region = t.value; SV('ux.my', my); render(); }
+    else if (t.dataset.st != null && track[+t.dataset.st]) { track[+t.dataset.st].st = t.value; SV('ux.track', track); render(); } }
+  function onInput(e) { const t = e.target;
+    if (t.dataset.my === 'topic') { my.topic = t.value.slice(0, 14); SV('ux.my', my); clearTimeout(onInput.t); onInput.t = setTimeout(render, 500); }
+    else if (t.dataset.memo != null && track[+t.dataset.memo]) { track[+t.dataset.memo].memo = t.value.slice(0, 60); SV('ux.track', track); } }
+  function ics() {  // 마감일 종일 일정 + 3일 전 알림(이 기기에서 파일로만 만든다)
+    const esc = s => String(s || '').replace(/[\r\n]+/g, ' ').replace(/([,;\\])/g, '\\$1');
+    const ev = track.filter(t => /^\d{4}-\d{2}-\d{2}/.test(t.close || '') && t.st !== '제외').map((t, i) => { const d = t.close.slice(0, 10).replace(/-/g, '');
+      return ['BEGIN:VEVENT', 'UID:vs-' + i + '-' + d + '@local', 'DTSTAMP:' + ymd(kst()).replace(/-/g, '') + 'T000000Z', 'DTSTART;VALUE=DATE:' + d, 'SUMMARY:' + esc('마감 · ' + t.t), 'DESCRIPTION:' + esc((t.o ? t.o + ' · ' : '') + (t.memo || '')),
+        'BEGIN:VALARM', 'TRIGGER:-P3D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('마감 3일 전'), 'END:VALARM', 'END:VEVENT'].join('\r\n'); });
+    if (!ev.length) return;
+    const blob = new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//vs//ko\r\n' + ev.join('\r\n') + '\r\nEND:VCALENDAR\r\n'], {type: 'text/calendar'}), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'deadlines.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  // 표의 줄: 내 관점 표시 + 📌(나라장터 링크 옆) + 새 것만 강조용 표시
+  function rows() {
+    const p = document.querySelector('.tabpanel.active[id^="panel-"]'); if (!p || p.id === 'panel-admin') return;
+    p.classList.toggle('ux-hasnew', !!p.querySelector('.vs-new-row'));
+    const q = [my.region, my.topic].filter(Boolean).map(s => s.toLowerCase());
+    p.querySelectorAll('tbody tr').forEach(tr => { if (tr.closest('.ux-work')) return; const s = tr.textContent.toLowerCase(); tr.classList.toggle('ux-mine', q.length > 0 && q.every(w => s.includes(w)));
+      const a = tr.querySelector('a[href*="g2b.go.kr"]'); if (a && !tr.querySelector('.ux-pinb') && okUrl(a.href)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ux-pinb'; b.textContent = '📌'; b.title = '관심 공고에 담기'; b.setAttribute('aria-label', '관심 공고에 담기');
+        b.addEventListener('click', () => { const t = a.textContent.replace(/\s+/g, ' ').trim().slice(0, 60); const m = /(\d{4}-\d{2}-\d{2})/.exec(tr.textContent); addTrack({t, o: '', close: m ? m[1] : '', u: a.href}); b.textContent = '✅'; render(); }); a.after(b); } });
+  }
+  // 주간 변화: 변동 띠가 계산한 화면별 새 항목 수를 하루 1회 최대값으로 기록(14일 보관)
+  function record() { const L = window.__vsDiffList; if (!Array.isArray(L) || !L.length) return; const d = ymd(kst()); wk[d] = wk[d] || {}; let ch = false;
+    L.forEach(([k, n]) => { if ((wk[d][k] || 0) < n) { wk[d][k] = n; ch = true; } });
+    if (ch) { Object.keys(wk).sort().slice(0, -14).forEach(x => delete wk[x]); SV('ux.wk', wk); } }
+  function monday() { const d = ymd(kst()); if (kst().getUTCDay() !== 1 || LS('ux.wkshown', '') === d || !Object.keys(wk).length) return; SV('ux.wkshown', d); pop = 'week'; render(); }
+  function tour(force) {
+    if (!force && LS('ux.tour', '')) return; let t = document.getElementById('uxTour');
+    if (!t) { t = document.createElement('div'); t.id = 'uxTour'; t.className = 'ux-tour'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-label', '30초 안내');
+      t.innerHTML = '<div><h3>30초 안내</h3><ol><li>위 탭 줄에서 보고 싶은 화면으로 이동합니다.</li><li>🔎(Ctrl+K 또는 /)로 화면 이름을 바로 찾습니다.</li><li>NEW·🔝 표시는 지난 방문 이후 바뀐 곳입니다.</li><li>맨 위 띠에서 마감 임박 공고와 내 관점·관심 공고를 확인합니다.</li></ol><button type="button">시작하기</button></div>';
+      t.querySelector('button').addEventListener('click', () => { t.hidden = true; SV('ux.tour', 1); }); t.addEventListener('keydown', e => { if (e.key === 'Escape') { t.hidden = true; SV('ux.tour', 1); } }); document.body.appendChild(t); }
+    t.hidden = false; t.querySelector('button').focus();
+  }
+  let tm = null, first = true; const tick = () => { if (tm) return; tm = setTimeout(() => { tm = null; document.body.classList.toggle('ux-newonly', newOnly); render(); rows(); record(); if (first && bar && !bar.hidden) { first = false; tour(false); monday(); } }, 1200); };
+  const start = () => { new MutationObserver(tick).observe(document.body, {childList: true, subtree: true}); document.addEventListener('click', () => setTimeout(tick, 300)); tick(); };
+  if (document.body) setTimeout(start, 3500); else document.addEventListener('DOMContentLoaded', () => setTimeout(start, 3500));
+})();
+</script>

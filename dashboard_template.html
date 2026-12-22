@@ -14647,6 +14647,7 @@ window.farm3d = function (host, C) {
   function strip(){
     const first = document.querySelector('.tabpanel'); if (!first || !first.parentNode) return;
     const L = panels().map(([k]) => [k, (NEWC[k] || 0) + changedSrc(k).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    window.__vsDiffList = L;  // 주간 변화 기록용(이 기기 안에서만 읽음)
     const sig = L.map(x => x[0] + x[1]).join(',');
     let dis = ''; try { dis = sessionStorage.getItem(DKEY) || ''; } catch (e) { /* 저장 불가 */ }
     if (!dbar) { dbar = document.createElement('div'); dbar.className = 'vs-diffbar'; dbar.setAttribute('role', 'status'); first.parentNode.insertBefore(dbar, first); }
