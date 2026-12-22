@@ -59,6 +59,7 @@
 - (2026-12-20 추가) `business-figures-ja`(yuukiishikawa, MIT, 일본어 문서 — 도식 형식 선택·배치·점검표, 문서만·scripts 미설치). 스튜디오에 `board` 도식 블록(행·열 판 도식)과 쪽 품질 점검(board 규칙) 추가, 웹 학습 노하우·board 데이터 작성법은 playbook §16. KERIS 건 도식·창의 발굴 시트는 공개 저장소에 넣지 않음.
 - (2026-12-21) Chrome DevTools MCP(ChromeDevTools, BSD-3-Clause)를 프로젝트 `.mcp.json` 에 버전 고정(1.17.0)으로 설치 — 화면 성능·콘솔·네트워크 점검용, 새 세션부터 로드(승인 필요). 헤드리스·격리 프로필, **구글 사용 통계·업데이트 확인·CrUX 전송(성능 기록 주소를 구글로 보냄) 모두 끔**, 점검 대상은 로컬 빌드·공개 화면만(관리·내부 자료 화면 금지). 비용 0, 비밀값 없음.
 - (2026-12-22) `blender-lod-pipeline`·`blender-materials`·`blender-lighting`·`blender-collision-proxy`·`blender-asset-optimization`·`blender-export-pipeline`·`blender-lowpoly-style`·`blender-vehicle-artist`·`blender-scene-assembly`·`blender-references`(arjun988/blender-skills, MIT) 문서만 설치 — 오피스 3D 에셋(CC0) 다듬기·내보내기 점검용, 수동 호출. 저장소 `.mcp.json`(Blender MCP)·meshy-3d(유료 연동)·나머지 85종 미설치(스킬 목록 토큰 절약). 각 폴더 SOURCE.md 에 출처·범위.
+- (2026-12-22) `remotion-best-practices`(remotion-dev/skills, 라이선스 파일 없음 — 문서만, scripts·예제 코드 미설치, 수동 호출). Remotion 상업적 사용은 유료 대상일 수 있어 **시제품(검토)만 무료**, 상업적 사용 전 비용 승인. 출처·범위는 폴더 SOURCE.md.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 배포 용량·잠금 구조 (사용자 지시 2026-12-21)
