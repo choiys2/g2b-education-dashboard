@@ -1062,6 +1062,21 @@ document.addEventListener('click', function (e) {
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="beta">베타 기능</button>
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="admin">관리 🔒</button>
   </nav>
+  <script>
+  (function () {  // 관리 입구 숨김(사용자 지시 2026-12-22): 일반 사용자 화면에는 🔒 관리 버튼이 없다. 이 기기에서 처음 한 번 주소 끝에 ?adm=1 을 붙여 열면 이 기기에만 켜진다(?adm=0 으로 끔, PC는 Ctrl+Shift+A). 켜도 관리 비밀번호가 있어야 열린다.
+    var K = 'vsAdm.show', on = false;
+    try {
+      var q = new URLSearchParams(location.search), a = q.get('adm');
+      if (a === '1') localStorage.setItem(K, '1'); else if (a === '0') localStorage.removeItem(K);
+      if (a === '1' || a === '0') { q.delete('adm'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }
+      on = localStorage.getItem(K) === '1';
+    } catch (e) { on = false; }
+    var b = document.querySelector('.tabbtn[data-tab="admin"]'); if (b && !on) b.hidden = true;
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); try { if (localStorage.getItem(K) === '1') localStorage.removeItem(K); else localStorage.setItem(K, '1'); } catch (x) { return; } location.reload(); }
+    });
+  })();
+  </script>
 
   <div id="g2bStaleNote" role="status" hidden style="margin:10px 0 0;padding:9px 14px;border-radius:var(--r-4);font-size:13px;background:color-mix(in srgb, var(--warning) 18%, var(--surface));border:1px solid color-mix(in srgb, var(--warning) 45%, transparent);"></div>
 

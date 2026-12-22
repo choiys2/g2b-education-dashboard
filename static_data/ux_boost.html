@@ -207,7 +207,7 @@ a.vcard.vext{overflow:hidden;text-overflow:ellipsis;}
   // 바닥 탭바(모바일)·떠 있는 검색 버튼(PC)
   const fab = document.createElement('button'); fab.type = 'button'; fab.className = 'ux-fab'; fab.textContent = '🔎'; fab.setAttribute('aria-label', '화면 찾기 (Ctrl+K)'); fab.addEventListener('click', open); document.body.appendChild(fab);
   const bar = document.createElement('nav'); bar.className = 'ux-bar'; bar.setAttribute('aria-label', '빠른 이동');
-  bar.innerHTML = '<button type="button" data-u="home"><b>🏠</b>처음</button><button type="button" data-u="pin"><b>⭐</b>즐겨찾기</button><button type="button" data-u="find"><b>🔎</b>검색</button><button type="button" data-u="adm"><b>🔒</b>관리</button><button type="button" data-u="top"><b>⬆️</b>맨 위</button>';
+  bar.innerHTML = '<button type="button" data-u="home"><b>🏠</b>처음</button><button type="button" data-u="pin"><b>⭐</b>즐겨찾기</button><button type="button" data-u="find"><b>🔎</b>검색</button>' + ((admTab() && !admTab().hidden) ? '<button type="button" data-u="adm"><b>🔒</b>관리</button>' : '') + '<button type="button" data-u="top"><b>⬆️</b>맨 위</button>';
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const u = b.dataset.u;
     if (u === 'home') { const f = document.querySelector('.tabbtn[data-tab]:not([data-tab="admin"])'); if (f) f.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
