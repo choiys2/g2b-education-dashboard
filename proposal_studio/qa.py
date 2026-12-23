@@ -142,6 +142,12 @@ def check(doc, spec, rr=None, plan=None):
         page_quality.run(doc, add, _texts_list)
     except Exception as e:  # noqa: BLE001
         print(f"[쪽 품질 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
+    # 3-4) 승부 메시지·근거 없는 주장(2026-12-23, playbook §18-4·§19)
+    try:
+        from . import win_check
+        win_check.run(doc, add)
+    except Exception as e:  # noqa: BLE001
+        print(f"[승부 메시지 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
     # 4) 빈칸·금지·모호
     for s in secs:
         for m in set(PLACEHOLDER.findall(s["text"])):

@@ -159,7 +159,7 @@
   // 수직 흐름: 왼쪽 단계 칸(STEP·제목·주체) + 오른쪽 내용(칩·본문), 아래 화살표, 마지막 결론 띠
   function vflow(b) {
     return '<div class="xvflow">' + (b.items || []).map(function (s, i) {
-      return (i ? '<div class="xdown">↓</div>' : "") + '<div class="xv' + (s.hi ? " hi" : "") + '">' + badge(s.badge) + '<div class="xl"><span class="xtag">' + esc(s.step || "STEP " + (i + 1)) + "</span><b>" + esc(plain(s.title)) + "</b>" + (s.owner ? "<small>" + esc(s.owner) + "</small>" : "") + '</div><div class="xr">' +
+      return (i ? '<div class="xdown">↓</div>' : "") + '<div class="xv' + (s.hi ? " hi" : "") + '">' + badge(s.badge) + '<div class="xl"><span class="xtag">' + esc(s.step || (i + 1) + "단계") + "</span><b>" + esc(plain(s.title)) + "</b>" + (s.owner ? "<small>" + esc(s.owner) + "</small>" : "") + '</div><div class="xr">' +
         (s.chips ? '<div class="xchips">' + s.chips.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("<i>+</i>") + "</div>" : "") + (s.body ? '<div class="xbody">' + ic(s.icon, 18) + "<span>" + m(s.body) + "</span></div>" : "") + "</div></div>";
     }).join("") + (b.result ? '<div class="xdown">↓</div>' + band({ text: b.result }) : "") + "</div>";
   }

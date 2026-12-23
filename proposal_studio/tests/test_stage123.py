@@ -186,3 +186,30 @@ class BoardLint(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WinCheckTest(unittest.TestCase):
+    """승부 메시지·근거 없는 주장 점검(playbook §18-4·§19)"""
+
+    def _run(self, head, body=""):
+        from proposal_studio import win_check
+        doc = {"chapters": [{"sections": [{"id": "3.1", "pages": [{"heading": "연수 설계", "blocks": [
+            {"type": "tagbar", "tag": "x", "text": head}, {"type": "p", "text": body}]}]}]}]}
+        out = []
+        win_check.run(doc, lambda sev, cat, msg, where="": out.append((sev, cat)))
+        return out
+
+    def test_company_centered_without_number_flagged(self):
+        r = self._run("당사는 최고의 연수를 제공합니다")
+        self.assertIn(("M", "승부 메시지"), r)
+
+    def test_benefit_first_with_number_passes(self):
+        self.assertEqual(self._run("교사 1,000명이 문항 1세트를 들고 학교로 돌아감", "2026년 실적 4건"), [])
+
+    def test_boast_without_proof_flagged(self):
+        self.assertIn(("M", "근거 없는 주장"), self._run("교사 1,000명이 돌아감", "풍부한 경험과 전문성을 갖추었습니다"))
+
+    def test_questions_for_item(self):
+        from proposal_studio import win_check
+        self.assertTrue(win_check.questions_for("성과평가·사후관리"))
+        self.assertNotIn("사고·유출이 나면 누가 어떻게 움직이나", win_check.questions_for("성과평가·사후관리"))
