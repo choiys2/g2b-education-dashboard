@@ -409,6 +409,32 @@
     "radius": "4px"
    },
    "deco": "grid"
+  },
+  {
+   "id": "ed",
+   "name": "에디토리얼 딥틸",
+   "desc": "따뜻한 종이색 표지·딥틸 잉크·앰버 포인트, 왼쪽 정렬 표지와 큰 숫자 간지, 얇은 선 위주의 보고서형",
+   "best_for": "교원연수·위탁운영 등 문장과 표가 많은 공공 제안, 무게감 있는 장문 제안서",
+   "vars": {
+    "primary": "#0E4A5A",
+    "primary-dark": "#0A2A35",
+    "secondary": "#1C8C8C",
+    "secondary-soft": "#E4F1F0",
+    "accent": "#E0A526",
+    "ink": "#17202A",
+    "muted": "#5B6672",
+    "line": "#D3DCE0",
+    "soft": "#F3F7F7",
+    "table-head": "#0A2A35",
+    "table-head-ink": "#ffffff",
+    "cover-bg": "#F7F4EC",
+    "cover-band": "#0A2A35",
+    "radius": "2px"
+   },
+   "deco": "grid",
+   "style": "ed",
+   "logos": "visang",
+   "ref": "2026-12-23 신규 양식(사용자 지시: 양식은 새롭게)"
   }
  ]
 }
