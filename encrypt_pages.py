@@ -52,11 +52,12 @@ GATE = """<!doctype html>
   label.keep{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--muted);margin-top:12px}
   .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
   .foot{margin-top:28px;font-size:11px;color:#999}
+  .busy input,.busy button,.busy label.keep{display:none}.busy p{font-weight:700;color:var(--navy)}
 </style></head><body>
 <form class="card" id="gate" autocomplete="off">
   <div class="logos">__LOGO_V__<span class="bar"></span>__LOGO_S__</div>
   <h1>B2G 시장 전략 대시보드</h1>
-  <p>비밀번호를 입력하세요.</p>
+  <p id="msg">비밀번호를 입력하세요.</p>
   <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호" autofocus>
   <button type="submit" id="go">열기</button>
   <label class="keep"><input type="checkbox" id="keep" checked style="width:auto;margin:0">이 브라우저에서 기억</label>
@@ -86,7 +87,10 @@ GATE = """<!doctype html>
   function show(html){ document.open(); document.write(html); document.close(); }
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved) open(saved).then(show).catch(function(){ try { localStorage.removeItem(KEY); } catch (e) {} });
+  /* 저장된 비밀번호로 자동으로 여는 중에는 입력칸을 번쩍 보여 주지 않고 '열고 있습니다'만 보인다. 실패하면 입력칸으로 돌아간다. */
+  var gateEl = document.getElementById("gate"), msgEl = document.getElementById("msg");
+  if (saved) { gateEl.className += " busy"; msgEl.textContent = "열고 있습니다…"; }
+  if (saved) open(saved).then(show).catch(function(){ try { localStorage.removeItem(KEY); } catch (e) {} gateEl.className = gateEl.className.replace(" busy", ""); msgEl.textContent = "비밀번호를 입력하세요."; });
   document.getElementById("gate").addEventListener("submit", function(ev){
     ev.preventDefault();
     var pw = document.getElementById("pw").value.trim(), err = document.getElementById("err"), go = document.getElementById("go");
