@@ -289,6 +289,8 @@ u{text-underline-offset:.6mm}
 .st-ed .cover .art{position:absolute;left:0;right:0;bottom:0;height:78mm;opacity:1}
 .st-ed .divider{background:var(--primary-dark);align-items:flex-start;justify-content:center;padding:0 24mm}
 .st-ed .divider .deco{display:none}
+.st-ed .divider{position:relative}
+.st-ed .divider .dart{position:absolute;right:16mm;top:34mm;width:68mm;height:68mm}
 .st-ed .divider .no{width:auto;height:auto;border-radius:0;background:none;color:var(--accent);font-size:88pt;line-height:1;font-weight:900;letter-spacing:-3px}
 .st-ed .divider h2{font-size:25pt;margin:4mm 0 12mm;padding-bottom:5mm;border-bottom:1.4px solid rgba(255,255,255,.45);width:100%}
 .st-ed .divider ol{width:100%;gap:0}
@@ -478,6 +480,7 @@ u{text-underline-offset:.6mm}
 {%- elif p.kind == 'divider' -%}
 <section class="pg divider {{ 'v24' if theme.style == 'v24' else '' }}" data-kind="divider">
   <div class="deco">{{ deco_svg | safe }}</div>
+  {% if meta.images and meta.images.dividers and meta.images.dividers[p.no] %}<img class="dart" src="{{ meta.images.dividers[p.no] }}" alt="">{% endif %}
   <div class="no">{{ p.no }}</div><h2>{{ p.title }}</h2>
   <ol>{% for s in p.sections %}<li><span>{{ loop.index }}</span>{{ s.title }}</li>{% endfor %}</ol>
 </section>
