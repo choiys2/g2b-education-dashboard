@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-23",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -26608,7 +26608,7 @@
   "covered_days": 1095,
   "target_days": 1095,
   "diag": [
-   "getOpengResultListInfoThngPPSSrch/dminsttCd: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoThngPPSSrch?serviceKey=***"
+   "getOpengResultListInfoServcPPSSrch/ntceInsttCd 2026-10: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/as/ScsbidInfo"
   ],
   "fields": {
    "bid": [
