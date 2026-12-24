@@ -11,6 +11,7 @@
 원칙(hwpx 스킬): XML 은 lxml 로만 조작, 문자열 조립 금지, 바꾼 문단은 linesegarray 삭제, mimetype 무압축 첫 항목.
 """
 import copy
+import html as html_lib
 import json
 import random
 import re
@@ -310,6 +311,13 @@ def _render_pngs(htmls, theme_id, out_dir):
 
 def build_body(doc, rfp_hwpx, out, theme_id="vivasam"):
     from proposal_studio import render
+    doc = copy.deepcopy(doc)
+    for ch in doc.get("chapters", []):  # 띠 문장은 그림 대신 글로(한글에서 고칠 수 있게)
+        for s in ch["sections"]:
+            for pg in s.get("pages", []):
+                for bl in pg.get("blocks", []):
+                    if isinstance(bl, dict) and bl.get("type") == "band":
+                        bl["type"] = "summary"
     doc = render.prerender_diagrams(doc)
     t = render.theme(theme_id)
     work = Path(tempfile.mkdtemp(prefix="hwpx_"))
@@ -372,7 +380,8 @@ def build_body(doc, rfp_hwpx, out, theme_id="vivasam"):
         for ch in doc.get("chapters", []):
             for s in ch["sections"]:
                 for pg in s.get("pages", []):
-                    for bl in pg.get("blocks", []):
+                    pg["blocks"] = _flatten(pg.get("blocks"))
+                    for bl in pg["blocks"]:
                         if isinstance(bl, dict) and bl.get("type") == "svg":
                             svgs.append(bl["html"])
         imgdir = Path(tempfile.mkdtemp(prefix="hwpxdg_"))
@@ -405,11 +414,46 @@ def build_body(doc, rfp_hwpx, out, theme_id="vivasam"):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def _html_text(h):
+    """HTML 글 상자 → 줄바꿈·굵게를 살린 글(한글에서 고칠 수 있게)."""
+    h = re.sub(r"<br\s*/?>|</div>|</p>", "\n", str(h))
+    h = re.sub(r"<(?:b|strong)\b[^>]*>\s*(.*?)\s*</(?:b|strong)>", r"**\1** ", h, flags=re.S)
+    h = html_lib.unescape(re.sub(r"<[^>]+>", "", h)).replace("\xa0", " ")
+    return re.sub(r"\n{2,}", "\n", re.sub(r"[ \t]+", " ", h)).strip()
+
+
+_GRAPHIC = re.compile(r"<svg|<img|<table|display:\s*(?:grid|flex)")
+
+
+def _flatten(blocks):
+    """html·columns·band 를 한글로 옮길 수 있는 블록으로 푼다. 도식은 그림(svg), 글 상자는 표(textbox)."""
+    out = []
+    for bl in blocks or []:
+        t = bl.get("type") if isinstance(bl, dict) else None
+        if t == "columns":
+            for col in bl.get("cols") or []:
+                out += _flatten(col)
+        elif t == "html":
+            h = str(bl.get("html", ""))
+            m = re.search(r'<div class="btitle">(.*?)</div>', h, re.S)
+            if m:
+                out.append({"type": "boxtitle", "text": _html_text(m.group(1))})
+                h = h.replace(m.group(0), "", 1)
+            out.append({"type": "svg", "html": h} if _GRAPHIC.search(h) else {"type": "textbox", "text": _html_text(h)})
+        else:
+            out.append(bl)
+    return out
+
+
 def _block(b, bl):
     if not isinstance(bl, dict):
         return
     t, items = bl.get("type"), bl.get("items") or []
-    if t == "subhead":
+    if t == "boxtitle":
+        b.para(f"< {bl.get('text', '')} >", "bold", "center")
+    elif t == "textbox":
+        b.table([[bl.get("text", "")]])
+    elif t == "subhead":
         b.para(f"■ {_plain(bl.get('text', ''))}", "h3", "head2")
     elif t in ("lead", "headbar", "pill"):
         b.para(("○ " if t == "lead" else "□ ") + str(bl.get("text", "")), "bold", "body")
