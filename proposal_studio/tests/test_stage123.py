@@ -213,3 +213,11 @@ class WinCheckTest(unittest.TestCase):
         from proposal_studio import win_check
         self.assertTrue(win_check.questions_for("성과평가·사후관리"))
         self.assertNotIn("사고·유출이 나면 누가 어떻게 움직이나", win_check.questions_for("성과평가·사후관리"))
+
+    def test_tables_without_explanation_flagged(self):
+        from proposal_studio import win_check
+        doc = {"chapters": [{"sections": [{"id": "3.1", "pages": [{"heading": "일정표", "blocks": [
+            {"type": "tagbar", "tag": "x", "text": "12월 비대면 1,000명"}, {"type": "table"}, {"type": "roadmap"}]}]}]}]}
+        out = []
+        win_check.run(doc, lambda sev, cat, msg, where="": out.append(cat))
+        self.assertIn("표 해설", out)

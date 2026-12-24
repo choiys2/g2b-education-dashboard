@@ -12,6 +12,8 @@ qa.check 가 run() 을 호출한다. 단독 실행: python3 -m proposal_studio.w
 import re
 
 CLAIM_BLOCKS = ("lead", "tagbar", "headbar")
+VISUAL = {"table", "kpis", "process", "gantt", "cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut", "band", "steps", "vflow", "numcards", "tracks", "members", "versus", "arch", "pair", "board", "matrix", "org", "svg"}
+PROSE = {"bullets", "p", "callout", "note", "summary", "lead", "text", "para"}
 SELF = re.compile(r"^\s*(\[[^\]]*\]\s*)?(당사|본\s*제안사|제안사|비상교육|저희)(는|가|의|만의)?\b")
 BENEFIT = re.compile(r"교사|선생님|학생|연수생|교육청|발주|1,?000|줄|높|낮|단축|막|지켜|덜|바로|한 번에|남|돌아")
 BOAST = re.compile(r"풍부한\s*(경험|노하우)|높은\s*전문성|전문성을\s*(보유|갖)|최고\s*수준|업계\s*(최고|1위)|탁월한|우수한\s*(역량|인력)|보유하고\s*있")
@@ -95,6 +97,12 @@ def run(doc, add):
                 add("L", "승부 메시지", f"'{head}' 머리 문장에 숫자·기한·규모가 없음 — 경쟁사도 똑같이 말할 수 있는지 점검", sid)
         if BOAST.search(body) and not PROOF.search(re.sub(BOAST, "", body)):
             add("M", "근거 없는 주장", f"'{head}' 에 자랑형 문구가 있는데 실적·수치·출처가 없음 — 주장 바로 뒤에 근거를", sid)
+        # 표 해설(§20-4): 표·도식이 2개 이상인데 서술(bullets·p·callout·note·summary)이 하나도 없음
+        kinds = [b.get("type") for b in pg.get("blocks", [])]
+        vis = sum(1 for k in kinds if k in VISUAL)
+        prose = sum(1 for k in kinds if k in PROSE)
+        if vis >= 2 and prose == 0:
+            add("L", "표 해설", f"'{head}' 표·도식 {vis}개인데 설명 문단이 없음 — 표 아래 3~5문장으로 '왜 이렇게 설계했나·발주처에 무엇이 남나'", sid)
 
 
 def title_flow(doc):
