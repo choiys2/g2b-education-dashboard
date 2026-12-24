@@ -95,14 +95,16 @@ def body_pages(doc, style=None):
     toc = []
     first_of = {}
     chpage, lab = {}, {}
+    chpage_last = None
     for ci, ch in enumerate(doc["chapters"]):
         chno = ch.get("no") or ROMAN[ci]
+        chpage_last = None
         pages.append({"kind": "divider", "no": chno, "title": ch["title"], "sections": ch["sections"]})
         tsec = []
         for si, sec in enumerate(ch["sections"]):
             sno = sec.get("no") or f"{si + 1:02d}"
             sid = sec.get("id") or f"{ci + 1}.{si + 1}"
-            first = None
+            first = chpage_last if (sec.get("start_on_prev") and chpage_last) else None
             for pi, pg in enumerate(sec.get("pages", [])):
                 chpage[ci] = chpage.get(ci, 0) + 1
                 p = dict(pg, kind="content", sno=sno, stitle=sec["title"], chlabel=f"{chno}. {ch['title']}", sid=sid,
@@ -111,6 +113,7 @@ def body_pages(doc, style=None):
                 p["pno"] = len(pages)
                 first = first or p["pno"]
                 lab[p["pno"]] = p["plabel"]
+                chpage_last = p["pno"]
             tsec.append({"no": sno, "title": sec["title"], "page": (lab.get(first) if style == "v24" else first)})
             first_of[sid] = (first, len(pages))
         toc.append({"no": chno, "title": ch["title"], "sections": tsec})
@@ -237,7 +240,7 @@ def prerender_diagrams(doc):
     return doc
 
 
-def render_html(doc, mode, tid, show_eval=None):
+def render_html(doc, mode, tid, show_eval=None, measure=False):
     show_eval = (mode == "body") if show_eval is None else show_eval
     t = theme(tid)
     doc = prerender_diagrams(doc)
@@ -249,7 +252,7 @@ def render_html(doc, mode, tid, show_eval=None):
                          for f in ("logo_visang.png", "logo_vivasam.jpg") if (HERE / "assets" / f).exists()]
     if mode == "summary":
         meta.setdefault("cover_label", "제안요약서")
-    html = _env().get_template("doc.html.j2").render(meta=meta, pages=pages, theme=t, mode=mode, deco_svg=Markup(deco_svg(t)), show_eval=show_eval)
+    html = _env().get_template("doc.html.j2").render(meta=meta, pages=pages, theme=t, mode=mode, deco_svg=Markup(deco_svg(t)), show_eval=show_eval, measure=measure)
     return html, pages
 
 

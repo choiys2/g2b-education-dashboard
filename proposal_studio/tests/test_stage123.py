@@ -238,3 +238,41 @@ class WinCheckTest(unittest.TestCase):
         out2 = []
         win_check.structure(ok, lambda sev, cat, msg, where="": out2.append(cat))
         self.assertEqual(out2, [])
+
+
+class PackTest(unittest.TestCase):
+    def _topic(self, heading, specs):
+        blocks, ms = [], []
+        for t, h, extra in specs:
+            b = {"type": t}
+            m = {"h": h}
+            if t == "table":
+                n = extra
+                b.update(head=["a", "b"], rows=[[str(i), "x"] for i in range(n)], title="표")
+                m["rows"] = [30] + [40] * n
+                m["h"] = 20 + 30 + 40 * n
+            blocks.append(b)
+            ms.append(m)
+        return {"heading": heading, "blocks": blocks}, {"ph": 30, "cap": 1000, "gap": 10, "blks": ms}
+
+    def test_merge_split_and_section_flow(self):
+        from proposal_studio import pack
+        t1 = self._topic("가", [("tagbar", 40, 0), ("table", 0, 30), ("summary", 30, 0)])   # 큰 표: 다음 쪽으로 이어져야 함
+        t2 = self._topic("나", [("tagbar", 40, 0), ("bullets", 200, 0)])
+        res, flags = pack.pack_chapter([({"id": "1.1", "title": "A"}, [t1, t2]), ({"id": "1.2", "title": "B"}, [self._topic("다", [("tagbar", 40, 0), ("bullets", 150, 0)])])], 1000, 10, {})
+        pages = [p for r in res for p in r]
+        self.assertTrue(any("이어서" in p["heading"] for p in pages))          # 표가 쪽을 넘어 이어짐
+        self.assertTrue(any(b["type"] == "subhead" for p in pages for b in p["blocks"]))  # 새 주제가 쪽 중간에서 시작
+        split_tables = [b for p in pages for b in p["blocks"] if b["type"] == "table"]
+        self.assertEqual(sum(len(b["rows"]) for b in split_tables), 30)         # 행 손실 없음
+        self.assertTrue(any("(계속)" in (b.get("title") or "") for b in split_tables))
+
+
+class HumanGapTest(unittest.TestCase):
+    def test_flags_ai_like_text(self):
+        from proposal_studio import human_gap
+        pg = {"heading": "x", "blocks": [{"type": "tagbar", "text": "세 가지가 이유다"}, {"type": "bullets", "title": "이렇게 한 이유", "items": ["가"]}, {"type": "summary", "text": "요약"}]}
+        doc = {"chapters": [{"sections": [{"pages": [pg] * 3}]}]}
+        out = []
+        human_gap.run(doc, lambda sev, cat, msg, where="": out.append(msg))
+        self.assertTrue(any("배너" in m for m in out) and any("메타 소제목" in m for m in out))

@@ -147,6 +147,8 @@ def check(doc, spec, rr=None, plan=None):
         from . import win_check
         win_check.run(doc, add)
         win_check.structure(doc, add)
+        from . import human_gap
+        human_gap.run(doc, add)
     except Exception as e:  # noqa: BLE001
         print(f"[승부 메시지 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
     # 4) 빈칸·금지·모호

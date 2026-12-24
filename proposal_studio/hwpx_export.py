@@ -409,7 +409,9 @@ def _block(b, bl):
     if not isinstance(bl, dict):
         return
     t, items = bl.get("type"), bl.get("items") or []
-    if t in ("lead", "headbar", "pill"):
+    if t == "subhead":
+        b.para(f"■ {_plain(bl.get('text', ''))}", "h3", "head2")
+    elif t in ("lead", "headbar", "pill"):
         b.para(("○ " if t == "lead" else "□ ") + str(bl.get("text", "")), "bold", "body")
     elif t == "bullets":
         if bl.get("title"):
