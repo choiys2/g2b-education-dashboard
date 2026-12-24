@@ -115,24 +115,24 @@
   "비바샘연수원": {
    "crno": "1101112427098",
    "available": true,
-   "biz_year": 2023,
+   "biz_year": 2024,
    "standalone": {
-    "sales": 238316846067,
-    "operating_profit": -13450414975,
-    "net_profit": -20202899048,
-    "total_assets": 352005758015,
-    "total_debt": 178673986486,
-    "total_capital": 173331771529,
-    "debt_ratio": "103.0820748613"
+    "sales": 238269552424,
+    "operating_profit": 6044175882,
+    "net_profit": -762654713,
+    "total_assets": 381596513371,
+    "total_debt": 209756544229,
+    "total_capital": 171839969142,
+    "debt_ratio": "122.0650499859"
    },
    "consolidated": {
-    "sales": 252371391671,
-    "operating_profit": -5810962795,
-    "net_profit": -12359024137,
-    "total_assets": 362621260298,
-    "total_debt": 181432555065,
-    "total_capital": 181188705233,
-    "debt_ratio": "100.1345833515"
+    "sales": 246460145921,
+    "operating_profit": 10222169336,
+    "net_profit": -2896812793,
+    "total_assets": 388227963004,
+    "total_debt": 210528990787,
+    "total_capital": 177698972217,
+    "debt_ratio": "118.4750751006"
    },
    "history": [
     {
@@ -192,8 +192,8 @@
     }
    ],
    "next_disclosure": {
-    "expected_year": 2024,
-    "expected_by": "2025-03-31",
+    "expected_year": 2025,
+    "expected_by": "2026-03-31",
     "status": "법정기한 경과(공시 지연 또는 곧 반영 예정)"
    }
   },
