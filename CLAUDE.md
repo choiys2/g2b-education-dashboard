@@ -63,6 +63,7 @@
 - (2026-12-22) `grill-me`·`grilling`(mattpocock/skills, MIT — 계획·결정을 차례로 캐묻는 점검, 문서만). `/grill-me` 로 수동 호출. 출처·범위는 폴더 SOURCE.md.
 - (2026-12-22) `ui-ux-pro-max` 를 최신(@1752d28, v2.15.0)으로 갱신(메인 스킬만·테스트 제외, 스크립트는 로컬 검색만 확인) + `uiux-design-system`·`uiux-brand`·`uiux-slides`(같은 저장소, MIT) 문서만 설치(scripts 제외). 제외: `design`·`banner-design`(유료 Gemini 호출)·`ui-styling`(5.8MB, shadcn 스크립트). 비바샘 브랜드 토큰 우선·수동 호출.
 - (2026-12-22) `line-art-animation`(JDhruv14/line-art-animation, MIT — 선화 SVG 애니메이션 작성 지침·의존성 없는 TS 라이브러리 4개·예제 2개). `npx degit`로 빈 폴더에 받아 검토 후 문서·lib·예제만 설치, scripts(영상 캡처)·MCP 서버·미디어 7MB 제외(필요 시 검토·승인 뒤). 수동 호출, 비바샘 브랜드 토큰 우선. 출처·범위는 폴더 SOURCE.md.
+- (2026-12-24) `google/skills`(Apache-2.0, 251종·25MB — 대부분 Google Cloud·광고)는 **검토 후 미설치**(사용자 요청 `npx degit google/skills`). 이유: ① `gemini-api` 는 결제 켠 Vertex 기준이라 무료 한도 규칙과 충돌하고 `gemini-2.5-*` 를 쓰지 말라고 해 이 저장소 AI 순서와 어긋남 ② 모든 스킬에 사용량 태그(`CLOUDSDK_METRICS_REQUEST_ATTRIBUTION`·User-Agent) 부착 지침이 들어 있음 ③ `finding-google-skills` 는 실행 중 외부에서 스킬을 내려받아 설치 ④ `retrieving-developer-knowledge` 는 외부 API 키 필요 ⑤ 스킬 목록 토큰 낭비. 필요한 스킬이 생기면 이름을 지정해 문서만 설치.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 배포 용량·잠금 구조 (사용자 지시 2026-12-21)
