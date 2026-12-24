@@ -161,3 +161,14 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 
 ## 내용 정교성 도구 (2026-12-24, playbook §25)
 - `evidence.py`(근거 카드 `[E#]`)·`model.py`(사업 모델 `{{key}}`)·`coverage.py`(요구 대응표·준비도) — spec 에 `evidence_cards`·`model`·`reqs` 를 두면 qa 가 근거·숫자·요구 응답을 함께 점검한다. 사실은 원문을 읽어 카드로 만들고, 읽지 못한 것은 '확인 필요'로 표시한다.
+
+## 비상 표준 양식 (2026-12-24 사용자 확정 — 기본값, playbook §26)
+사용자가 다른 양식을 고르지 않으면 `std` 로 만든다: `python3 -m proposal_studio.std.make <비공개 실행폴더> [--pptx]`. 예제 `proposal_studio/std/example/` 를 복사해 시작한다.
+| 단계 | 스킬 | 쓰임 |
+|---|---|---|
+| 기획 | proposal-studio(본 문서), premortem | 배점 공략, 떨어질 이유 먼저 찾기 |
+| 쪽 설계 | doc-figure, business-figures-ja | 쪽마다 주장 1개, 관계 유형 판정 |
+| 도식 | nopurple-slides, nopurple-charts, diagram-design + `std/figs.py` | 관계에 맞는 부품, 강조 1곳 |
+| 집필 | humanize-korean, copy-editing | 근거 → 판단 → 약속 |
+| 교정 | korean-humanizer → korean-grammar-checker → korean-style-guide | 문체 → 맞춤법 → 용어 통일 |
+| 마감 | `std.make` 손볼 쪽 0, 전체 쪽 눈 확인 | 넘침·빈 쪽·겹침 |

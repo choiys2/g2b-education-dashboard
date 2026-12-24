@@ -1,0 +1,123 @@
+"""표준 도식 부품. 관계를 먼저 정하고 고른다(playbook §26 표). 폭 716, 값만 넘기면 된다."""
+from datetime import date,timedelta
+NAVY,BLUE,MID,SKY,TEAL,RED,GRAY,ORG='#17305a','#0a83c2','#3b7cb8','#8cb8dc','#12665c','#c00000','#5a6472','#d8862a'
+def T(x,y,t,s=12.5,b=0,c='#222',a='middle'): return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" font-size="{s:.3f}" {"font-weight=\"700\"" if b else ""} fill="{c}">{t}</text>'
+def svg(h,b,bg=''): return f'<svg viewBox="0 0 716 {h:.0f}" style="width:100%;display:block;{"background:"+bg if bg else ""}">{b}</svg>'
+def funnel(rows):
+    """걸러짐. rows=[(단계 이름, 큰 숫자, 설명)] 3~5개"""
+    n=len(rows); W=[430-(280/n)*i for i in range(n+1)]; C=['#bcd4ec','#7fb3d6',MID,'#1c3f74',NAVY][-n:] if n<5 else ['#bcd4ec','#7fb3d6',MID,'#1c3f74',NAVY]; o=''
+    for i,(t,m,d) in enumerate(rows):
+        y=i*53; a,b=W[i],W[i+1]; o+=f'<path d="M{226-a/2:.0f} {y+2}H{226+a/2:.0f}L{226+b/2:.0f} {y+50}H{226-b/2:.0f}z" fill="{C[i]}"/>'+T(226,y+32,t,13.5,1,'#1c2f4a' if C[i] in('#bcd4ec','#7fb3d6') else '#fff')+f'<path d="M{226+(a+b)/4+6:.0f} {y+27}H470" stroke="#aaa" stroke-dasharray="3 3"/>'+T(478,y+24,m,17,1,'#1c3f74','start')+T(478,y+42,d,12,0,'#555','start')
+    return svg(n*53+2,o)
+def donut(parts,mid=''):
+    """전체 중 비중. parts=[(값)] 합 자유. 210 폭 그림"""
+    import math; s=sum(parts); C=[NAVY,MID,SKY,'#c7d3de','#e3e9ef']; L=2*math.pi*68; o='';t='';u=0
+    for i,v in enumerate(parts):
+        f=v/s; o+=f'<circle r="68" stroke="{C[i]}" stroke-dasharray="{L*f-.5:.1f} {L*(1-f)+.5:.1f}" stroke-dashoffset="{-L*u:.1f}"/>'; g=2*math.pi*(u+f/2)-math.pi/2; t+=T(105+68*math.cos(g),105+68*math.sin(g),v,15,1,'#fff' if i<2 else '#222'); u+=f
+    return f'<svg viewBox="0 0 210 200" style="width:210px;display:block"><g transform="translate(105 100) rotate(-90)" fill="none" stroke-width="42">{o}</g>{t}{T(105,105,mid,14,1,"#1c3f74")}</svg>'
+def dumbbell(rows,lo,hi,names,fmt='{:.2f}',step=None):
+    """두 시점·두 집단 비교. rows=[(항목,a,b)]. 축을 0에서 시작하지 않아도 되는 유일한 비교 그림(막대 금지)"""
+    X=lambda v:180+(v-lo)/(hi-lo)*470; o=''; step=step or (hi-lo)/4; v=lo; H=len(rows)*36+52
+    while v<=hi+1e-9: o+=f'<path d="M{X(v):.0f} 26V{H-24}" stroke="#d9dee3"/>'+T(X(v),H-8,fmt.format(v),10.5,0,'#777'); v+=step
+    for i,(n,a,b) in enumerate(rows):
+        y=46+i*36; o+=T(160,y+4,n,13,1,a='end')+f'<path d="M{X(a):.0f} {y}H{X(b):.0f}" stroke="{SKY}" stroke-width="6"/><circle cx="{X(a):.0f}" cy="{y}" r="8" fill="#9aa1a8"/><circle cx="{X(b):.0f}" cy="{y}" r="8" fill="{BLUE}"/>'+T(X(a)+(-14 if a<=b else 14),y+4,fmt.format(a),11.5,0,'#777','end' if a<=b else 'start')+T(X(b)+(14 if a<=b else -14),y+4,fmt.format(b),11.5,1,BLUE,'start' if a<=b else 'end')
+    return svg(H,o+f'<circle cx="560" cy="10" r="6" fill="#9aa1a8"/>{T(571,14,names[0],11.5,a="start")}<circle cx="630" cy="10" r="6" fill="{BLUE}"/>{T(641,14,names[1],11.5,a="start")}')
+def stairs(steps):
+    """점점 깊어지는 단계. steps=[(이름,재는 방법,목표)] 3~5개"""
+    n=len(steps); w=688/n; C=['#cfe0ef',SKY,MID,NAVY,NAVY] if n<5 else ['#cfe0ef',SKY,'#5d9bd5',MID,NAVY]; h=n*42+44; o=''
+    for i,(a,b,g) in enumerate(steps): t=h-44-i*42; o+=f'<path d="M{14+i*w:.0f} {t}h{w-6:.0f}v{h-t}h-{w-6:.0f}z" fill="{C[i]}"/>'+T(14+i*w+w/2-3,t+24,a,15.5,1,'#1c2f4a' if i<2 else '#fff')+T(14+i*w+w/2-3,t-10,b,12,0,'#333')+T(14+i*w+w/2-3,t-27,g,13.5,1,RED)
+    return svg(h,o)
+def serpent(steps,legend=()):
+    """6~12단계의 순서(꺾어 내려가는 길). steps=[(이름,시기,묶음번호 0~2)]"""
+    n=len(steps); R=(n+3)//4; o=''; C=[BLUE,'#1c3f74',TEAL]; X=[34,206,378,550]
+    d='M34 42'
+    for r in range(R):
+        y=42+r*70; last=n-r*4; k=min(4,last); right=r%2==0
+        end=(X[k-1]+118 if right else X[4-k]+20)
+        d+=f'H{end if r==R-1 else (670 if right else 40)}'
+        if r<R-1: d+=f'Q{700 if right else 10} {y} {700 if right else 10} {y+35}T{670 if right else 40} {y+70}'
+    o+=f'<path d="{d}" fill="none" stroke="#b7c6d4" stroke-width="16"/>'
+    for i,(a,b,g) in enumerate(steps):
+        r=i//4; c=i%4 if r%2==0 else 3-i%4; x,y=X[c],42+r*70; o+=f'<circle cx="{x}" cy="{y}" r="17" fill="{C[g]}"/>'+T(x,y+5,i+1,14,1,'#fff')+f'<rect x="{x+20}" y="{y-20}" width="106" height="40" rx="5" fill="#fff" stroke="{C[g]}"/>'+T(x+73,y-3,a,12.5,1)+T(x+73,y+13,b,10.8,0,'#666')
+    H=42+(R-1)*70+34; o+=''.join(f'<rect x="{430+i*92}" y="{H}" width="11" height="11" fill="{C[i]}"/>'+T(446+i*92,H+10,t,12,a='start') for i,t in enumerate(legend))
+    return svg(H+(20 if legend else 0),o,'#f6f8fa')
+def swim(lanes,nodes,links):
+    """사람마다 맡은 일이 오가는 과정. lanes=[(이름,색)], nodes={키:(줄,열,글,강조)}, links=[(키,키)]. 열은 0~4"""
+    H=len(lanes)*64+4; X=[104,228,352,476,600]; w=108; o=''
+    for i,(t,c) in enumerate(lanes): o+=f'<rect x="0" y="{2+i*64}" width="94" height="62" fill="{c}"/>'+T(47,38+i*64,t,12.5,1,'#fff')+f'<rect x="94" y="{2+i*64}" width="621" height="62" fill="{"#f6f8fa" if i%2 else "#fff"}" stroke="#d3dae1"/>'
+    P={k:(X[c],14+r*64,r,c) for k,(r,c,_,_) in nodes.items()}
+    for a,b in links:
+        x,y,r,c=P[a]; X2,Y2,r2,c2=P[b]
+        if r==r2: d,h=f'M{x+w} {y+19}H{X2-6}',f'M{X2-7} {y+15}v8l7-4z'
+        elif c==c2: up=r2<r; d=f'M{x+w/2} {y if up else y+38}V{Y2+45 if up else Y2-7}'; h=f'M{x+w/2-4} {Y2+45 if up else Y2-7}h8l-4 {-7 if up else 7}z'
+        else: up=r2<r; d=f'M{x+w} {y+19}H{X2+w/2}V{Y2+45 if up else Y2-7}'; h=f'M{X2+w/2-4} {Y2+45 if up else Y2-7}h8l-4 {-7 if up else 7}z'
+        o+=f'<path d="{d}" fill="none" stroke="#66727f" stroke-width="1.500"/><path d="{h}" fill="#66727f"/>'
+    for k,(r,c,t,f) in nodes.items(): x,y,_,_=P[k]; q=lanes[r][1]; o+=f'<rect x="{x}" y="{y}" width="{w}" height="38" rx="3" fill="{q if f else "#fff"}" stroke="{q}" stroke-width="1.500"/>'+T(x+w/2,y+24,t,12.3,1,'#fff' if f else '#222')
+    return svg(H,o)
+def gantt(start,end,tasks,shade=(),due=None):
+    """일정. tasks=[(이름,[(시작,끝)] 또는 [날짜],색,기한 글)] 날짜는 date. shade=[(시작,끝,이름)]"""
+    D=(end-start).days; X=lambda d:182+(d-start).days/D*526; n=len(tasks); H=36+n*30.5; o='<rect width="716" height="34" fill="#11213d"/>'
+    m=date(start.year,start.month,1)
+    while m<end:
+        nx=date(m.year+(m.month==12),m.month%12+1,1); a,b=X(max(m,start)),X(min(nx,end)); o+=(T((a+b)/2,22,f'{m.month}월',12,1,'#fff') if b-a>24 else '')+f'<path d="M{a:.0f} 0V{H:.0f}" stroke="#c3ccd5"/>'; m=nx
+    for a,b,t in shade: o+=f'<rect x="{X(a):.0f}" y="34" width="{X(b)-X(a):.0f}" height="{H-34:.0f}" fill="#f7e3e1"/>'+T((X(a)+X(b))/2,H+13,t,11,0,'#c0504d')
+    for i,(n_,ds,c,t) in enumerate(tasks):
+        y=50+i*30.5; o+=f'<rect y="{y-15}" width="176" height="29" fill="#ececec"/>'+T(8,y+4,n_,12.3,1,a='start')+f'<path d="M0 {y+15.5}H716" stroke="#d9dee3"/>'
+        for d in ds:
+            if isinstance(d,date): o+=f'<path d="M{X(d):.0f} {y-9}l9 9-9 9-9-9z" fill="{c}"/>'; x=X(d)
+            else: o+=f'<rect x="{X(d[0]):.0f}" y="{y-7}" width="{max(6,X(d[1])-X(d[0])):.0f}" height="14" rx="7" fill="{c}"/>'; x=X(d[1])
+        if t: o+=f'<path d="M{x:.0f} {y-9}l9 9-9 9-9-9z" fill="{RED}"/>'+T(x+14,y+4,t,11.3,0,RED,'start')
+    if due: o+=f'<path d="M{X(due[0]):.0f} 34V{H:.0f}" stroke="{RED}" stroke-width="1.500" stroke-dasharray="4 3"/>'+T(712,H+13,due[1],11,0,RED,'end')
+    return svg(H+18,o)
+def timeline(items):
+    """몇 번의 보고·산출물. items=[(이름,[두 줄],때)] 3~6개. 위아래로 번갈아 놓는다"""
+    n=len(items); st=600/(n-1); o='<path d="M24 104H692" stroke="#9fb2c4" stroke-width="6"/>'
+    for i,(a,l,d) in enumerate(items):
+        x=58+i*st; u=i%2==0; c=NAVY if u else MID; w=min(124,st*1.7); y=8 if u else 138
+        o+=f'<path d="M{x:.0f} {94 if u else 114}V{70 if u else 138}" stroke="{c}"/><circle cx="{x:.0f}" cy="104" r="10" fill="#fff" stroke="{c}" stroke-width="5"/><rect x="{max(2,min(714-w,x-w/2)):.0f}" y="{y}" width="{w:.0f}" height="62" fill="#fff" stroke="{c}" stroke-width="1.500"/>'
+        cx=max(2,min(714-w,x-w/2))+w/2; o+=T(cx,y+20,a,13,1,c)+''.join(T(cx,y+37+j*15,q,11) for j,q in enumerate(l))+T(x,128 if u else 86,d,11.5,1,RED)
+    return svg(206,o)
+def loop4(items,labels):
+    """되돌아오는 개선. items=[(이름,설명)]*4 시계 방향, labels=사이 시간 4개"""
+    P=[(124,50),(592,50),(592,142),(124,142)]; C=[BLUE,MID,'#1c3f74',TEAL]
+    o='<path d="M212 50H488M592 84V93M504 142H228M124 108V99" fill="none" stroke="#9fb2c4" stroke-width="13"/><path d="M482 36l21 14-21 14zM578 91h28l-14 16zM234 128l-21 14 21 14zM110 101h28l-14-16z" fill="#9fb2c4"/>'
+    for (x,y),(a,b),c in zip(P,items,C): o+=f'<rect x="{x-88}" y="{y-34}" width="176" height="68" rx="8" fill="{c}"/>'+T(x,y-6,a,14.5,1,'#fff')+T(x,y+15,b,11.5,0,'#fff')
+    return svg(182,o+T(358,38,labels[0],12,1)+T(640,101,labels[1],11,1)+T(358,130,labels[2],12,1)+T(78,101,labels[3],11,1))
+def riskmap(items):
+    """위험의 가능성×영향. items=[(이름,가능성1~4,영향1~4)] 최대 6"""
+    F=['#e8f1e6','#e8f1e6','#fdf3d3','#fbe2c8','#f3c4bd','#eaa79d']; o=''.join(f'<rect x="{56+i*78}" y="{154-j*48}" width="76" height="46" fill="{F[min(5,i+j)]}"/>' for i in range(4) for j in range(4)); seen={}
+    o+=T(212,220,'일어날 가능성 →',12,1)+'<g transform="rotate(-90 22 108)">'+T(22,108,'일정에 주는 영향 →',12,1)+'</g>'
+    for i,(t,p,q) in enumerate(items):
+        k=seen.get((p,q),0); seen[(p,q)]=k+1; c='#c0504d' if p+q>=6 else ORG if p+q>=4 else '#5f8f55'; x=56+(p-1)*78+(38 if not k else 60)-(14 if k==0 and [(b,c_) for _,b,c_ in items].count((p,q))>1 else 0); y=177-(q-1)*48
+        o+=f'<circle cx="{x}" cy="{y}" r="14" fill="{c}" stroke="#fff" stroke-width="2"/>'+T(x,y+5,i+1,13.5,1,'#fff')+f'<circle cx="406" cy="{24+i*33}" r="12" fill="{c}"/>'+T(406,29+i*33,i+1,12.5,1,'#fff')+T(428,29+i*33,t,13,a='start')
+    return svg(226,o)
+def ratio(parts,unit='분'):
+    """시간·분량 나누기. parts=[(이름,값)]"""
+    s=sum(v for _,v in parts); C=['#5d9bd5',MID,'#1c3f74',TEAL,GRAY,BLUE]; x=3; o=''
+    for i,(t,v) in enumerate(parts): w=v/s*710; o+=f'<rect x="{x:.0f}" y="8" width="{w-3:.0f}" height="40" fill="{C[i%6]}"/>'+T(x+w/2-1,33,t,13,1,'#fff')+T(x+w/2-1,66,f'{v}{unit}',12); x+=w
+    return svg(74,o)
+def bars(rows,unit='',mx=None):
+    """크기 비교. rows=[(이름,값,표시 글)]. 축은 0에서 시작"""
+    mx=mx or max(v for _,v,_ in rows); o=''
+    for i,(n,v,t) in enumerate(rows): y=12+i*27; w=v/mx*430; o+=T(180,y+13,n,12.3,1,a='end')+f'<rect x="190" y="{y}" width="{w:.0f}" height="18" fill="{NAVY if v==mx else MID}"/>'+T(196+w,y+13,t or f'{v}{unit}',11.5,a='start')
+    return svg(len(rows)*27+18,o,'#f6f8fa')
+def orgchart(client,lead,left,right,teams):
+    """추진 조직. lead/left/right=(이름,[두 줄]), teams=[(이름,[두 줄],아래 글)]*3"""
+    def bx(x,y,w,t,l,c): return f'<rect x="{x}" y="{y}" width="{w}" height="80" fill="#fff" stroke="{c}" stroke-width="1.500"/><rect x="{x}" y="{y}" width="{w}" height="28" fill="{c}"/>'+T(x+w/2,y+19,t,13.5,1,'#fff')+''.join(T(x+w/2,y+47+i*18,q,11.8,0,'#333') for i,q in enumerate(l))
+    o='<g fill="none" stroke="#8d98a3" stroke-width="1.600"><path d="M358 40V72M358 152V196M118 196H598M118 196V212M358 196V212M598 196V212M462 110H524"/><path d="M192 110H254M118 292V318M358 292V318M598 292V318" stroke-dasharray="4 3"/></g><rect x="208" y="4" width="300" height="36" rx="18" fill="#12665c"/>'+T(358,27,client,14.5,1,'#fff')+T(368,60,'승인·점검 / 보고',11,0,RED,'start')
+    o+=bx(254,72,208,*lead,NAVY)+bx(4,72,188,*left,GRAY)+bx(524,72,188,*right,'#8a5a2b')
+    for x,(t,l,b) in zip((4,244,484),teams): o+=bx(x,212,228,t,l,BLUE)+f'<rect x="{x}" y="318" width="228" height="32" fill="#eaf1f7" stroke="#9fb4c8"/>'+T(x+114,339,b,12.2,1)
+    return svg(356,o)
+def room(groups=5,seats=4,labels=('기록 벽','화면','모둠','출력 자리','강사 자리')):
+    """분반실 입체 배치(등각)."""
+    I=lambda x,y,z=0:(358+(x-y)*.92,34+(x+y)*.46-z); Q=lambda *p:' '.join(f'{a:.1f},{b:.1f}' for a,b in p)
+    def B(x,y,w,d,h,t,l,r): return f'<polygon points="{Q(I(x,y,h),I(x+w,y,h),I(x+w,y+d,h),I(x,y+d,h))}" fill="{t}" stroke="#5c6b7a" stroke-width=".6"/><polygon points="{Q(I(x,y+d,h),I(x+w,y+d,h),I(x+w,y+d),I(x,y+d))}" fill="{l}"/><polygon points="{Q(I(x+w,y,h),I(x+w,y+d,h),I(x+w,y+d),I(x+w,y))}" fill="{r}"/>'
+    o=f'<polygon points="{Q(I(0,0),I(380,0),I(380,330),I(0,330))}" fill="#eef2f5" stroke="#9aa5b1"/>'+B(0,0,380,7,46,'#d9e2ea','#e6edf3','#c4d0da')+B(0,7,7,323,46,'#d9e2ea','#d2dce5','#e3eaf0')
+    it=[(30,14,120,5,38,'#fff','#f2b632','#d8982a'),(215,14,120,5,44,'#dff1fb',MID,'#2a5f92'),(10,278,52,34,22,'#cfe6f6','#a9c9df','#93b8d1'),(340,262,30,44,20,'#f6e0c2','#dcbf95','#c9a97c')]
+    for gx,gy in [(50,70),(170,70),(290,70),(110,200),(230,200)][:groups]:
+        it.append((gx,gy,52,40,22,'#fff','#c9d2da','#b3bec8'))
+        for dx,dy in [(4,-17),(32,-17),(4,46),(32,46)][:seats]: it.append((gx+dx,gy+dy,14,11,15,'#8fb0c8','#6f93ad','#5f839d'))
+    o+=''.join(B(*b) for b in sorted(it,key=lambda b:b[0]+b[1]))
+    for x,y,t,ox,oy,a in [(90,16,labels[0],250,24,'end'),(275,16,labels[1],590,60,'start'),(320,90,labels[2],610,318,'start'),(36,296,labels[3],40,300,'start'),(355,284,labels[4],470,372,'start')]:
+        p=I(x,y,25); o+=f'<path d="M{p[0]:.0f} {p[1]:.0f}L{ox} {oy}" stroke="{RED}"/><circle cx="{p[0]:.0f}" cy="{p[1]:.0f}" r="3" fill="{RED}"/>'+T(ox+(5 if a=='start' else -5),oy+4,t,12.5,1,a=a)
+    return f'<svg viewBox="0 -22 716 414" style="width:100%;display:block">{o}</svg>'
