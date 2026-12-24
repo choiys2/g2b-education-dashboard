@@ -329,6 +329,20 @@ u{text-underline-offset:.6mm}
 .st-ed .kpi .v{font-size:24pt}
 .st-ed .ph{margin-top:1mm}
 .st-ed ul.bl li .sub{color:var(--ink);font-size:9.8pt;line-height:1.6;margin-top:.8mm}
+/* 조밀 밀도(사람 제안서 수준 글자 밀도, 2026-12-24): meta.density='dense' */
+.st-ed.dense .body{gap:3.2mm;padding:5mm 12.5mm 0}
+.st-ed.dense table.t{font-size:9.2pt;line-height:1.42}
+.st-ed.dense table.t th{padding:1.5mm 1.7mm}.st-ed.dense table.t td{padding:1.4mm 1.7mm}
+.st-ed.dense ul.bl{font-size:9.8pt;gap:1.3mm}
+.st-ed.dense ul.bl li .sub{font-size:9.2pt;line-height:1.5;margin-top:.4mm}
+.st-ed.dense .lead{font-size:10.2pt;padding:2.6mm 4mm}
+.st-ed.dense .tagbar{font-size:10.4pt;padding:2.2mm 4mm 2.2mm 5mm}
+.st-ed.dense .callout{font-size:9.8pt;padding:2.6mm 4mm}
+.st-ed.dense .card{font-size:9.4pt}.st-ed.dense .card h4{font-size:10.4pt}
+.st-ed.dense .btitle{font-size:9.8pt}
+.st-ed.dense .ph{font-size:11pt}
+.st-ed.dense .kpi .v{font-size:19pt}
+
 .st-ed .btitle{font-size:10.5pt}
 .st-ed .toc .chp{color:var(--primary-dark);border-bottom:1.4px solid var(--primary-dark);padding-bottom:1mm}
 
@@ -413,7 +427,7 @@ u{text-underline-offset:.6mm}
 
 </style>
 </head>
-<body class="{{ 'slides' if mode=='slides' else '' }} {{ ('st-' ~ theme.style) if theme.style else '' }}">
+<body class="{{ 'slides' if mode=='slides' else '' }} {{ ('st-' ~ theme.style) if theme.style else '' }} {{ 'dense' if meta.density == 'dense' else '' }}">
 {%- macro md(s) -%}{{ s | md }}{%- endmacro -%}
 
 {%- macro block(b) -%}

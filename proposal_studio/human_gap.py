@@ -31,7 +31,7 @@ def _texts(x):
 
 def _pages(doc):
     return [p for c in doc.get("chapters", []) for s in c.get("sections", []) for p in s.get("pages", [])
-            if "(이어서)" not in (p.get("heading") or "") and "양식" not in (p.get("heading") or "")]
+            if "양식" not in (p.get("heading") or "")]
 
 
 def measure(doc):

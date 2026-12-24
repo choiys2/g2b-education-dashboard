@@ -276,3 +276,17 @@ class HumanGapTest(unittest.TestCase):
         out = []
         human_gap.run(doc, lambda sev, cat, msg, where="": out.append(msg))
         self.assertTrue(any("배너" in m for m in out) and any("메타 소제목" in m for m in out))
+
+
+class HumanizeTest(unittest.TestCase):
+    def test_gaejosik_and_banner(self):
+        from proposal_studio import humanize
+        self.assertEqual(humanize.gaejosik("개별 안내한다."), "개별 안내함.")
+        self.assertEqual(humanize.gaejosik("권한이 있습니다."), "권한이 있음.")
+        self.assertEqual(humanize.gaejosik("점검표를 씁니다."), "점검표를 씀.")
+        doc = {"chapters": [{"sections": [{"id": "1.1", "pages": [
+            {"heading": "a", "blocks": [{"type": "tagbar", "tag": "x", "text": "t"}, {"type": "bullets", "title": "표를 읽는 법", "items": [{"text": "**a**"}]}]},
+            {"heading": "b", "blocks": [{"type": "tagbar", "tag": "x", "text": "t"}, {"type": "summary", "text": "s"}]}]}]}]}
+        out, un = humanize.apply(doc)
+        self.assertEqual(un, [("1.1", "표를 읽는 법")])
+        self.assertEqual([b["type"] for b in out["chapters"][0]["sections"][0]["pages"][1]["blocks"]], ["summary"])
