@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -10783,6 +10783,24 @@
    "method": "수의계약",
    "award": "수의시담-수의시담",
    "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01804567&bidPbancOrd=000"
+  },
+  "R26BK01922507-000": {
+   "no": "R26BK01922507",
+   "ord": "000",
+   "t": "학습 커뮤니티 위두랑 서비스 종료 후속조치(수의시담)",
+   "kind": "용역",
+   "cat": "기타",
+   "rel": true,
+   "ntce": "한국교육학술정보원",
+   "dmnd": "한국교육학술정보원",
+   "d": "2026-12-23",
+   "close": "2026-12-24 12:00",
+   "open": "2026-12-24 13:00",
+   "budget": 91423000,
+   "est": 83111818,
+   "method": "수의계약",
+   "award": "수의시담-수의시담",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01922507&bidPbancOrd=000"
   }
  },
  "opening": {
@@ -26608,7 +26626,7 @@
   "covered_days": 1095,
   "target_days": 1095,
   "diag": [
-   "getOpengResultListInfoServcPPSSrch/ntceInsttCd 2026-10: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/as/ScsbidInfo"
+   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-11: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/as/ScsbidInfo"
   ],
   "fields": {
    "bid": [

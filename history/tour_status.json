@@ -1,24 +1,35 @@
 {
- "at": "2026-12-23 06:02",
- "places": 350,
+ "at": "2026-12-24 06:01",
+ "places": 340,
  "by_region": {
   "서울": 25,
   "부산": 9,
-  "대구": 3,
+  "대구": 0,
   "인천": 2,
   "광주": 1,
-  "대전": 2,
+  "대전": 0,
   "울산": 31,
   "세종": 0,
-  "경기": 41,
+  "경기": 42,
   "강원": 32,
   "충북": 33,
-  "충남": 36,
-  "전북": 33,
+  "충남": 35,
+  "전북": 34,
   "전남": 0,
   "경북": 37,
-  "경남": 31,
+  "경남": 25,
   "제주": 34
  },
- "errors": []
+ "errors": [
+  "대구 숙박: Remote end closed connection without response",
+  "대구 연수원: Remote end closed connection without response",
+  "광주 연수원: Remote end closed connection without response",
+  "광주 교육원: Remote end closed connection without response",
+  "광주 컨벤션: Remote end closed connection without response",
+  "대전 숙박: Remote end closed connection without response",
+  "세종 교육원: Remote end closed connection without response",
+  "세종 컨벤션: Remote end closed connection without response",
+  "세종 수련원: Remote end closed connection without response",
+  "강원 연수원: Remote end closed connection without response"
+ ]
 }
