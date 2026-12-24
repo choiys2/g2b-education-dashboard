@@ -149,6 +149,16 @@ def check(doc, spec, rr=None, plan=None):
         win_check.structure(doc, add)
         from . import human_gap
         human_gap.run(doc, add)
+        from . import coverage
+        coverage.run(doc, spec, add)
+        _ev = spec.get("evidence_cards")
+        if _ev:
+            from . import evidence
+            evidence.check(doc, _ev, add)
+        _md = spec.get("model")
+        if _md:
+            from . import model as _model
+            _model.check(doc, _model.load(_md), add)
     except Exception as e:  # noqa: BLE001
         print(f"[승부 메시지 점검 건너뜀] {type(e).__name__}: {str(e)[:80]}")
     # 4) 빈칸·금지·모호

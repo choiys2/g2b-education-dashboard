@@ -290,3 +290,46 @@ class HumanizeTest(unittest.TestCase):
         out, un = humanize.apply(doc)
         self.assertEqual(un, [("1.1", "표를 읽는 법")])
         self.assertEqual([b["type"] for b in out["chapters"][0]["sections"][0]["pages"][1]["blocks"]], ["summary"])
+
+
+class ModelEvidenceCoverageTest(unittest.TestCase):
+    def test_model_apply_and_check(self):
+        from proposal_studio import model
+        m = model.load({"items": [
+            {"key": "n", "label": "대상", "value": 1000, "unit": "명"},
+            {"key": "r", "label": "회차", "value": 10},
+            {"key": "per", "label": "회차당", "expr": "n / r"},
+            {"key": "g", "label": "모둠", "expr": "ceil(per / 3.5)"},
+            {"key": "rate", "label": "목표", "value": 0.95, "fmt": "pct"}],
+            "watch": [{"key": "n", "regex": "(\\d{1,3}(?:,\\d{3})+)\\s*명"}]})
+        doc = {"chapters": [{"sections": [{"id": "1", "pages": [{"heading": "a", "blocks": [
+            {"type": "bullets", "items": [{"text": "회차당 {{per}}명, 모둠 {{g}}개, 목표 {{rate}}, 대상 1,001명"}]}]}]}]}]}
+        out, miss = model.apply(doc, m)
+        self.assertEqual(miss, [])
+        txt = out["chapters"][0]["sections"][0]["pages"][0]["blocks"][0]["items"][0]["text"]
+        self.assertIn("회차당 100명, 모둠 29개, 목표 95%", txt)
+        got = []
+        model.check(out, m, lambda *a: got.append(a))
+        self.assertEqual(len(got), 1)
+        self.assertIn("올림", model.table(m, ["g"])["rows"][0][1])
+
+    def test_evidence_check(self):
+        from proposal_studio import evidence
+        cards = [{"id": "E1", "fact": "f", "source": "s", "grade": "공식"}, {"id": "E2", "fact": "g", "source": "s", "grade": "확인 필요"}]
+        doc = {"chapters": [{"sections": [{"id": "1", "pages": [{"heading": "a", "blocks": [{"type": "note", "items": ["근거 [E2] [E3]"]}]}]}]}]}
+        got = []
+        evidence.check(doc, cards, lambda *a: got.append(a))
+        msgs = " | ".join(a[2] for a in got)
+        self.assertIn("E3", msgs)
+        self.assertIn("확인 필요", msgs)
+        self.assertIn("E1", msgs)
+
+    def test_coverage_rows(self):
+        from proposal_studio import coverage
+        doc = {"chapters": [{"sections": [{"id": "2.1", "pages": [{"heading": "개요", "blocks": [{"type": "bullets", "items": ["36차시 구성"]}]}]}]}]}
+        spec = {"reqs": [{"id": "R1", "text": "36차시", "src": "공고", "keywords": ["36차시"]}, {"id": "R2", "text": "한국사", "src": "공고", "keywords": ["한국사"]}]}
+        rows = coverage.reqs_rows(doc, spec)
+        self.assertEqual([r["status"] for r in rows], ["충족", "미응답"])
+        got = []
+        coverage.run(doc, spec, lambda *a: got.append(a))
+        self.assertEqual(len(got), 1)

@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 KEEP_NEXT = {"tagbar", "lead", "headbar", "pill"}
 KEEP_PREV = {"summary", "note", "cap"}
-MIN_SECOND = 120  # px: 쪽 중간에서 새 주제를 시작하려면 첫 묶음 뒤에 이만큼은 더 들어가야 함
+MIN_SECOND = 70  # px: 쪽 중간에서 새 주제를 시작하려면 첫 묶음 뒤에 이만큼은 더 들어가야 함
 
 
 def _measure(doc, tid):
@@ -98,7 +98,7 @@ def _split_bullets(blk, m, room, gap):
     return (a, {"h": over + sum(lh[:k]), "lis": lh[:k]}), (b, {"h": over + sum(lh[k:]), "lis": lh[k:]})
 
 
-MERGE_SECTION_ROOM = 0.38  # 앞 절 마지막 쪽이 이만큼 이상 비어 있으면 다음 절을 같은 쪽에서 시작
+MERGE_SECTION_ROOM = 0.22  # 앞 절 마지막 쪽이 이만큼 이상 비어 있으면 다음 절을 같은 쪽에서 시작
 
 
 def pack_chapter(secs, cap, gap, margins):

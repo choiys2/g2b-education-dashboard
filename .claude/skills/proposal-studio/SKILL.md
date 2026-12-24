@@ -158,3 +158,6 @@ Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추�
 - **쪽 품질 점검**(`page_quality.py`, qa 카테고리 '쪽 품질'): nopurple 규칙의 한국어판 — 꼬리표만 있는 쪽 제목, 서술 1,100자 초과, '감사합니다' 마지막 쪽, 수치 없는 막연한 수식어. 점검에 걸린 쪽은 제목을 결론 문장으로, 서술은 표·도식으로 바꾼다.
 - **한글 제출 전**: HWPX 가 한글에서 안 열리면 hwpx-editing 가이드 '흔한 실패 TOP' 부터 대조. 도식은 doc-figure 의 의도 한 문장·관계 유형 판정을 먼저.
 - **board 도식**(조립 도식, diagrams.js `board`): 이름표 열 + 행마다 두 층 칸(머리띠·본문), 스윔레인(`cols`+`empty`), 큰 숫자(`n`·`u`), 결론 띠(`result`). 데이터 작성법·웹 학습 노하우는 플레이북 §16. 점검: 강조 3칸 초과·결론 띠 없음·칸 90자 초과·행 5개 초과(page_quality.boards). 샘플 데이터 구조는 `proposal_studio/example_board.json`.
+
+## 내용 정교성 도구 (2026-12-24, playbook §25)
+- `evidence.py`(근거 카드 `[E#]`)·`model.py`(사업 모델 `{{key}}`)·`coverage.py`(요구 대응표·준비도) — spec 에 `evidence_cards`·`model`·`reqs` 를 두면 qa 가 근거·숫자·요구 응답을 함께 점검한다. 사실은 원문을 읽어 카드로 만들고, 읽지 못한 것은 '확인 필요'로 표시한다.
