@@ -65,8 +65,8 @@ def _office_apps():
     for a in apps:
         n = str(a.get("name") or "")
         key = ("samurai" if any(w in n for w in ("사무라이", "무사", "검객")) else "car" if any(w in n for w in ("자동차", "레이싱", "드라이브")) else "game" if any(w in n for w in ("축구", "게임", "피파", "FIFA")) else ("meeting" if any(w in n for w in ("회의", "전략")) else None))
-        if "미니" in n and "게임" in n:
-            key = "game2"   # 휴게실 네 번째 칸(이름에 '미니 게임')
+        if "아이언건" in n:
+            key = "game2"   # 휴게실 네 번째 칸(이름에 '아이언건')
         if key and key not in out:
             out[key] = {k: a[k] for k in ("name", "desc", "icon", "color", "url")}
     print(f"오피스 앱: {len(out)}개")
