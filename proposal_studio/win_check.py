@@ -105,6 +105,35 @@ def run(doc, add):
             add("L", "표 해설", f"'{head}' 표·도식 {vis}개인데 설명 문단이 없음 — 표 아래 3~5문장으로 '왜 이렇게 설계했나·발주처에 무엇이 남나'", sid)
 
 
+def _tables(doc):
+    for sid, pg in _pages(doc):
+        for b in pg.get("blocks", []):
+            if b.get("type") == "table":
+                yield sid, pg, b
+
+
+def structure(doc, add):
+    """벤치마크 §21 구조 점검: 단계별 성공·위험 표 / 이전-이번 변화표 / 강좌 핵심질문·방법 비율 / 이수 대책 근거 / 추가 제안."""
+    heads = [(sid, " ".join(str(c) for c in (b.get("head") or []))) for sid, pg, b in _tables(doc)]
+    alltext = "\n".join(_texts(doc.get("chapters", [])))
+    if not any("성공" in h and "위험" in h for _, h in heads):
+        add("M", "단계별 위험", "단계(기간)별 '성공 조건 / 위험' 표가 없음 — 이해 장에 두면 '어디서 사고가 나는지 아는 회사'로 읽힘(playbook §21-1)", "")
+    if not any(re.search(r"이전|선행|앞선|전년|기존", h) and "이번" in h for _, h in heads):
+        add("L", "변화표", "이전(선행) 사업 대비 이번 공고의 변화표가 없음 — 발주처가 바꾼 것을 읽었다는 증거(§21-1)", "")
+    course = [(sid, b) for sid, pg, b in _tables(doc) if any("핵심질문" in str(c) for c in (b.get("head") or []))]
+    if not course:
+        add("L", "강좌 상세", "강좌(묶음)별 '핵심질문·연수방법 비율·분반·자료' 표가 없음(§21-4)", "")
+    else:
+        for sid, b in course:
+            rows = " ".join(" ".join(map(str, r)) for r in b.get("rows", []))
+            if "%" not in rows:
+                add("L", "강좌 상세", "강좌 표에 연수방법 비율(%)이 없음 — 강의·실습·토의 비율을 숫자로", sid)
+    if re.search(r"이수율", alltext) and not any("사유" in h for _, h in heads):
+        add("L", "이수 대책 근거", "이수율 목표는 있는데 '지난 사업 사유 → 대책' 표가 없음 — 데이터에서 대책을 끌어낼 것(§21-3)", "")
+    if not any("추가 제안" in (pg.get("heading") or "") for _, pg in _pages(doc)):
+        add("L", "추가 제안", "평가표 밖 가산 가치를 모으는 '추가 제안' 쪽이 없음(§21-7)", "")
+
+
 def title_flow(doc):
     """제목만 읽기 흐름: [(절 번호, 쪽 제목, 머리 문장)]"""
     return [(sid, (pg.get("heading") or "").strip(), head_line(pg)) for sid, pg in _pages(doc)]

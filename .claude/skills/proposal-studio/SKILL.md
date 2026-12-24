@@ -93,6 +93,8 @@ A4 한 쪽 적정 분량: 블록 4~6개, 표 행 12개 이하, 수업안 1차시
 ## 표준 절 패턴 (`proposal_studio/patterns.json`)
 일반현황·조직·실적·목적·인력·기획·수요/매칭·운영·성과·일정·품질·보안·비상 + 기본형. RFP 목차 제목을 정규식으로 매칭해 쪽 골격을 깐다. 새 사업 유형(연구용역·플랫폼 구축 등)이 나오면 패턴을 추가한다 — 엔진 수정 없이 세트가 늘어난다.
 
+**§21 벤치마크 패턴(2026-12-24, 패턴 자동 포함·qa 점검)**: 사업 이해 패턴에 '전년·선행 대비 변화표'·'단계별 성공 조건과 위험' 쪽, 프로그램 패턴에 '강좌(묶음)별 상세 — 핵심질문·연수방법 비율(%)·분반·자료', 성과 패턴에 '이수 대책: 사유 → 대책', 새 `extra` 패턴 '추가 제안'(평가표 밖 가산 가치). `qa`(win_check.structure)가 위 5종이 문서에 없으면 알린다. 근거 데이터가 없으면 가설로 표시하고 `[확인]`을 남긴다.
+
 ## 회사 라이브러리 (`proposals/library/<회사>.json`, 비공개)
 `{"name","ceo","founded","address","biz","history":[[연월,내용]],"finance":{"2023":{...}},"credit":{"grade","valid_until","file"},"projects":[{"name","period","client","amount","result"}],"staff":[{"role","name","career_years","quals"}],"lecturers":[{"area","name","title","photo"}],"assets":{"logo":"","certs":[]}}`
 Google Drive 폴더가 연결되면 과거 제안서에서 이 형식으로 추출해 채운다(연결 전엔 사용자 업로드·Canva 원본에서).

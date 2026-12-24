@@ -221,3 +221,20 @@ class WinCheckTest(unittest.TestCase):
         out = []
         win_check.run(doc, lambda sev, cat, msg, where="": out.append(cat))
         self.assertIn("표 해설", out)
+
+    def test_structure_checks(self):
+        from proposal_studio import win_check
+        doc = {"chapters": [{"sections": [{"id": "2.1", "pages": [{"heading": "x", "blocks": [{"type": "bullets", "items": ["이수율 95%"]}]}]}]}]}
+        out = []
+        win_check.structure(doc, lambda sev, cat, msg, where="": out.append(cat))
+        for c in ("단계별 위험", "변화표", "강좌 상세", "이수 대책 근거", "추가 제안"):
+            self.assertIn(c, out)
+        ok = {"chapters": [{"sections": [{"id": "2.1", "pages": [
+            {"heading": "추가 제안", "blocks": [
+                {"type": "table", "head": ["단계", "성공 조건", "위험"], "rows": []},
+                {"type": "table", "head": ["구분", "이전", "이번"], "rows": []},
+                {"type": "table", "head": ["강좌", "핵심질문", "연수방법"], "rows": [["a", "q", "강의 30%"]]},
+                {"type": "table", "head": ["사유", "대책"], "rows": []}]}]}]}]}
+        out2 = []
+        win_check.structure(ok, lambda sev, cat, msg, where="": out2.append(cat))
+        self.assertEqual(out2, [])
