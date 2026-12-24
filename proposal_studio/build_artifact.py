@@ -83,7 +83,8 @@ def build(out, mascot=None, intel=None):
     s = s.replace("/*@OFFLINE*/[]", js(steps))
     s = s.replace("/*@ICONS*/{}", js(json.loads((HERE / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"]))
     s = s.replace("/*@DIAGRAMS*/", ((HERE / "std" / "figs.js").read_text(encoding="utf-8") + (HERE / "diagrams.js").read_text(encoding="utf-8")).replace("</script", "<\\/script"))
-    names = [("cover", "표지"), ("divider", "장 나눔 쪽"), ("p1", "선발과 비교"), ("p2", "순서와 개선"), ("p3", "조직과 일정"), ("p4", "위험과 공간"), ("p5", "단계와 표"), ("p6", "판단과 약속")]
+    names = [("cover", "표지"), ("divider", "장 나눔 쪽"), ("p1", "선발과 비교"), ("p2", "순서와 개선"), ("p3", "조직과 일정"), ("p4", "위험과 공간"), ("p5", "단계와 표"), ("p6", "판단과 약속"), ("p7", "추가 제안")]
+    s = s.replace("/*@COMPANY*/{}", js(json.loads((HERE / "std" / "company.json").read_text(encoding="utf-8"))))
     s = s.replace("/*@STDPAGES*/[]", js([{"name": n, "src": _uri(HERE / "assets" / "std" / f"{k}.jpg")} for k, n in names]))
     from proposal_studio.std import theme as TH
     look = HERE / "assets" / "std" / "look"

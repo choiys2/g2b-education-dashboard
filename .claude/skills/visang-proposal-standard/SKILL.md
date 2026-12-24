@@ -52,6 +52,7 @@ python3 -m proposal_studio.std.make ~/제안서 --pptx
   - `numbering: "plain"`: `- 1 -` 형식. `dividers: false`: 장 나눔 쪽 없음. `toc: "full"`: 목차에 가·나·다까지
   - `guide`: 배점표에 맞춘 조견표. 쪽은 `장-절-글머리`(예 `3-1-가`)로 적으면 자동으로 채운다. `guide_pick`: 먼저 볼 쪽 3~4개
   - `abbr`: 약어표. `avoid`: 남은 개수를 알려 줄 모호한 말
+- `company.json`(엔진 폴더): 회사 공개 사실, 자산 8가지, 사업 유형별 추천. 일반현황과 추가 제안에 쓴다. 기준일이 석 달을 넘었으면 다시 확인한다.
 - `pages.py`: `PG=[page(장번호, 절 제목, 소제목, 머리글, 띠, 도식, 표, 약속 상자), …]`. 글·표 부품은 `kit.py`, 도식 부품은 `figs.py`.
 - `img/`: 사진과 증빙. 비공개 폴더에만 둔다.
 - 결과: `out/book.pdf`, `out/book.pptx`, 화면에 나오는 손볼 쪽 목록.
