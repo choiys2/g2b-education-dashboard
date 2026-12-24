@@ -16,6 +16,19 @@
         "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1",
         "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
       }
+    },
+    "blender": {
+      "command": "uvx",
+      "args": [
+        "mcp-for-blender==2.7.0"
+      ],
+      "env": {
+        "DISABLE_TELEMETRY": "1",
+        "BLENDER_MCP_DISABLE_TELEMETRY": "1",
+        "MCP_DISABLE_TELEMETRY": "1",
+        "BLENDER_MCP_SAFE_MODE": "1",
+        "BLENDERMCP_NO_UPDATE_CHECK": "1"
+      }
     }
   }
 }
