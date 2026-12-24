@@ -8,8 +8,13 @@
 - 대상: 대시보드(index.html, full/index.html), 주간 보고(full/weekly.html).
   뉴스 위젯·뉴스 API(외부 앱 연동)와 조간 지면은 대상이 아니다.
   python encrypt_pages.py _site
+
+2026-12-21 v2: 암호화 전에 gzip 으로 압축한다(암호문은 압축이 안 돼서, 예전에는 평문 용량의 1.33배가 그대로 전송됐다).
+  큰 보조 스크립트(assets/*.js, 예: 오피스 3D)는 같은 비밀번호·같은 키로 따로 암호화해 assets/*.bin 으로 두고,
+  화면이 필요할 때만 받는다(잠금 해제 때 만든 키는 이 탭 메모리에만 있고 저장하지 않는다).
 """
 import base64
+import gzip
 import os
 import sys
 from pathlib import Path
@@ -20,7 +25,8 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 TARGETS = ["index.html", "full/index.html", "full/weekly.html"]
 ITER = 250_000
-MARK = "data-gate=\"v1\""
+MARK = "data-gate=\"v2\""
+MARK_ANY = "data-gate=\""   # v1·v2 어느 쪽이든 이미 잠긴 페이지
 
 GATE = """<!doctype html>
 <html lang="ko" __MARK__><head><meta charset="utf-8">
@@ -46,11 +52,12 @@ GATE = """<!doctype html>
   label.keep{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--muted);margin-top:12px}
   .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
   .foot{margin-top:28px;font-size:11px;color:#999}
+  .busy input,.busy button,.busy label.keep{display:none}.busy p{font-weight:700;color:var(--navy)}
 </style></head><body>
 <form class="card" id="gate" autocomplete="off">
   <div class="logos">__LOGO_V__<span class="bar"></span>__LOGO_S__</div>
   <h1>B2G 시장 전략 대시보드</h1>
-  <p>비밀번호를 입력하세요.</p>
+  <p id="msg">비밀번호를 입력하세요.</p>
   <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호" autofocus>
   <button type="submit" id="go">열기</button>
   <label class="keep"><input type="checkbox" id="keep" checked style="width:auto;margin:0">이 브라우저에서 기억</label>
@@ -59,19 +66,31 @@ GATE = """<!doctype html>
 </form>
 <script>
 (function(){
-  var P = {s: "__SALT__", i: "__IV__", c: "__CT__", n: __ITER__};
+  var P = {s: "__SALT__", i: "__IV__", c: "__CT__", n: __ITER__, z: 1};
   var KEY = "g2bdash.pw";
   var b64 = function(s){ var b = atob(s), u = new Uint8Array(b.length); for (var k = 0; k < b.length; k++) u[k] = b.charCodeAt(k); return u; };
+  async function unz(buf){ var ds = new DecompressionStream("gzip"), w = ds.writable.getWriter(); w.write(buf); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
   async function open(pw){
     var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     var key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(P.s), iterations: P.n, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
-    var plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(P.i)}, key, b64(P.c));
+    var plain = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(P.i)}, key, b64(P.c)));
+    if (P.z) plain = await unz(plain);
+    /* 보조 파일(assets/*.bin) 열기: 같은 키 · 파일 앞 12바이트가 IV. 키는 추출할 수 없는 형태로 이 탭 메모리에만 둔다. */
+    window.__vsAsset = async function(url){
+      var r = await fetch(url, {credentials: "same-origin"}); if (!r.ok) throw new Error("asset");
+      var u = new Uint8Array(await r.arrayBuffer());
+      var d = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12)}, key, u.slice(12)));
+      return new TextDecoder().decode(P.z ? await unz(d) : d);
+    };
     return new TextDecoder().decode(plain);
   }
   function show(html){ document.open(); document.write(html); document.close(); }
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
-  if (saved) open(saved).then(show).catch(function(){ try { localStorage.removeItem(KEY); } catch (e) {} });
+  /* 저장된 비밀번호로 자동으로 여는 중에는 입력칸을 번쩍 보여 주지 않고 '열고 있습니다'만 보인다. 실패하면 입력칸으로 돌아간다. */
+  var gateEl = document.getElementById("gate"), msgEl = document.getElementById("msg");
+  if (saved) { gateEl.className += " busy"; msgEl.textContent = "열고 있습니다…"; }
+  if (saved) open(saved).then(show).catch(function(){ try { localStorage.removeItem(KEY); } catch (e) {} gateEl.className = gateEl.className.replace(" busy", ""); msgEl.textContent = "비밀번호를 입력하세요."; });
   document.getElementById("gate").addEventListener("submit", function(ev){
     ev.preventDefault();
     var pw = document.getElementById("pw").value.trim(), err = document.getElementById("err"), go = document.getElementById("go");
@@ -98,14 +117,25 @@ def _logo(k, cls, alt):
     return f'<img class="{cls}" alt="{alt}" src="data:image/png;base64,{base64.b64encode(f.read_bytes()).decode()}">'
 
 
-def encrypt(html, pw):
-    salt, iv = os.urandom(16), os.urandom(12)
-    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER).derive(pw.encode())
-    ct = AESGCM(key).encrypt(iv, html.encode("utf-8"), None)
+def _key(pw, salt):
+    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER).derive(pw.encode())
+
+
+def encrypt(html, pw, salt=None):
+    """페이지 하나를 압축 후 암호화해 잠금 화면 HTML 로 돌려준다. salt 를 같이 쓰면 보조 파일과 키가 같다."""
+    salt = salt or os.urandom(16)
+    iv = os.urandom(12)
+    ct = AESGCM(_key(pw, salt)).encrypt(iv, gzip.compress(html.encode("utf-8"), 9), None)
     e = lambda b: base64.b64encode(b).decode()
     return (GATE.replace("__LOGO_V__", _logo("visang", "v", "visang")).replace("__LOGO_S__", _logo("vivasam", "s", "비바샘 원격교육연수원"))
             .replace("__MARK__", MARK).replace("__SALT__", e(salt)).replace("__IV__", e(iv))
             .replace("__ITER__", str(ITER)).replace("__CT__", e(ct)))
+
+
+def encrypt_asset(data, pw, salt):
+    """보조 스크립트 → IV(12바이트) + AES-GCM(gzip(내용)). 페이지와 같은 키."""
+    iv = os.urandom(12)
+    return iv + AESGCM(_key(pw, salt)).encrypt(iv, gzip.compress(data, 9), None)
 
 
 def main(root):
@@ -113,17 +143,23 @@ def main(root):
     if not pw:
         print("::warning::DASHBOARD_PASSWORD 시크릿이 없어 대시보드를 암호화하지 않았습니다(비밀번호 화면 없음).")
         return
+    salt = os.urandom(16)   # 한 번 배포에서 모든 페이지·보조 파일이 같은 키를 쓴다(IV 는 파일마다 다름)
     n = 0
     for rel in TARGETS:
         p = Path(root) / rel
         if not p.exists():
             continue
         html = p.read_text(encoding="utf-8")
-        if MARK in html[:400]:  # 이미 잠긴 페이지(뉴스 워크플로가 배포본을 다시 받아 올릴 때)
+        if MARK_ANY in html[:400]:  # 이미 잠긴 페이지(뉴스 워크플로가 배포본을 다시 받아 올릴 때)
             continue
-        p.write_text(encrypt(html, pw), encoding="utf-8")
+        p.write_text(encrypt(html, pw, salt), encoding="utf-8")
         n += 1
-    print(f"비밀번호 보호: {n}개 페이지 암호화")
+    a = 0
+    for f in sorted((Path(root) / "assets").glob("*.js")) if (Path(root) / "assets").is_dir() else []:
+        f.with_suffix(".bin").write_bytes(encrypt_asset(f.read_bytes(), pw, salt))
+        f.unlink()   # 평문 보조 파일은 배포본에 남기지 않는다
+        a += 1
+    print(f"비밀번호 보호: {n}개 페이지 암호화, 보조 파일 {a}개")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { music } from './music.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { buildCity } from './city.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -66,7 +65,6 @@ function css() {
 .o3-snp{position:absolute;right:10px;top:56px;appearance:none;border:0;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;box-shadow:0 2px 10px rgba(15,23,42,.2);cursor:pointer;min-height:34px;z-index:3;}
 .o3-cc{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(92%,420px);background:rgba(255,255,255,.97);color:#0f172a;border-radius:16px;padding:12px 14px;box-shadow:0 10px 32px rgba(15,23,42,.4);z-index:7;font-size:13px;}.o3-cc[hidden]{display:none;}.o3-cc p{margin:0 0 8px;font-weight:700;}.o3-cc button{appearance:none;display:block;width:100%;text-align:left;border:1px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:5px 0 0;font:inherit;font-size:12.5px;cursor:pointer;color:#0f172a;}.o3-cc button:hover{background:#e0f2fe;}.o3-cc .o3-ccx{position:absolute;right:8px;top:6px;width:auto;border:0;background:transparent;font-size:15px;}.o3-bl{position:absolute;left:0;top:0;pointer-events:auto;appearance:none;border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:800;color:#fff;background:#dc2626;padding:4px 10px;border-radius:999px;box-shadow:0 3px 12px rgba(220,38,38,.45);animation:o3bob 1.6s ease-in-out infinite;}@keyframes o3bob{50%{margin-top:-5px;}}.o3-bl[hidden]{display:none!important;}
 .o3-list button{appearance:none;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:36px;}
-.o3-mu{position:absolute;right:10px;top:10px;pointer-events:auto;z-index:3;}
 .o3-mub{appearance:none;border:0;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;box-shadow:0 2px 10px rgba(15,23,42,.2);cursor:pointer;min-height:34px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .o3-mup{margin-top:6px;background:rgba(255,255,255,.96);border-radius:14px;box-shadow:0 6px 24px rgba(15,23,42,.28);padding:8px;display:flex;flex-direction:column;gap:4px;min-width:210px;}
 .o3-mup[hidden]{display:none;}
@@ -81,7 +79,6 @@ function css() {
 .o3-list{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px;}.o3-list button{flex:0 0 64%;scroll-snap-align:start;text-align:left;border-radius:14px;padding:10px 12px;border-left:4px solid var(--rc,#2563eb);}.o3-list b{display:block;font-size:13.5px;}.o3-cs{display:block!important;font-size:11.5px;opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .o3-hint{display:none;}
 .o3-bar{right:10px;}.o3-bar .o3-t{max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.o3-mu{top:auto;bottom:8px;left:10px;right:auto;display:flex;flex-direction:column-reverse;}.o3-mup{margin:0 0 6px;}}
 @media (prefers-reduced-motion:reduce){.o3-lab{transition:none;}}`;
   document.head.appendChild(s);
 }
@@ -208,6 +205,16 @@ function appCard(g, w, h, G) {
   const A = G.app, c = new THREE.Color(G.color), c2 = c.clone().offsetHSL(.08, 0, -.22);
   const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#' + c.getHexString()); gr.addColorStop(1, '#' + c2.getHexString()); g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(120 + i * 110, 60 + (i % 3) * 140, 70 + (i % 4) * 20, 0, 7); g.fill(); }
+  if (G.apps && G.apps.length > 1) {
+    g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    const N = Math.min(G.apps.length, 4), cw = w / N, big = N < 3, sm = N > 3;
+    G.apps.slice(0, N).forEach((a, k) => { const cx = cw * (k + .5);
+      g.font = (big ? 150 : sm ? 96 : 120) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(a.icon || '🎮', cx, h / 2 - (big ? 80 : 70));
+      g.font = '800 ' + (big ? 42 : sm ? 28 : 34) + 'px system-ui,"Malgun Gothic",sans-serif'; g.fillText(String(a.name).slice(0, big ? 14 : sm ? 8 : 11), cx, h / 2 + 40);
+      const bw = big ? 300 : sm ? 200 : 250; g.beginPath(); g.roundRect(cx - bw / 2, h / 2 + 90, bw, 72, 36); g.fill();
+      g.save(); g.fillStyle = '#' + c2.getHexString(); g.font = '800 ' + (big ? 34 : sm ? 22 : 29) + 'px system-ui,"Malgun Gothic",sans-serif'; g.fillText('▶ 눌러서 열기', cx, h / 2 + 127); g.restore(); g.fillStyle = '#fff'; });
+    g.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 1; k < N; k++) g.fillRect(cw * k - 2, 60, 4, h - 120); return;
+  }
   g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
   g.font = '200px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText((A && A.icon) || '🛋️', 70, h / 2 - 10);
   g.font = '800 70px system-ui,"Malgun Gothic",sans-serif'; g.fillText(A ? String(A.name) : G.name, 330, h / 2 - 70);
@@ -332,7 +339,7 @@ function office3d(host, o) {
   const slots = []; const WOOD = woodTex(), TILE = tileTex(); const SKY = skyTex({ cond: COND, hour, day, night, wx: o.wx || {} });
   const AP = o.apps || {};
   const groups = o.noSpecial ? o.groups.slice(0, 7) : o.groups.slice(0, 5).concat([
-    { name: '휴게실', color: (AP.game && AP.game.color) || '#15803d', tabs: [], special: 'lounge', app: AP.game },
+    { name: '휴게실', color: (AP.game && AP.game.color) || (AP.car && AP.car.color) || (AP.samurai && AP.samurai.color) || '#15803d', tabs: [], special: 'lounge', app: AP.game || AP.car || AP.samurai, apps: [AP.game, AP.car, AP.samurai, AP.game2].filter(Boolean) },
     { name: '회의실', color: (AP.meeting && AP.meeting.color) || '#4338ca', tabs: [], special: 'meeting', app: AP.meeting }]);
   groups.forEach((G, i) => {
     const gx = (i - (groups.length - 1) / 2) * RW, col = new THREE.Color(G.color);
@@ -371,7 +378,8 @@ function office3d(host, o) {
       const pp = person(col); pp.position.set(0, 0, -.7); pp.scale.setScalar(.95); pp.visible = (t.state === '정상' || t.state === '지연'); d.add(pp); slots.push({ g: pp, k: 'sit', i: slots.length, st: t.state });
       labels.push({ pos: new THREE.Vector3(gx + cx, 1.5 + ((k * 7) % 5) * .17, cz), t });
     });
-    if (G.special) labels.push({ pos: new THREE.Vector3(gx + .35, 3.35, -RD / 2 + .4), t: { id: '__app', name: G.app ? G.name + ' · ' + G.app.name + ' 열기' : G.name + ' · 준비 중', icon: (G.app && G.app.icon) || '🛋️', state: G.app ? '정상' : '없음' }, app: G.app });
+    if (G.special) { const AL = (G.apps && G.apps.length > 1) ? G.apps.slice(0, 4) : [G.app];
+      AL.forEach((ap, k) => labels.push({ pos: new THREE.Vector3(gx + .35 + (AL.length > 1 ? (k - (AL.length - 1) / 2) * (AL.length > 3 ? 1.0 : AL.length > 2 ? 1.3 : 2.0) : 0), 3.35, -RD / 2 + .4), t: { id: '__app', name: ap ? G.name + ' · ' + ap.name + ' 열기' : G.name + ' · 준비 중', icon: (ap && ap.icon) || '🛋️', state: ap ? '정상' : '없음' }, app: ap })); }
     // 오피스 가구 세트: 방마다 쓰임에 맞는 구성(앞쪽 공간)
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshStandardMaterial({ map: rugTex('#' + col.clone().lerp(new THREE.Color('#ffffff'), .35).getHexString()), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .125, 3.0); rug.receiveShadow = true; r.add(rug);
     const kit = G.special === 'lounge' ? 5 : G.special === 'meeting' ? 6 : i % 5;
@@ -443,7 +451,7 @@ function office3d(host, o) {
     const sn = new THREE.Mesh(new THREE.PlaneGeometry(260, 180), new THREE.MeshStandardMaterial({ color: '#eef4fa', roughness: 1 })); sn.rotation.x = -Math.PI / 2; sn.position.y = -.305; sn.receiveShadow = true; world.add(sn);
     box(BW + .2, .12, upD + .6, std('#f4f8fc', 1), 0, roofY + .06, -1.6, world, false);
   }
-  const dnow = new Date(), xmas = dnow.getMonth() === 11 && dnow.getDate() <= 26 || (dnow.getMonth() === 0 && dnow.getDate() <= 3);
+  const dnow = new Date(), xmas = false;  // 성탄 장식 끔(사용자 지시 2026-12-21)
   if (xmas) {
     const cols = ['#ef4444', '#facc15', '#22c55e', '#38bdf8'], bulbs = cols.map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.2 }));
     const bg = new THREE.SphereGeometry(.09, 8, 6), N = 46; const parts = cols.map((c, k) => new THREE.InstancedMesh(bg, bulbs[k], Math.ceil(N / 4) + 1)), cnt = [0, 0, 0, 0], m4 = new THREE.Matrix4();
@@ -515,7 +523,6 @@ function office3d(host, o) {
   const mk = (cls, text, fn, par) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; if (fn) b.addEventListener('click', fn); (par || ui).appendChild(b); return b; };
   const bar = document.createElement('div'); bar.className = 'o3-bar'; ui.appendChild(bar);
   const backBtn = mk('', '← 건물 전경', () => leave(), bar); const title = document.createElement('span'); title.className = 'o3-t'; bar.appendChild(title); backBtn.hidden = title.hidden = true;
-  musicUI();
   const hint = document.createElement('div'); hint.className = 'o3-hint'; hint.textContent = '방 이름을 눌러 들어가기 · 끌어서 돌리기'; ui.appendChild(hint);
   const one = document.createElement('div'); one.className = 'o3-one'; one.hidden = !o.oneLine; one.textContent = o.oneLine ? '💡 ' + String(o.oneLine).slice(0, 90) : ''; ui.appendChild(one);   // 오늘의 한 문장
   // 🏅 이번 주 전관 순회: 이번 주에 들어가 본 방 수(이 브라우저에만 저장) — 전부 돌면 뱃지
@@ -575,24 +582,6 @@ function office3d(host, o) {
   let mode = 'ov', tw = null, cur = -1;
   const camGoal = (to, tt, ms) => { if (reduce) { camera.position.copy(to); controls.target.copy(tt); camera.lookAt(tt); return; } tw = { a: camera.position.clone(), at: controls.target.clone(), b: to.clone(), bt: tt.clone(), t0: performance.now(), ms }; };
 
-  /* 🎵 배경음 선택(기본 꺼짐 — 누르면 재생, 오늘 날씨·시간에 맞는 곡을 추천 표시) */
-  function musicUI() {
-    const recAt = hh => rainy || snowy ? 'rain' : (hh >= 20 || hh < 6) ? 'cool' : hh < 11 ? 'morning' : hh < 14 ? 'bossa' : hh < 17 ? 'swing' : 'lounge';
-    const rec = recAt(hour), opt = { rain: rainy, tempo: (o.alerts || []).length ? 1.06 : 1 };
-    const box2 = document.createElement('div'); box2.className = 'o3-mu'; ui.appendChild(box2);
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'o3-mub'; btn.setAttribute('aria-haspopup', 'true'); box2.appendChild(btn);
-    const pn = document.createElement('div'); pn.className = 'o3-mup'; pn.hidden = true; box2.appendChild(pn);
-    const sync = () => { const id = music.id, T = music.tracks.find(x => x.id === id); btn.textContent = id ? '🎵 ' + T.name.replace(/^\S+\s/, '') : '🎵 배경음'; btn.setAttribute('aria-expanded', String(!pn.hidden)); pn.querySelectorAll('button[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); };
-    pn.innerHTML = '<div class="o3-mut">배경음 선택</div>' + music.tracks.map(T => `<button type="button" data-id="${T.id}">${T.name}${T.id === rec ? ' <em>오늘 추천</em>' : ''}</button>`).join('') + '<div class="o3-muv"><span>🔈</span><input type="range" min="0" max="100" value="' + Math.round(music.volume * 100) + '" aria-label="음량"></div><button type="button" data-off="1">⏹ 끄기</button>';
-    btn.addEventListener('click', () => { pn.hidden = !pn.hidden; sync(); });
-    pn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.off) { music.stop(); window.__o3off = 1; } else if (b.dataset.id) { music.play(b.dataset.id, opt); window.__o3pick = 1; } sync(); });
-    // 첫 클릭·터치 때 오늘 추천 재즈를 자동 시작(브라우저는 사용자 동작 뒤에만 소리 허용). 끄기를 누르면 다시 켜지 않는다.
-    host.addEventListener('pointerdown', () => { if (!music.id && !window.__o3off) { music.play(rec, opt); sync(); } }, { once: true });
-    clearInterval(window.__o3mi); window.__o3mi = setInterval(() => { if (dead || !music.id || window.__o3pick) return; const r2 = recAt(new Date().getHours()); if (r2 !== music.id) { music.play(r2, opt); sync(); } }, 300000);   // 시간대가 바뀌면 곡도 자동으로 바꾼다(직접 고른 뒤에는 그대로)
-    pn.querySelector('input').addEventListener('input', e => music.setVolume(e.target.value / 100));
-    { let held = null; const ro = new ResizeObserver(es => { const w = es[0].contentRect.width; if (w === 0 && music.id) { held = music.id; music.stop(); sync(); } else if (w > 0 && held && !window.__o3off) { music.play(held, opt); held = null; sync(); } }); ro.observe(host); window.__o3ro && window.__o3ro.disconnect(); window.__o3ro = ro; }   // 타일 보기 등으로 숨겨지면 멈추고, 다시 보이면 이어서
-    sync();
-  }
   function enter(i) { const r = rooms[i]; wkMark(i); wkBadge(); one.hidden = true; cur = i; mode = 'room'; controls.enabled = false; hint.hidden = true; backBtn.hidden = title.hidden = false; title.textContent = wrap.clientWidth < 520 ? r.G.name : (r.G.special ? r.G.name + ' · 화면을 누르면 앱이 열려요' : r.G.name + ' · 책상을 누르면 그 화면이 열려요');
     camGoal(new THREE.Vector3(r.x, 2.9, RD / 2 + 4.6), new THREE.Vector3(r.x, 1.5, -.8), 900); }
   function spot() { mode = 'spot'; cur = -1; one.hidden = true; controls.enabled = false; hint.hidden = true; backBtn.hidden = title.hidden = false; title.textContent = wrap.clientWidth < 520 ? '🚏 버스정류장' : '🚏 버스정류장 · 신문(오늘의 소식)과 방별 키워드 책'; camGoal(city.stop.cam.clone(), city.stop.target.clone(), 900); }

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-24",
  "doc_errors": [],
  "services_found": {
   "opclTotal": "hub:= apiTestUrl + \"&key=sample&pSize=5&pIndex=1\"; //apiTestUrl = \"http://localhost/",
@@ -24,10 +24,11 @@
    "2021",
    "2022",
    "2023",
-   "2024"
+   "2024",
+   "2025"
   ]
  },
  "probe": {
-  "opclTotal": "{\"TOTAL_CNT\":759,\"RESULT\":{\"CODE\":\"INFO\",\"MESSAGE\":\"정상 처리되었습니다.\"},\"RESULT_LIST\":[{\"IDX\":1,\"YMQ\":\"2024\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"세입총계\",\"AMT\":14906726943355,\"ITEM_CD1_SEQ\":\"B10\"},{\"IDX\":2,\"YMQ\":\"2024\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"세출총계\",\"AMT\":13891476239985,\"ITEM_CD1_SEQ\":\"B10\"},{\"IDX\":3,\"YMQ\":\"2024\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"차액\",\"AMT\":1015250703370,\"ITEM_CD1_SEQ\":\"B10\"}]}\n"
+  "opclTotal": "{\"TOTAL_CNT\":810,\"RESULT\":{\"CODE\":\"INFO\",\"MESSAGE\":\"정상 처리되었습니다.\"},\"RESULT_LIST\":[{\"IDX\":1,\"YMQ\":\"2025\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"세입총계\",\"AMT\":14154908638460,\"ITEM_CD1_SEQ\":\"B10\"},{\"IDX\":2,\"YMQ\":\"2025\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"세출총계\",\"AMT\":13377137349451,\"ITEM_CD1_SEQ\":\"B10\"},{\"IDX\":3,\"YMQ\":\"2025\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"차액\",\"AMT\":777771289009,\"ITEM_CD1_SEQ\":\"B10\"}]}\n"
  }
 }

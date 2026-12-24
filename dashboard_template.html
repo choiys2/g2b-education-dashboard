@@ -1,3 +1,6 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>17개 시도교육청 초·중등 교육시장 입체 분석</title>
@@ -1059,6 +1062,21 @@ document.addEventListener('click', function (e) {
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="beta">베타 기능</button>
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="admin">관리 🔒</button>
   </nav>
+  <script>
+  (function () {  // 관리 입구 숨김(사용자 지시 2026-12-22): 일반 사용자 화면에는 🔒 관리 버튼이 없다. 이 기기에서 처음 한 번 주소 끝에 ?adm=1 을 붙여 열면 이 기기에만 켜진다(?adm=0 으로 끔, PC는 Ctrl+Shift+A). 켜도 관리 비밀번호가 있어야 열린다.
+    var K = 'vsAdm.show', on = false;
+    try {
+      var q = new URLSearchParams(location.search), a = q.get('adm');
+      if (a === '1') localStorage.setItem(K, '1'); else if (a === '0') localStorage.removeItem(K);
+      if (a === '1' || a === '0') { q.delete('adm'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }
+      on = localStorage.getItem(K) === '1';
+    } catch (e) { on = false; }
+    var b = document.querySelector('.tabbtn[data-tab="admin"]'); if (b && !on) b.hidden = true;
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); try { if (localStorage.getItem(K) === '1') localStorage.removeItem(K); else localStorage.setItem(K, '1'); } catch (x) { return; } location.reload(); }
+    });
+  })();
+  </script>
 
   <div id="g2bStaleNote" role="status" hidden style="margin:10px 0 0;padding:9px 14px;border-radius:var(--r-4);font-size:13px;background:color-mix(in srgb, var(--warning) 18%, var(--surface));border:1px solid color-mix(in srgb, var(--warning) 45%, transparent);"></div>
 
@@ -1144,6 +1162,7 @@ document.addEventListener('click', function (e) {
     </div>
   </div>
 
+  <!--__KEYWORDS__-->
   <!-- 교육 뉴스: 조간 브리핑 위젯(widget/news-widget.js, 데이터 api/news). 영업용 앱과 같은 위젯을 재사용 -->
   <section class="panel" id="marketNewsPanel" style="margin-top:22px;">
     <div class="panel-head">
@@ -3261,7 +3280,7 @@ function tipContent(r){
   const left = 92, right = 40, top = 10, bottom = 20;
   const rows = [...DATA].sort((a,b) => b.total - a.total);
   const rowH = (H - top - bottom) / rows.length;
-  const maxV = Math.max(...rows.map(r=>r.total));
+  const maxV = Math.max(1, ...rows.map(r=>r.total));  // 빈 자료일 때 0 나눗셈(NaN) 방지
   const xScale = v => (v / maxV) * (W - left - right);
 
   let gridlines = '';
@@ -3304,8 +3323,8 @@ function tipContent(r){
   const W = 620, H = 480;
   const m = {l:52, r:20, t:20, b:46};
   const plotW = W-m.l-m.r, plotH = H-m.t-m.b;
-  const maxX = Math.max(...DATA.map(r=>r.total)) * 1.08;
-  const maxY = Math.max(...DATA.map(r=>r.activity)) * 1.15;
+  const maxX = Math.max(1, ...DATA.map(r=>r.total)) * 1.08;  // 빈 자료 방어
+  const maxY = Math.max(1, ...DATA.map(r=>r.activity)) * 1.15;
   const xs = v => m.l + (v/maxX)*plotW;
   const ys = v => m.t + plotH - (v/maxY)*plotH;
   const medX = [...DATA].map(r=>r.total).sort((a,b)=>a-b)[Math.floor(DATA.length/2)];
@@ -3358,7 +3377,7 @@ function tipContent(r){
   const rows = [...DATA].sort((a,b)=>b.g2b_notice - a.g2b_notice);
   const plotW = W-m.l-m.r, plotH = H-m.t-m.b;
   const bandW = plotW/rows.length;
-  const maxV = Math.max(...rows.map(r=>Math.max(r.g2b_notice, r.g2b_award)));
+  const maxV = Math.max(1, ...rows.map(r=>Math.max(r.g2b_notice, r.g2b_award)));  // 빈 자료 방어
   const yScale = v => (v/maxV)*plotH;
 
   let axes='';
@@ -7574,7 +7593,7 @@ window.__ownerQ.push(function renderExec(){
 });
 
 (function renderInsightList(){
-  document.getElementById('insightList').innerHTML = G2B_FULL.insights.map(t => `<li>${t}</li>`).join('');
+  document.getElementById('insightList').innerHTML = ((G2B_FULL && G2B_FULL.insights) || []).map(t => `<li>${t}</li>`).join('');
 })();
 
 // 2027 연수 개발 추천: 입찰공고 최근 12개월의 주제·학교급·운영형태(training_topics.py)
@@ -7985,7 +8004,8 @@ window.__ownerQ.push(function renderExec(){
 
 (function renderG2BTrendChart(){
   const svg = document.getElementById('g2bTrendChart');
-  const T = G2B_FULL.trend;
+  const T = G2B_FULL && G2B_FULL.trend;
+  if (!T || !T.months) return;  // 자료 준비 전에는 그리지 않음
   const months = T.months;
   const series = [
     {key:'사전규격', color:'var(--neutral-side)'},
@@ -8060,7 +8080,7 @@ window.__ownerQ.push(function renderExec(){
   const detailByOrg = {};
   (G2B_FULL.detail || []).forEach(d => { if (d.기관) (detailByOrg[d.기관] = detailByOrg[d.기관] || []).push(d); });
 
-  tbody.innerHTML = G2B_FULL.org.map(r => {
+  tbody.innerHTML = (G2B_FULL.org || []).map(r => {
     const items = (detailByOrg[r.기관] || []).slice().sort((a,b) => (b.날짜||'').localeCompare(a.날짜||''));
     const itemsHtml = items.length ? `
       <ul class="insight-list" style="margin:2px 0;">
@@ -8230,7 +8250,7 @@ window.__ownerQ.push(function renderExec(){
 })();
 
 (function renderKeywordCloud(){
-  document.getElementById('keywordCloud').innerHTML = G2B_FULL.keyword.map(k =>
+  document.getElementById('keywordCloud').innerHTML = (G2B_FULL.keyword || []).map(k =>
     `<span class="kw" style="font-size:${k.size}px;">${k.키워드}<sub>${k.빈도}</sub></span>`
   ).join('');
 })();
@@ -12769,24 +12789,15 @@ window.renderBranchScore = function(tab){
    스타일 10종 + 🎲 랜덤 + 🌦️ 날씨 맞춤. 텃밭 보기(gd-skin)를 벗어나거나 창을 숨기면 자동으로 멈춘다. 선택은 이 브라우저에만 기억. */
 window.fmBgm = (function () {
   const KEY = 'farmBgm.v1';
-  const ST = [
-    {id: 'dawn', n: '🌅 아침 들판', root: 261.63, sc: [0, 2, 4, 7, 9], bpm: 76, v: 'pluck', d: .45, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .5},
-    {id: 'sun', n: '☀️ 햇살 산책', root: 196, sc: [0, 2, 4, 7, 9], bpm: 100, v: 'marimba', d: .6, pad: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], nz: null, birds: .25},
-    {id: 'rain', n: '🌧️ 비 오는 오후', root: 220, sc: [0, 3, 5, 7, 10], bpm: 64, v: 'bell', d: .3, pad: [[0, 3, 7], [5, 8, 12], [3, 7, 10], [7, 10, 14]], nz: ['rain', .22]},
-    {id: 'storm', n: '⛈️ 소나기', root: 174.61, sc: [0, 3, 5, 7, 10], bpm: 58, v: 'pad', d: .18, pad: [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]], nz: ['rain', .4], thunder: .06},
-    {id: 'snow', n: '❄️ 눈 내리는 밤', root: 329.63, sc: [0, 2, 4, 7, 9, 12], bpm: 56, v: 'bell', d: .32, pad: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], nz: ['wind', .05]},
-    {id: 'wind', n: '🍃 바람 부는 언덕', root: 146.83, sc: [0, 2, 3, 5, 7, 9, 10], bpm: 70, v: 'pluck', d: .35, pad: [[0, 3, 7], [5, 9, 12], [3, 7, 10], [0, 3, 7]], nz: ['wind', .16]},
-    {id: 'dusk', n: '🌇 노을 기타', root: 174.61, sc: [0, 2, 4, 7, 9], bpm: 68, v: 'pluck', d: .5, pad: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], nz: null, birds: .1},
-    {id: 'star', n: '🌙 별밤 자장가', root: 523.25, sc: [0, 2, 4, 7, 9, 12], bpm: 60, v: 'box', d: .55, pad: [[0, 4, 7], [5, 9, 12], [0, 4, 7], [7, 11, 14]], nz: ['brown', .04], crickets: .4},
-    {id: 'fest', n: '🎉 수확 축제', root: 220, sc: [0, 2, 4, 7, 9, 12], bpm: 120, v: 'marimba', d: .75, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .15},
-    {id: 'focus', n: '🎧 집중 lo-fi', root: 130.81, sc: [0, 3, 5, 7, 10], bpm: 72, v: 'pad', d: .22, pad: [[0, 3, 7, 10], [5, 8, 12, 15], [3, 7, 10, 14], [7, 10, 14, 17]], nz: ['brown', .07]}];
-  const load = () => { try { return Object.assign({on: true, pick: 'weather', vol: .5}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {on: true, pick: 'weather', vol: .5}; } };
+  const ST = [  // 텃밭 배경음은 한 곡만(사용자 지시 2026-12-21)
+    {id: 'dawn', n: '🌅 아침 들판', root: 261.63, sc: [0, 2, 4, 7, 9], bpm: 76, v: 'pluck', d: .45, pad: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], nz: null, birds: .5}];
+  const load = () => { try { return Object.assign({on: true, pick: 'dawn', vol: .5}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {on: true, pick: 'dawn', vol: .5}; } };
   const S = load(); const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 불가 */ } };
   let ac = null, out = null, nzSrc = null, timer = null, cur = null, step = 0, nextT = 0, ctx = {cond: '', night: false, dusk: false}, randomPick = null;
   const hz = (st, semi) => st.root * Math.pow(2, semi / 12);
   const weatherId = c => { const t = c.cond || ''; if (/소나기|뇌우|천둥/.test(t)) return 'storm'; if (/비/.test(t)) return 'rain'; if (/눈/.test(t)) return 'snow';
     if (c.night) return 'star'; if (c.dusk) return 'dusk'; if (/흐림|구름많|바람/.test(t)) return 'wind'; const h = new Date(Date.now() + 9 * 36e5).getUTCHours(); return h < 10 ? 'dawn' : 'sun'; };
-  const resolve = () => S.pick === 'weather' ? weatherId(ctx) : S.pick === 'random' ? (randomPick || (randomPick = ST[Math.floor(Math.random() * ST.length)].id)) : S.pick;
+  const resolve = () => ST[0].id;
   const note = (f, t, dur, kind, g) => { const o = ac.createOscillator(), e = ac.createGain(), o2 = kind === 'pad' || kind === 'box' ? ac.createOscillator() : null;
     o.type = {pluck: 'triangle', marimba: 'sine', bell: 'sine', pad: 'sawtooth', box: 'sine'}[kind]; o.frequency.value = f;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = kind === 'pad' ? 900 : 3200;
@@ -12832,7 +12843,7 @@ window.fmBgm = (function () {
     .observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
   return {
     styles: ST, state: S, current: () => cur, weatherId: () => weatherId(ctx),
-    setContext(c) { ctx = Object.assign(ctx, c || {}); if (S.on && S.pick === 'weather' && cur && cur.id !== weatherId(ctx)) restart(); },
+    setContext(c) { ctx = Object.assign(ctx, c || {}); },
     setOn(v) { S.on = !!v; save(); if (S.on) restart(); else stop(); emit(); return S.on; },
     toggle() { return this.setOn(!S.on); },
     pick(id) { S.pick = id; if (id === 'random') randomPick = null; save(); if (S.on) restart(); emit(); },
@@ -13261,12 +13272,10 @@ window.farm3d = function (host, C) {
   if (window.fmBgm) {  // 🎵 배경음 조절(텃밭 전용) — 기본 켜짐·날씨 맞춤, 끄면 꺼진 채로 기억
     const M = window.fmBgm, S0 = M.state; M.setContext({cond, night, dusk});
     const nm = () => { const c = M.current(); const id = S0.pick === 'weather' ? M.weatherId() : S0.pick; const st = M.styles.find(x => x.id === (c ? c.id : id)); return st ? st.n : ''; };
-    const bg = ov('fm-bgm', `<button type="button" class="fm-bgm-on" aria-pressed="${S0.on}" title="배경음 켜기/끄기">${S0.on ? '🔊' : '🔇'}</button><span class="fm-bgm-nm"></span><button type="button" class="fm-bgm-more" aria-expanded="false" title="스타일 고르기">🎵</button>
-      <div class="fm-bgm-pop" hidden><div class="fm-bgm-row"><button type="button" data-bp="weather">🌦️ 날씨 맞춤</button><button type="button" data-bp="random">🎲 랜덤</button></div>
-      <div class="fm-bgm-grid">${M.styles.map(s => `<button type="button" data-bp="${s.id}">${h(s.n)}</button>`).join('')}</div>
-      <label class="fm-bgm-vol">음량 <input type="range" min="0" max="1" step="0.05" value="${S0.vol}" aria-label="배경음 음량"></label><small>외부 음원 없이 즉석 합성 · 텃밭 보기에서만 재생</small></div>`);
+    const bg = ov('fm-bgm', `<button type="button" class="fm-bgm-on" aria-pressed="${S0.on}" title="배경음 켜기/끄기">${S0.on ? '🔊' : '🔇'}</button><span class="fm-bgm-nm"></span><button type="button" class="fm-bgm-more" aria-expanded="false" title="음량">🎵</button>
+      <div class="fm-bgm-pop" hidden>      <label class="fm-bgm-vol">음량 <input type="range" min="0" max="1" step="0.05" value="${S0.vol}" aria-label="배경음 음량"></label><small>외부 음원 없이 즉석 합성 · 텃밭 보기에서만 재생</small></div>`);
     const sync = () => { bg.querySelector('.fm-bgm-on').textContent = S0.on ? '🔊' : '🔇'; bg.querySelector('.fm-bgm-on').setAttribute('aria-pressed', String(S0.on));
-      bg.querySelector('.fm-bgm-nm').textContent = (S0.pick === 'weather' ? '🌦️ ' : S0.pick === 'random' ? '🎲 ' : '') + nm().replace(/^\S+\s/, '');
+      bg.querySelector('.fm-bgm-nm').textContent = nm().replace(/^\S+\s/, '');
       bg.querySelectorAll('[data-bp]').forEach(b => b.classList.toggle('on', b.dataset.bp === S0.pick)); };
     bg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('fm-bgm-on')) M.toggle();
@@ -14627,11 +14636,29 @@ window.farm3d = function (host, C) {
   function baseline(){ panels().forEach(([k, p]) => { const it = items(p);
       if (!S[k]) { S[k] = {src: src(k), keys: [...it.keys()].slice(0, 900), kv: Object.fromEntries(Object.entries(kpis(p)).map(([l, x]) => [l, x.v])), seen: F.built || ''}; return; }
       if (it.size && S[k].keys && S[k].keys.length) { const prev = new Set(S[k].keys); NEWC[k] = [...it.keys()].filter(x => !prev.has(x)).length; } });
-    save(); decorate(); }
+    save(); decorate(); strip(); }
   // 메뉴(탭 줄·그룹·세로·카드·책장·타일) 배지
   function badge(k){ const cs = changedSrc(k), n = NEWC[k] || 0; if (!cs.length && !n) return null;
     const tip = [n ? `새 항목 ${n}개` : '', ...cs.map(c => `${c.l}: ${fmt(c.from)} → ${fmt(c.to)}`)].filter(Boolean).join('\n');
     return {txt: 'NEW', tip}; }
+  // 🆕 오늘 달라진 것 띠(사용자 지시 2026-12-21): 이 브라우저에서 마지막으로 본 뒤 새 항목·갱신이 있는 화면을 한 줄로 모은다(숫자만, 해석 없음).
+  let dbar = null; const DKEY = 'vsDiff.dis';
+  const tabLabel = k => { const b = document.querySelector('.tabbtn[data-tab="' + k + '"]'); return b ? norm(b.textContent).replace(/NEW$/, '').trim().slice(0, 16) : k; };
+  function strip(){
+    const first = document.querySelector('.tabpanel'); if (!first || !first.parentNode) return;
+    const L = panels().map(([k]) => [k, (NEWC[k] || 0) + changedSrc(k).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    window.__vsDiffList = L;  // 주간 변화 기록용(이 기기 안에서만 읽음)
+    const sig = L.map(x => x[0] + x[1]).join(',');
+    let dis = ''; try { dis = sessionStorage.getItem(DKEY) || ''; } catch (e) { /* 저장 불가 */ }
+    if (!dbar) { dbar = document.createElement('div'); dbar.className = 'vs-diffbar'; dbar.setAttribute('role', 'status'); first.parentNode.insertBefore(dbar, first); }
+    const act = document.querySelector('.tabpanel.active'); const shown = act && act.offsetParent !== null;
+    if (!L.length || sig === dis || !shown) { dbar.hidden = true; return; }
+    dbar.hidden = false;
+    dbar.innerHTML = '<b>🆕 지난 방문 이후 달라진 화면 ' + L.length + '곳</b>' + L.slice(0, 6).map(x => '<button type="button" data-k="' + h(x[0]) + '">' + h(tabLabel(x[0])) + ' <small>+' + x[1] + '</small></button>').join('')
+      + (L.length > 6 ? '<span>외 ' + (L.length - 6) + '곳</span>' : '') + '<button type="button" class="x" data-x>확인</button>';
+    dbar.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; if (typeof window.activateTab === 'function') window.activateTab(k); else { const t = document.querySelector('.tabbtn[data-tab="' + k + '"]'); if (t) t.click(); } }));
+    dbar.querySelector('[data-x]').addEventListener('click', () => { try { sessionStorage.setItem(DKEY, sig); } catch (e) { /* 저장 불가 */ } dbar.hidden = true; });
+  }
   function decorate(){ document.querySelectorAll('.tabbtn[data-tab], #viewNav [data-t]').forEach(el => {
       const k = el.dataset.tab || el.dataset.t, b = badge(k); let s = el.querySelector(':scope > .vs-newb');
       if (!b) { if (s) s.remove(); return; }
@@ -14657,7 +14684,7 @@ window.farm3d = function (host, C) {
       let i = 0; const go = bar.querySelector('[data-go]'); if (go) go.addEventListener('click', () => { const L = [...p.querySelectorAll('.vs-new-row')].filter(e => e.offsetParent !== null); if (!L.length) return; const e = L[i++ % L.length]; e.scrollIntoView({behavior: 'smooth', block: 'center'}); e.classList.add('vs-new-flash'); setTimeout(() => e.classList.remove('vs-new-flash'), 1200); });
       bar.querySelector('[data-ok]').addEventListener('click', () => { bar.remove(); p.querySelectorAll('.vs-new-row').forEach(e => e.classList.remove('vs-new-row')); p.querySelectorAll('.vs-new-pill').forEach(e => e.remove()); }); }
     S[k] = {src: src(k), keys: [...it.keys()].slice(0, 900), kv: Object.fromEntries(Object.entries(kv).map(([l, x]) => [l, x.v])), seen: F.built || new Date().toISOString().slice(0, 16).replace('T', ' ')};
-    NEWC[k] = 0; save(); decorate(); }
+    NEWC[k] = 0; save(); decorate(); strip(); }
   let cur = null, tm = null;
   const check = () => { const p = document.querySelector('.tabpanel.active[id^="panel-"]'); if (!p) return; const k = p.id.slice(6); if (k === cur || k === 'admin') return; cur = k;
     clearTimeout(tm); tm = setTimeout(() => visit(k, p), 1800); };  // 화면이 다 그려진 뒤 비교
@@ -15001,7 +15028,7 @@ window.farm3d = function (host, C) {
   const SHORT = {strategy: '전략브리핑', trend2027: '교사트렌드2027', member: '회원분석', orgs: '교사단체', biz2027: '기업·대학2027', g2bfull: '나라장터종합', g2b: 'AI발주', school: '학교단위발주',
     aiep: '시도AIEP', pipeline: 'B2G영업', branch: '지역총판', adopt: '교과서채택', leading: 'AI중점학교', b2s: 'B2S·샘몰', competitor: '경쟁사분석',
     neti: '이수현황', content: '콘텐츠·매출', eco: '교사생태계', network: '생태계', beta: '베타', admin: '관리'};
-  const btn = {}; nav.querySelectorAll('.tabbtn').forEach(b => { if (!b.hidden) btn[b.dataset.tab] = b; });
+  const btn = {}; nav.querySelectorAll('.tabbtn').forEach(b => { if (!b.hidden || b.dataset.tab === 'admin') btn[b.dataset.tab] = b; });  // 관리는 맨 위 탭줄·검색에서만 숨기고 '연결·관리' 묶음 안에는 둔다(사용자 지시 2026-12-22)
   const name = t => (btn[t] ? btn[t].textContent.trim() : t);
   GROUPS.forEach(g => { g[2] = g[2].filter(t => btn[t]); });
   const grouped = new Set(GROUPS.flatMap(g => g[2])); const rest = Object.keys(btn).filter(t => !grouped.has(t));
@@ -15266,6 +15293,7 @@ window.farm3d = function (host, C) {
     { const pb = bar.querySelector('.vphone'); if (pb) pb.hidden = mode === 'phone'; }
     nav.style.display = mode === 'basic' ? '' : 'none';  // .tabnav{display:flex} 가 hidden 속성을 덮으므로 직접
     document.documentElement.classList.toggle('vs-skin', mode !== 'basic' && mode !== 'side');
+    document.documentElement.setAttribute('data-vm', mode);
     document.documentElement.classList.toggle('vs-side', mode === 'side');  // 세로: 왼쪽 아이콘 레일(사용자 요청 2026-11-24)  // 그룹·카드·책장 = 비상 디자인, 기본 = 기존 스타일
     const GD = mode === 'farm', PH = mode === 'phone', isG = GD || mode === 'group' || PH;  // 텃밭 = 그룹 보기 구조 + 텃밭 색·마을 머리글·이랑 장면
     document.documentElement.classList.toggle('gd-skin', GD);

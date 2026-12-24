@@ -85,11 +85,11 @@ def items(today=None):
 
 
 def first5(sec=None):
-    items = _safe(items, [])
-    if not items:
+    its = _safe(items, [])  # 모듈의 items() 호출(지역 변수 이름과 겹쳐 UnboundLocalError 나던 것 수정)
+    if not its:
         body = "<p class=\"s\">오늘은 급한 일이 없습니다. 판세와 연결고리에서 흐름만 확인하세요.</p>"
     else:
-        body = "<ol>" + "".join(f"<li>{E(t)}{_go(p)}</li>" for t, p in items[:6]) + "</ol>"
+        body = "<ol>" + "".join(f"<li>{E(t)}{_go(p)}</li>" for t, p in its[:6]) + "</ol>"
     link = (f"<p class=\"s\">자료를 바로 갱신하려면 <a class=\"b\" href=\"{ACTIONS_URL}\" target=\"_blank\" rel=\"noopener noreferrer\">수집 실행 페이지 ↗</a> "
             "에서 해당 수집을 실행하세요(토큰은 화면에 두지 않습니다).</p>")
     return CSS + f"<div class=\"wb\"><h5>⏱️ 오늘 첫 5분 <span class=\"s\">· 지금 움직일 일만 모았어요</span></h5>{body}{link}</div>"

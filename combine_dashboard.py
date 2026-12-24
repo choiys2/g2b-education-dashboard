@@ -54,7 +54,7 @@ def _branch(opp):
 
 
 def _office_apps():
-    """오피스 휴게실·회의실에 연결할 앱 카드. 비공개 개인 앱 목록(app_home.personal_apps: https·허용 도메인 검증됨)에서 두 개만 고른다."""
+    """오피스 휴게실·회의실에 연결할 앱 카드. 비공개 개인 앱 목록(app_home.personal_apps: https·허용 도메인 검증됨)에서 휴게실(축구·자동차·사무라이)·회의실 앱만 고른다."""
     try:
         import app_home
         apps = app_home.personal_apps()
@@ -64,7 +64,9 @@ def _office_apps():
     out = {}
     for a in apps:
         n = str(a.get("name") or "")
-        key = "game" if any(w in n for w in ("축구", "게임", "피파", "FIFA")) else ("meeting" if any(w in n for w in ("회의", "전략")) else None)
+        key = ("samurai" if any(w in n for w in ("사무라이", "무사", "검객")) else "car" if any(w in n for w in ("자동차", "레이싱", "드라이브")) else "game" if any(w in n for w in ("축구", "게임", "피파", "FIFA")) else ("meeting" if any(w in n for w in ("회의", "전략")) else None))
+        if "아이언건" in n:
+            key = "game2"   # 휴게실 네 번째 칸(이름에 '아이언건')
         if key and key not in out:
             out[key] = {k: a[k] for k in ("name", "desc", "icon", "color", "url")}
     print(f"오피스 앱: {len(out)}개")
@@ -1238,7 +1240,30 @@ def main():
     # 오피스 3D 번들(three.js 포함 한 파일, office3d/build.sh 로 만든 static_data/office3d.bundle.js). 없으면 평면 오피스로 대체된다.
     try:
         _b = open("static_data/office3d.bundle.js", encoding="utf-8").read().replace("</script", "<\\/script")
-        html = html.replace("<!--__OFFICE3D__-->", "<script>" + _b + "</script>", 1)
+        # 지연 로딩: 번들은 오피스를 처음 그릴 때만 받아 실행한다. 기본은 실행하지 않는 상자(text/plain)에 담아 두고,
+        # SPLIT_ASSETS=1(배포)이면 출력 폴더의 assets/o3.js 로 따로 뺀다(배포 때 암호화되어 assets/o3.bin 으로 나간다).
+        _split = os.environ.get("SPLIT_ASSETS") == "1" and out_path
+        if _split:
+            _ad = os.path.join(os.path.dirname(os.path.abspath(out_path)), "assets")
+            os.makedirs(_ad, exist_ok=True)
+            with open(os.path.join(_ad, "o3.js"), "w", encoding="utf-8") as _f:
+                _f.write(open("static_data/office3d.bundle.js", encoding="utf-8").read())
+        _stub = ("(function(){var real=null;"
+                 "function load(){if(window.__o3p)return window.__o3p;window.__o3p=(async function(){"
+                 "var b=document.getElementById('o3src'),t;"
+                 "if(b){t=b.textContent;b.remove();}"
+                 "else if(window.__vsAsset){t=await window.__vsAsset('/assets/o3.bin');}"
+                 "else{var r=await fetch('/assets/o3.js',{credentials:'same-origin'});if(!r.ok)throw new Error('no3d');t=await r.text();}"
+                 "var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);"
+                 "if(!window.office3d||window.office3d.__stub)throw new Error('no3d');})();"
+                 "window.__o3p.catch(function(){window.__o3p=null;});return window.__o3p;}"
+                 "window.office3d=function(h,o){var hd={dead:false,real:null,dispose:function(){hd.dead=true;try{hd.real&&hd.real.dispose&&hd.real.dispose();}catch(e){}}};"
+                 "var ph=null;try{ph=document.createElement('div');ph.setAttribute('data-o3ld','1');ph.style.cssText='padding:28px;text-align:center;color:#64748b;font:600 13px system-ui,sans-serif';ph.textContent='오피스를 불러오는 중…';h.appendChild(ph);}catch(e){}"
+                 "load().then(function(){if(hd.dead)return;try{ph&&ph.remove();}catch(e){}hd.real=window.office3d(h,o);})"
+                 ".catch(function(){try{ph&&(ph.textContent='오피스를 불러오지 못했습니다. 위쪽 보기 막대에서 다른 보기를 선택해 주세요.');}catch(e){}});"
+                 "return hd;};window.office3d.__stub=1;})();")
+        html = html.replace("<!--__OFFICE3D__-->",
+                            ("" if _split else '<script type="text/plain" id="o3src">' + _b + "</script>") + "<script>" + _stub + "</script>", 1)
     except OSError:
         html = html.replace("<!--__OFFICE3D__-->", "", 1)
     # 아이폰 앱 홈(모바일 기본, static_data/phone_home.html)
@@ -1250,9 +1275,22 @@ def main():
     # 화면 찾기(Ctrl+K)·즐겨찾기·모바일 바닥 탭·접근성 이름 채우기(static_data/ux_boost.html)
     try:
         _u = open("static_data/ux_boost.html", encoding="utf-8").read()
+        try:
+            _u += open("static_data/ux_work.html", encoding="utf-8").read()
+        except OSError:
+            pass
         html = html.replace("<!--__UXBOOST__-->", _u, 1)
     except OSError:
         html = html.replace("<!--__UXBOOST__-->", "", 1)
+    # 오늘의 키워드(CP '오늘의 소식', 공개 자료·규칙 기반, 실패해도 배포는 계속)
+    try:
+        import daily_keywords as _dk
+        _kw = json.dumps(_dk.build(), ensure_ascii=False).replace("</", "<\\/")
+        _kv = open("static_data/keyword_view.html", encoding="utf-8").read().replace("__KEYWORDS_JSON__", _kw)
+        html = html.replace("<!--__KEYWORDS__-->", _kv, 1)
+    except Exception as _e:
+        print("[오늘의 키워드 건너뜀]", type(_e).__name__)
+        html = html.replace("<!--__KEYWORDS__-->", "", 1)
     # 📖 3D 책 보기(static_data/book_view.html, 화면 맨 끝에서 책장 보기를 교체)
     try:
         _bk = open("static_data/book_view.html", encoding="utf-8").read()
