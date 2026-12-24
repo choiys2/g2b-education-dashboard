@@ -61,6 +61,7 @@
 - (2026-12-24 사용자 확정) 제안서 **표준 양식 = `proposal_studio/std/`**(비상 2024 수주 제안서 구성, 도식 부품 14종, PDF·편집용 PPTX). 사용법·도식 고르기·글쓰기 규칙은 playbook §26. **ver1 확정(1차본)**: 제안서 작업은 `.claude/skills/visang-proposal-standard` 스킬을 다른 제안서 스킬보다 먼저 쓴다. 채팅용 묶음은 `python3 -m proposal_studio.std.build_skill`. 스튜디오 웹 도구 "표준안 ver1" 화면은 `std/figs.js` 하나로 그린다. 고칠 때는 스킬 문서·figs.js·figs.py 를 함께 맞추고 ver2 로 올린다. 실제 제안 내용·사진·증빙은 공개 저장소에 넣지 않음.
 - (2026-12-24 추가) **표준안 ver2**: 테마 18종(비상 교과서·교재 표지 색감 + 기존 제안서)·표지 11종을 제작 전에 고른다(`book.json` 의 theme·cover·scene, 스튜디오 "표준안 ver2 › 테마·표지", 프로젝트별 저장). 도식 17종(달력·시간표·하루 동선 추가), 평가본 업체명 가림·쪽수 한도·배점 조견표 옵션. 원본 표지 그림은 옮기지 않고 색의 짝·구성 비율만 사용. 견본판은 `python3 -m proposal_studio.std.samples <폴더>`.
 - (2026-12-24 추가) 표준안에 밝은 테마 4종(`lt_sky`·`lt_mint`·`lt_peach`·`lt_lilac`)·표지 4종(`call`·`tiles`·`shelf`·`bubble`) 추가 → **테마 22종·표지 15종**. 긴 제안서 점검 규칙(요구사항 원문 되짚기·물량 역산·되풀이 말·통과선·블라인드)은 스킬 `references/check.md` 11~15.
+- (2026-12-24 추가) **비상만의 무기(추가 제안)는 모든 제안서의 필수 단계**: 방법은 `visang-proposal-standard/references/kick.md`, 내부 수치가 든 자산 표는 비공개 `strategy_room/kick_weapons.md`(공개 저장소에 옮기지 않음). 직접 그린 삽화 3종(`cutaway`·`trail`·`sidomap`) 추가 → **도식 20종**.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 보기·앱 홈 구조 (사용자 지시 2026-12-19, 이전 '층 안내'안 폐기)

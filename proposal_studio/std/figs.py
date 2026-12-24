@@ -160,3 +160,10 @@ def dayline(rows,lo,hi):
             w=X(b)-X(a)-2; fs=min(11.3,max(9.2,11.3*(w-3)/n1)); w=max(w,n1*fs/11.3+5)
             o+=f'<rect x="{x-w/2:.0f}" y="{y}" width="{w:.0f}" height="36" fill="{c}"/>'+''.join(T(x,y+22+(j-(len(q)-1)/2)*13,z,round(fs,1),1,'#24384f' if L else '#fff') for j,z in enumerate(q))
     return svg(H+2,o)
+
+def scene(fid,text):
+    """직접 그린 삽화(cutaway·trail·sidomap). figs.js 한 곳에서만 그려 화면과 문서가 늘 같다."""
+    import subprocess; from pathlib import Path
+    r=subprocess.run(['node','-e','const F=require(process.argv[1]);process.stdout.write(F.draw(process.argv[2],process.argv[3]))',str(Path(__file__).with_name('figs.js')),fid,text],capture_output=True,text=True)
+    if r.returncode: raise ValueError(next((x for x in r.stderr.splitlines() if 'Error:' in x),r.stderr[-300:]))
+    return r.stdout

@@ -12,10 +12,10 @@ const ok = (n, c, x) => { if (!c) bad++; log.push((c ? '✅ ' : '❌ ') + n + (x
     window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? { save: async x => window.__dl.push([x.filename, x.data.length || x.data.size]) } : n === 'user' ? { me: async () => ({ name: '시험' }) } : null };
   });
   await pg.goto('file://' + HTML + '#home', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
-  await pg.click('[data-tile="std"]'); await pg.waitForTimeout(200); ok('홈 타일로 열기', await pg.locator('.stdpick button').count() === 17);
+  await pg.click('[data-tile="std"]'); await pg.waitForTimeout(200); ok('홈 타일로 열기', await pg.locator('.stdpick button').count() === 20);
   await pg.screenshot({ path: OUT + '/std_fig.png', fullPage: true });
   for (const id of await pg.$$eval('.stdpick button', a => a.map(x => x.dataset.fig))) { await pg.click(`[data-fig="${id}"]`); if (!await pg.locator('#stdOut svg').count() || !await pg.locator('#stdErr').isHidden()) ok('도식 ' + id, false) }
-  ok('17종 모두 그려짐', true);
+  ok('20종 모두 그려짐', true);
   await pg.click('[data-stab="look"]'); ok('테마 22·표지 15', await pg.locator('[data-lt]').count() === 22 && await pg.locator('[data-lc]').count() === 15);
   await pg.click('[data-lt="bk_teal"]'); await pg.click('[data-lc="folio"]'); await pg.selectOption('#lookSc', 'books'); await pg.waitForTimeout(100); ok('고른 값 표시', (await pg.innerText('#lookTx')) === '"theme": "bk_teal", "cover": "folio", "scene": "books"');
   await pg.screenshot({ path: OUT + '/std_look.png', fullPage: true }); await pg.click('[data-lc="rings"]'); ok('그림 창 없는 표지는 장면 숨김', !await pg.locator('#lookSc').count()); await pg.click('[data-stab="fig"]');
