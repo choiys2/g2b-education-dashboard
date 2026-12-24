@@ -1,4 +1,4 @@
-/* 비상 표준안 ver1 도식 부품 — figs.py 와 같은 그림을 글 몇 줄로 그린다. 스튜디오 화면·문서 렌더러 공용.
+/* 비상 표준안 ver2 도식 부품 — figs.py 와 같은 그림을 글 몇 줄로 그린다. 스튜디오 화면·문서 렌더러 공용.
    글 형식: 한 줄에 하나, 칸은 | 로 나눈다. # 으로 시작하는 줄은 범례·이름 등 덧붙임. */
 (function (root) {
   "use strict";
@@ -100,6 +100,66 @@
     var r = q.r; need(r, 2, 7); var u = q.leg[0] == null ? "분" : q.leg[0], v = r.map(function (x) { return num(x[1], x[0]); }), s = v.reduce(function (a, b) { return a + b; }, 0), K = ["#5d9bd5", MID, "#1c3f74", TEAL, GRAY, BLUE, NAVY], x = 3, o = ""; if (!(s > 0) || Math.min.apply(0, v) < 0) throw new Error("값은 0보다 커야 합니다");
     v.forEach(function (a, i) { var w = a / s * 710; o += box(x, 8, w - 3, 40, K[i]) + T(x + w / 2 - 1, 33, r[i][0], 13, 1, "#fff") + T(x + w / 2 - 1, 66, r[i][1] + u, 12); x += w; }); return svg(74, o);
   };
+  function hm(s) { var m = String(s || "").match(/^\s*(\d{1,2})(?::(\d{2}))?\s*$/); if (!m || +m[1] > 24) throw new Error("시각은 9 또는 13:30 처럼 적어 주세요: " + (s || "빈칸")); return +m[1] + (+m[2] || 0) / 60; }
+  var PAL = [NAVY, BLUE, MID, TEAL, GRAY, "#dfe5ea"];
+  function col(s, i) { var k = ["진한색", "하늘색", "파랑", "청록", "회색", "연한색"].indexOf(String(s || "").trim()); return PAL[k < 0 ? i % 4 : k]; }
+  D.timetable = function (q) {
+    var ts = null, r = [], days = q.leg.filter(Boolean).slice(0, 6); q.r.forEach(function (x) { if (/^시각/.test(x[0])) ts = x.slice(1).filter(Boolean); else r.push(x); });
+    if (!ts || ts.length < 2 || ts.length > 14) throw new Error("'시각 | 09 | 10 | …' 줄이 필요합니다(2~14칸)");
+    if (!days.length) throw new Error("'# 1일차 | 2일차' 줄이 필요합니다");
+    need(r, 1, 40);
+    var h = 32, n = days.length, w = 630 / n, o = box(0, 0, 716, 30, NAVY) + T(43, 20, "시간", 12, 1, "#fff");
+    days.forEach(function (d, i) { o += T(86 + w * (i + .5), 20, d, 13, 1, "#fff"); });
+    ts.forEach(function (t, i) { o += box(0, 30 + i * h, 84, h - 1, "#ececec") + T(42, 30 + i * h + h / 2 + 4, t, 11.2) + P("M86 " + (30 + i * h + h) + "H716", 0, "#e1e6ea"); });
+    r.forEach(function (x) {
+      var d = num(x[0], "날") - 1, a = num(x[1], "시작 칸") - 1, k = num(x[2], "칸 수");
+      if (d < 0 || d >= n || a < 0 || k < 1 || a + k > ts.length) throw new Error("시간표 밖입니다: " + x.join(" | "));
+      var c = col(x[5], d), y = 30 + a * h, two = x[4] && k > 1, ink = c === "#dfe5ea" ? "#24384f" : "#fff";
+      o += box(86 + w * d + 1.5, y + 1, w - 3, k * h - 2, c) + T(86 + w * (d + .5), y + k * h / 2 + (two ? -3 : 4), x[3], 12.4, 1, ink) + (two ? T(86 + w * (d + .5), y + k * h / 2 + 13, x[4], 11, 0, ink) : "");
+    });
+    return svg(32 + ts.length * h, o);
+  };
+  D.calendar = function (q) {
+    var hd = {}, r = [];
+    q.r.forEach(function (x) { if (/^쉬는 ?날/.test(x[0])) hd[day(x[1])] = x[2] || ""; else r.push([x[0], day(x[1]), x[2] ? day(x[2]) : day(x[1]), x[3], x[4]]); });
+    need(r, 1, 14);
+    r.forEach(function (x) { if (x[2] < x[1]) throw new Error("끝나는 날이 시작보다 빠릅니다: " + x[0]); });
+    var s = Math.min.apply(0, r.map(function (x) { return x[1]; })), z = Math.max.apply(0, r.map(function (x) { return x[2]; }));
+    s -= (new Date(s * 864e5).getUTCDay() + 6) % 7;
+    var W = Math.ceil((z - s + 1) / 7); if (W > 9) throw new Error("9주까지 그릴 수 있습니다(지금 " + W + "주)");
+    var w = 716 / 7, h = 62, o = box(0, 0, 716, 24, NAVY);
+    "월화수목금토일".split("").forEach(function (t, i) { o += T(w * (i + .5), 17, t, 12, 1, "#fff"); });
+    for (var k = 0; k < W * 7; k++) {
+      var d = s + k, dt = new Date(d * 864e5), x = k % 7 * w, y = 24 + Math.floor(k / 7) * h, off = d in hd, dd = dt.getUTCDate();
+      o += box(x, y, w, h, k % 7 > 4 || off ? "#f3f4f6" : "#fff", "#d3dae1") + T(x + 7, y + 15, dd === 1 || !k ? dt.getUTCMonth() + 1 + "/" + dd : dd, 11.5, 1, off || k % 7 === 6 ? RED : "#444", "start") + (off ? T(x + w - 6, y + 15, hd[d], 10.3, 0, RED, "end") : "");
+    }
+    r.forEach(function (x, i) {
+      var a = x[1] - s, last = x[2] - s, first = true, ln = /2/.test(x[3] || "") ? 1 : 0, c = col(x[4], i);
+      while (a <= last) {
+        var b = Math.min(last, Math.floor(a / 7) * 7 + 6), X = a % 7 * w + 3, V = (b - a + 1) * w - 6, y = 44 + Math.floor(a / 7) * h + ln * 20;
+        o += box(X, y, V, 18, c, 0, 3) + (first || b - a > 1 ? T(X + V / 2, y + 13, x[0], 11, 1, c === "#dfe5ea" ? "#24384f" : "#fff") : "");
+        first = false; a = b + 1;
+      }
+    });
+    return svg(25 + W * h, o);
+  };
+  D.dayline = function (q) {
+    var G = [], M = {}, all = [], o = "";
+    q.r.forEach(function (x) { if (!Object.prototype.hasOwnProperty.call(M, x[0])) { M[x[0]] = G.length; G.push([x[0], []]); } var a = hm(x[1]), b = hm(x[2]); if (b <= a) throw new Error("끝 시각이 시작보다 빠릅니다: " + (x[3] || x[0])); all.push(a, b); G[M[x[0]]][1].push([a, b, x[3] || "", x[4]]); });
+    need(G, 1, 6);
+    var lo = Math.floor(Math.min.apply(0, all)), hi = Math.ceil(Math.max.apply(0, all)), H = 26 + G.length * 42;
+    function X(v) { return 100 + (v - lo) / (hi - lo) * 598; }
+    for (var v = lo; v <= hi; v++) o += P("M" + f(X(v)) + " 20V" + H, 0, "#dfe5ea") + T(X(v), 14, v + "시", 10.5, 0, "#666");
+    G.forEach(function (g, i) {
+      var y = 26 + i * 42; o += box(0, y, 86, 36, "#ececec") + T(43, y + 23, g[0], 12, 1);
+      g[1].forEach(function (s) {
+        var c = col(s[3], i), n = Math.max(1, s[2].length * 10.5), w = X(s[1]) - X(s[0]) - 2, z = Math.min(11.3, Math.max(9.2, 11.3 * (w - 3) / n)), m = (X(s[0]) + X(s[1])) / 2;
+        w = Math.max(w, n * z / 11.3 + 5);
+        o += box(m - w / 2, y, w, 36, c) + T(m, y + 22, s[2], z, 1, c === "#dfe5ea" ? "#24384f" : "#fff");
+      });
+    });
+    return svg(H + 2, o);
+  };
   D.bars = function (q) {
     var r = q.r; need(r, 2, 10); var v = r.map(function (x) { var a = num(x[1], x[0]); if (a < 0) throw new Error("막대 값은 0 이상이어야 합니다: " + x[0]); return a; }), mx = Math.max.apply(0, v) || 1, o = "";
     r.forEach(function (x, i) { var y = 12 + i * 27, w = v[i] / mx * 430; o += T(180, y + 13, x[0], 12.3, 1, "#222", "end") + box(190, y, w, 18, v[i] === mx ? NAVY : MID) + T(196 + w, y + 13, x[2] || x[1], 11.5, 0, "#222", "start"); }); return svg(r.length * 27 + 18, o, "#f6f8fa");
@@ -138,10 +198,13 @@
     ["loop4", "개선 고리", "되돌아옴", "결과를 다음 회차에 반영할 때", "끝이 막힌 화살표", "이름 | 하는 일 | 다음까지 시간 (4줄)", "운영 | 설문 수집 | 당일\n분석 | 낮은 문항 표시 | 1일 뒤\n결정 | 담당자 지정 | 2일 뒤\n수정 | 안내서 반영 | 다음 회차"],
     ["riskmap", "위험 지도", "가능성과 영향", "먼저 막을 위험을 고를 때", "상·중·하 글자만 있는 표", "위험 | 가능성 1~4 | 영향 1~4 (2~6줄)", "명단 지연 | 3 | 3\n수강 지연 | 4 | 2\n인원 쏠림 | 2 | 2\n이동 곤란 | 3 | 4\n저작권 | 1 | 3"],
     ["orgchart", "조직도", "책임과 보고", "누가 무엇을 맡는지 보일 때", "이름만 있는 나무 그림", "# 발주기관\n총괄 | 이름 | 하는 일1 | 하는 일2\n왼쪽 · 오른쪽 | 같은 형식\n팀 | 이름 | 일1 | 일2 | 연결 인력 (2~4줄)", "# 가상교육청\n총괄 | 사업총괄 1명 | 연락 창구 | 일정과 예산\n왼쪽 | 지원 조직 | 자료 검토 | 플랫폼\n오른쪽 | 자문위원 3명 | 표본 검토 | 의견서\n팀 | 교과팀 2명 | 자료 개발 | 강사 관리 | 강사 20\n팀 | 운영팀 3명 | 수강 관리 | 현장 운영 | 현장 요원 3\n팀 | 성과팀 1명 | 진단 분석 | 보고서 | 자문 지원"],
-    ["room", "교실 배치", "공간", "분반실과 실습 자리를 보일 때", "네모 평면도", "# 이름표 5개(벽 | 화면 | 모둠 | 출력 | 강사)\n모둠 | 개수(1~5)\n인원 | 모둠당(1~4)", "# 기록 벽 | 화면 | 모둠 | 출력 자리 | 강사 자리\n모둠 | 5\n인원 | 4"]
+    ["room", "교실 배치", "공간", "분반실과 실습 자리를 보일 때", "네모 평면도", "# 이름표 5개(벽 | 화면 | 모둠 | 출력 | 강사)\n모둠 | 개수(1~5)\n인원 | 모둠당(1~4)", "# 기록 벽 | 화면 | 모둠 | 출력 자리 | 강사 자리\n모둠 | 5\n인원 | 4"],
+    ["calendar", "달력", "겹침", "두 일정이 같은 주에 겹치거나 연휴에 걸릴 때", "겹침이 없는 단순 일정", "이름 | 시작 | 끝 | 줄(1줄·2줄) | 색\n쉬는 날 | 날짜 | 이름\n색: 진한색 하늘색 파랑 청록 회색 연한색", "1기 집합 연수 | 2027-01-25 | 2027-01-28 | 1줄 | 진한색\n2기 집합 연수 | 2027-02-01 | 2027-02-04 | 1줄 | 하늘색\n1기 학교 실행 | 2027-02-01 | 2027-02-05 | 2줄 | 청록\n성과공유회 | 2027-02-17 | | 1줄 | 회색\n쉬는 날 | 2027-02-08 | 대체휴일"],
+    ["timetable", "시간표", "시간 배치", "여러 날의 과정을 시간대로 보일 때", "하루짜리 행사", "# 날 이름 (1~6개)\n시각 | 칸 이름 (2~14개)\n날 번호 | 시작 칸 | 칸 수 | 제목 | 설명 | 색", "# 1일차 | 2일차 | 3일차\n시각 | 09 | 10 | 11 | 13 | 14 | 15\n1 | 1 | 1 | 등록·개회 | | 회색\n1 | 2 | 2 | 수업 읽기 | 1~2차시 | 진한색\n1 | 4 | 3 | 단원 다시 짜기 | 3~5차시 | 파랑\n2 | 1 | 3 | 수업 만들기 | 6~8차시 | 하늘색\n2 | 4 | 3 | 동료 검토 | 9~11차시 | 진한색\n3 | 1 | 3 | 현장 방문 | 12~14차시 | 청록\n3 | 4 | 2 | 나눔 | 15~16차시 | 파랑\n3 | 6 | 1 | 폐회 | | 회색"],
+    ["dayline", "하루 동선", "동시 진행", "같은 시각에 두 팀이나 차량이 함께 움직일 때", "일정이 한 줄뿐일 때", "줄 이름 | 시작 | 끝 | 할 일 | 색\n시각은 9 또는 13:30", "연수생 | 9 | 10 | 이동 | 회색\n연수생 | 10 | 12 | 기관 방문 | 진한색\n연수생 | 12 | 13:30 | 점심 | 연한색\n연수생 | 13:30 | 17 | 공연과 나눔 | 파랑\n버스 | 8:30 | 9 | 대기 | 연한색\n버스 | 9 | 10 | 운행 | 청록\n버스 | 10 | 12 | 주차장 대기 | 연한색\n안전 담당 | 9 | 9:30 | 인원 확인 | 회색\n안전 담당 | 17 | 17:30 | 인원 확인 | 회색"]
   ].map(function (x) { return { id: x[0], name: x[1], rel: x[2], when: x[3], avoid: x[4], format: x[5], sample: x[6] }; });
   function draw(id, text) { if (!Object.prototype.hasOwnProperty.call(D, id)) throw new Error("없는 도식입니다: " + id); return D[id](parse(text)); }
   function block(b) { try { return draw(b.fig, b.text); } catch (x) { return '<div class="note">※ 도식을 그리지 못했습니다: ' + e(x.message) + "</div>"; } }
-  var API = { version: "ver1", list: LIST, draw: draw, block: block };
+  var API = { version: "ver2", list: LIST, draw: draw, block: block };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.STDFIGS = API;
 })(this);

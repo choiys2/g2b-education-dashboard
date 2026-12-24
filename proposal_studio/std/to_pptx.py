@@ -35,7 +35,7 @@ def fill(tf,ps,al,l=None):
         if l: p.line_spacing=Pt(round(l*.75,1))
         for r in rs: run(p,r)
         if not rs: p.font.size=Pt(8)
-def tb(s,x,y,w,h,ps,al,l,one,anchor=MSO_ANCHOR.TOP):
+def tb(s,x,y,w,h,ps,al,l,one,anchor=MSO_ANCHOR.TOP,nw=False):
     ps=[q for q in ps] 
     if not any(ps): return
     if one:
@@ -44,7 +44,7 @@ def tb(s,x,y,w,h,ps,al,l,one,anchor=MSO_ANCHOR.TOP):
         elif al in('right','end'): x-=g; w+=g
         else: w+=g
     else: w+=5; 
-    t=s.shapes.add_textbox(E(x),E(y),E(max(w,4)),E(max(h,4))); f=t.text_frame; f.margin_left=f.margin_right=f.margin_top=f.margin_bottom=0; f.word_wrap=True; f.vertical_anchor=anchor; fill(f,ps,al,l); return t
+    t=s.shapes.add_textbox(E(x),E(y),E(max(w,4)),E(max(h,4))); f=t.text_frame; f.margin_left=f.margin_right=f.margin_top=f.margin_bottom=0; f.word_wrap=not nw; f.vertical_anchor=anchor; fill(f,ps,al,l); return t
 def ff(s,it):
     for g in ([it['g']] if it.get('f') else [[q] for q in it['g']]):
         g=[q for q in g if len(q['pts'])>1]
@@ -108,7 +108,7 @@ for f in sorted(glob.glob(D+'/*.json')):
             if it['c']: c.line.color.rgb=rgb(it['c'])
             c.line.width=Pt(max(.25,it['w']*.75)); dash(c.line,it['d'])
         elif t=='fr': ff(s,it)
-        elif t=='tx': tb(s,r[0],r[1],r[2],r[3],it['p'],it['a'],it['l'],it['one'])
+        elif t=='tx': tb(s,r[0],r[1],r[2],r[3],it['p'],it['a'],it['l'],it['one'],nw=bool(it.get('nw')))
         elif t=='stx':
             q=tb(s,r[0],r[1],r[2],r[3],it['p'],it['a'],None,1,MSO_ANCHOR.MIDDLE)
             if q is not None and it.get('rot'):

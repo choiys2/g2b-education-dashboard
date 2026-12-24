@@ -91,11 +91,18 @@ def riskmap(items):
         k=seen.get((p,q),0); seen[(p,q)]=k+1; c='#c0504d' if p+q>=6 else ORG if p+q>=4 else '#5f8f55'; x=56+(p-1)*78+(38 if not k else 60)-(14 if k==0 and [(b,c_) for _,b,c_ in items].count((p,q))>1 else 0); y=177-(q-1)*48
         o+=f'<circle cx="{x}" cy="{y}" r="14" fill="{c}" stroke="#fff" stroke-width="2"/>'+T(x,y+5,i+1,13.5,1,'#fff')+f'<circle cx="406" cy="{24+i*33}" r="12" fill="{c}"/>'+T(406,29+i*33,i+1,12.5,1,'#fff')+T(428,29+i*33,t,13,a='start')
     return svg(226,o)
+def _tw(t,fs): return sum(1 if ord(c)>255 else .58 if c!=' ' else .3 for c in t)*fs*.93
 def ratio(parts,unit='분'):
     """시간·분량 나누기. parts=[(이름,값)]"""
     s=sum(v for _,v in parts); C=['#5d9bd5',MID,'#1c3f74',TEAL,GRAY,BLUE]; x=3; o=''
-    for i,(t,v) in enumerate(parts): w=v/s*710; o+=f'<rect x="{x:.0f}" y="8" width="{w-3:.0f}" height="40" fill="{C[i%6]}"/>'+T(x+w/2-1,33,t,13,1,'#fff')+T(x+w/2-1,66,f'{v}{unit}',12); x+=w
-    return svg(74,o)
+    low=False
+    for i,(t,v) in enumerate(parts):
+        w=v/s*710; ok=_tw(t,13)<w-8; low|=not ok
+        o+=f'<rect x="{x:.0f}" y="8" width="{w-3:.0f}" height="40" fill="{C[i%6]}"/>'
+        # 칸이 좁으면 이름을 칸 아래로 내린다
+        o+=T(x+w/2-1,33,t,13,1,'#fff')+T(x+w/2-1,66,f'{v}{unit}',12) if ok else T(x+w/2-1,33,f'{v}',13,1,'#fff')+T(min(x+w/2-1,714-_tw(t,11)/2),66 if i%2 else 82,t,11,1)
+        x+=w
+    return svg(90 if low else 74,o)
 def bars(rows,unit='',mx=None):
     """크기 비교. rows=[(이름,값,표시 글)]. 축은 0에서 시작"""
     mx=mx or max(v for _,v,_ in rows); o=''
@@ -121,3 +128,34 @@ def room(groups=5,seats=4,labels=('기록 벽','화면','모둠','출력 자리'
     for x,y,t,ox,oy,a in [(90,16,labels[0],250,24,'end'),(275,16,labels[1],590,60,'start'),(320,90,labels[2],610,318,'start'),(36,296,labels[3],40,300,'start'),(355,284,labels[4],470,372,'start')]:
         p=I(x,y,25); o+=f'<path d="M{p[0]:.0f} {p[1]:.0f}L{ox} {oy}" stroke="{RED}"/><circle cx="{p[0]:.0f}" cy="{p[1]:.0f}" r="3" fill="{RED}"/>'+T(ox+(5 if a=='start' else -5),oy+4,t,12.5,1,a=a)
     return f'<svg viewBox="0 -22 716 414" style="width:100%;display:block">{o}</svg>'
+def timetable(days,times,blocks,h=30):
+    """여러 날의 시간표. days=[(날,글)], times=[시각], blocks=[(날 0~,줄 0~,줄 수,[글],색)]"""
+    n=len(days); w=(716-86)/n; o=f'<rect width="716" height="40" fill="{NAVY}"/>'+T(43,25,'시간',12,1,'#fff')
+    for i,(a,b) in enumerate(days): o+=T(86+w*(i+.5),18,a,13.5,1,'#fff')+T(86+w*(i+.5),33,b,10.8,0,'#d5e2f0')
+    for i,t in enumerate(times): o+=f'<rect y="{40+i*h}" width="84" height="{h-1}" fill="#ececec"/>'+T(42,40+i*h+h/2+4,t,11.2)+f'<path d="M86 {40+i*h+h}H716" stroke="#e1e6ea"/>'
+    for d,r,k,l,c in blocks:
+        x=86+w*d; y=40+r*h; L=c in('#eef2f5','#dfe5ea','#cfe0ef','#ffffff'); o+=f'<rect x="{x+1.5:.1f}" y="{y+1}" width="{w-3:.1f}" height="{k*h-2}" fill="{c}"/>'
+        for j,q in enumerate(l): o+=T(x+w/2,y+k*h/2+4+(j-(len(l)-1)/2)*16,q,12.4 if j==0 else 11,1 if j==0 else 0,'#24384f' if L else '#fff')
+    return svg(40+len(times)*h+2,o)
+def calendar(start,weeks,marks,holidays=(),h=62):
+    """달력에 겹침 보이기. start=첫 월요일, marks=[(시작,끝,글,색,줄 0~2)], holidays={날짜:이름}"""
+    w=716/7; hd=dict(holidays); o=f'<rect width="716" height="24" fill="{NAVY}"/>'+''.join(T(w*(i+.5),17,'월화수목금토일'[i],12,1,'#fff') for i in range(7))
+    for k in range(weeks*7):
+        d=start+timedelta(k); x,y=k%7*w,24+k//7*h; rest=k%7>4 or d in hd
+        o+=f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" fill="{"#f3f4f6" if rest else "#fff"}" stroke="#d3dae1"/>'+T(x+7,y+15,f'{d.month}/{d.day}' if d.day==1 or k==0 else d.day,11.5,1,RED if d in hd or k%7==6 else '#444','start')+(T(x+w-6,y+15,hd[d],10.3,0,RED,'end') if d in hd else '')
+    for a,b,t,c,ln in marks:
+        k=(a-start).days; e=(b-start).days; first=1
+        while k<=e:
+            z=min(e,k//7*7+6); x=k%7*w+3; W=(z-k+1)*w-6; y=24+k//7*h+20+ln*20; o+=f'<rect x="{x:.1f}" y="{y}" width="{W:.1f}" height="18" rx="3" fill="{c}"/>'+T(x+W/2,y+13,t if first or z-k>1 else '',11,1,'#fff'); first=0; k=z+1
+    return svg(24+weeks*h+1,o)
+def dayline(rows,lo,hi):
+    """하루 동선. rows=[(줄 이름,[(시작 시,끝 시,글,색)])] 시는 소수(9.5=9시 30분)"""
+    X=lambda v:100+(v-lo)/(hi-lo)*598; o=''; H=26+len(rows)*42
+    for v in range(int(lo),int(hi)+1): o+=f'<path d="M{X(v):.0f} 20V{H}" stroke="#dfe5ea"/>'+T(X(v),14,f'{v}시',10.5,0,'#666')
+    for i,(n,s) in enumerate(rows):
+        y=26+i*42; o+=f'<rect y="{y}" width="86" height="36" fill="#ececec"/>'+T(43,y+23,n,12,1)
+        for a,b,t,c in s:
+            L=c in('#cfe0ef','#dfe5ea'); q=t.split('/'); x=(X(a)+X(b))/2; n1=max(_tw(z,11.3) for z in q)
+            w=X(b)-X(a)-2; fs=min(11.3,max(9.2,11.3*(w-3)/n1)); w=max(w,n1*fs/11.3+5)
+            o+=f'<rect x="{x-w/2:.0f}" y="{y}" width="{w:.0f}" height="36" fill="{c}"/>'+''.join(T(x,y+22+(j-(len(q)-1)/2)*13,z,round(fs,1),1,'#24384f' if L else '#fff') for j,z in enumerate(q))
+    return svg(H+2,o)

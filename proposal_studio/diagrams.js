@@ -224,7 +224,7 @@
       return (i && b.down !== false ? '<div class="xdown s">▼</div>' : "") + '<div class="xbr' + (r.hi ? " hi" : "") + '" style="grid-template-columns:' + lw + 'mm 1fr"><div class="xbl"><b>' + m(r.label || "") + "</b>" + (r.sub ? "<small>" + m(r.sub) + "</small>" : "") + '</div><div class="xbc" style="grid-template-columns:' + (r.cols ? "repeat(" + r.cols + ",1fr)" : tpl.join(" ")) + '">' + inner + "</div></div>";
     }).join("") + "</div>" + (b.result ? '<div class="xdown">▼</div>' + band({ text: b.result }) : "");
   }
-  /* 표준안 ver1 도식: {type:'fig', fig:'funnel', text:'줄마다 칸 | 칸'} */
+  /* 표준안 ver2 도식: {type:'fig', fig:'funnel', text:'줄마다 칸 | 칸'} */
   var SF = typeof require === "function" && typeof module !== "undefined" ? require("./std/figs.js") : root.STDFIGS;
   function fig(b) { return SF ? SF.block(b) : ""; }
   var X = { fig: fig, board: board, arch: arch, pair: pair, band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };

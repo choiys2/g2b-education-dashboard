@@ -96,7 +96,8 @@ HEXG='<svg class="art" viewBox="0 0 794 130"><defs><linearGradient id="h1" x1="0
 ROM=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ']
 CSS=r'''
 @page{size:210mm 297mm;margin:0}*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Nanum Gothic',sans-serif;color:#222;font-size:13px;line-height:1.45;-webkit-print-color-adjust:exact;word-break:keep-all;overflow-wrap:anywhere}
+@font-face{font-family:Cir;src:local('Noto Sans CJK KR'),local('WenQuanYi Zen Hei');size-adjust:90%;unicode-range:U+2460-2473}
+body{font-family:Cir,'Nanum Gothic',sans-serif;color:#222;font-size:13px;line-height:1.45;-webkit-print-color-adjust:exact;word-break:keep-all;overflow-wrap:anywhere}
 .pg{width:794px;height:1122.5px;position:relative;overflow:hidden;background:#fff;page-break-after:always;--k:1}
 .art{position:absolute;left:0;top:0;width:794px;height:130px}
 .rn{position:absolute;left:41px;top:42px;width:66px;text-align:center;color:#fff;font:34px/36px 'Nanum Myeongjo',serif}

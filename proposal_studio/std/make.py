@@ -6,12 +6,18 @@ from pathlib import Path
 from . import kit
 from .kit import *
 from .cover import ART
+from . import theme as TH
 HERE=Path(__file__).resolve().parent
 RL=['I','II','III','IV','V','VI','VII','VIII']
 def load(run,name):
     sp=importlib.util.spec_from_file_location('book_'+name,run/(name+'.py')); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.PG
 def build(run):
     cf=json.loads((run/'book.json').read_text()); CL,PROJ,TITLE,DATE,CH,LOOK=[cf.get(k) for k in ('client','project','title','date','chapters','look')]; LOOK=LOOK or {}
+    TH.RING_LABELS[:]=cf.get('ring_labels',[])[:6]
+    tid,cid=cf.get('theme','sky'),cf.get('cover','paper'); ARTS=[]
+    if tid not in TH.THEMES: raise SystemExit(f'테마 이름이 없습니다: {tid} (고를 수 있는 것: {", ".join(TH.THEMES)})')
+    def art(h): ARTS.append(h); return f'<section class="pg" data-kind="d"><!--ART{len(ARTS)-1}--></section>'
+    blind,plain=cf.get('blind',False),cf.get('numbering')=='plain'; LV,LVS=('','') if blind else (V,VS)
     kit.IMG[:]=[run/'img']; sys.path.insert(0,str(run))
     P=[p for m in cf['modules'] for p in load(run,m)]
     def head(ch): return HEXG+f'<div class="rn">{RL[ch-1]}</div><div class="ct">{CH[ch-1]}</div><div class="rb">{PROJ}</div>'
@@ -22,17 +28,26 @@ def build(run):
         return f'''<section class="pg" data-kind="d" style="background:#2bc3f3">{ART}<div style="position:absolute;left:35px;top:44px;color:#fff;font-weight:800;font-size:16px">{CL}</div><img src="{V}" style="position:absolute;right:42px;top:42px;height:25px;filter:brightness(0) invert(1)"><div style="position:absolute;left:66px;top:298px;width:390px;height:358px;background:#24586a"></div><div style="position:absolute;left:31px;top:268px;width:390px;height:358px;background:#fff;border:8px solid #2f8295;text-align:center"><div style="margin-top:62px;font-size:25px;line-height:1.55;font-weight:800;color:#1c3f74;letter-spacing:-1px">{'<br>'.join(TITLE)}</div><div style="margin-top:30px;font-size:19px;color:#5c6a74;font-weight:700">제/안/서 &nbsp;{DATE}</div><div style="border-top:1px solid #bbb;margin:22px 0 0;padding-top:16px"><img src="{VS}" style="height:44px"></div></div></section>'''
     nums={};cnt={}
     for p in P: cnt[p['ch']]=cnt.get(p['ch'],0)+1; p['no']=f"{ROM[p['ch']-1]}-{cnt[p['ch']]}"
+    if plain:
+        for i,p in enumerate(P): p['no']=str(i+2)  # 조견표가 1쪽
     secs={}
     for p in P:
         L=secs.setdefault(p['ch'],[])
         if p['sec'] and p['sec'] not in [x[0] for x in L]: L.append((p['sec'],p['no']))
+    def subs(ch,sec):
+        # 목차에 글머리(가·나·다)까지 두 줄로 싣는다. book.json "toc":"full"
+        L=[(p['sb'],p['no']) for p in P if p['ch']==ch and p['sec']==sec and p['sb']]; h=(len(L)+1)//2
+        c=lambda q:'<div style="flex:1">'+''.join(f'<div style="display:flex;font-size:11.4px;line-height:1.6;color:#444;letter-spacing:-.3px"><span style="flex:1;white-space:nowrap;overflow:hidden">{t}</span><span style="width:26px;text-align:right;color:#0a5f96;font-weight:700">{n}</span></div>' for t,n in q)+'</div>'
+        return f'<div style="display:flex;gap:18px;padding:2px 14px 0 50px">{c(L[:h])}{c(L[h:])}</div>'
     def contents():
         o=''
         for ch in sorted(secs):
-            o+=f'<div style="display:flex;height:31px;margin-top:{26 if ch>1 else 0}px"><i style="width:9px;background:#0a7fb8"></i><b style="width:27px;text-align:center;color:#0a5f96;font:700 18px/31px \'Nanum Myeongjo\'">{ROM[ch-1]}</b><span style="width:272px;background:#0a83c2;color:#fff;font-weight:700;font-size:17.5px;line-height:31px;padding-left:25px">{CH[ch-1]}</span><i style="flex:1;background:#cfcfcf;border-right:4px solid #0a83c2"></i></div>'+''.join(f'<div style="display:flex;font-size:14.5px;padding:8px 14px 0 42px"><span style="flex:1">{s}</span><span style="width:52px">{n}</span></div>' for s,n in secs[ch])
+            o+=f'<div style="display:flex;height:31px;margin-top:{(16 if cf.get('toc')=='full' else 26) if ch>1 else 0}px"><i style="width:9px;background:#0a7fb8"></i><b style="width:27px;text-align:center;color:#0a5f96;font:700 18px/31px \'Nanum Myeongjo\'">{ROM[ch-1]}</b><span style="width:272px;background:#0a83c2;color:#fff;font-weight:700;font-size:17.5px;line-height:31px;padding-left:25px">{CH[ch-1]}</span><i style="flex:1;background:#cfcfcf;border-right:4px solid #0a83c2"></i></div>'+''.join(f'<div style="display:flex;font-size:{13.5 if cf.get("toc")=="full" else 14.5}px;padding:{6 if cf.get("toc")=="full" else 8}px 14px 0 42px{";font-weight:700" if cf.get("toc")=="full" else ""}"><span style="flex:1">{s}</span><span style="width:52px">{n}</span></div>'+(subs(ch,s) if cf.get('toc')=='full' else '') for s,n in secs[ch])
         return f'''<section class="pg" data-kind="d"><svg style="position:absolute;inset:0" width="794" height="1122" viewBox="0 0 794 1122"><defs><pattern id="hy" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#8d8d8d"/><path d="M0 0H4M0 0V4" stroke="#a9a9a9"/></pattern></defs>{ICON}<rect width="160" height="1122" fill="url(#hy)"/><path d="M0 0H700L160 78L60 44Z" fill="#a8dcb0"/><path d="M130 0H360L160 78Z" fill="#6cc24a"/><path d="M0 0H130L160 78L20 24Z" fill="#4cb35a" opacity=".9"/></svg><div style="position:absolute;left:-24px;top:196px;width:320px;text-align:center;transform:rotate(-90deg);font-size:66px;color:#fff;letter-spacing:1px">Contents</div><div style="position:absolute;left:200px;top:104px;font-weight:800;color:#26496f;font-size:15px">{CL}<div style="font-size:11.5px;color:#666;font-weight:400;margin-top:3px">{PROJ}</div></div><div style="position:absolute;left:200px;right:66px;top:168px">{o}</div></section>'''
     def rng(ch,sec):
-        L=[p['no'] for p in P if p['ch']==ch and p['sec']==sec]; return f"{L[0]}~{L[-1].split('-')[1]}" if len(L)>1 else L[0]
+        L=[p['no'] for p in P if p['ch']==ch and p['sec']==sec]
+        if plain: return f'{L[0]}~{L[-1]}' if len(L)>1 else L[0]
+        return f"{L[0]}~{L[-1].split('-')[1]}" if len(L)>1 else L[0]
     def guide():
         # 배점표 원문이 없어 일반적인 평가 관점 순서로만 안내
         R=[(CH[c-1],s) for c in sorted(secs) for s,_ in secs[c]]
@@ -42,14 +57,41 @@ def build(run):
             for i,(s,_) in enumerate(secs[c]):
                 rows+='<tr>'+(f'<td rowspan="{len(secs[c])}" class="c" style="background:#ececec;font-weight:700">{CH[c-1]}</td>' if i==0 else '')+f'<td class="c">{s[3:]}</td><td>{look.get(s,"")}</td><td class="c">{rng(c,s)}</td></tr>'
         return f'<section class="pg" data-kind="d" style="background:linear-gradient(#f1f1f1,#fff 90px)"><div style="margin:42px 40px 14px;text-align:center;font-size:25px;font-weight:800;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:11px;background:#fafafa">제안서 평가를 위한 조견표</div><table class="t dark" style="margin:0 40px;width:714px;font-size:13.5px"><colgroup><col style="width:22%"><col style="width:23%"><col style="width:41%"><col style="width:14%"></colgroup><thead><tr style="height:62px"><th>평가부문</th><th>제안 항목</th><th>중점적으로 보실 내용</th><th>해당<br>페이지</th></tr></thead><tbody>'+rows.replace('<tr>','<tr style="height:57px">')+'</tbody></table></section>'
-    H=[cover(),contents(),guide()];last=None
+    def abbr():
+        A_=cf.get('abbr'); return '' if not A_ else '<div style="position:absolute;left:200px;right:66px;bottom:60px"><div style="font-weight:800;font-size:14px;color:#17305a;margin-bottom:6px">약어표</div>'+tbl(['약어','풀이','이 제안서에서의 뜻'],A_,[14,40,46],c='gray',center=(0,))+'</div>'
+    def guide2():
+        # 배점표가 있을 때: 평가 요소마다 답한 쪽을 자동으로 찾는다. 열쇠는 장-절-글머리 (예 3-1-가)
+        key={}
+        for p in P: key.setdefault(f"{p['ch']}-{p['sec'].split('.')[0]}-{(p['sb'] or '').split('.')[0]}",p['no'])
+        rows=''
+        for part in cf['guide']:
+            for i,(e,s,k,a) in enumerate(part['rows']):
+                miss=[x for x in k if x not in key]
+                if miss: raise SystemExit(f'조견표에 없는 쪽: {miss}')
+                rows+='<tr style="height:64px">'+(f'<td rowspan="{len(part["rows"])}" class="c" style="background:#ececec;font-weight:700">{part["name"]}<br>{part["score"]}점</td>' if i==0 else '')+f'<td>{md(e)}</td><td class="c"><b>{s}</b></td><td>{md(a)}</td><td class="c"><b>{", ".join(key[x] for x in k)}</b></td></tr>'
+        pk=cf.get('guide_pick',[]); pick='' if not pk else '<div style="margin:20px 40px 0"><div style="font-weight:800;font-size:15px;color:#17305a;margin-bottom:8px">시간이 짧다면 먼저 봐 주실 쪽</div><div style="display:grid;grid-template-columns:repeat('+str(len(pk))+',1fr);gap:10px">'+''.join(f'<div style="border:1.5px solid #0a83c2;background:#fff"><div style="background:#0a83c2;color:#fff;font-weight:800;font-size:17px;padding:5px 11px">{key[k]}쪽</div><div style="padding:9px 11px 11px;font-size:12.2px;line-height:1.5"><b>{t}</b><br>{w}</div></div>' for k,t,w in pk)+'</div></div>'
+        return f'<section class="pg" data-kind="d" data-no="1" style="background:linear-gradient(#f1f1f1,#fff 90px)"><div style="margin:42px 40px 10px;text-align:center;font-size:25px;font-weight:800;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:11px;background:#fafafa">제안서 평가를 위한 조견표</div><p style="margin:0 44px 12px;font-size:13.3px;line-height:1.6">{md(cf.get("guide_lead",""))}</p><table class="t dark" style="margin:0 40px;width:714px;font-size:13px"><colgroup><col style="width:14%"><col style="width:29%"><col style="width:7%"><col style="width:35%"><col style="width:15%"></colgroup><thead><tr style="height:46px"><th>평가항목</th><th>평가 요소</th><th>배점</th><th>이 제안서의 답</th><th>쪽</th></tr></thead><tbody>{rows}</tbody></table>{pick}<div class="ft"><b>{CL}</b><span>{"- 1 -" if plain else ""}</span></div></section>'
+    if cid!='iso': cover=lambda: art(TH.cover_html(tid,cid,CL,TITLE,DATE,LV,LVS,cf.get('subtitle',''),cf.get('scene','paper'),CH))
+    H=[cover(),contents().replace('</section>',abbr()+'</section>'),guide2() if cf.get('guide') else guide()];last=None
     for p in P:
-        if p['ch']!=last: H.append(divider(p['ch'],[s for s,_ in secs[p['ch']]])); last=p['ch']
-        H.append(f'<section class="pg" data-kind="c" data-no="{p["no"]}">{head(p["ch"])}<div class="bd"><div class="in">'+(f'<div class="sec">{p["sec"]}</div>' if p['sec'] else '')+(f'<div class="sb">{p["sb"]}</div>' if p['sb'] else '')+p['body']+f'</div></div><div class="ft"><b>{CL}</b><span>{p["no"]}</span><img src="{V}"></div></section>')
+        if p['ch']!=last and cf.get('dividers',True): H.append(divider(p['ch'],[s for s,_ in secs[p['ch']]]) if cid=='iso' else art(TH.divider_html(tid,cid,ROM[p['ch']-1],CH[p['ch']-1],[s for s,_ in secs[p['ch']]],PROJ,LVS,p['ch']))); last=p['ch']
+        H.append(f'<section class="pg" data-kind="c" data-no="{p["no"]}">{head(p["ch"])}<div class="bd"><div class="in">'+(f'<div class="sec">{p["sec"]}</div>' if p['sec'] else '')+(f'<div class="sb">{p["sb"]}</div>' if p['sb'] else '')+p['body']+f'</div></div><div class="ft"><b>{CL}</b><span>{f"- {p['no']} -" if plain else p["no"]}</span>'+('' if blind else f'<img src="{V}">')+f'</div></section>')
     JS=r'''<script>addEventListener('load',async()=>{await document.fonts.ready;const R=[];for(const g of document.querySelectorAll('.pg[data-kind=c]')){const b=g.querySelector('.bd'),n=g.querySelector('.in'),H=966;const f=k=>{g.style.setProperty('--k',k);return n.getBoundingClientRect().height<=H};for(const z of [1.14,1.11,1.08,1.05,1.02,1]){n.style.zoom=z;if(f(z>1?1.15:.45))break}let lo=.45,hi=2.6;if(f(hi))lo=hi;else for(let i=0;i<12;i++){const m=(lo+hi)/2;f(m)?lo=m:hi=m}f(lo);let w=0;n.querySelectorAll('*').forEach(e=>{if(e.closest('svg')&&e.tagName!='svg')return;const q=e.getBoundingClientRect();w=Math.max(w,q.right-b.getBoundingClientRect().right)});R.push([g.dataset.no,+lo.toFixed(2),Math.round(H-n.getBoundingClientRect().height),Math.round(w)])}window.__R=R;document.body.dataset.ready=1})</script>'''
-    html='<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&display=block"><style>'+CSS+'</style><body>'+HEXG.replace('class="art"','style="position:absolute;width:0;height:0"')+''.join(H)+JS
+    html='<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;600;700;900&display=block"><style>'+CSS+'</style><body>'+HEXG.replace('class="art"','style="position:absolute;width:0;height:0"')+''.join(H)+JS
+    html=TH.recolor(html,tid)
+    for i,a in enumerate(ARTS): html=html.replace(f'<!--ART{i}-->',a)
+    words=re.sub(r'<style.*?</style>|<script.*?</script>|<[^>]+>',' ',html,flags=re.S); hit=[w for w in cf.get('blind_words',[]) if blind and w in words]
+    if hit: raise SystemExit(f'평가본에 업체를 알 수 있는 말이 있습니다: {hit}')
+    body=len(P)+1+(len(secs) if cf.get('dividers',True) else 0)
+    if cf.get('limit'): print(f"쪽수 {body} / 한도 {cf['limit']}"); 
+    if cf.get('limit') and body>cf['limit']: print('!! 쪽수 한도를 넘었습니다')
+    bad={w:words.count(w) for w in cf.get('avoid',[]) if w in words}
+    if bad: print('고칠 말:',bad)
     o=run/'out'; o.mkdir(exist_ok=True); f=o/'book.html'; f.write_text(html); return f,len(H)
 def main(a):
+    if a and a[0]=='--themes':
+        for k,v in TH.THEMES.items(): print(k,v['name'],'·',v['src'])
+        print('표지:',', '.join(f'{k} {v}' for k,v in TH.COVERS.items())); return
     run=Path(a[0]).resolve(); f,n=build(run); o=f.parent
     r=subprocess.run(['node',str(HERE/'shot.cjs'),str(f),str(o/'book.pdf')],capture_output=True,text=True,timeout=170); print(r.stdout.strip() or r.stderr[-800:])
     if '--pptx' in a:

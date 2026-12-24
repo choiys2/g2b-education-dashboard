@@ -1,4 +1,4 @@
-// 표준안 ver1 화면 시험(가상 자료): 고르기·고치기·오류 안내·절에 넣기·빼기·저장. node e2e_std.cjs <빌드 html> <캡처 폴더>
+// 표준안 ver2 화면 시험(가상 자료): 고르기·고치기·오류 안내·절에 넣기·빼기·저장. node e2e_std.cjs <빌드 html> <캡처 폴더>
 const { chromium } = require('playwright'); const [HTML, OUT] = process.argv.slice(2); const log = []; let bad = 0;
 const ok = (n, c, x) => { if (!c) bad++; log.push((c ? '✅ ' : '❌ ') + n + (x ? ' — ' + x : '')) };
 (async () => {
@@ -12,15 +12,19 @@ const ok = (n, c, x) => { if (!c) bad++; log.push((c ? '✅ ' : '❌ ') + n + (x
     window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? { save: async x => window.__dl.push([x.filename, x.data.length || x.data.size]) } : n === 'user' ? { me: async () => ({ name: '시험' }) } : null };
   });
   await pg.goto('file://' + HTML + '#home', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
-  await pg.click('[data-tile="std"]'); await pg.waitForTimeout(200); ok('홈 타일로 열기', await pg.locator('.stdpick button').count() === 14);
+  await pg.click('[data-tile="std"]'); await pg.waitForTimeout(200); ok('홈 타일로 열기', await pg.locator('.stdpick button').count() === 17);
   await pg.screenshot({ path: OUT + '/std_fig.png', fullPage: true });
   for (const id of await pg.$$eval('.stdpick button', a => a.map(x => x.dataset.fig))) { await pg.click(`[data-fig="${id}"]`); if (!await pg.locator('#stdOut svg').count() || !await pg.locator('#stdErr').isHidden()) ok('도식 ' + id, false) }
-  ok('14종 모두 그려짐', true);
+  ok('17종 모두 그려짐', true);
+  await pg.click('[data-stab="look"]'); ok('테마 18·표지 11', await pg.locator('[data-lt]').count() === 18 && await pg.locator('[data-lc]').count() === 11);
+  await pg.click('[data-lt="bk_teal"]'); await pg.click('[data-lc="folio"]'); await pg.selectOption('#lookSc', 'books'); await pg.waitForTimeout(100); ok('고른 값 표시', (await pg.innerText('#lookTx')) === '"theme": "bk_teal", "cover": "folio", "scene": "books"');
+  await pg.screenshot({ path: OUT + '/std_look.png', fullPage: true }); await pg.click('[data-lc="rings"]'); ok('그림 창 없는 표지는 장면 숨김', !await pg.locator('#lookSc').count()); await pg.click('[data-stab="fig"]');
   await pg.click('[data-fig="bars"]'); await pg.fill('#stdTx', '가 | x\n나 | 3'); ok('잘못된 값 안내', /숫자/.test(await pg.innerText('#stdErr')));
   await pg.fill('#stdTx', '가나 | 7 | 7회\n<img src=x onerror=window.__x=1> | 3'); await pg.waitForTimeout(100); ok('고치면 바로 바뀜', /7회/.test(await pg.innerHTML('#stdOut'))); ok('글자는 글자로만', !(await pg.locator('#stdOut img').count()) && !await pg.evaluate(() => window.__x));
   await pg.fill('#stdTx', '가나 | 7 | 7회\n다라 | 3 | 3회'); await pg.click('#stdSvg'); await pg.click('#stdPng'); await pg.waitForFunction(() => window.__dl.length > 1 || /못/.test(document.querySelector('#stdNote').textContent), null, { timeout: 8000 }).catch(() => {}); const dl = await pg.evaluate(() => window.__dl); ok('SVG·PNG 저장', dl.length === 2 && dl.every(x => x[1] > 500), JSON.stringify(dl) + await pg.innerText('#stdNote'));
   await pg.selectOption('#stdProj', 'a'); await pg.waitForTimeout(500); ok('프로젝트를 골라도 화면·내용 유지', await pg.inputValue('#stdTx') === '가나 | 7 | 7회\n다라 | 3 | 3회');
   await pg.focus('#stdTx'); await pg.keyboard.press('End'); await pg.evaluate(() => window.__fire()); await pg.waitForTimeout(100); ok('자료가 갱신돼도 입력 유지', await pg.evaluate(() => document.activeElement.id) === 'stdTx');
+  await pg.click('[data-stab="look"]'); await pg.click('[data-lt="bk_lime"]'); await pg.waitForTimeout(150); ok('프로젝트에 테마 저장', (await pg.evaluate(() => window.__st['projects/a'].std?.theme)) === 'bk_lime' && (await pg.evaluate(() => window.__st['projects/a'].theme)) === 'visang24'); await pg.click('[data-stab="fig"]'); await pg.waitForTimeout(100);
   await pg.selectOption('#stdPg', '1'); await pg.click('#stdAdd'); await pg.waitForTimeout(300);
   let s = await pg.evaluate(() => window.__st['projects/a/sections/1.1']); ok('둘째 쪽에 들어감', s.pages[1].blocks[0]?.fig === 'bars' && s.pages[0].blocks.length === 1); ok('승인 절은 초안으로', s.status === '초안');
   await pg.click('[data-stab="page"]'); ok('쪽 견본 8장', await pg.locator('.stdpages img').count() === 8); await pg.screenshot({ path: OUT + '/std_page.png', fullPage: true });

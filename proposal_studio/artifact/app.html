@@ -1,5 +1,5 @@
 <title>제안서 스튜디오</title>
-<meta name="claude:search" content="공공 입찰 제안서를 만드는 작업 도구. 입찰 공고를 고르고 RFP를 분석해 전략, 기획, 집필, 디자인, 점검, 제출까지 이어서 작업한다. 표준안 ver1 화면에서 도식 14종을 글로 고쳐 만들고 쪽 구성과 글쓰기 기준을 본다. Proposal studio, RFP response builder, diagram maker.">
+<meta name="claude:search" content="공공 입찰 제안서를 만드는 작업 도구. 입찰 공고를 고르고 RFP를 분석해 전략, 기획, 집필, 디자인, 점검, 제출까지 이어서 작업한다. 표준안 ver2 화면에서 도식 14종을 글로 고쳐 만들고 쪽 구성과 글쓰기 기준을 본다. Proposal studio, RFP response builder, diagram maker.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -268,8 +268,8 @@ details summary{cursor:pointer;font-weight:600;font-size:12.5px}
 .empty{display:grid;justify-items:center;gap:10px;padding:26px 10px;text-align:center;color:var(--muted)}
 .empty img{width:120px}
 
-/* 표준안 ver1 */
-.stdv .card{margin-bottom:16px}.stdpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:10px;margin-top:12px}
+/* 표준안 ver2 */
+.stdv .card{margin-bottom:16px}.stdlook{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;margin-top:12px}.stdlook.cv{grid-template-columns:repeat(auto-fill,minmax(min(140px,46%),1fr))}.stdlook button{display:block;text-align:left;padding:8px;border:2px solid transparent;border-radius:10px;background:#f6f8fa;color:inherit;cursor:pointer;font:inherit}.stdlook button:hover{border-color:#b9c8d6}.stdlook button[aria-pressed=true]{border-color:#0a83c2;background:#eaf5fc}.stdlook img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:7px}.stdlook b{display:block;font-size:13.5px}.stdlook small{color:#59636e;font-size:12px}.stdpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:10px;margin-top:12px}
 .stdpick button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px;text-align:left;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}.stdpick button[aria-pressed="true"]{outline:2px solid var(--accent);border-color:var(--accent)}.stdpick button:focus-visible{outline:3px solid var(--tab)}
 .stdpick .th{height:84px;background:#fff;border-radius:6px;display:flex;align-items:center;overflow:hidden;padding:4px;pointer-events:none}.stdpick .th svg{max-height:76px}.stdpick b{font-size:13.5px;margin-top:4px}.stdpick small{color:var(--muted);font-size:12px}
 .stded{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px;align-items:start;scroll-margin-top:80px}.stded textarea{width:100%;font-size:14px;line-height:1.7;min-height:220px}.stdfmt{white-space:pre-wrap;font:inherit;margin:6px 0 0}
@@ -287,7 +287,7 @@ details summary{cursor:pointer;font-weight:600;font-size:12.5px}
   <div class="prod">제안서 스튜디오 <span>B2G</span></div>
   <div class="pbox" id="projBox"><small>프로젝트</small><span id="ttl">프로젝트를 고르세요</span></div>
   <nav id="nav"></nav>
-  <div class="foot"><img class="mascot" id="mascot" alt="" hidden><button id="btnStd">📐 표준안 ver1 · 도식 만들기</button><button id="btnHome">🏠 홈 · 입찰 레이더</button></div>
+  <div class="foot"><img class="mascot" id="mascot" alt="" hidden><button id="btnStd">📐 표준안 ver2 · 도식 만들기</button><button id="btnHome">🏠 홈 · 입찰 레이더</button></div>
 </aside>
 <div class="main">
   <header class="top"><div><h1 id="stepTitle">입찰 레이더</h1><div class="crumb" id="crumb"></div></div><div class="tools" id="topTools"></div></header>
@@ -304,6 +304,7 @@ const LOGOS = /*@LOGOS*/[];
 const ICONS = /*@ICONS*/{};
 /*@DIAGRAMS*/
 const STDPAGES=/*@STDPAGES*/[];
+const STDLOOK=/*@STDLOOK*/{};
 DIAGRAMS.setIcons(ICONS);
 const ICON_NAMES = Object.keys(ICONS).join(",");
 const MASCOT = /*@MASCOT*/"";
@@ -639,7 +640,7 @@ ${ctx.refs?.own?.length?`자사 과거 제안서 문단(우리 회사 문체·�
 const P=(...a)=>["projects",S.pid,...a].join("/");
 async function save(path,data,merge=false){try{merge?await C.db.doc(path).update(data):await C.db.doc(path).set(data)}catch(e){S.err=`저장하지 못했습니다(${e.code||"오류"}).`;paint();throw e}}
 function stopSubs(){S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[]}
-/* ───────── 표준안 ver1: 도식 만들기 · 쪽 구성 · 글쓰기와 순서 ───────── */
+/* ───────── 표준안 ver2: 도식 만들기 · 쪽 구성 · 글쓰기와 순서 ───────── */
 const STD_WRITE=[["제공하는 것부터 시작","머리글 첫 문장에 우리가 무엇을 주는지 씁니다. 문제 제기로만 시작하는 쪽이 이어지면 모든 쪽의 박자가 같아집니다.","질문을 문항으로 옮기기 어렵습니다. 그래서 연습하겠습니다.","자기 과목의 질문 하나를 채점기준까지 완성해 돌아갑니다."],
  ["근거 → 판단 → 약속","지난 결과나 수치에서 이번 사업의 결정을 끌어내고, 담당과 기한으로 끝냅니다.","체계적으로 피드백을 제공하겠습니다.","지난해 피드백 만족도가 가장 낮았습니다. 올해는 강사가 5일 안에 모든 과제에 답합니다."],
  ["물건으로 보여 주기","추상 명사 대신 실제로 쓰는 안내문, 서식, 문항, 화면을 싣습니다.","맞춤형 사전 안내를 강화합니다.","3일 전 문자, 전날 접속 확인, 당일 자료 링크를 보냅니다."],
@@ -651,7 +652,7 @@ function openStd(){S.std=true;paint();scrollTo(0,0)}
 const stdFig=()=>STDFIGS.list.find(x=>x.id===S.stdFig)||STDFIGS.list[0];
 function stdText(){const f=stdFig();S.stdTexts=S.stdTexts||{};return S.stdTexts[f.id]??f.sample}
 function stdView(){const t=S.stdTab||"fig",tb=(k,l)=>`<button data-stab="${k}" class="${t===k?"on":""}" aria-pressed="${t===k}">${l}</button>`;
-  return `<div class="stdv"><div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg">${tb("fig","도식 만들기")}${tb("page","쪽 구성")}${tb("write","글쓰기와 순서")}</div>${S.pid?`<button class="btn" data-stdback="1">← 작업하던 단계로</button>`:""}</div>${t==="fig"?stdFigView():t==="page"?stdPageView():stdWriteView()}</div>`}
+  return `<div class="stdv"><div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg">${tb("look","테마·표지")}${tb("fig","도식 만들기")}${tb("page","쪽 구성")}${tb("write","글쓰기와 순서")}</div>${S.pid?`<button class="btn" data-stdback="1">← 작업하던 단계로</button>`:""}</div>${t==="look"?stdLookView():t==="fig"?stdFigView():t==="page"?stdPageView():stdWriteView()}</div>`}
 function stdFigView(){const f=stdFig();return `<div class="card"><h2>무엇을 보여 주려고 하나요?</h2><div class="sub">모양이 아니라 관계로 고릅니다. 고르면 아래에서 내용을 바로 고칠 수 있습니다.</div><div class="stdpick">${STDFIGS.list.map(x=>`<button data-fig="${x.id}" aria-pressed="${x.id===f.id}"><span class="th">${STDFIGS.draw(x.id,x.sample)}</span><b>${h(x.rel)}</b><small>${h(x.name)}</small></button>`).join("")}</div></div>
   <div class="stded"><div class="card"><h2>${h(f.name)} <span class="tag">${h(f.rel)}</span></h2><div class="sub"><b>이럴 때</b> ${h(f.when)}<br><b>피할 것</b> ${h(f.avoid)}</div><label class="f" for="stdTx">내용 (한 줄에 하나, 칸은 | 로 나눔)</label><textarea id="stdTx" spellcheck="false" rows="10">${h(stdText())}</textarea><details class="note" open><summary>적는 형식</summary><pre class="stdfmt">${h(f.format)}</pre></details><div class="row" style="margin-top:8px"><button class="btn" id="stdReset">견본으로 되돌리기</button></div></div>
   <div class="card"><h2>미리보기</h2><div id="stdOut" class="stdout"></div><div class="status err" id="stdErr" role="alert" hidden></div><div class="row" style="margin-top:10px">${C.dl?`<button class="btn" id="stdSvg">SVG 저장</button><button class="btn" id="stdPng">PNG 저장</button>`:""}<span class="note" id="stdNote" role="status"></span></div><div id="stdIns" style="margin-top:12px"></div></div></div>`}
@@ -666,10 +667,21 @@ function stdInsertBox(){const el=$("#stdIns");if(!el)return;
     const sec=clone(cs),i=Math.min(+$("#stdPg").value,sec.pages.length-1),b={type:"fig",fig:f.id,text:tx};(sec.pages[i].blocks=sec.pages[i].blocks||[]).push(b);const old=cs.status;
     $("#stdAdd").disabled=true;try{await save(P("sections",sec.id),{pages:sec.pages,status:old==="승인"?"초안":old,updated:new Date().toISOString()},true);S.stdUndo={pid:S.pid,sid:sec.id,i,j:JSON.stringify(b),old};S.sections=S.sections.map(x=>x.id===sec.id?{...sec,status:old==="승인"?"초안":old}:x);stdInsertBox();n(`${sec.id} ${i+1}쪽 끝에 넣었습니다.`)}catch(e){stdInsertBox()}};
   const u=$("#stdUndo");if(u)u.onclick=async()=>{const d=S.stdUndo,sec=clone(S.sections.find(x=>x.id===d.sid)),bl=sec?.pages?.[d.i]?.blocks||[];let k=-1;bl.forEach((b,i)=>{if(b.type==="fig"&&JSON.stringify({type:b.type,fig:b.fig,text:b.text})===d.j)k=i});const n=$("#stdNote");S.stdUndo=null;if(k<0){if(n)n.textContent="그 사이 쪽이 바뀌어 찾지 못했습니다.";stdInsertBox();return}bl.splice(k,1);await save(P("sections",d.sid),{pages:sec.pages,status:d.old,updated:new Date().toISOString()},true);S.sections=S.sections.map(x=>x.id===d.sid?{...sec,status:d.old}:x);stdInsertBox();if(n)n.textContent="뺐습니다."}}
+const STD_SCENE=[["paper","종이 언덕과 길"],["books","책탑"],["rings","나이테"],["beam","책과 빛"]],STD_WIN=["box","folio","lid"];
+/* 고른 값: 프로젝트가 열려 있으면 프로젝트에, 아니면 이 화면에만 */
+function stdLook(){const p=S.pid&&S.projects.find(x=>x.id===S.pid)?.std,v={theme:"sky",cover:"lid",scene:"paper",...(S.pid?p:S.stdLk)},has=(l,x)=>(l||[]).some(y=>y.id===x);return{theme:has(STDLOOK.themes,v.theme)?v.theme:"sky",cover:has(STDLOOK.covers,v.cover)?v.cover:"lid",scene:STD_SCENE.some(y=>y[0]===v.scene)?v.scene:"paper"}}
+function stdLookText(){const v=stdLook();return `"theme": "${v.theme}", "cover": "${v.cover}"`+(STD_WIN.includes(v.cover)?`, "scene": "${v.scene}"`:"")}
+function stdLookView(){const v=stdLook(),T=STDLOOK.themes||[],K=STDLOOK.covers||[],tn=T.find(x=>x.id===v.theme)?.name||"",cn=K.find(x=>x.id===v.cover)?.name||"";
+  return `<div class="card stdnow"><h2>고른 디자인</h2><div class="sub"><b>${h(tn)}</b> 테마에 <b>${h(cn)}</b> 표지. ${S.pid?"이 프로젝트에 저장됩니다.":"프로젝트를 열면 프로젝트마다 따로 저장됩니다."}</div><pre class="stdfmt" id="lookTx">${h(stdLookText())}</pre><div class="row" style="margin-top:8px"><button class="btn pri" id="lookCopy">값 복사</button><span class="note" id="lookNote" role="status">표준안으로 제안서를 만들 때 이 값을 함께 넣으면 표지와 본문 색이 바뀝니다.</span></div></div>
+  <div class="card"><h2>1. 테마 고르기</h2><div class="sub">왼쪽은 어울리는 표지, 오른쪽은 본문입니다. 비상 교과서, 비상 교재, 기존 제안서의 색에서 가져왔습니다.</div><div class="stdlook">${T.map(x=>`<button data-lt="${x.id}" aria-pressed="${x.id===v.theme}"><img src="${x.src}" alt="${h(x.name)} 표지와 본문 견본" loading="lazy"><b>${h(x.name)}</b><small>${h(x.from)}</small></button>`).join("")}</div></div>
+  <div class="card"><h2>2. 표지 구성 고르기</h2><div class="sub">어느 테마와도 짝을 지을 수 있습니다. 색은 고른 테마를 따릅니다.</div><div class="stdlook cv">${K.map(x=>`<button data-lc="${x.id}" aria-pressed="${x.id===v.cover}"><img src="${x.src}" alt="${h(x.name)} 견본" loading="lazy"><b>${h(x.name)}</b></button>`).join("")}</div>${STD_WIN.includes(v.cover)?`<label class="f" for="lookSc" style="max-width:260px;margin-top:12px">그림 창 안의 장면<select id="lookSc">${STD_SCENE.map(([k,l])=>`<option value="${k}" ${k===v.scene?"selected":""}>${l}</option>`).join("")}</select></label>`:""}</div>`}
+async function stdLookSet(k,x){const v={...stdLook(),[k]:x};if(S.pid){await save("projects/"+S.pid,{std:v},true);S.projects=S.projects.map(p=>p.id===S.pid?{...p,std:v}:p)}else S.stdLk=v;const y=scrollY;paint();scrollTo(0,y)}
+function bindLook(){document.querySelectorAll("[data-lt]").forEach(b=>b.onclick=async()=>{await stdLookSet("theme",b.dataset.lt);document.querySelector(`[data-lt="${b.dataset.lt}"]`)?.focus({preventScroll:true})});document.querySelectorAll("[data-lc]").forEach(b=>b.onclick=async()=>{await stdLookSet("cover",b.dataset.lc);document.querySelector(`[data-lc="${b.dataset.lc}"]`)?.focus({preventScroll:true})});
+  const c=$("#lookSc");if(c)c.onchange=()=>stdLookSet("scene",c.value);const cp=$("#lookCopy");if(cp)cp.onclick=async()=>{const n=$("#lookNote");try{await navigator.clipboard.writeText(stdLookText());n.textContent="복사했습니다."}catch(e){const r=document.createRange();r.selectNodeContents($("#lookTx"));const g=getSelection();g.removeAllRanges();g.addRange(r);n.textContent="위 글을 골라 두었습니다. 직접 복사해 주세요."}}}
 function stdPageView(){return `<div class="card"><h2>한 쪽의 짜임</h2><div class="sub">위에서 아래로 이 순서를 지킵니다. 사진이나 실제 화면이 있으면 도형보다 먼저 씁니다.</div><ol class="stdol">${STD_PAGE.map(([a,b])=>`<li><b>${h(a)}</b><span>${h(b)}</span></li>`).join("")}</ol></div><div class="card"><h2>표준 쪽 견본</h2><div class="sub">비상 2024 수주 제안서의 구성을 옮긴 견본입니다. 숫자와 이름은 모두 가상입니다.</div><div class="stdpages">${STDPAGES.map(p=>`<figure><img src="${p.src}" alt="${h(p.name)} 견본" loading="lazy"><figcaption>${h(p.name)}</figcaption></figure>`).join("")}</div></div>`}
 function stdWriteView(){return `<div class="card"><h2>글쓰기 다섯 가지</h2><div class="stdw">${STD_WRITE.map(([a,b,x,y])=>`<div><h3>${h(a)}</h3><p>${h(b)}</p><p class="x"><b>고치기 전</b> ${h(x)}</p><p class="o"><b>고친 뒤</b> ${h(y)}</p></div>`).join("")}</div></div><div class="card"><h2>어떤 RFP든 같은 순서</h2><ol class="stdol">${STD_FLOW.map(([a,b])=>`<li><b>${h(a)}</b><span>${h(b)}</span></li>`).join("")}</ol></div>`}
 function drawStd(){const o=$("#stdOut"),e=$("#stdErr");if(!o)return;try{o.innerHTML=STDFIGS.draw(stdFig().id,stdText());o.classList.remove("old");e.hidden=true}catch(x){e.textContent=x.message;e.hidden=false;o.classList.add("old")}}
-function bindStd(){document.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{S.stdTab=b.dataset.stab;paint()});const bk=document.querySelector("[data-stdback]");if(bk)bk.onclick=()=>{S.std=false;paint();scrollTo(0,0)};
+function bindStd(){bindLook();document.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{S.stdTab=b.dataset.stab;paint()});const bk=document.querySelector("[data-stdback]");if(bk)bk.onclick=()=>{S.std=false;paint();scrollTo(0,0)};
   document.querySelectorAll("[data-fig]").forEach(b=>b.onclick=()=>{S.stdFig=b.dataset.fig;paint();document.querySelector(`[data-fig="${S.stdFig}"]`)?.focus({preventScroll:true});$(".stded")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
   const tx=$("#stdTx");if(!tx)return;tx.oninput=()=>{S.stdTexts[stdFig().id]=tx.value;drawStd()};$("#stdReset").onclick=()=>{delete S.stdTexts[stdFig().id];tx.value=stdFig().sample;drawStd()};
   const n=t=>{$("#stdNote").textContent=t},nm=()=>`도식_${stdFig().name.replace(/\s/g,"")}`,out=()=>{const v=$("#stdOut svg");if(!v||!$("#stdErr").hidden){n("내용을 먼저 고쳐 주세요.");return null}return v.outerHTML};
@@ -720,7 +732,7 @@ function paint(){
   document.querySelectorAll("#nav [data-np]").forEach(b=>b.onclick=()=>openProject(b.dataset.np));
   document.querySelectorAll("#nav [data-step]").forEach(b=>b.onclick=()=>{S.std=false;S.step=b.dataset.step;S.err="";paint();scrollTo(0,0)});
   $("#btnStd").toggleAttribute("aria-current",!!S.std);
-  if(S.std){$("#stepTitle").textContent="표준안 ver1";document.querySelectorAll("#nav [aria-current]").forEach(b=>b.removeAttribute("aria-current"));if(document.activeElement?.id==="stdTx"&&$("#stdOut")){stdInsertBox();return}app.innerHTML=stdView();bindStd();return}
+  if(S.std){$("#stepTitle").textContent="표준안 ver2";document.querySelectorAll("#nav [aria-current]").forEach(b=>b.removeAttribute("aria-current"));if(document.activeElement?.id==="stdTx"&&$("#stdOut")){stdInsertBox();return}app.innerHTML=stdView();bindStd();return}
   if(!C.db){app.innerHTML=`<div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div>`;return}
   document.body.classList.toggle("inproj",!!S.pid);
   if(!S.pid){app.innerHTML=homeView();bindHome();return}
@@ -835,7 +847,7 @@ function homeView(){
     tile({col:"var(--g1)",size:"s",tone:3,ic:"⛔",big:cnt("불참 검토"),nm:"불참",attr:'data-rv="불참 검토"',on:vf==="불참 검토"})])}
   ${tgroup("② 제안서 작성 — 이어 쓰기",3,pt)}
   ${tgroup("③ 결과·도구",4,[tile({col:"var(--g4)",size:"w",ic:"🏆",big:oc.length?`${win}/${oc.length}`:null,nm:"낙찰 기록",lv:oc.length?`승률 ${Math.round(win/oc.length*100)}% · 탈락 ${lose}`:"제출·결과 단계에서 기록",attr:'data-tile="out"'}),
-    tile({col:"var(--g3)",size:"w",ic:"📐",big:"ver1",nm:"제안서 표준안",lv:"도식 14종·쪽 구성·글쓰기",attr:'data-tile="std"'}),
+    tile({col:"var(--g3)",size:"w",ic:"📐",big:"ver2",nm:"제안서 표준안",lv:"테마 18종·도식 17종·쪽 구성·글쓰기",attr:'data-tile="std"'}),
     tile({col:"var(--g5)",size:"w",ic:"🎨",nm:"화면 색 바꾸기",lv:"흰 바탕·어두운 바탕·묶음 색",attr:'data-tile="pal"'}),
     tile({col:"var(--g2)",size:"x",ic:"🧭",nm:"제안 흐름 9단계",lv:"공고·RFP → 분석 → 전략 → 기획 → 집필 → 디자인 → 점검 → 제출 → 수주 후 실행"})])}
   </div>
