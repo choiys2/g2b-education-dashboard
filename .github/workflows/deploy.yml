@@ -503,6 +503,8 @@ jobs:
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}   # 사용 분석 수집(공개 쓰기 전용 키, 탭 이름만)
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}   # 사용 분석 조회(읽기 전용, 관리 탭 표)
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}   # 연수원 방문 지표 조회(읽기 전용, 관리 탭 표)
+          GA4_SA_JSON: ${{ secrets.GA4_SA_JSON }}
         run: SPLIT_ASSETS=1 python combine_dashboard.py dashboard_template.html live/neis_dashboard_full.html   # 오피스 3D 는 live/assets/ 로 따로 뺌
 
       # Gemini로 '오늘의 AI 브리핑' 생성 후 대시보드를 한 번 더 조합(조합 결과를 입력으로 쓰기 때문)
@@ -527,6 +529,8 @@ jobs:
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}   # 사용 분석 수집(공개 쓰기 전용 키, 탭 이름만)
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}   # 사용 분석 조회(읽기 전용, 관리 탭 표)
           POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}   # 연수원 방문 지표 조회(읽기 전용, 관리 탭 표)
+          GA4_SA_JSON: ${{ secrets.GA4_SA_JSON }}
         run: |
           # 스크립트마다 시간 상한을 둬 한 곳의 과부하 재시도가 다른 해석을 막지 않게 한다(중요한 순서대로)
           timeout 180 python ai_insights.py live/ai_insights.json || true
