@@ -35,6 +35,10 @@ def fill(tf,ps,al,l=None):
         if l: p.line_spacing=Pt(round(l*.75,1))
         for r in rs: run(p,r)
         if not rs: p.font.size=Pt(8)
+def roomy(it):
+    """왼쪽 정렬 한 줄이 상자보다 넉넉히 짧은가. 줄바꿈을 끄면 일부 프로그램이 글을 가운데로 옮기므로 이때는 켜 둔다"""
+    if it['a'] in ('center','right','end'): return False
+    return all(sum((1 if ord(c)>255 else .6)*q['z'] for q in ln for c in q['s'])*1.12<it['r'][2] for ln in it['p'])
 def tb(s,x,y,w,h,ps,al,l,one,anchor=MSO_ANCHOR.TOP,nw=False):
     ps=[q for q in ps] 
     if not any(ps): return
@@ -108,7 +112,7 @@ for f in sorted(glob.glob(D+'/*.json')):
             if it['c']: c.line.color.rgb=rgb(it['c'])
             c.line.width=Pt(max(.25,it['w']*.75)); dash(c.line,it['d'])
         elif t=='fr': ff(s,it)
-        elif t=='tx': tb(s,r[0],r[1],r[2],r[3],it['p'],it['a'],it['l'],it['one'],nw=bool(it.get('nw')))
+        elif t=='tx': tb(s,r[0],r[1],r[2],r[3],it['p'],it['a'],it['l'],it['one'],nw=bool(it.get('nw')) and not roomy(it))
         elif t=='stx':
             q=tb(s,r[0],r[1],r[2],r[3],it['p'],it['a'],None,1,MSO_ANCHOR.MIDDLE)
             if q is not None and it.get('rot'):
