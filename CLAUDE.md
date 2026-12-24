@@ -58,7 +58,7 @@
 - (2026-12-20 추가) 제안서 품질: `nopurple-slides`·`nopurple-charts`(techwithtk/nopurple, MIT — AI 티 없는 쪽·차트 규칙), 창의 발굴 5종 `analogical-thinking`·`scamper`·`premortem`·`backcasting`·`six-thinking-hats`(aleknitka/agent-creative-thinking-skills, MIT). 모두 문서만(scripts 미설치), 폴더별 SOURCE.md. 제외: visual-explainer(OpenAI·Gemini 유료 이미지 API 호출), ai-proposal-claude(영문 영업 제안·PDF 스크립트), 창의 35종(목록 토큰 절약).
 - (2026-12-20 추가) `business-figures-ja`(yuukiishikawa, MIT, 일본어 문서 — 도식 형식 선택·배치·점검표, 문서만·scripts 미설치). 스튜디오에 `board` 도식 블록(행·열 판 도식)과 쪽 품질 점검(board 규칙) 추가, 웹 학습 노하우·board 데이터 작성법은 playbook §16. KERIS 건 도식·창의 발굴 시트는 공개 저장소에 넣지 않음.
 - (2026-12-23) 제안서 스튜디오 신규 양식 `ed`(에디토리얼 딥틸 — 종이색 표지·딥틸 잉크·앰버 포인트, 본문 글자 10~10.6pt로 쪽을 채우는 장문 제안용). `--theme ed` 로 선택. 양식 정의만 공개 저장소, 실제 제안 내용은 넣지 않음.
-- (2026-12-24 사용자 확정) 제안서 **표준 양식 = `proposal_studio/std/`**(비상 2024 수주 제안서 구성, 도식 부품 14종, PDF·편집용 PPTX). 사용법·도식 고르기·글쓰기 규칙은 playbook §26. 실제 제안 내용·사진·증빙은 공개 저장소에 넣지 않음.
+- (2026-12-24 사용자 확정) 제안서 **표준 양식 = `proposal_studio/std/`**(비상 2024 수주 제안서 구성, 도식 부품 14종, PDF·편집용 PPTX). 사용법·도식 고르기·글쓰기 규칙은 playbook §26. **ver1 확정(1차본)**: 제안서 작업은 `.claude/skills/visang-proposal-standard` 스킬을 다른 제안서 스킬보다 먼저 쓴다. 채팅용 묶음은 `python3 -m proposal_studio.std.build_skill`. 스튜디오 웹 도구 "표준안 ver1" 화면은 `std/figs.js` 하나로 그린다. 고칠 때는 스킬 문서·figs.js·figs.py 를 함께 맞추고 ver2 로 올린다. 실제 제안 내용·사진·증빙은 공개 저장소에 넣지 않음.
 - (2026-12-10) `.claude/skills/diagram-design`(MIT) 설치 — 문서·템플릿만, `scripts/` 미설치. 대시보드 스킨·system 글꼴로 바꿔 둠. 도표(제안서·시스템 구조·판세 흐름) 만들 때 사용.
 
 ## 보기·앱 홈 구조 (사용자 지시 2026-12-19, 이전 '층 안내'안 폐기)

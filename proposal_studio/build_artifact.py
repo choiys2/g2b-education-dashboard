@@ -14,7 +14,8 @@ HERE = Path(__file__).parent
 
 PLAYBOOK = ("공공 입찰 제안서. 누락=해당 항목 최하점, 모호표현(~할 수 있다·가능하다·고려 중)=불가능 간주, 기술점수 85% 미만 탈락. "
             "개조식: ■ 가. 소제목 → ○ 주장 한 줄 → - 근거·방법(~함/~임). 한 쪽=한 주장(lead) + 증거(표·수치·도식). "
-            "도식은 cycle·hub·roadmap·pyramid·venn·funnel·bars·donut 중 내용에 맞는 것을 한 쪽 1~2개, 같은 도식 연속 금지, bars·donut 은 실제 값만. "
+            "표준안 ver1 도식 fig 를 먼저 쓴다: {type:'fig',fig:종류,text:'한 줄에 하나, 칸은 | '}. 관계로 고름 — 선발 funnel(단계|숫자|설명), 비중 donut(항목|값|설명), 시간 ratio(활동|값), 크기 bars(이름|값|표시), 전후 dumbbell(항목|이전|이후), 수준 stairs(단계|재는 방법|목표), 긴 순서 serpent(단계|시기|묶음번호), 개선 loop4(이름|일|걸리는 시간, 4줄), 위험 riskmap(위험|가능성1~4|영향1~4), 보고 timeline(이름|때|내용|내용), 일정 gantt(작업|YYYY-MM-DD|YYYY-MM-DD|기한). 값은 근거가 있을 때만, 앞 쪽과 다른 종류. "
+            "그 밖의 도식은 cycle·hub·roadmap·pyramid·venn·funnel·bars·donut 중 내용에 맞는 것을 한 쪽 1~2개, 같은 도식 연속 금지, bars·donut 은 실제 값만. "
             "수주작 문법: 도식 = 제목(핵심어만 강조) → 전제 띠 → 본체(강조 카드 1개) → 결론 띠 한 문장. 도식 쪽과 글·표 쪽을 번갈아. 본문 핵심 구는 __밑줄 굵게__. "
             "논리 사슬: 현황 데이터 → 문제 3개 → 핵심 요소 → 전략 3개 → 차별성 → 실행. 앞의 문제·전략이 뒤의 KPI·관리에 다시 나와야 함. "
             "통계·정책 인용엔 ※ 출처(기관·문서·연도). 아직 없는 수치는 '계획/목표'로 쓰고 결과처럼 쓰지 않음. 사업 규모 수치는 RFP 기준값 하나로 통일. "
@@ -81,8 +82,15 @@ def build(out, mascot=None, intel=None):
         steps = []
     s = s.replace("/*@OFFLINE*/[]", js(steps))
     s = s.replace("/*@ICONS*/{}", js(json.loads((HERE / "assets" / "icons.json").read_text(encoding="utf-8"))["icons"]))
-    s = s.replace("/*@DIAGRAMS*/", (HERE / "diagrams.js").read_text(encoding="utf-8").replace("</script", "<\\/script"))
+    s = s.replace("/*@DIAGRAMS*/", ((HERE / "std" / "figs.js").read_text(encoding="utf-8") + (HERE / "diagrams.js").read_text(encoding="utf-8")).replace("</script", "<\\/script"))
+    names = [("cover", "표지"), ("divider", "장 나눔 쪽"), ("p1", "선발과 비교"), ("p2", "순서와 개선"), ("p3", "조직과 일정"), ("p4", "위험과 공간"), ("p5", "단계와 표"), ("p6", "판단과 약속")]
+    s = s.replace("/*@STDPAGES*/[]", js([{"name": n, "src": _uri(HERE / "assets" / "std" / f"{k}.jpg")} for k, n in names]))
     s = s.replace('/*@MASCOT*/""', js(_uri(mascot) if mascot else ""))
+    # 게시 서버는 온전한 HTML 문서만 받는다
+    s = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+         '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+         'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+         'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n') + s
     Path(out).write_text(s, encoding="utf-8")
     return len(s)
 

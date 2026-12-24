@@ -186,7 +186,7 @@ def slide_pages(doc):
 
 # 독서 스타일 근거 블록(사진·화면·양식·교안) — qa 가 '근거 있는 쪽'으로 센다
 EVIDENCE_TYPES = {"people", "shots", "form", "lesson2", "numlist"}
-DIAGRAM_TYPES = {"cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut",
+DIAGRAM_TYPES = {"fig", "cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut",
                  "band", "steps", "vflow", "numcards", "tracks", "members", "versus", "arch", "pair", "board"}
 
 

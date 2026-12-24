@@ -12,7 +12,7 @@ qa.check 가 run() 을 호출한다. 단독 실행: python3 -m proposal_studio.w
 import re
 
 CLAIM_BLOCKS = ("lead", "tagbar", "headbar")
-VISUAL = {"table", "kpis", "process", "gantt", "cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut", "band", "steps", "vflow", "numcards", "tracks", "members", "versus", "arch", "pair", "board", "matrix", "org", "svg"}
+VISUAL = {"fig", "table", "kpis", "process", "gantt", "cycle", "pyramid", "venn", "roadmap", "funnel", "hub", "bars", "donut", "band", "steps", "vflow", "numcards", "tracks", "members", "versus", "arch", "pair", "board", "matrix", "org", "svg"}
 PROSE = {"bullets", "p", "callout", "note", "summary", "lead", "text", "para"}
 SELF = re.compile(r"^\s*(\[[^\]]*\]\s*)?(당사|본\s*제안사|제안사|비상교육|저희)(는|가|의|만의)?\b")
 BENEFIT = re.compile(r"교사|선생님|학생|연수생|교육청|발주|1,?000|줄|높|낮|단축|막|지켜|덜|바로|한 번에|남|돌아")
