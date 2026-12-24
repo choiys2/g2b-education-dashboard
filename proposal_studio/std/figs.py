@@ -84,12 +84,13 @@ def loop4(items,labels):
     for (x,y),(a,b),c in zip(P,items,C): o+=f'<rect x="{x-88}" y="{y-34}" width="176" height="68" rx="8" fill="{c}"/>'+T(x,y-6,a,14.5,1,'#fff')+T(x,y+15,b,11.5,0,'#fff')
     return svg(182,o+T(358,38,labels[0],12,1)+T(640,101,labels[1],11,1)+T(358,130,labels[2],12,1)+T(78,101,labels[3],11,1))
 def riskmap(items):
-    """위험의 가능성×영향. items=[(이름,가능성1~4,영향1~4)] 최대 6"""
+    """위험의 가능성×영향. items=[(이름,가능성1~4,영향1~4)] 최대 8"""
+    st=min(33,196/max(1,len(items)))
     F=['#e8f1e6','#e8f1e6','#fdf3d3','#fbe2c8','#f3c4bd','#eaa79d']; o=''.join(f'<rect x="{56+i*78}" y="{154-j*48}" width="76" height="46" fill="{F[min(5,i+j)]}"/>' for i in range(4) for j in range(4)); seen={}
     o+=T(212,220,'일어날 가능성 →',12,1)+'<g transform="rotate(-90 22 108)">'+T(22,108,'일정에 주는 영향 →',12,1)+'</g>'
     for i,(t,p,q) in enumerate(items):
         k=seen.get((p,q),0); seen[(p,q)]=k+1; c='#c0504d' if p+q>=6 else ORG if p+q>=4 else '#5f8f55'; x=56+(p-1)*78+(38 if not k else 60)-(14 if k==0 and [(b,c_) for _,b,c_ in items].count((p,q))>1 else 0); y=177-(q-1)*48
-        o+=f'<circle cx="{x}" cy="{y}" r="14" fill="{c}" stroke="#fff" stroke-width="2"/>'+T(x,y+5,i+1,13.5,1,'#fff')+f'<circle cx="406" cy="{24+i*33}" r="12" fill="{c}"/>'+T(406,29+i*33,i+1,12.5,1,'#fff')+T(428,29+i*33,t,13,a='start')
+        o+=f'<circle cx="{x}" cy="{y}" r="14" fill="{c}" stroke="#fff" stroke-width="2"/>'+T(x,y+5,i+1,13.5,1,'#fff')+f'<circle cx="406" cy="{24+i*st:.0f}" r="{min(12,st/2-.5):.1f}" fill="{c}"/>'+T(406,round(28.5+i*st),i+1,12.5,1,'#fff')+T(428,round(28.5+i*st),t,13,a='start')
     return svg(226,o)
 def _tw(t,fs): return sum(1 if ord(c)>255 else .58 if c!=' ' else .3 for c in t)*fs*.93
 def ratio(parts,unit='분'):
@@ -100,7 +101,7 @@ def ratio(parts,unit='분'):
         w=v/s*710; ok=_tw(t,13)<w-8; low|=not ok
         o+=f'<rect x="{x:.0f}" y="8" width="{w-3:.0f}" height="40" fill="{C[i%6]}"/>'
         # 칸이 좁으면 이름을 칸 아래로 내린다
-        o+=T(x+w/2-1,33,t,13,1,'#fff')+T(x+w/2-1,66,f'{v}{unit}',12) if ok else T(x+w/2-1,33,f'{v}',13,1,'#fff')+T(min(x+w/2-1,714-_tw(t,11)/2),66 if i%2 else 82,t,11,1)
+        o+=T(x+w/2-1,33,t,13,1,'#fff')+T(x+w/2-1,66,f'{v:,}{unit}',12) if ok else T(x+w/2-1,33,f'{v:,}',13,1,'#fff')+T(min(x+w/2-1,714-_tw(t,11)/2),66 if i%2 else 82,t,11,1)
         x+=w
     return svg(90 if low else 74,o)
 def bars(rows,unit='',mx=None):

@@ -37,7 +37,7 @@ def build(run):
     def subs(ch,sec):
         # 목차에 글머리(가·나·다)까지 두 줄로 싣는다. book.json "toc":"full"
         L=[(p['sb'],p['no']) for p in P if p['ch']==ch and p['sec']==sec and p['sb']]; h=(len(L)+1)//2
-        c=lambda q:'<div style="flex:1">'+''.join(f'<div style="display:flex;font-size:11.4px;line-height:1.6;color:#444;letter-spacing:-.3px"><span style="flex:1;white-space:nowrap;overflow:hidden">{t}</span><span style="width:26px;text-align:right;color:#0a5f96;font-weight:700">{n}</span></div>' for t,n in q)+'</div>'
+        c=lambda q:'<div style="flex:1">'+''.join(f'<div style="display:flex;font-size:{cf.get("toc_fs",11.4)}px;line-height:{1.6 if not cf.get("toc_fs") else 1.5};color:#444;letter-spacing:-.3px"><span style="flex:1;white-space:nowrap;overflow:hidden">{t}</span><span style="width:26px;text-align:right;color:#0a5f96;font-weight:700">{n}</span></div>' for t,n in q)+'</div>'
         return f'<div style="display:flex;gap:18px;padding:2px 14px 0 50px">{c(L[:h])}{c(L[h:])}</div>'
     def contents():
         o=''
@@ -63,14 +63,14 @@ def build(run):
         # 배점표가 있을 때: 평가 요소마다 답한 쪽을 자동으로 찾는다. 열쇠는 장-절-글머리 (예 3-1-가)
         key={}
         for p in P: key.setdefault(f"{p['ch']}-{p['sec'].split('.')[0]}-{(p['sb'] or '').split('.')[0]}",p['no'])
-        rows=''
+        rows=''; SC=any(r[1] for part in cf['guide'] for r in part['rows'])  # 세부 배점이 없으면 배점 칸을 뺀다
         for part in cf['guide']:
             for i,(e,s,k,a) in enumerate(part['rows']):
                 miss=[x for x in k if x not in key]
                 if miss: raise SystemExit(f'조견표에 없는 쪽: {miss}')
-                rows+='<tr style="height:64px">'+(f'<td rowspan="{len(part["rows"])}" class="c" style="background:#ececec;font-weight:700">{part["name"]}<br>{part["score"]}점</td>' if i==0 else '')+f'<td>{md(e)}</td><td class="c"><b>{s}</b></td><td>{md(a)}</td><td class="c"><b>{", ".join(key[x] for x in k)}</b></td></tr>'
+                rows+='<tr style="height:64px">'+(f'<td rowspan="{len(part["rows"])}" class="c" style="background:#ececec;font-weight:700">{part["name"]}<br>{part["score"]}점</td>' if i==0 else '')+f'<td>{md(e)}</td>{f'<td class="c"><b>{s}</b></td>' if SC else ''}<td>{md(a)}</td><td class="c"><b>{", ".join(key[x] for x in k)}</b></td></tr>'
         pk=cf.get('guide_pick',[]); pick='' if not pk else '<div style="margin:20px 40px 0"><div style="font-weight:800;font-size:15px;color:#17305a;margin-bottom:8px">시간이 짧다면 먼저 봐 주실 쪽</div><div style="display:grid;grid-template-columns:repeat('+str(len(pk))+',1fr);gap:10px">'+''.join(f'<div style="border:1.5px solid #0a83c2;background:#fff"><div style="background:#0a83c2;color:#fff;font-weight:800;font-size:17px;padding:5px 11px">{key[k]}쪽</div><div style="padding:9px 11px 11px;font-size:12.2px;line-height:1.5"><b>{t}</b><br>{w}</div></div>' for k,t,w in pk)+'</div></div>'
-        return f'<section class="pg" data-kind="d" data-no="1" style="background:linear-gradient(#f1f1f1,#fff 90px)"><div style="margin:42px 40px 10px;text-align:center;font-size:25px;font-weight:800;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:11px;background:#fafafa">제안서 평가를 위한 조견표</div><p style="margin:0 44px 12px;font-size:13.3px;line-height:1.6">{md(cf.get("guide_lead",""))}</p><table class="t dark" style="margin:0 40px;width:714px;font-size:13px"><colgroup><col style="width:14%"><col style="width:29%"><col style="width:7%"><col style="width:35%"><col style="width:15%"></colgroup><thead><tr style="height:46px"><th>평가항목</th><th>평가 요소</th><th>배점</th><th>이 제안서의 답</th><th>쪽</th></tr></thead><tbody>{rows}</tbody></table>{pick}<div class="ft"><b>{CL}</b><span>{"- 1 -" if plain else ""}</span></div></section>'
+        return f'<section class="pg" data-kind="d" data-no="1" style="background:linear-gradient(#f1f1f1,#fff 90px)"><div style="margin:42px 40px 10px;text-align:center;font-size:25px;font-weight:800;border-top:1px solid #ccc;border-bottom:1px solid #ccc;padding:11px;background:#fafafa">제안서 평가를 위한 조견표</div><p style="margin:0 44px 12px;font-size:13.3px;line-height:1.6">{md(cf.get("guide_lead",""))}</p><table class="t dark" style="margin:0 40px;width:714px;font-size:13px"><colgroup><col style="width:14%"><col style="width:29%">{'<col style="width:7%"><col style="width:35%">' if SC else '<col style="width:41%">'}<col style="width:15%"></colgroup><thead><tr style="height:46px"><th>평가항목</th><th>평가 요소</th>{'<th>배점</th>' if SC else ''}<th>이 제안서의 답</th><th>쪽</th></tr></thead><tbody>{rows}</tbody></table>{pick}<div class="ft"><b>{CL}</b><span>{"- 1 -" if plain else ""}</span></div></section>'
     if cid!='iso': cover=lambda: art(TH.cover_html(tid,cid,CL,TITLE,DATE,LV,LVS,cf.get('subtitle',''),cf.get('scene','paper'),CH))
     H=[cover(),contents().replace('</section>',abbr()+'</section>'),guide2() if cf.get('guide') else guide()];last=None
     for p in P:

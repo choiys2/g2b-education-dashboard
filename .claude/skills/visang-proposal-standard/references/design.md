@@ -2,7 +2,7 @@
 
 테마(색)와 표지(구성)는 따로 고른다. 본문 도식·표·띠·머리그림은 테마 색으로 함께 바뀐다. 견본판: `python3 -m proposal_studio.std.samples <폴더>` → `samples.pdf`.
 
-## 표지 구성 11종
+## 표지 구성 15종
 | 이름 | 구성 | 어울리는 사업 |
 |---|---|---|
 | `box` 입체 상자 | 굵은 색 틀, 흰 상자, 세로 제목, 그림 창 | 교재·교과서, 자료 개발. 제목 11자 이하 |
@@ -13,14 +13,17 @@
 | `beam` 책과 빛 | 책에서 나온 빛이 풍경을 비춤 | 독서·인문·교육과정 |
 | `books` 책탑 | 책을 오르는 사람들 | 학습 단계, 역량 강화 |
 | `paper` 언덕과 길 | 종이를 오려 겹친 풍경 | 장기 로드맵, 지역 사업 |
+| `call` 화상 화면 | 마주 보는 두 화면과 말풍선 | 화상 수업, 상담, 멘토링 |
+| `tiles` `shelf` `bubble` | 밝은 색면, 책장, 말풍선 | 학생·학부모가 함께 보는 사업, 독서, 소통 |
 | `grid` `arc` `flow` | 무늬 중심 | 발주처가 차분한 표지를 원할 때 |
 
 `box` `folio` `lid` 의 그림 창은 `scene`(`paper` `books` `rings` `beam`)으로 바꾼다.
 
-## 테마 18종
+## 테마 22종
 - 비상 교과서 표지: `tb_orange` `tb_green` `tb_mint` `tb_crimson`
 - 비상 교재 표지: `bk_teal` `bk_amber` `bk_kraft` `bk_lime` `bk_indigo` `bk_red`
 - 기존 제안서와 스튜디오: `sky` `forest` `violet` `royal` `ribbon` `ink` `teal` `coral`
+- 밝고 맑은 색: `lt_sky`(하늘·레몬) `lt_mint` `lt_peach` `lt_lilac`. 표지 바탕이 옅고 글자가 진하다. 강조색은 자동으로 밝힌다.
 
 발주처 상징색과 같은 계열이면 친숙하고, 경쟁사 상징색과 겹치면 피한다. 흑백 인쇄로 평가하면 `ink` `royal` `forest` 처럼 명암 차이가 큰 쪽이 안전하다.
 

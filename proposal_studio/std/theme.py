@@ -16,9 +16,9 @@ THEMES={
  'tb_green':dict(name='교과서 초록·노랑',src='비상 중학 과학 표지 색감',main=(168,.9),acc=(105,1.1),third=(235,1),pal=['#00a685','#063f3a','#2cc7a4','#c9f3e4','#f8e71c','#3a5bd9','#f4fcf8','#06332f']),
  'tb_mint':dict(name='교과서 민트·분홍',src='비상 중학 수학 표지 색감',main=(268,.85),acc=(188,1.15),third=(352,1),pal=['#0bd2c5','#1d2558','#4a6fd8','#d2f8f3','#f26fb0','#ffd84a','#f3fffd','#171d47']),
  'tb_crimson':dict(name='교과서 진홍·하늘',src='비상 고등 영어 표지 색감',main=(12,.95),acc=(232,1),third=(85,1.1),warn='#1d4e89',pal=['#dc1053','#5c0a2c','#f0588a','#ffd5e1','#5cc6ec','#ffd53d','#fff5f8','#430720'])}
-from . import theme_books as TB
-THEMES.update(TB.THEMES)
-COVERS={**TB.NAMES,'rings':'나이테와 연필','beam':'책에서 나온 빛','books':'책탑을 오르는 사람들','paper':'종이 언덕과 길','grid':'기하 타일','arc':'겹친 고리','flow':'흐르는 선','iso':'계단 그림(원본 계열)'}
+from . import theme_books as TB,theme_bright as TL
+THEMES.update(TB.THEMES); THEMES.update(TL.THEMES)
+COVERS={**TL.NAMES,**TB.NAMES,'rings':'나이테와 연필','beam':'책에서 나온 빛','books':'책탑을 오르는 사람들','paper':'종이 언덕과 길','grid':'기하 타일','arc':'겹친 고리','flow':'흐르는 선','iso':'계단 그림(원본 계열)'}
 def _lin(c): c/=255; return c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
 def _srgb(c): c=max(0,min(1,c)); return round(255*(12.92*c if c<=.0031308 else 1.055*c**(1/2.4)-.055))
 def to_lch(h):
@@ -38,8 +38,12 @@ def shade(hexc,t):
     if not t.get('main'): return '#'+h
     L,c,H=to_lch(h)
     if c<.012: return '#'+h
+    if t.get('lift') and L<.56 and 105<=H<=290: L+=(.56-L)*t['lift']; c=max(c,.115)  # 밝은 테마: 짙은 면을 밝혀도 흰 글자가 읽히는 선까지만
     if 200<=H<=290: k,q=t['main']; return from_lch(L,c*q,k+(H-250)*.4)
-    if 105<=H<165: k,q=t['acc']; return from_lch(L,c*q,k+(H-140)*.3)
+    if 105<=H<165:
+        k,q=t['acc']
+        if t.get('lift') and L<.86: L=.74+L*.16  # 장식용 강조색: 어두운 올리브·갈색으로 가라앉지 않게
+        return from_lch(L,c*q,k+(H-140)*.3)
     if 165<=H<200: k,q=t['third']; return from_lch(L,c*q,k)
     if t.get('warn') and (H<35 or H>345) and c>.13: return t['warn']
     return '#'+h
@@ -207,6 +211,7 @@ def cover_html(tid,cid,cl,title,date,logo_w,logo,sub='',scene='paper',chs=()):
     if cid=='grid': return f'<div style="position:absolute;inset:0;background:{paper}"></div>'+svg(art_grid(p,'c'))+tx(48,704,deep,fs,900,T,'line-height:1.2;letter-spacing:-2.500px;width:700px')+tx(50,704+fs*1.2*len(title)+16,mix(ink,'#ffffff',.2),18,500,sub,'width:640px')+tx(50,1040,ink,16,700,f'{cl}<span style="font-weight:500;margin-left:18px">제안서 {date}</span>')+LG+f'" style="position:absolute;right:50px;top:1040px;height:25px">'
     if cid=='arc': return svg(art_arc(p,'c'))+tx(64,56,'#ffffff',17,700,cl)+tx(64,668,'#ffffff',fs,900,T,'line-height:1.2;letter-spacing:-2.500px;width:690px')+tx(66,668+fs*1.2*len(title)+20,mix(light,'#ffffff',.3),19,500,sub,'width:640px')+tx(66,1032,'#ffffff',17,700,f'제안서 &nbsp;{date}')+LG+f'" style="position:absolute;right:60px;top:1030px;height:27px;filter:brightness(0) invert(1)">'
     if cid=='flow': return svg(art_flow(p,'c'))+tx(64,58,ink,17,700,cl)+LG+f'" style="position:absolute;right:60px;top:56px;height:25px">'+tx(64,140,deep,fs,900,T,'line-height:1.2;letter-spacing:-2.500px;width:690px')+tx(66,140+fs*1.2*len(title)+22,mix(ink,'#ffffff',.2),19,500,sub,'width:640px')+tx(66,1034,ink,17,700,f'제안서 &nbsp;{date}')
+    if cid in TL.NAMES: return TL.cover(cid,p,cl,' '.join(x[1:] for x in title0 if x[0]=='~'),[x for x in title0 if x[0]!='~'],date,logo_w,sub)
     if cid in TB.NAMES:
         on='#ffffff' if to_lch((mid if bg=='#ffffff' else bg)[1:])[0]<.74 else ink
         return TB.cover(cid,p,on,SCENES,scene,cl,' '.join(x[1:] for x in title0 if x[0]=='~'),[x for x in title0 if x[0]!='~'],date,logo_w,sub,chs)
@@ -219,7 +224,7 @@ def cover_html(tid,cid,cl,title,date,logo_w,logo,sub='',scene='paper',chs=()):
     raise SystemExit(f'표지 이름이 없습니다: {cid} (고를 수 있는 것: {", ".join(COVERS)})')
 def divider_html(tid,cid,rn,title,secs,proj,logo,ch):
     p=THEMES[tid]['pal']; bg,deep,mid,light,acc,pop,paper,ink=p; u=f'v{ch}'; F="font-family:'Noto Sans KR','Nanum Gothic',sans-serif;"
-    a={'paper':(art_paper,'0 560 794 470'),'grid':(lambda q,k:art_grid(q,k,5),'0 0 794 470'),'arc':(art_arc,'0 0 794 470'),'flow':(art_flow,'0 470 794 470'),'rings':(art_rings,'0 380 794 470'),'beam':(art_beam,'0 300 794 470'),'books':(art_books,'0 560 794 470'),'box':(art_paper,'0 560 794 470'),'folio':(art_books,'0 560 794 470'),'lid':(art_paper,'0 560 794 470'),'planes':(art_rings,'0 380 794 470')}[cid]
+    a={'paper':(art_paper,'0 560 794 470'),'grid':(lambda q,k:art_grid(q,k,5),'0 0 794 470'),'arc':(art_arc,'0 0 794 470'),'flow':(art_flow,'0 470 794 470'),'rings':(art_rings,'0 380 794 470'),'beam':(art_beam,'0 300 794 470'),'books':(art_books,'0 560 794 470'),'box':(art_paper,'0 560 794 470'),'folio':(art_books,'0 560 794 470'),'lid':(art_paper,'0 560 794 470'),'planes':(art_rings,'0 380 794 470'),**TL.ARTS}[cid]
     vb=a[1]
     if cid=='grid': vb=f'0 {[0,132.33,190,66,264,132.33][(ch-1)%6]} 794 397'
     H=470 if cid!='grid' else 397
