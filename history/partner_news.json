@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-23 23:42",
- "since": "2026-06-26",
+ "generated": "2026-12-24 23:26",
+ "since": "2026-06-27",
  "via": {
   "naver": 34,
   "google": 0
@@ -18,15 +18,57 @@
     }
    ]
   },
+  "진주교육대학교": {
+   "kind": "univ",
+   "n": 2,
+   "items": [
+    {
+     "t": "YBM, 진주교육대학교와 업무협약… 예비 초등교원 AI·수업 실무 역량 강...",
+     "d": "2026-12-24",
+     "src": "edu.donga.com",
+     "u": "https://edu.donga.com/news/articleView.html?idxno=114624"
+    },
+    {
+     "t": "진주교육대학교-YBM, 예비 초등교원 AI·수업 실무 역량 강화",
+     "d": "2026-12-24",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/24/2026122480071.html"
+    }
+   ]
+  },
   "제주대학교": {
    "kind": "univ",
    "n": 1,
    "items": [
     {
-     "t": "제주대학교 대법원장 탄핵소추 규탄",
+     "t": "제주대학교병원, 제주 최초 상급종합병원 지정",
      "d": "2026-12-24",
-     "src": "jejumbc.com",
-     "u": "https://jejumbc.com/NewsArticle/880743"
+     "src": "kmib.co.kr",
+     "u": "https://www.kmib.co.kr/article/20261224501769"
+    }
+   ]
+  },
+  "이화여자대학교": {
+   "kind": "univ",
+   "n": 1,
+   "items": [
+    {
+     "t": "[유성룡의 입시포인트] 이화여자대학교 2027학년도 정시 모집 입학전형...",
+     "d": "2026-12-24",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/22/2026122280067.html"
+    }
+   ]
+  },
+  "한양대학교": {
+   "kind": "univ",
+   "n": 1,
+   "items": [
+    {
+     "t": "한양대학교 창업지원단 “17년 노하우로 준비된 창업가 키운다…원스톱...",
+     "d": "2026-12-24",
+     "src": "it.donga.com",
+     "u": "https://it.donga.com/110248/"
     }
    ]
   },
@@ -44,8 +86,14 @@
   },
   "네패스": {
    "kind": "company",
-   "n": 7,
+   "n": 5,
    "items": [
+    {
+     "t": "청주폴리텍대학, 네패스 연계 반도체 교육생 29명 수료…올해 총 60명",
+     "d": "2026-12-24",
+     "src": "gukjenews.com",
+     "u": "https://www.gukjenews.com/news/articleView.html?idxno=3791854"
+    },
     {
      "t": "네패스, 600㎜급 패키징 기술 고도화",
      "d": "2026-12-23",
@@ -69,60 +117,48 @@
      "d": "2026-12-22",
      "src": "hansbiz.co.kr",
      "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=897330"
-    },
-    {
-     "t": "네패스, 600mm급 패널로 AI 반도체 2.5D 패키징 '승부수'",
-     "d": "2026-12-22",
-     "src": "joongangenews.com",
-     "u": "https://www.joongangenews.com/news/articleView.html?idxno=572835"
-    },
-    {
-     "t": "네패스, AI 반도체 대형화 대응…PLP 기반 2.5D 패키징 사업 확대",
-     "d": "2026-12-22",
-     "src": "newspim.com",
-     "u": "https://www.newspim.com/news/view/20261222000555"
     }
    ]
   },
   "팀모노리스": {
    "kind": "company",
-   "n": 14,
+   "n": 17,
    "items": [
     {
-     "t": "한국영재아카데미·팀모노리스·고려대, ‘교육기술 5.0’ 생태계 구축...",
-     "d": "2026-12-14",
-     "src": "munhwa.com",
-     "u": "https://www.munhwa.com/article/11638611?ref=naver"
+     "t": "교사가 국산 AI모델로 교과맞춤 튜터 제작, 팀모노리스 교사개발자과정...",
+     "d": "2026-12-24",
+     "src": "dt.co.kr",
+     "u": "https://www.dt.co.kr/article/12102341?ref=naver"
     },
     {
-     "t": "한국영재아카데미·팀모노리스·고려대, AI 에이전트 교육 협약",
-     "d": "2026-12-14",
-     "src": "hansbiz.co.kr",
-     "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=893672"
+     "t": "웹앱 만드는 교사와 수업하는 교사가 한 팀으로, 팀모노리스 바이브톤 ...",
+     "d": "2026-12-24",
+     "src": "dt.co.kr",
+     "u": "https://www.dt.co.kr/article/12102340?ref=naver"
     },
     {
-     "t": "우리 학교에 300만원 상당 간식이 온다…팀모노리스, AI 챌린지 학교 대...",
-     "d": "2026-12-12",
-     "src": "koreadaily.com",
-     "u": "https://www.koreadaily.com/article/20261211165519026"
-    },
-    {
-     "t": "팀모노리스, 학생 AI 활용 역량 높이는 '모두의 AI 챌린지 학교 대항전'...",
-     "d": "2026-12-12",
-     "src": "newsroad.co.kr",
-     "u": "http://www.newsroad.co.kr/news/articleView.html?idxno=69412"
-    },
-    {
-     "t": "팀모노리스, 전국 학교 대상 '모두의 AI 챌린지 학교 대항전' 운영",
-     "d": "2026-12-12",
-     "src": "apnews.kr",
-     "u": "https://www.apnews.kr/news/articleView.html?idxno=3054089"
-    },
-    {
-     "t": "팀모노리스, 학생 AI 활용 역량 강화 위한 '모두의 AI 챌린지 학교 대항...",
-     "d": "2026-12-12",
+     "t": "팀모노리스, AI 수업 직접 설계하는 정보교사 연수 운영",
+     "d": "2026-12-24",
      "src": "ksilbo.co.kr",
-     "u": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1075002"
+     "u": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1076143"
+    },
+    {
+     "t": "팀모노리스, AI 수업 설계·제작 역량 강화 위한 정보교사 연수 진행",
+     "d": "2026-12-24",
+     "src": "lecturernews.com",
+     "u": "https://www.lecturernews.com/news/articleView.html?idxno=215907"
+    },
+    {
+     "t": "팀모노리스, 바이브코딩 활용 교원 해커톤 연수 운영… 교사들이 직접 ...",
+     "d": "2026-12-24",
+     "src": "itbiznews.com",
+     "u": "https://www.itbiznews.com/news/articleView.html?idxno=235776"
+    },
+    {
+     "t": "팀모노리스, 업스테이지 Solar로 수업 보조 에이전트 만드는 기업 연계...",
+     "d": "2026-12-24",
+     "src": "segyebiz.com",
+     "u": "http://www.segyebiz.com/newsView/20261224509457?OutUrl=naver"
     }
    ]
   },
@@ -200,7 +236,7 @@
   },
   "엘리스그룹": {
    "kind": "company",
-   "n": 8,
+   "n": 4,
    "items": [
     {
      "t": "동남아 이어 아프리카 AI 인재 양성 나선다…엘리스그룹, 세네갈 AI 전환...",
@@ -225,18 +261,6 @@
      "d": "2026-12-22",
      "src": "epnc.co.kr",
      "u": "https://www.epnc.co.kr/news/articleView.html?idxno=411623"
-    },
-    {
-     "t": "엘리스그룹, 코이카 세네갈 AI 전환센터 구축 사업 수주",
-     "d": "2026-12-22",
-     "src": "hansbiz.co.kr",
-     "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=897351"
-    },
-    {
-     "t": "엘리스그룹, 세네갈에 AI 전환센터 구축 수주",
-     "d": "2026-12-22",
-     "src": "etoday.co.kr",
-     "u": "https://www.etoday.co.kr/news/view/2663937"
     }
    ]
   },
@@ -287,6 +311,18 @@
    "n": 13,
    "items": [
     {
+     "t": "아이스크림미디어, 전국 학교·유치원에 연말 간식차 운영",
+     "d": "2026-12-24",
+     "src": "hansbiz.co.kr",
+     "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=898254"
+    },
+    {
+     "t": "아이스크림미디어, 전국 15개 학교·유치원에 간식차 운영",
+     "d": "2026-12-24",
+     "src": "etoday.co.kr",
+     "u": "https://www.etoday.co.kr/news/view/2665076"
+    },
+    {
      "t": "교직원들의 한 해를 위로하는 따뜻한 간식…아이스크림미디어, 학교·유...",
      "d": "2026-12-24",
      "src": "gosiweek.com",
@@ -309,18 +345,18 @@
      "d": "2026-12-23",
      "src": "betanews.net",
      "u": "https://www.betanews.net/article/view/beta202612230012"
-    },
+    }
+   ]
+  },
+  "문해력 교육": {
+   "kind": "topic",
+   "n": 1,
+   "items": [
     {
-     "t": "아이스크림미디어 하이클래스, 유치원 소통 기능 무료 제공",
-     "d": "2026-12-23",
-     "src": "cstimes.com",
-     "u": "https://www.cstimes.com/news/articleView.html?idxno=733121"
-    },
-    {
-     "t": "아이스크림미디어, 하이클래스 유치원 시장 확대 본격화",
-     "d": "2026-12-23",
-     "src": "hansbiz.co.kr",
-     "u": "http://www.hansbiz.co.kr/news/articleView.html?idxno=897656"
+     "t": "학생 문해력 교육 진흥 조례 제정...양송이 시의원 “AI시대, 정보 해독...",
+     "d": "2026-12-25",
+     "src": "tfmedia.co.kr",
+     "u": "https://www.tfmedia.co.kr/news/article.html?no=210105"
     }
    ]
   }
