@@ -221,6 +221,8 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await pg.evaluate(async () => { await learnOutcome('- 선발 기준을 먼저 보임\n<img src=x onerror=1>', '강사 일정이 늦게 정해짐'); await learnSave({ id: 'note-t', kind: '규칙', text: '물량표를 앞쪽에 둔다' }) });
   ok('배움 노트: 결과 저장이 다음 기획·집필로', await pg.evaluate(() => { const p = PLAN_PROMPT({}, '', {}), l = learnPrompt(); return S.learned.length >= 4 && p.includes('선발 기준을 먼저 보임') && l.indexOf('물량표') < l.indexOf('강사 일정') }));
   await C('#btnStd'); await C('[data-stab="learn"]'); ok('배움 노트: 화면·이스케이프', await pg.locator('[data-lon]').count() >= 4 && await pg.locator('.secrow img').count() === 0);
+  { const bad = []; for (const t of await pg.$$eval('[data-stab]', e => e.map(x => x.dataset.stab))) { await C(`[data-stab="${t}"]`); await pg.waitForTimeout(150); if (/\$\{|undefined|NaN|\[object/.test(await pg.evaluate(() => document.body.innerText))) bad.push(t) }
+    ok('표준안 탭: 코드·빈 값이 글자로 새지 않음', !bad.length, bad.join(',')); await C('[data-stab="learn"]') }
   await C('[data-lon="note-t"]'); await pg.waitForTimeout(300); ok('배움 노트: 끄면 안 씀', await pg.evaluate(() => !learnPrompt().includes('물량표')));
   await C('[data-ldel="note-t"]'); await C('[data-ldel="note-t"]'); await pg.waitForTimeout(300); ok('배움 노트: 지우기', await pg.evaluate(() => !S.learned.some(x => x.id === 'note-t') && !window.__st['learned/note-t']));
   ok('배움 노트: 바꾼 그림에서 관계를 배움', await pg.evaluate(async () => { const a = await figMatch('강사 배정표', 3), b = await figMatch('강사 배정표', 3, 0, [], '', [{ w: ['배정표'], g: '공간과 배치', no: a[0] }, { w: ['배정표'], g: '공간과 배치', no: a[0] }]); return !b.includes(a[0]) && b.some(k => STDISO.list.find(m => m.id === k).g === '공간과 배치') }));
