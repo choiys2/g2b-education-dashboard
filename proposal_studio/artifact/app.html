@@ -727,6 +727,10 @@ async function figDraft(){const used=[],rows=[],nm=S.p?.title||S.spec?.rfp?.titl
   rows.push({at:t.id,claim:t.title,score:ev.reduce((a,e)=>a+(+e.points||0)/Math.max(1,(e.sections||[]).length),0),form:c.length?"도식":"표",fig:c[0]||"",alt:c})}return{ok:false,rows,scene:String(S.plan?.scene||"").slice(0,200)}}
 function figIssues(f){const o=[],by=Object.fromEntries((STDISO.list||[]).map(m=>[m.id,m])),R=f?.rows||[],cnt={};if(!R.length)o.push("절 목록이 없습니다.");R.forEach((r,i)=>{if(!FIG_FORM.includes(r.form))return o.push(`${r.at}: 보여 줄 방법을 고르세요.`);if(r.form!=="도식")return;if(!by[r.fig])return o.push(`${r.at}: 그림을 고르세요.`);cnt[r.fig]=(cnt[r.fig]||0)+1;if(i&&R[i-1].form==="도식"&&R[i-1].fig===r.fig)o.push(`${r.at}: 앞 절과 같은 그림입니다.`)});
   Object.entries(cnt).forEach(([k,v])=>{if(v>4)o.push(`${by[k].name}: ${v}번 씁니다. 4번까지만 쓰세요.`)});if(!String(f?.scene||"").trim())o.push("이 RFP에만 있는 장면을 하나 적으세요. 새 도식으로 그립니다.");return o}
+/* 전체 진행에서 한 번 눌러 추천 그림을 확정(겹치는 그림은 표로 바꿈) */
+async function figAccept(){if(!S.plan)return;const f=clone(S.plan.figs||await figDraft());if(!String(f.scene||"").trim())f.scene="새 장면 없음(추천 그림으로 진행)";
+  for(let k=0;k<200;k++){const at=figIssues(f).map(x=>x.split(":")[0]);const r=f.rows.find(r=>r.form==="도식"&&(at.includes(String(r.at))||at.some(n=>(STDISO.list||[]).some(m=>m.id===r.fig&&m.name===n))));if(!r)break;r.form="표"}
+  f.ok=!figIssues(f).length;await figSave(f)}
 const figReady=()=>!!S.plan?.figs?.ok&&!figIssues(S.plan.figs).length&&(S.spec?.toc||[]).every(t=>S.plan.figs.rows.some(r=>r.at===t.id));
 function figText(){const f=S.plan?.figs,by=Object.fromEntries((STDISO.list||[]).map(m=>[m.id,m]));return f?["# 쪽 | 배점 | 주장 | 그림",...f.rows.map(r=>`${r.at} | ${Math.round(r.score*10)/10} | ${String(r.claim).replace(/\|/g,"/")} | ${r.form==="도식"?`${by[r.fig]?.name||""}(${r.fig})`:r.form}`),`# 새로 그릴 장면: ${f.scene}`].join("\n"):""}
 function figPrompt(id){const r=S.plan?.figs?.ok&&S.plan.figs.rows.find(x=>x.at===id);if(!r)return "";const m=(STDISO.list||[]).find(x=>x.id===r.fig);return r.form==="도식"&&m?`이 절의 주 그림(미리 확정함, 바꾸지 말 것): '${m.name}' — ${m.g} 관계. 글의 흐름도 이 관계에 맞추고, 그림에 들어갈 항목 ${m.lo}~${m.hi}개를 '이름(8자 안팎) | 설명(14자 안팎)'으로 정리해 같은 관계의 도식 블록에 넣을 것.\n`:`이 절의 주 자료(미리 확정함): ${r.form}. 도식을 억지로 넣지 말 것.\n`}
@@ -1373,13 +1377,13 @@ function autoPlan(){const sp=S.spec,se=S.sections;const pages=se.length?se.filte
   return {calls:(sp?0:1)+(S.plan?0:1)+pages+(S.submit?.docs?0:1)+1+Math.ceil(((se.length||12))/3),sections:se.length?se.filter(s=>!s.status||s.status==="골격").length:null}}
 function autoPanel(){let el=$("#autoPanel");if(!AUTO.steps.length){el?.remove();return}if(!el){el=document.createElement("div");el.id="autoPanel";el.className="auto";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
   const icon={ok:"✓",run:"…",err:"!",wait:"Ⅱ",skip:"–"};
-  el.innerHTML=`<h3>▶ 전체 진행 <span class="chip ${AUTO.on?"acc":""}">${AUTO.on?"진행 중":"멈춤"}</span></h3>
+  el.innerHTML=`<h3>▶ 전체 진행 <span class="chip ${AUTO.on?"acc":""}">${AUTO.on?"진행 중":AUTO.steps.some(x=>x.msg==="검토 대기"||x.msg==="확인 필요")?"내 확인 대기":"멈춤"}</span></h3>
   <ol>${AUTO.steps.map(x=>`<li class="${x.st||""}"><span class="m">${icon[x.st]||""}</span><span>${h(x.name)}</span><small>${h(x.msg||"")}</small></li>`).join("")}</ol>
   ${AUTO.note?`<div class="note" style="margin-bottom:8px">${h(AUTO.note)}</div>`:""}
-  <div class="row" style="justify-content:flex-end">${AUTO.on?`<button class="btn" id="autoStop">멈추기(이 단계 끝나고)</button>`:`<button class="btn" id="autoClose">닫기</button><button class="btn run" id="autoAgain">이어서 진행</button>`}</div>`;
+  <div class="row" style="justify-content:flex-end">${AUTO.on?`<button class="btn" id="autoStop">멈추기(이 단계 끝나고)</button>`:`<button class="btn" id="autoClose">닫기</button><button class="btn run" id="autoAgain">${AUTO.steps.some(x=>x.msg==="검토 대기")?"승인하고 이어서 진행":AUTO.steps.some(x=>x.msg==="확인 필요")?"추천 그림으로 확정하고 이어서 진행":"이어서 진행"}</button>`}</div>`;
   el.querySelector("li.run,li.err,li.wait")?.scrollIntoView({block:"nearest"});
   const st=$("#autoStop");if(st)st.onclick=()=>{AUTO.stop=true;AUTO.note="지금 하는 단계를 마치고 멈춥니다.";autoPanel()};
-  const cl=$("#autoClose");if(cl)cl.onclick=()=>{AUTO.steps=[];autoPanel()};const ag=$("#autoAgain");if(ag)ag.onclick=()=>runAll(AUTO.opt||{})}
+  const cl=$("#autoClose");if(cl)cl.onclick=()=>{AUTO.steps=[];autoPanel()};const ag=$("#autoAgain");if(ag)ag.onclick=async()=>{if(AUTO.steps.some(x=>x.msg==="검토 대기")&&S.plan&&!S.plan.approved){await go("plan");await press("approve");await until(()=>S.plan?.approved||S.err,10000)}if(AUTO.steps.some(x=>x.msg==="확인 필요"))await figAccept();runAll(AUTO.opt||{})}}
 function autoAsk(){const e=autoPlan();
   modal(`<h3>▶ 전체 진행</h3><div class="sub">남은 단계를 순서대로 하나씩 처리합니다. 끝난 단계는 건너뛰고, 중간에 멈추면 다음에 그 자리부터 이어 갑니다.</div>
   <ol style="margin:8px 0;padding-left:20px;line-height:1.8;font-size:13.5px"><li>RFP 분석</li><li>1차 기획 ${S.plan?.approved?"(승인됨)":"→ 승인"}</li><li>골격</li><li>절 초안 ${e.sections!=null?`(남은 절 ${e.sections}개)`:""} — 절마다 하나씩</li><li>넘친 쪽 나누기 · 수치 맞추기</li><li>점검</li><li>제출 서류 목록</li></ol>
@@ -1416,8 +1420,8 @@ async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;A
     if(steps[i].done()){st.st="ok";st.msg="완료";autoPanel();continue}
     st.st="run";st.msg="";autoPanel();S.err="";
     let r;try{r=await steps[i].run(st)}catch(e){S.err=errText?errText(e):String(e)}
-    if(r==="FIG"){st.st="wait";st.msg="확인 필요";AUTO.note="절마다 추천한 그림을 보고, 이 RFP에만 있는 장면을 적은 뒤 '이 그림 구조 확정'을 누르세요. 그다음 '이어서 진행'을 누르면 됩니다.";break}
-    if(r==="WAIT"){st.st="wait";st.msg="검토 대기";AUTO.note="1차 기획을 읽어 보고 '이 기획 승인'을 누른 뒤 '이어서 진행'을 누르세요.";break}
+    if(r==="FIG"){st.st="wait";st.msg="확인 필요";AUTO.note="고장이 아닙니다. 추천 그림대로 가려면 아래 단추를 누르세요. 바꾸려면 1차 기획 화면의 '그림 구조'에서 고치고 확정한 뒤 이어서 진행하세요.";break}
+    if(r==="WAIT"){st.st="wait";st.msg="검토 대기";AUTO.note="고장이 아닙니다. 1차 기획을 읽어 본 뒤 '승인하고 이어서 진행'을 누르세요.";break}
     if(typeof r==="string"&&r!=="멈춤"){st.st="err";st.msg="필요";AUTO.note=r;break}
     if(S.err){st.st="err";st.msg="오류";AUTO.note=S.err+" — 고친 뒤 '이어서 진행'.";break}
     if(r==="멈춤"||AUTO.stop){st.st="wait";st.msg="멈춤";AUTO.note="멈췄습니다. '이어서 진행'으로 다시 시작합니다.";break}
@@ -1623,7 +1627,8 @@ async function draftSection(id){
     refs:(()=>{const q=s.title+" "+(S.spec.toc.find(x=>x.id===id)?.must||[]).join(" ");return {own:similarKB(q,4,"own"),comp:similarKB(q,2,"competitor")}})(),
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
   const n=s.pages.length,pages=s.pages.slice();
-  try{await planPages(s,ctx,pages);for(let a=0;a<n;a+=3){const b=Math.min(n,a+3);ctx.others=pages.map(p=>p.heading).join(" / ");
+  try{await planPages(s,ctx,pages).catch(e=>{if(["cancelled","sampling_disabled","declined","rate_limited","not_granted"].includes(e?.code))throw e}); /* 쪽 목록이 실패해도 초안은 쓴다 */
+    for(let a=0;a<n;a+=3){const b=Math.min(n,a+3);ctx.others=pages.map(p=>p.heading).join(" / ");
       const r=await ask(`${id} 초안 (${a+1}~${b}/${n}쪽)`,SECTION_PROMPT(s,[a,b],ctx));const got=(r&&r.pages)||[];if(!got.length)throw {code:"invalid_json"};
       const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});pages[a+i]=p});
       await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString()},true)}
