@@ -42,7 +42,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await pg.goto('file://' + HTML + '#home'); await pg.waitForTimeout(1500);
   const C = (sel, o) => pg.click(sel, Object.assign({ timeout: 5000 }, o || {})).catch(e => fail.push('❌ 클릭 실패 ' + sel + ' @' + (new Error().stack.split('\n')[2] || '').trim().slice(-12)));
   const shot = async n => pg.screenshot({ path: `${OUT}/e2e_${n}.png`, fullPage: false });
-  const step = async k => { await C(`.flow [data-flow="${k}"]`); await pg.waitForTimeout(400) };
+  const step = async k => { const i = { rfp: 0, spec: 0, strategy: 1, plan: 1, write: 2, design: 2, qa: 2, submit: 3, execute: 3 }[k]; if (!(await pg.$(`.flow [data-flow="${k}"]`))) await C(`#nav [data-stage="${i}"]`); await C(`.flow [data-flow="${k}"]`); await pg.waitForTimeout(400) };
   const txt = async sel => (await pg.textContent(sel).catch(() => '')) || '';
 
   // 1 홈·레이더
@@ -105,17 +105,11 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   ok('절 보기(미리보기)', ((await pg.innerHTML('#secView').catch(() => '')) || '').length > 200);
   const lk = await pg.$('#doLock'); if (lk) { await lk.click(); await pg.waitForTimeout(500); ok('수치 고정', (await txt('#lockNote')).length > 0, await txt('#lockNote')); }
 
-  // 6-1 토큰 절약 집필: 요청 → (무료 AI 결과 흉내) 가져오기 → Claude 검수
-  const reqTxt = await pg.$eval('#seedReq', e => e.value);
-  const req = JSON.parse(reqTxt);
-  ok('초벌 요청: 골격 절만·공개 정보만', req.kind === 'studio-seed-request' && req.sections.length > 0 && !/visang|비상교육 회사|ceo/i.test(JSON.stringify(Object.keys(req))) && !reqTxt.includes(JSON.stringify(lib.name)) && !('plan' in req) && !('lib' in req), `${req.sections.length}개 절 · ${reqTxt.length}자`);
-  const seed = { kind: 'studio-seed', v: 1, sections: req.sections.slice(0, 2).map(x => ({ id: x.id, pages: x.pages.map((p, i) => ({ heading: 'AI', blocks: [{ type: 'lead', text: '초벌 ' + p.heading }, { type: 'bullets', items: ['[자사 자료]'] }] })) })).concat([{ id: ids[0], pages: [{ heading: 'x', blocks: [{ type: 'lead', text: '덮으면 안 됨' }] }] }]) };
-  fs.writeFileSync(OUT + '/seed_test.json', JSON.stringify(seed));
-  await (await pg.$('#seedCard')).screenshot({ path: OUT + '/seedcard.png' });
-  await pg.setInputFiles('#seedFile', OUT + '/seed_test.json'); await pg.waitForTimeout(800);
-  ok('초벌 가져오기(골격 절만)', await pg.evaluate(([a, b]) => S.sections.find(s => s.id === a)?.status === '초벌' && S.sections.find(s => s.id === b)?.status !== '초벌', [req.sections[0].id, ids[0]]), await txt('#seedNote'));
-  await C('#checkAll'); await pg.waitForFunction(() => !S.sections.some(s => s.status === '초벌') && !S.busy, null, { timeout: 15000 }).catch(() => {});
-  ok('Claude 검수(고친 쪽만 반영)', await pg.evaluate(id => { const s = S.sections.find(x => x.id === id); return s.status === '초안' && s.review?.changed === 1 && s.pages[0].heading === '검수된 쪽' && s.pages.length > 1 && (s.pages[1].blocks[0].text || '').startsWith('초벌') }, req.sections[0].id));
+  // 6-1 외부 AI 카드 없음 · 예전에 가져온 초벌 절은 Claude 검수
+  ok('외부 무료 AI 초벌 카드 없음', !(await pg.$('#seedCard')) && await pg.evaluate(() => !!document.querySelector('#draftAll')));
+  const seedId = await pg.evaluate(() => { const s = S.sections.find(x => !x.status || x.status === '골격'); s.status = '초벌'; s.pages = s.pages.map(p => ({ ...p, blocks: [{ type: 'lead', text: '초벌 글' }] })); window.__st[`projects/${S.pid}/sections/${s.id}`] = { ...s }; paint(); return s.id });
+  await C(`[data-check="${seedId}"]`); await pg.waitForFunction(() => !S.sections.some(s => s.status === '초벌') && !S.busy, null, { timeout: 15000 }).catch(() => {});
+  ok('Claude 검수(고친 쪽만 반영)', await pg.evaluate(id => { const s = S.sections.find(x => x.id === id); return s.status === '초안' && s.review?.changed === 1 && s.pages[0].heading === '검수된 쪽' }, seedId));
   await shot('4_write');
   await step('strategy'); { const rv = await pg.$('#doReview'); const dis = rv && await rv.isDisabled(); if (rv && !dis) { await rv.click(); await pg.waitForTimeout(800); ok('평가위원 3인 채점', await pg.evaluate(() => !!S.review), await pg.evaluate(() => S.review ? S.review.pct + '%' : S.err)); } else ok('평가위원 채점 단추', false, rv ? '비활성' : '없음'); }
   // 7 디자인
@@ -179,7 +173,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   const bc = await pg.$('#bCsv'); if (bc) { await bc.click(); await pg.waitForTimeout(300); ok('예산 배분표 CSV', (await pg.evaluate(() => window.__dl.slice(-1)[0]?.name || '')).includes('예산')) }
   await shot('8_execute');
   // 11 홈 복귀 경로
-  await C('#topTools [data-home]'); await pg.waitForTimeout(500); ok('위쪽 🏠 홈 단추', await pg.evaluate(() => !S.pid));
+  await C('#crumb [data-home]'); await pg.waitForTimeout(500); ok('위 경로의 🏠 홈', await pg.evaluate(() => !S.pid));
   await C(`#nav [data-np="${pid}"]`); await pg.waitForTimeout(600); ok('왼쪽 메뉴에서 프로젝트 다시 열기', await pg.evaluate(p => S.pid === p, pid));
   await C('#crumb [data-home]'); await pg.waitForTimeout(400); ok('경로의 🏠 홈', await pg.evaluate(() => !S.pid));
   await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await C('#logos'); await pg.waitForTimeout(400); ok('로고 누르면 홈', await pg.evaluate(() => !S.pid));

@@ -36,7 +36,7 @@
 ## 토큰 절약형 루틴 (사용자 지시 2026-11-30)
 - 매일·반복 작업의 초벌·대량 처리는 GitHub 의 무료 AI(Workers AI → Groq)가 하고, Claude 루틴은 **검토·최소 수정만** 한다(조간·전략 브리핑: radar.yml → briefing_draft.py, 07:00 루틴은 검토 모드).
 - 무료 AI 실패·한도·정책 변경·수집 지연은 pipeline_watch(무료 AI·브리핑 초벌 항목) → source_alert 알림, 07:00 루틴 보고 ⑤ 로 **사전에 안내**한다.
-- 제안서 스튜디오 집필도 같은 원칙: 공개 RFP 기반 절 초벌은 무료 AI(Groq → Workers AI, proposal_seed.yml → proposal_studio/exaone_draft.py), Claude 는 'Claude 검수'(고칠 쪽만)로 품질 관리.
+- (2026-12-25 사용자 결정) 제안서 스튜디오 집필은 **Claude 로 한다**(화면의 'Claude 쓰기', 최상위 등급 `modelTier:complex`). 외부 무료 AI 초벌 카드는 화면에서 뺐다. 예전에 가져온 '초벌' 절은 'Claude 검수'로 마무리한다. proposal_seed.yml 은 남겨 두되 화면에서 안내하지 않는다.
 - 내부 자료가 들어가는 작업(주간보고·가상 이사회·경영계획)은 외부 AI 로 넘기지 않는다(Claude 유지).
 - (2026-12-05) Claude 정기 작업은 **매번 새 세션**으로 돈다(긴 대화 재사용으로 인한 토큰 낭비 방지): 07:00 브리핑 검토·월간 가상 이사회·월간 품질 점검. 주간보고(월·금)는 드라이브 연결이 필요해 기존 세션 유지.
 - Claude 가 멈춰도 지면 품질을 지키도록 radar.yml 이 `briefing_autocheck.py`(규칙 기반 1차 검수: 수집본에 없는 기사 제외·막연한 헤드라인 교체·방법 노출 문장 삭제)를 돌린다.

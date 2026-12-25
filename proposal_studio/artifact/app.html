@@ -67,17 +67,10 @@
 .crumbs button:hover,.crumbs button:focus-visible{background:var(--line2);color:var(--ink)}
 .crumbs .sep{color:var(--line)}
 .btn.home{font-weight:700}
-.flow{position:sticky;top:calc(var(--toph,66px) + 6px);z-index:4;display:flex;gap:0;margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-x:auto;box-shadow:var(--sh)}
-.flow button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 96px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;padding:2px 4px;text-align:center}
-.flow button:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line)}
-.flow button.ok:not(:last-child)::after{background:var(--good)}
-.flow .d{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--panel2);border:2px solid var(--line);color:var(--muted)}
-.flow .ok .d{background:var(--good);border-color:var(--good);color:#fff}
-.flow .warn .d{border-color:var(--warn);color:var(--warn)}
-.flow [aria-current="step"] .d{background:var(--gc);border-color:var(--gc);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--gc) 22%,transparent)}
-.flow .l{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}.flow [aria-current="step"] .l{color:var(--ink)}
-.flow .s{font-size:11px;color:var(--muted);white-space:nowrap}
-.flow button:hover .d,.flow button:focus-visible .d{transform:scale(1.08)}
+.flow{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.flow button{all:unset;cursor:pointer;white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:700;font-size:13px}
+.flow button small{color:var(--muted);font-weight:500;margin-left:4px}.flow button[aria-current]{border-color:var(--accent,#1f2f86);box-shadow:inset 0 0 0 1px var(--accent,#1f2f86)}.flow button:focus-visible{outline:2px solid #1f2f86}
+.next{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--g1);border-radius:12px;padding:12px 16px;margin:0 0 14px}.next b{display:block;font-size:14px}.next span{font-size:13px;color:var(--muted)}
 .pager{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .pager .btn{padding:9px 16px;font-size:13.5px}
 /* 입찰 레이더: 왼쪽 목록(짧게, 쪽 나눔) + 오른쪽 상세(고정) */
@@ -112,7 +105,7 @@
  .top .tools .btn{padding:5px 10px;font-size:12px}
  .crumbs{font-size:12px;gap:4px}.crumbs button{padding:1px 4px}
  .crumbs>span:nth-of-type(n+4){display:none}
- .flow{position:static;padding:8px;gap:0}.flow button{flex:0 0 76px}.flow .l{font-size:11.5px}.flow .s{display:none}
+ .flow button{padding:7px 11px}.flow button small{display:none}.next{padding:10px 12px}
  .grid{grid-template-columns:minmax(0,1fr)}
  .pager{flex-wrap:wrap}.pager .btn{flex:1 1 140px;white-space:normal}
  .secrow{grid-template-columns:40px minmax(0,1fr)!important}.secrow>.chip,.secrow>.row{grid-column:2}
@@ -316,6 +309,8 @@ const ICON_NAMES = Object.keys(ICONS).join(",");
 const MASCOT = /*@MASCOT*/"";
 const ROMAN = ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ","Ⅶ","Ⅷ"];
 const STEPS = [["rfp","공고·RFP","준비"],["spec","RFP 분석","준비"],["strategy","입찰 전략","전략"],["plan","1차 기획","전략"],["write","골격·집필","작성"],["design","디자인·내보내기","작성"],["qa","점검","제출"],["submit","제출·발표·결과","제출"],["execute","수주 후 실행","실행"]];
+const STAGES=[["준비",["rfp","spec"],1],["기획",["strategy","plan"],2],["작성",["write","design","qa"],3],["제출",["submit","execute"],4]];
+const NEXT_TEXT={rfp:"RFP 파일을 올립니다",spec:"RFP를 분석해 목차·배점을 뽑습니다",strategy:"경쟁사와 참여 판단을 확인합니다",plan:"1차 기획을 읽고 승인한 뒤 그림 구조를 확정합니다",write:"골격을 만들고 Claude가 본문을 씁니다",design:"테마를 고르고 내려받습니다",qa:"점검하고 문제 절을 고칩니다",submit:"제출 서류를 확인하고 결과를 남깁니다",execute:"수주한 뒤 실행 준비를 합니다"};
 const INTEL = /*@INTEL*/{};
 /*@OPSKIT*/
 const OFFLINE = /*@OFFLINE*/[];
@@ -602,7 +597,7 @@ const ERR={not_granted:"이 페이지에서 Claude 사용이 허락되지 않았
 let ctl=null;
 async function ask(label,prompt){
   if(!C.sample)throw {code:"sampling_disabled"};ctl=new AbortController();S.busy=label;S.err="";S.msg="생각하는 중…";paint();
-  const once=()=>C.sample.json(prompt,{signal:ctl.signal,modelTier:"default",onText:({text})=>{S.msg=`작성 중… ${text.length.toLocaleString()}자`;const el=$("#busyMsg");if(el)el.textContent=S.msg}});
+  const once=()=>C.sample.json(prompt,{signal:ctl.signal,modelTier:"complex",onText:({text})=>{S.msg=`작성 중… ${text.length.toLocaleString()}자`;const el=$("#busyMsg");if(el)el.textContent=S.msg}});
   try{try{return await once()}catch(e){if(["cancelled","sampling_disabled","declined","rate_limited"].includes(e?.code)||ctl?.signal?.aborted)throw e;S.msg="다시 시도하는 중…";await sleep(1500);return await once()}}
   finally{S.busy="";S.msg="";ctl=null}
 }
@@ -821,16 +816,17 @@ function stepState(k){const sp=S.spec,pl=S.plan,se=S.sections;
   return ["",""]}
 function navView(){
   if(!S.pid)return `<div class="grp"><i style="background:var(--g1)"></i>시작</div><button aria-current="step" style="--gc:var(--g1)"><span class="n">◎</span>입찰 레이더<span class="st">${(INTEL.bids||[]).length}건</span></button>${S.projects.slice(0,6).map(p=>`<button data-np="${h(p.id)}" style="--gc:var(--g3)"><span class="n">✎</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(p.title)}</span><span class="st">${h(p.qaScore!=null?p.qaScore+"점":p.stage||"")}</span></button>`).join("")}`;
-  let g="";return STEPS.map(([k,l,grp],i)=>{const [c,t]=stepState(k);const head=grp!==g?`<div class="grp"><i style="background:var(--g${GRPC[grp]||1})"></i>${h(grp)}</div>`:"";g=grp;
-    return head+`<button style="--gc:var(--g${GRPC[grp]||1})" class="${c==="ok"?"done":""}" data-step="${k}" ${S.step===k?'aria-current="step"':""}><span class="n">${c==="ok"?"✓":i+1}</span>${h(l)}<span class="st">${h(t)}</span></button>`}).join("")}
+  const cur=STAGES.findIndex(s=>s[1].includes(S.step));
+  return STAGES.map(([n,ks,c],i)=>{const done=ks.filter(k=>k!=="execute").every(k=>stepState(k)[0]==="ok");
+    return `<button style="--gc:var(--g${c})" class="${done?"done":""}" data-stage="${i}" ${cur===i?'aria-current="step"':""}><span class="n">${done?"✓":i+1}</span>${n}<span class="st">${done?"완료":""}</span></button>`}).join("")}
 function paint(){
   const app=$("#app");$("#nav").innerHTML=navView();$("#ttl").textContent=S.pid?(S.p?.title||"불러오는 중"):"프로젝트를 고르세요";
   $("#stepTitle").textContent=S.pid?(STEPS.find(s=>s[0]===S.step)||["",""])[1]:"입찰 레이더";
   $("#crumb").innerHTML=S.pid?`<span class="crumbs"><button data-home="1">🏠 홈</button><span class="sep">›</span><button data-crumb="write" title="${h(S.p?.title||"")}">${h((S.p?.title||"프로젝트").slice(0,28))}${(S.p?.title||"").length>28?"…":""}</button><span class="sep">›</span><span>${h((STEPS.find(s=>s[0]===S.step)||["",""])[1])}</span>${[S.p?.client,S.spec?.rfp?.due?`마감 ${S.spec.rfp.due}`:""].filter(Boolean).map(x=>`<span class="sep">·</span><span>${h(x)}</span>`).join("")}</span>`:`공고 ${(INTEL.bids||[]).length}건 · 기준일 ${h(INTEL.asof||"-")} · 공고를 고르면 RFP 분석부터 제출까지 한 흐름으로 이어집니다`;
   document.querySelectorAll("#crumb [data-home]").forEach(b=>b.onclick=goHome);document.querySelectorAll("#crumb [data-crumb]").forEach(b=>b.onclick=()=>{S.std=false;S.step="rfp";paint();scrollTo(0,0)});
-  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"-"}</span><span class="chip acc">${h(dday())}</span>`:"")+(S.pid?`<button class="btn run" id="btnAuto" ${AUTO.on?"disabled":""} title="남은 단계를 순서대로 하나씩 자동 처리">${AUTO.on?"진행 중…":"▶ 전체 진행"}</button><button class="btn" data-copy="${h(S.pid)}" title="이 프로젝트를 복제해 새 제안서 시작">📄 복제</button>${PROTECT(S.p)?`<span class="chip" title="기본 프로젝트">🔒 기본</span>`:`<button class="btn danger" data-del="${h(S.pid)}" title="휴지통으로">🗑</button>`}<button class="btn home" data-home="1">🏠 홈</button>`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨 화면 색</button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);bindMgr($("#topTools"));const ba=$("#btnAuto");if(ba)ba.onclick=autoAsk;$("#btnPal").onclick=palOpen;
+  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"-"}</span><span class="chip acc">${h(dday())}</span>`:"")+(S.pid?`<button class="btn run" id="btnAuto" ${AUTO.on?"disabled":""} title="남은 단계를 순서대로 하나씩 자동 처리">${AUTO.on?"진행 중…":"▶ 전체 진행"}</button><button class="btn" data-copy="${h(S.pid)}" title="이 프로젝트를 복제해 새 제안서 시작">📄 복제</button>${PROTECT(S.p)?`<span class="chip" title="기본 프로젝트">🔒 기본</span>`:`<button class="btn danger" data-del="${h(S.pid)}" title="휴지통으로">🗑</button>`}`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨 화면 색</button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);bindMgr($("#topTools"));const ba=$("#btnAuto");if(ba)ba.onclick=autoAsk;$("#btnPal").onclick=palOpen;
   document.querySelectorAll("#nav [data-np]").forEach(b=>b.onclick=()=>openProject(b.dataset.np));
-  document.querySelectorAll("#nav [data-step]").forEach(b=>b.onclick=()=>{S.std=false;S.step=b.dataset.step;S.err="";paint();scrollTo(0,0)});
+  document.querySelectorAll("#nav [data-stage]").forEach(b=>b.onclick=()=>{const ks=STAGES[+b.dataset.stage][1];S.std=false;S.step=ks.find(k=>stepState(k)[0]!=="ok")||ks[0];S.err="";paint();scrollTo(0,0)});
   $("#btnStd").toggleAttribute("aria-current",!!S.std);
   if(S.std){$("#stepTitle").textContent="표준안 ver2";document.querySelectorAll("#nav [aria-current]").forEach(b=>b.removeAttribute("aria-current"));if(document.activeElement?.id==="stdTx"&&$("#stdOut")){stdInsertBox();return}app.innerHTML=stdView();bindStd();return}
   if(!C.db){app.innerHTML=`<div class="card"><h2>저장소에 연결할 수 없습니다</h2><div class="sub">로그인한 상태에서 claude.ai 의 아티팩트 화면으로 열어 주세요. 이 도구는 프로젝트를 계정 저장소에 보관합니다.</div></div>`;return}
@@ -840,9 +836,12 @@ function paint(){
   const busy=S.busy?`<div class="status" role="status"><b>${h(S.busy)}</b> · <span id="busyMsg">${h(S.msg)}</span> <button class="btn ghost" id="btnStop">멈추기</button></div>`:"";
   const err=S.err?`<div class="status err" role="alert">${h(S.err)}</div>`:"";
   const si=STEPS.findIndex(x=>x[0]===S.step),prev=STEPS[si-1],next=STEPS[si+1];
-  const flow=`<nav class="flow" aria-label="제안 흐름">${STEPS.map(([k,l,grp],i)=>{const [c,t]=stepState(k);return `<button class="${c==="ok"?"ok":c==="warn"||c==="bad"?"warn":""}" data-flow="${k}" style="--gc:var(--g${GRPC[grp]||1})" ${S.step===k?'aria-current="step"':""}><span class="d">${c==="ok"?"✓":i+1}</span><span class="l">${h(l)}</span><span class="s">${h(t||"")}</span></button>`}).join("")}</nav>`;
+  const stage=STAGES.find(s=>s[1].includes(S.step))||STAGES[0];
+  const flow=`<nav class="flow" aria-label="${stage[0]} 단계">${stage[1].map(k=>{const [c,tx]=stepState(k),l=STEPS.find(s=>s[0]===k)[1];return `<button class="${c==="ok"?"ok":c==="warn"||c==="bad"?"warn":""}" data-flow="${k}" ${S.step===k?'aria-current="step"':""}>${c==="ok"?"✓ ":""}${h(l)}${tx?` <small>${h(tx)}</small>`:""}</button>`}).join("")}</nav>`;
+  const nk=(STEPS.find(([k])=>k!=="execute"&&stepState(k)[0]!=="ok")||[])[0];
+  const nextCard=nk?`<div class="next"><div><b>지금 할 일 · ${h(STEPS.find(s=>s[0]===nk)[1])}</b><span>${h(NEXT_TEXT[nk])}</span></div>${nk!==S.step?`<button class="btn pri" data-go="${nk}">이동 →</button>`:""}</div>`:"";
   const pager=`<div class="pager">${prev?`<button class="btn" data-go="${prev[0]}">← ${h(prev[1])}</button>`:`<button class="btn" data-home="1">← 홈(입찰 레이더)</button>`}${next?`<button class="btn pri" data-go="${next[0]}">다음: ${h(next[1])} →</button>`:`<button class="btn" data-home="1">홈으로 →</button>`}</div>`;
-  app.innerHTML=`${flow}<div class="grid"><section class="col">${busy}${err}${VIEWS[S.step]()}${pager}</section>${asideView()}</div>`;
+  app.innerHTML=`${flow}<div class="grid"><section class="col">${nextCard}${busy}${err}${VIEWS[S.step]()}${pager}</section>${asideView()}</div>`;
   document.documentElement.style.setProperty("--toph",($(".top")?.offsetHeight||66)+"px");
   app.querySelectorAll("[data-flow]").forEach(b=>b.onclick=()=>{S.step=b.dataset.flow;S.err="";paint();scrollTo(0,0)});
   app.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
@@ -854,12 +853,10 @@ function dday(){const d=S.spec?.rfp?.due||S.p?.deadline||intelFor()?.close;if(!d
   const n=Math.ceil((new Date(+m[1],+m[2]-1,+m[3])-new Date(new Date().toDateString()))/864e5);return n>0?`D-${n}`:n===0?"D-day":`D+${-n}`}
 function asideView(){
   const q=S.qa,se=S.sections,ok=se.filter(s=>s.status==="승인").length,pg=se.reduce((a,s)=>a+(s.pages||[]).length,0),it=intelFor();
-  const todo=STEPS.map(([k,l])=>[l,stepState(k)[0]==="ok",k]);const nx=todo.find(x=>!x[1]);
   const [gt,gv]=it?goTotal(it,S.strategy):[null,null];
   return `<aside class="col">
   <div class="card"><h2>현황</h2><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="v">${q?q.progress:se.length?Math.round(ok/se.length*100):0}%</div><div class="l">작성 진행</div></div><div class="kpi"><div class="v">${q?q.score:"-"}</div><div class="l">점검 점수</div></div><div class="kpi"><div class="v">${pg}<small style="font-size:12px;color:var(--muted)">/${S.spec?.page_limit??"-"}</small></div><div class="l">쪽 / 한도</div></div><div class="kpi"><div class="v">${h(dday().replace("마감 ",""))}</div><div class="l">제출 마감</div></div></div></div>
   ${it?`<div class="card"><h2>입찰 판단</h2><div class="verdict"><span class="big ${vClass(gv)}">${gt}</span><div><div class="lab ${vClass(gv)}">${h(gv)}</div><div class="note">경쟁사 ${h((it.competitors||[]).filter(c=>!c.ours).slice(0,2).map(c=>c.name).join(", ")||"-")}</div></div></div>${S.review?`<div class="meter" style="margin-top:8px"><span>위원 예상</span><div class="bar"><i style="width:${Math.min(100,S.review.pct||0)}%"></i></div><b>${h(S.review.pct)}%</b></div>`:""}</div>`:""}
-  <div class="card"><h2>할 일</h2><div class="sub">${nx?`다음: ${h(nx[0])}`:"모든 단계를 마쳤습니다."}</div><ul class="todo">${todo.map(([l,d,k])=>`<li class="${d?"ok":k===nx?.[2]?"warn":""}"><i></i>${h(l)}</li>`).join("")}</ul></div>
   ${q?`<div class="card"><h2>제출 전 점검</h2><div class="row"><span class="chip bad">높음 ${q.count.H}</span><span class="chip warn">중간 ${q.count.M}</span><span class="chip">낮음 ${q.count.L||0}</span></div><div class="note" style="margin-top:6px">기준: 90점 이상 + 높음 0건</div></div>`:""}
   </aside>`;
 }
@@ -1148,14 +1145,13 @@ plan(){const pl=S.plan;
   <textarea id="libJson" style="min-height:160px">${h(JSON.stringify(S.lib||{key:"",name:"",ceo:"",founded:"",address:"",biz:"",credit_grade:"",projects:[["사업명","기간","발주기관","금액(천원)"]],staff_rows:[]},null,1))}</textarea>
   <div class="row" style="margin-top:6px"><button class="btn" id="libSave">자료 저장</button><span class="note">key 는 영문·숫자(예: visang)</span></div></details></div>`},
 write(){const se=S.sections;
-  return `<div class="card"><h2>골격·집필</h2><div class="sub">배점에 비례해 쪽을 나누고 표준 절 패턴으로 골격을 깝니다. 절마다 'AI 초안'으로 채우고, 읽어 본 뒤 승인하세요. 긴 절은 4쪽씩 나눠 씁니다.</div>
-  <div class="row"><button class="btn ${se.length?"":"pri"}" id="doScaffold" ${!S.spec||S.busy||!figReady()?"disabled":""}>${se.length?"골격 다시 만들기(기존 내용 삭제)":"골격 만들기"}</button>${!figReady()?`<span class="note">${S.plan?.approved?"1차 기획 화면에서 그림 구조를 먼저 확정하세요.":"1차 기획을 승인하고 그림 구조를 확정하면 골격을 만들 수 있습니다."}</span><button class="btn" data-go="plan">그림 구조 잡으러 가기</button>`:""}${se.some(s=>!s.status||s.status==="골격")?`<button class="btn run" id="draftAll" ${S.busy?"disabled":""}>남은 절 모두 AI 초안(${se.filter(s=>!s.status||s.status==="골격").length}개, 하나씩)</button>`:""}</div></div>
+  return `<div class="card"><h2>골격·집필</h2><div class="sub">배점에 비례해 쪽을 나누고 표준 절 패턴으로 골격을 깝니다. Claude가 절을 쓰면 읽어 본 뒤 승인하세요. 긴 절은 4쪽씩 나눠 씁니다.</div>
+  <div class="row"><button class="btn ${se.length?"":"pri"}" id="doScaffold" ${!S.spec||S.busy||!figReady()?"disabled":""}>${se.length?"골격 다시 만들기(기존 내용 삭제)":"골격 만들기"}</button>${!figReady()?`<span class="note">${S.plan?.approved?"1차 기획 화면에서 그림 구조를 먼저 확정하세요.":"1차 기획을 승인하고 그림 구조를 확정하면 골격을 만들 수 있습니다."}</span><button class="btn" data-go="plan">그림 구조 잡으러 가기</button>`:""}${se.some(s=>!s.status||s.status==="골격")?`<button class="btn run" id="draftAll" ${S.busy?"disabled":""}>남은 ${se.filter(s=>!s.status||s.status==="골격").length}개 절 Claude가 모두 쓰기</button>`:""}</div></div>
   ${se.length?`<div class="card"><h2>절 목록</h2><div class="sub">쪽 ${se.reduce((a,s)=>a+s.pages.length,0)} · 승인 ${se.filter(s=>s.status==="승인").length}/${se.length}</div>
   ${se.map(s=>`<div class="secrow"><span class="id">${h(s.id)}</span><div style="min-width:0"><b>${h(s.title)}</b><div class="note">${s.pages.length}쪽 · 패턴 ${h(s.pattern||"-")}${s.updated?` · ${h(s.updated.slice(5,16).replace("T"," "))}`:""}</div></div>
   <span class="chip ${s.status==="승인"?"ok":s.status==="초안"?"warn":s.status==="초벌"?"acc":""}" ${s.review?`title="검수: 초벌 ${h(s.review.score??"-")}점 · 고친 쪽 ${h(s.review.changed)} · ${h((s.review.fixes||[]).join(" / "))}"`:""}>${h(s.status||"골격")}${s.review?" ✓검수":""}</span>
-  <div class="row">${s.status==="초벌"?`<button class="btn pri" data-check="${h(s.id)}" ${S.busy?"disabled":""}>Claude 검수</button>`:""}<button class="btn" data-draft="${h(s.id)}" ${S.busy?"disabled":""}>AI 초안</button><button class="btn ghost" data-view="${h(s.id)}">보기</button><button class="btn ghost" data-ok="${h(s.id)}">${s.status==="승인"?"승인 취소":"승인"}</button></div></div>`).join("")}</div>`:""}
+  <div class="row">${s.status==="초벌"?`<button class="btn pri" data-check="${h(s.id)}" ${S.busy?"disabled":""}>Claude 검수</button>`:""}<button class="btn" data-draft="${h(s.id)}" ${S.busy?"disabled":""}>Claude 쓰기</button><button class="btn ghost" data-view="${h(s.id)}">보기</button><button class="btn ghost" data-ok="${h(s.id)}">${s.status==="승인"?"승인 취소":"승인"}</button></div></div>`).join("")}</div>`:""}
   ${(S.spec?.numbers||[]).length&&se.length?`<div class="card"><h2>사업 규모 수치 고정 <span class="tag">RFP 기준</span></h2><div class="sub">본문·요약·발표의 모든 총량 표현을 RFP 값 하나로 맞춥니다.</div><div class="row">${S.spec.numbers.map(n=>`<span class="chip acc">${h(n.label)} ${h(Number(n.value).toLocaleString())}${h(n.unit||"")}</span>`).join("")}<span class="spacer"></span><button class="btn" id="doLock" ${S.busy?"disabled":""}>본문 수치 맞추기</button></div><div class="note" id="lockNote"></div></div>`:""}
-  ${seedCard()}
   <div id="secView"></div>`},
 design(){const t=S.p.theme||"brand";
   return `<div class="card"><h2>디자인·내보내기</h2><div class="sub">테마를 고르면 본문·요약서·발표가 같은 테마로 바뀝니다. 내보낸 HTML을 브라우저로 열고 인쇄(PDF로 저장)하면 제출용 PDF가 됩니다.</div>
@@ -1269,7 +1265,7 @@ write(){
   document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{const s=S.sections.find(x=>x.id===b.dataset.ok);await save(P("sections",s.id),{status:s.status==="승인"?"초안":"승인",updated:new Date().toISOString()},true)});
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>viewSection(b.dataset.view));
   document.querySelectorAll("[data-draft]").forEach(b=>b.onclick=()=>draftSection(b.dataset.draft));
-  bindSeed();
+  bindChecks();
   const da=$("#draftAll");if(da)da.onclick=draftAll;
 },
 design(){
@@ -1340,11 +1336,6 @@ function excerptFor(sec){
 /* ───────── 토큰 절약형 집필: 무료 AI(Gemini·Groq 등) 초벌 → Claude 검수 ─────────
    요청에는 공개 RFP 내용(사업명·목차·필수 요구·평가 기준·쪽 제목)만 담는다. 자사 실적·인력·기획은 넣지 않는다. */
 const SEED_WF="https://github.com/choiys2/g2b-education-dashboard/actions/workflows/proposal_seed.yml";
-function seedRequest(){const sp=S.spec||{};return {kind:"studio-seed-request",v:1,title:sp.rfp?.title||S.p.title||"",client:sp.rfp?.client||S.p.client||"",
-  sections:S.sections.filter(s=>!s.status||s.status==="골격").map(s=>{const t=(sp.toc||[]).find(x=>x.id===s.id)||{};
-    return {id:s.id,title:s.title,must:[...(t.must||[]),...(sp.must||[]).filter(m=>(m.sections||[]).includes(s.id)).map(m=>m.text)].slice(0,12),
-      eval:(sp.eval||[]).filter(e=>(e.sections||[]).includes(s.id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; ").slice(0,600),
-      pages:(s.pages||[]).map(pg=>({heading:pg.heading||"",eval:pg.eval||""}))}})}}
 const PB_STYLE=()=>PLAYBOOK.split(/\n(?=## )/).filter(x=>/^## (3|8|12)\./.test(x)).join("\n").slice(0,6000)||PLAYBOOK.slice(0,4000);
 const CHECK_PROMPT=(s,ctx)=>`너는 공공 제안서 검수 책임자다. 아래 절은 다른 AI가 공개 RFP만 보고 쓴 1차 초벌이다. 평가 기준에 맞게 '고칠 쪽만' 다시 써라. 잘 된 쪽은 건드리지 마라(토큰 절약).
 고칠 기준: 평가 기준·필수 요구에 직접 답하는가 / 사실 오류·지어낸 수치 / AI 티 문체(번역투·과장어·'~할 수 있음'·AI 관용구·이모지 — 플레이북 12절, 고유명사·수치는 그대로) / '[자사 자료]' 자리는 제안사 정보로 채우고 없으면 '[확인] 항목명' / 근거 블록(표·도식) 1개 이상 / 우리 기획의 승부 메시지 반영 / 집필 원칙 위반.
@@ -1363,28 +1354,8 @@ async function checkSection(id){const s=clone(S.sections.find(x=>x.id===id));if(
     const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
     await save(P("sections",id),{pages,status:"초안",review:{score:+r.score||null,fixes:(r.fixes||[]).slice(0,12).map(String),changed:n,at:new Date().toISOString()},updated:new Date().toISOString()},true);await touch({stage:"집필"})}
   catch(e){S.err=errText(e)}paint()}
-function seedCard(){if(!S.sections.length)return "";const req=seedRequest(),n=req.sections.length,seeded=S.sections.filter(s=>s.status==="초벌").length,rv=S.sections.filter(s=>s.review);
-  const json=JSON.stringify(req);
-  return `<div class="card" id="seedCard"><h2>토큰 절약 집필 <span class="tag">무료 AI 초벌 → Claude 검수</span></h2>
-  <div class="sub">골격 상태인 절을 무료 AI가 먼저 쓰고, Claude는 고칠 쪽만 다시 씁니다. 보내는 내용은 <b>RFP 공개 정보(목차·필수 요구·평가 기준·쪽 제목)</b>뿐이고 자사 실적·인력·기획은 보내지 않습니다.</div>
-  <ol style="margin:6px 0 10px;padding-left:20px;line-height:1.9">
-  <li>요청 복사 (골격 절 <b>${n}</b>개 · ${json.length.toLocaleString()}자${json.length>60000?` <span class="chip bad">너무 큼 — 절을 나눠 보내세요</span>`:""})
-    <div class="row" style="margin-top:4px"><button class="btn" id="seedCopy" ${!n?"disabled":""}>요청 복사</button><button class="btn ghost" id="seedDl" ${!n?"disabled":""}>파일로 내려받기</button><span class="note" id="seedNote"></span></div>
-    <textarea id="seedReq" readonly style="min-height:54px;margin-top:6px;font-size:11.5px" aria-label="초벌 요청">${h(json)}</textarea></li>
-  <li><a href="${SEED_WF}" target="_blank" rel="noopener noreferrer">초벌 실행 화면 열기 ↗</a> → Run workflow → 저장 이름과 요청을 붙여 넣고 실행 (몇 분)</li>
-  <li>결과 파일(비공개 저장소 proposals/seed/이름.json)을 내려받아 가져오기 <input type="file" id="seedFile" accept=".json" style="width:auto"></li>
-  <li>절 목록에서 '초벌' 절마다 <b>Claude 검수</b> → 고친 쪽만 바뀌고 '초안'이 됩니다</li></ol>
-  <div class="row">${seeded?`<span class="chip warn">초벌 ${seeded}개 검수 대기</span><button class="btn pri" id="checkAll" ${S.busy?"disabled":""}>초벌 모두 검수(${seeded}개)</button>`:""}${rv.length?`<span class="chip ok">검수 완료 ${rv.length}개 · 고친 쪽 ${rv.reduce((a,s)=>a+(s.review.changed||0),0)}</span>`:""}</div></div>`}
-function bindSeed(){const t=$("#seedReq");
-  const cp=$("#seedCopy");if(cp)cp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand("copy")}catch(x){}}$("#seedNote").textContent=ok?"복사했습니다.":"복사가 막혀 있습니다. 아래 칸을 직접 선택해 복사하세요."};
-  const dl=$("#seedDl");if(dl)dl.onclick=async()=>{if(!C.dl)return;try{await C.dl.save({filename:`${slug(S.p.title||"seed")}_초벌요청.json`,data:t.value})}catch(e){}};
-  const f=$("#seedFile");if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.kind!=="studio-seed"||!Array.isArray(d.sections))throw new Error("초벌 결과 파일이 아닙니다.");
-      let n=0,skip=0;for(const x of d.sections){const s=S.sections.find(y=>y.id===x.id);if(!s||!Array.isArray(x.pages)||!x.pages.length)continue;if(s.status&&s.status!=="골격"){skip++;continue}
-        const pages=s.pages.map((pg,i)=>x.pages[i]&&Array.isArray(x.pages[i].blocks)?Object.assign({},x.pages[i],{heading:pg.heading||x.pages[i].heading,eval:pg.eval||x.pages[i].eval}):pg);
-        await save(P("sections",s.id),{pages,status:"초벌",updated:new Date().toISOString()},true);n++}
-      $("#seedNote").textContent=`초벌 ${n}개 절을 넣었습니다${skip?` · 이미 쓴 절 ${skip}개는 건드리지 않음`:""}.`}catch(e){S.err=e.message||"파일을 읽지 못했습니다.";paint()}};
-  const ca=$("#checkAll");if(ca)ca.onclick=async()=>{for(const s of S.sections.filter(x=>x.status==="초벌")){if(S.err)break;await checkSection(s.id)}};
-  document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>checkSection(b.dataset.check))}
+
+function bindChecks(){  document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>checkSection(b.dataset.check))}
 
 /* ───────── ▶ 전체 진행: 분석 → 기획 → (승인) → 골격 → 절 초안(하나씩) → 넘친 쪽 → 수치 → 점검 → 제출 목록 ─────────
    각 단계는 기존 단추를 그대로 눌러 하나씩 처리한다. 이미 끝난 단계는 건너뛰고, 멈추면 다음에 이어서 한다. */

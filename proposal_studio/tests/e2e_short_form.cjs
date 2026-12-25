@@ -26,7 +26,7 @@ const log = [], fail = []; const ok = (n, c, x) => (c ? log : fail).push((c ? '�
   }, store);
   await pg.goto('file://' + HTML + '#p-sp'); await pg.waitForTimeout(1500);
   // 점검 먼저: 쪽수·문체 오탐 확인
-  await pg.click('.flow [data-flow="qa"]'); await pg.waitForTimeout(400); await pg.click('#doQA'); await pg.waitForTimeout(1500);
+  await pg.click('#nav [data-stage="2"]'); await pg.click('.flow [data-flow="qa"]'); await pg.waitForTimeout(400); await pg.click('#doQA'); await pg.waitForTimeout(1500);
   const q0 = await pg.evaluate(() => ({ s: S.qa.score, c: S.qa.issues.map(i => i.sev + ':' + i.cat + '@' + i.where) }));
   ok('문체 오탐(평가항목 꼬리표의 줄표) 없음', !q0.c.some(x => x.includes('문체')), q0.c.join(' '));
   ok('쪽수: 본문 9쪽 > 5쪽(표지 제외 기준)', await pg.evaluate(() => S.qa.issues.some(i => i.cat === '규격' && i.msg.includes('본문 9쪽'))));
@@ -48,7 +48,7 @@ const log = [], fail = []; const ok = (n, c, x) => (c ? log : fail).push((c ? '�
   const r2 = await pg.evaluate(() => ({ asks: window.__asks.length, steps: AUTO.steps.map(x => x.name + ':' + x.st).join(' | ') }));
   ok('2회차: AI 재호출 없음(검토·고치기 반복 안 함)', r2.asks === before, `${before} → ${r2.asks}`);
   // 사람이 채울 값 넣기
-  await pg.click('.flow [data-flow="qa"]'); await pg.waitForTimeout(400);
+  await pg.click('#nav [data-stage="2"]'); await pg.click('.flow [data-flow="qa"]'); await pg.waitForTimeout(400);
   const nIn = (await pg.$$('#cfCard [data-cf]')).length;
   if (nIn) { for (const i of await pg.$$('#cfCard [data-cf]')) await i.fill('확정값'); await pg.click('#cfGo'); await pg.waitForTimeout(800); await pg.click('#doQA'); await pg.waitForTimeout(1500); }
   ok('[확인] 값 채운 뒤 빈칸 높음 사라짐', await pg.evaluate(() => !S.qa.issues.some(i => i.cat === '빈칸' && i.msg.includes('[확인]'))), await pg.evaluate(() => S.qa.score + '점'));
