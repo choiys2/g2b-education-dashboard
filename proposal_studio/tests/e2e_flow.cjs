@@ -26,6 +26,8 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
     const sample = { json: async (prompt) => { window.__asks.push(prompt.slice(0, 40)); await new Promise(r => setTimeout(r, 30));
       if (prompt.includes('제안요청서(RFP) 원문만 근거로')) return spec;
       if (prompt.includes('1차 기획(plan)')) return JSON.parse(JSON.stringify(plan));
+      if (prompt.includes('쪽 목록을 만들어라')) { const n = +prompt.match(/정확히 (\d+)개/)[1]; window.__plans = (window.__plans || 0) + 1; return { pages: Array.from({ length: n }, (_, i) => ({ heading: `계획한 쪽 ${window.__plans}-${i + 1}`, point: '주장', proof: '일정표', form: '표' })) } }
+      if (prompt.includes('본문 아래가 비어 있다')) { const ks = [...prompt.matchAll(/번호 (\d+) \(/g)].map(m => m[1]); window.__fills = (window.__fills || 0) + 1; return { pages: Object.fromEntries(ks.map(k => { const p = page('채운 쪽', 0); p.blocks.push({ type: 'table', head: ['주', '하는 일'], rows: Array.from({ length: 8 }, (_, i) => [`${i + 1}주`, '점검']) }); return [k, p] })) } }
       if (prompt.includes('공공 제안서 집필가')) { const m = prompt.match(/정확히 (\d+)쪽/); const n = m ? +m[1] : 1; return { pages: Array.from({ length: n }, (_, i) => page(`쪽 제목 ${i + 1}`, i)) } }
       if (prompt.includes('반드시 고칠 문제')) return { score: 70, fixes: ['문제 반영'], pages: { '0': page('고친 쪽', 0) } };
       if (prompt.includes('처음 보는 평가위원 3명')) { const m = prompt.match(/\[(\d+\.\d+) /); return { reviewers: [{ who: '교사', summary: '흐름은 보이나 근거가 약함', issues: [{ sid: m ? m[1] : '1.1', where: '첫 쪽', problem: '용어 설명 없음', fix: '첫 등장 때 풀어 쓰기', sev: 'M' }] }], top: ['용어 풀기'] }; }
@@ -105,6 +107,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   ok('절 보기(미리보기)', ((await pg.innerHTML('#secView').catch(() => '')) || '').length > 200);
   const lk = await pg.$('#doLock'); if (lk) { await lk.click(); await pg.waitForTimeout(500); ok('수치 고정', (await txt('#lockNote')).length > 0, await txt('#lockNote')); }
 
+  ok('쪽 목록을 먼저 잡고 빈 쪽을 다시 씀', await pg.evaluate(() => (window.__plans || 0) > 0 && (window.__fills || 0) > 0 && !S.sections.some(s => s.status === '초안' && s.pages.some(p => /세부 방안/.test(p.heading)))), await pg.evaluate(() => JSON.stringify([window.__plans, window.__fills])));
   // 6-1 외부 AI 카드 없음 · 예전에 가져온 초벌 절은 Claude 검수
   ok('외부 무료 AI 초벌 카드 없음', !(await pg.$('#seedCard')) && await pg.evaluate(() => !!document.querySelector('#draftAll')));
   const seedId = await pg.evaluate(() => { const s = S.sections.find(x => !x.status || x.status === '골격'); s.status = '초벌'; s.pages = s.pages.map(p => ({ ...p, blocks: [{ type: 'lead', text: '초벌 글' }] })); window.__st[`projects/${S.pid}/sections/${s.id}`] = { ...s }; paint(); return s.id });

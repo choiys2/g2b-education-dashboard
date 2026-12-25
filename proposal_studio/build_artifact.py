@@ -30,6 +30,17 @@ PLAYBOOK = ("공공 입찰 제안서. 누락=해당 항목 최하점, 모호표�
             "최대 배점 항목에 분량 30~40% 집중, 실물 근거(사진·화면·서식) 쪽 30% 이상, 쪽 아래를 비우지 않음.")
 
 
+def skill_rules():
+    """제안서 표준 스킬의 글쓰기·쪽 짜임·점검 규칙을 그대로 가져온다(스킬을 고치면 다시 빌드하면 된다)."""
+    ref = HERE.parent / ".claude" / "skills" / "visang-proposal-standard" / "references"
+    w = (ref / "writing.md").read_text(encoding="utf-8")
+    part = {m.group(1).split("(")[0].strip(): m.group(2).strip() for m in re.finditer(r"^## (.+?)\n(.*?)(?=^## |\Z)", w, re.M | re.S)}
+    out = [f"[{k}]\n{part[k]}" for k in ("한 쪽의 짜임", "글쓰기 일곱 가지", "쪽 머리의 설명글") if k in part]
+    chk = (ref / "check.md").read_text(encoding="utf-8")
+    out.append("[점검]\n" + "\n".join(l[:120] for l in chk.split("\n") if re.match(r"\d+\. ", l)))
+    return "\n".join(out)[:7000]
+
+
 def doc_css():
     t = (HERE / "templates" / "doc.html.j2").read_text(encoding="utf-8")
     css = t[t.index("<style>") + 7:t.index("</style>")]
@@ -59,6 +70,8 @@ def build(out, mascot=None, intel=None):
     s = s.replace("/*@PATTERNS*/[]", js(json.loads((HERE / "patterns.json").read_text(encoding="utf-8"))["patterns"]))
     s = s.replace('/*@DOC_CSS*/""', js(doc_css()))
     s = s.replace('/*@PLAYBOOK*/""', js(PLAYBOOK))
+    s = s.replace('/*@RULES*/""', js(skill_rules()))
+    s = s.replace("/*@BAR*/{}", js(json.loads((HERE / "quality_bar.json").read_text(encoding="utf-8"))))
     logos = [u for u in (_uri(HERE / "assets" / "logo_visang.png"), _uri(HERE / "assets" / "logo_vivasam.jpg")) if u]
     s = s.replace("/*@LOGOS*/[]", js(logos))
     try:
