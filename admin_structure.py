@@ -70,7 +70,7 @@ TABS = [
     ("market", "시장 분석", ["m_mkt", "m_ops", "m_viz"]), ("g2b", "AI·에듀테크 발주", ["m_mkt"]),
     ("school", "학교단위 발주", ["m_school", "m_viz"]), ("leading", "AI 중점·선도학교", ["m_school"]),
     ("competitor", "경쟁사 연수 분석", ["m_comp", "m_viz"]), ("pipeline", "B2G영업", ["m_ops", "m_ai", "m_viz"]),
-    ("b2s", "B2S·샘몰 기획", ["m_b2s", "m_school"]), ("network", "관계망", ["m_comp"]), ("beta", "베타 기능", ["m_viz"]),
+    ("b2s", "B2S·샘몰 기획", ["m_b2s", "m_school"]), ("network", "관계망", ["m_comp"]),
 ]
 
 

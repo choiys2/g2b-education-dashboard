@@ -88,6 +88,7 @@ const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const tex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
 const std = (c, r = .8, m = 0, extra) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, extra));
+const FANCY = false;   // 빛 번짐·틸트시프트. 켜면 무거워진다
 const box = (w, h, d, mat, x, y, z, par, shadow = true) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; par && par.add(m); return m; };
 const rng = (s => () => (s = (s * 9301 + 49297) % 233280) / 233280)(11);
 
@@ -256,8 +257,8 @@ function office3d(host, o) {
   const ui = document.createElement('div'); ui.className = 'o3-ui'; wrap.appendChild(ui);
 
   const renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q === 2 ? 1.75 : Q === 1 ? 1.5 : 1.25));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q === 2 ? 1.25 : 1));
+  renderer.shadowMap.enabled = false;   // 2026-12-26 사용자 지시: 가볍게(그림자·후처리 끔)
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
   const cv = renderer.domElement; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '비바샘 오피스 빌딩 3D — 아래 방 버튼으로도 이동할 수 있어요'); wrap.insertBefore(cv, ui);
 
@@ -600,7 +601,7 @@ function office3d(host, o) {
   /* 크기 */
   let composer = null, bloom = null, tilt = null, slow = 0, lvl = 0, fcount = 0;
   const resize = () => { const w = wrap.clientWidth || 800, h = wrap.clientHeight || 450; const nar = w / h < 1.2; OV.p.set(0, nar ? 14 : 19, nar ? 46 : 50); OV.t.set(0, nar ? 3.6 : 2.6, nar ? -1.5 : 1); if (mode === 'ov' && !tw) { camera.position.copy(OV.p); controls.target.copy(OV.t); camera.lookAt(OV.t); } renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h >= 1.5 ? 38 : Math.min(62, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * Math.min(2.1, 1.78 / (w / h)) * .85) * 180 / Math.PI);  /* 세로로 긴 화면(모바일)은 시야각을 넓혀 가로 폭이 잘리지 않게 */ camera.updateProjectionMatrix(); if (composer) { composer.setSize(w, h); } };
-  if (!low && !soft) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), .06 + night * .5, .5, .97); composer.addPass(bloom);
+  if (FANCY && !low && !soft) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), .06 + night * .5, .5, .97); composer.addPass(bloom);
     tilt = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, focus: { value: .52 }, aspect: { value: 1.78 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform sampler2D tDiffuse; uniform float amt, focus, aspect; varying vec2 vUv; void main(){ float d = abs(vUv.y - focus); float b = smoothstep(.2, .65, d) * amt * .006; if (b < .0003) { gl_FragColor = texture2D(tDiffuse, vUv); return; } vec2 s = vec2(b / aspect, b); vec4 c = texture2D(tDiffuse, vUv) * .25; c += texture2D(tDiffuse, vUv + vec2(s.x, 0.)) * .125 + texture2D(tDiffuse, vUv - vec2(s.x, 0.)) * .125; c += texture2D(tDiffuse, vUv + vec2(0., s.y)) * .125 + texture2D(tDiffuse, vUv - vec2(0., s.y)) * .125; c += texture2D(tDiffuse, vUv + s) * .0625 + texture2D(tDiffuse, vUv - s) * .0625 + texture2D(tDiffuse, vUv + vec2(s.x, -s.y)) * .0625 + texture2D(tDiffuse, vUv + vec2(-s.x, s.y)) * .0625; gl_FragColor = c; }' });

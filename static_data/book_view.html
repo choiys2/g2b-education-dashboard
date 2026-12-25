@@ -336,6 +336,24 @@ html.bk-read .tabpanel.active{box-shadow:1px 1px 0 #e6dcc0,2px 2px 0 #cfc29c,3px
 .bk-t:hover,.bk-t:active{transform:none!important}
 .bk-t:active{filter:brightness(.96)}
 .bk-grid,.bk-grid *{touch-action:manipulation}
+
+/* 2026-12-26 사용자 지시: 책 크게 · 위 탭 한 줄 · 펼친 쪽 글자 읽기 좋게 */
+.bk-stage{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+.bk-stage .bk-rule{display:none}
+.bk-stage .bk-cap{justify-content:center;gap:10px;padding-top:4px}
+.bk-stage .bk-marks{gap:6px;min-height:0;margin:10px auto 0;align-items:flex-end}
+.bk-stage .bk-mkw,.bk-stage .bk-mkw.on{transform:none;filter:none}
+.bk-stage .bk-mk{width:auto;min-width:132px;min-height:46px;padding:9px 14px;font-size:14px;line-height:1.35;white-space:nowrap;display:flex;gap:6px;align-items:center;justify-content:center}
+.bk-stage .bk-mk small{font-size:14px;margin:0}
+.bk-stage .bk-mkw.on .bk-mk{min-height:52px}
+.bk-stage .bk-scene{width:min(1280px,100%)}
+@media (min-width:701px){.bk-stage .bk-book{height:clamp(480px,calc(100vh - 240px),760px)}.bk-stage .bk-ht{font-size:clamp(120px,19vh,180px)}.bk-stage .bk-cv-h{font-size:46px}
+.bk-stage .bk-bigt{font-size:26px;line-height:1.5}.bk-stage .bk-bigt small{font-size:17px}.bk-stage .bk-two{font-size:16px;line-height:1.5}.bk-stage .bk-two b{font-size:58px}
+.bk-stage .bk-rt{font-size:32px}.bk-stage .bk-tl{font-size:12.5px}.bk-stage .bk-n{font-size:20px}.bk-stage .bk-k{font-size:22px}.bk-stage .bk-f{font-size:12.5px}
+.bk-stage .bk-t{min-height:118px;padding:18px 16px 14px}.bk-stage .bk-pill{font-size:13px}.bk-stage .bk-stk{width:96px;height:96px;font-size:13px}}
+.bk-stage .bk-rs,.bk-stage .bk-foot,.bk-stage .bk-tl{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;letter-spacing:.2px;color:#4a473d}
+.bk-stage .bk-rs{font-size:14px}.bk-stage .bk-foot{font-size:14px}.bk-stage .bk-mrz,.bk-stage .bk-vt{display:none}
+html.bk-shell:not(.bk-read) footer{display:none}
 </style>
 <script id="bkJs">
 (function(){

@@ -1251,20 +1251,27 @@ def main():
             os.makedirs(_ad, exist_ok=True)
             with open(os.path.join(_ad, "o3.js"), "w", encoding="utf-8") as _f:
                 _f.write(open("static_data/office3d.bundle.js", encoding="utf-8").read())
-        _stub = ("(function(){var real=null;"
-                 "function load(){if(window.__o3p)return window.__o3p;window.__o3p=(async function(){"
-                 "var b=document.getElementById('o3src'),t;"
-                 "if(b){t=b.textContent;b.remove();}"
-                 "else if(window.__vsAsset){t=await window.__vsAsset('/assets/o3.bin');}"
-                 "else{var r=await fetch('/assets/o3.js',{credentials:'same-origin'});if(!r.ok)throw new Error('no3d');t=await r.text();}"
-                 "var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);"
-                 "if(!window.office3d||window.office3d.__stub)throw new Error('no3d');})();"
-                 "window.__o3p.catch(function(){window.__o3p=null;});return window.__o3p;}"
-                 "window.office3d=function(h,o){var hd={dead:false,real:null,dispose:function(){hd.dead=true;try{hd.real&&hd.real.dispose&&hd.real.dispose();}catch(e){}}};"
-                 "var ph=null;try{ph=document.createElement('div');ph.setAttribute('data-o3ld','1');ph.style.cssText='padding:28px;text-align:center;color:#64748b;font:600 13px system-ui,sans-serif';ph.textContent='오피스를 불러오는 중…';h.appendChild(ph);}catch(e){}"
-                 "load().then(function(){if(hd.dead)return;try{ph&&ph.remove();}catch(e){}hd.real=window.office3d(h,o);})"
-                 ".catch(function(){try{ph&&(ph.textContent='오피스를 불러오지 못했습니다. 위쪽 보기 막대에서 다른 보기를 선택해 주세요.');}catch(e){}});"
-                 "return hd;};window.office3d.__stub=1;})();")
+        # 3D 번들은 누를 때가 아니라 PC 에서 화면이 열리자마자 받아 둔다(2026-12-26): 탭을 열어 둔 사이 새 배포가 나가면
+        # 열쇠가 바뀌어 못 여는 일이 잦았다. 휴대폰은 받지 않는다. 실패하면 한 번 더, 그래도 안 되면 새로고침을 안내한다.
+        _stub = r"""(function(){
+var pre=null;
+function fetchText(){if(window.__vsAsset)return window.__vsAsset('/assets/o3.bin');
+  return fetch('/assets/o3.js',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.text();});}
+function text(){var b=document.getElementById('o3src');if(b){var t=b.textContent;b.remove();return Promise.resolve(t);}
+  var p=pre||fetchText();pre=null;return p.catch(function(){return new Promise(function(ok){setTimeout(ok,900);}).then(fetchText);});}
+function load(){if(window.__o3p)return window.__o3p;window.__o3p=text().then(function(t){var s=document.createElement('script');s.textContent=t;document.head.appendChild(s);
+  if(!window.office3d||window.office3d.__stub)throw new Error('script');});
+  window.__o3p.catch(function(){window.__o3p=null;});return window.__o3p;}
+try{if(window.__vsAsset&&window.innerWidth>760&&!matchMedia('(pointer:coarse)').matches)setTimeout(function(){if(!window.__o3p&&!pre){pre=fetchText();pre.catch(function(){pre=null;});}},600);}catch(e){}
+window.office3d=function(h,o){var hd={dead:false,real:null,dispose:function(){hd.dead=true;try{hd.real&&hd.real.dispose&&hd.real.dispose();}catch(e){}}};
+  var ph=document.createElement('div');ph.setAttribute('data-o3ld','1');ph.style.cssText='padding:28px;text-align:center;color:#94a3b8;font:600 14px system-ui,sans-serif';ph.textContent='오피스를 불러오는 중…';h.appendChild(ph);
+  function fail(why){try{console.warn('office3d',why);
+      var gl=why==='draw';if(!gl&&window.__vsKept&&window.__vsKept()&&Date.now()-(+sessionStorage.getItem('o3.reload')||0)>120000){sessionStorage.setItem('o3.reload',Date.now());location.reload();return;}
+      if(!ph.parentNode)h.appendChild(ph);ph.textContent=gl?'이 기기에서 3D를 그리지 못했습니다. 다시 눌러 보세요. ':'새 화면이 올라와 다시 불러와야 합니다. ';
+      var btn=document.createElement('button');btn.type='button';btn.textContent='다시 불러오기';btn.style.cssText='min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#a3e635;color:#14151a;font:800 14px system-ui,sans-serif;cursor:pointer';
+      btn.onclick=function(){if(gl){ph.textContent='오피스를 불러오는 중…';start();}else location.reload();};ph.appendChild(btn);}catch(e){}}
+  function start(){load().then(function(){if(hd.dead)return;try{ph.remove();}catch(e){}try{hd.real=window.office3d(h,o);}catch(e){fail('draw');}},function(){if(!hd.dead)fail('load');});}
+  start();return hd;};window.office3d.__stub=1;})();"""
         html = html.replace("<!--__OFFICE3D__-->",
                             ("" if _split else '<script type="text/plain" id="o3src">' + _b + "</script>") + "<script>" + _stub + "</script>", 1)
     except OSError:

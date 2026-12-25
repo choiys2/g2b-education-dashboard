@@ -77,11 +77,12 @@ GATE = """<!doctype html>
     if (P.z) plain = await unz(plain);
     /* 보조 파일(assets/*.bin) 열기: 같은 키 · 파일 앞 12바이트가 IV. 키는 추출할 수 없는 형태로 이 탭 메모리에만 둔다. */
     window.__vsAsset = async function(url){
-      var r = await fetch(url, {credentials: "same-origin"}); if (!r.ok) throw new Error("asset");
+      var r = await fetch(url, {credentials: "same-origin", cache: "no-store"}); if (!r.ok) throw new Error("asset");
       var u = new Uint8Array(await r.arrayBuffer());
       var d = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12)}, key, u.slice(12)));
       return new TextDecoder().decode(P.z ? await unz(d) : d);
     };
+    window.__vsKept = function(){ try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
     return new TextDecoder().decode(plain);
   }
   function show(html){ document.open(); document.write(html); document.close(); }
