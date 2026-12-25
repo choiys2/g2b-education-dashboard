@@ -453,8 +453,8 @@ def build_html(exec_sources=None):
                    + "</div>" for gi, (ic, gn, gc, ks) in enumerate(ADM_GROUPS))
     nav = ("<nav class='adm-cp adm-tabs' aria-label='관리 메뉴' data-host='" + html_mod.escape(json.dumps(HOST_OF, ensure_ascii=False)) + "'><div class='adm-grow'>"
            "<button type='button' class='adm-gc adm-home' data-pane='home' style='--gc:#475569' aria-pressed='true' onclick='admPane(\"home\")'>"
-           "<b>🗺️ 메뉴 구조도</b><small>전체 한눈에</small></button>" + gbtn + "</div>" + subs
-           + "<div class='adm-crumb' id='admCrumb'>관리 › 🗺️ 메뉴 구조도</div></nav>")
+           "<b>🧭 0. 전체흐름</b><small>위치·가치사슬·KPI</small></button>" + gbtn + "</div>" + subs
+           + "<div class='adm-crumb' id='admCrumb'>관리 › 🧭 0. 전체흐름</div></nav>")
     # 홈 맨 위 구조도: 묶음 → 칸 전체를 한 장에(누르면 그 칸으로)
     adm_map = ("<section class='adm-map' aria-label='관리 메뉴 구조도'><div class='adm-map-root'>🔒 관리 <small>%d묶음 · %d칸 — 칸 이름을 누르면 바로 열립니다</small></div><div class='adm-map-g'>"
                % (len(ADM_GROUPS), sum(len(g[3]) for g in ADM_GROUPS))
@@ -612,7 +612,7 @@ def build_html(exec_sources=None):
         print(f"[경고] 앱 홈 실패: {type(e).__name__}: {str(e)[:120]}")
         home_html = store_html = ""
     out_html = (css + '<div class="adm adm-2d">' + nav + '<div class="adm-main">' + links_bar
-            + pane("home", adm_map + home_html, True)
+            + pane("home", _safe_build("admin_flow", sec) + adm_map + home_html, True)
             + pane("pano", _safe_wb("weekly_delta", sec) + _safe_build("daily_panorama", sec))
             + pane("msgs", _safe_build("owner_messages", sec))
             + pane("notes", _safe_build("notes_book", sec))

@@ -47,6 +47,8 @@ def gate_check(root, pw="ci-test-pw"):
             if "맞지 않" not in (pg.text_content("#err") or ""):
                 fails.append(f"{mode}: 틀린 비밀번호가 거부되지 않음")
             pg.fill("#pw", pw); pg.click("#go"); pg.wait_for_timeout(5000)
+            if want_asset:  # 첫 화면은 '0. 전체흐름' — 앱 홈을 눌러 오피스를 그려야 보조 파일을 받는다
+                pg.evaluate("document.querySelector('[data-home]')?.click()"); pg.wait_for_timeout(5000)
             opened = pg.evaluate("!document.getElementById('gate') && document.title.length > 0")
             canv = pg.evaluate("document.querySelectorAll('canvas').length")
             print(f"  잠금 {mode:6s} 열림 {opened}, 보조 파일 응답 {assets}, 캔버스 {canv}, 오류 {len(errs)}건")
