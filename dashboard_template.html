@@ -1085,7 +1085,7 @@ document.addEventListener('click', function (e) {
   <section id="kmBar" class="km-bar" hidden aria-label="오늘의 키메시지"></section>
 
   <div class="tabpanel" id="panel-flow0">
-<style>.f0-card{min-width:0}.f0-card.dim{opacity:.4}.f0-entry{display:block;width:100%;margin:0 0 10px;min-height:44px;border:0;border-radius:12px;background:#0b5d63;color:#fff;font-weight:700;font-size:15px;text-align:left;padding:10px 14px;cursor:pointer}.f0-entry small{font-weight:400;opacity:.85;margin-left:8px;font-size:13px}</style>
+<style>.f0-card{min-width:0}.f0-entry{display:block;width:100%;margin:0 0 10px;min-height:44px;border:0;border-radius:12px;background:#0b5d63;color:#fff;font-weight:700;font-size:15px;text-align:left;padding:10px 14px;cursor:pointer}.f0-entry small{font-weight:400;opacity:.85;margin-left:8px;font-size:13px}</style>
 <!--__FLOW0__-->
 </div>
   <div class="tabpanel active" id="panel-market">
@@ -3136,7 +3136,7 @@ document.querySelectorAll('.tabbtn').forEach(btn => {
 (function flow0(){
   const root = document.querySelector('#panel-flow0 .f0'); if (!root) return;
   const set = r => { root.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === r)));
-    root.querySelectorAll('.f0-card').forEach(c => { const hit = !r || c.dataset.roles.split(' ').includes(r); c.classList.toggle('dim', !hit); c.style.order = hit ? 0 : 1; }); };
+    const has = !!root.querySelector('[data-view="' + r + '"]'); root.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.dataset.view !== (has ? r : ''); }); };
   root.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.role != null) { set(b.dataset.role); try { localStorage.setItem('ux.flowrole', b.dataset.role); } catch (x) {} }
     else if (b.dataset.go) { const t = document.querySelector('.tabbtn[data-tab="' + b.dataset.go + '"]'); if (t) { t.click(); window.scrollTo({top: 0}); setTimeout(() => window.dispatchEvent(new Event('resize')), 30); } } });

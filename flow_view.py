@@ -61,7 +61,7 @@ NP_CSS = """<style>
 .wk small.wk-src{display:block;font-size:12px;color:var(--soft);margin-top:6px}
 .wk .f0-go,.wk .af-go,.wk .f0-roles button,.wk .af-ck button{font:inherit;font-size:13px;min-height:40px;padding:5px 14px;margin:4px 6px 4px 0;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
 .wk button:hover:not(:disabled){background:var(--ink);color:#fbf8f0}.wk button:focus-visible,.wk summary:focus-visible{outline:3px solid #1d5fbf;outline-offset:2px}.wk button[aria-pressed=true]{background:var(--ink);color:#fbf8f0}.wk button:disabled{opacity:.45;cursor:default}
-.wk-list{list-style:none;margin:0;padding:0}.wk-list li{display:grid;grid-template-columns:120px 1fr 1.2fr auto;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.wk-todo{margin:0;padding-left:1.3em}.wk-todo li{padding:4px 0}.wk .f0-roles{justify-content:center;display:flex;flex-wrap:wrap;margin-top:10px}.wk-list{list-style:none;margin:0;padding:0}.wk-list li{display:grid;grid-template-columns:120px 1fr 1.2fr auto;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
 @media(max-width:760px){.wk{padding:14px 12px}.wk .wk-cols>*::before{display:none}.wk .wk-cols>*{padding:0 0 14px;border-bottom:1px solid var(--hair);margin-bottom:14px}.wk-list li{grid-template-columns:1fr auto}.wk-list li span{grid-column:1/-1}.wk-list li button{grid-row:1;grid-column:2}}
 </style>"""
 
@@ -116,12 +116,23 @@ def build(today=None):
                     for p in C.get("pages") or [])
     todo = "".join(f'<div class="f0-card" data-roles="{k}"><h4>{n}</h4><p>{rich((C.get("roles") or {}).get(k))}</p></div>'
                    for k, n in ROLES if (C.get("roles") or {}).get(k))
-    return (f'{NP_CSS}<div class="f0 wk">{mast}{live}{warn}<h2>{rich(C["title"])}</h2><p class="wk-deck">{rich(C.get("lead"))}</p>'
+    def view(k, v):
+        cards = "".join(f'<article class="f0-card{" wk-lead" if i == 0 else ""}"><h4>{rich(x.get("h"))}</h4><p>{rich(x.get("new"))}</p><span class="wk-lb">이 자리에서 볼 것</span>'
+                        f'<p>{rich(x.get("read"))}</p>{go(x.get("tab"), x.get("go") or "자세히 보기")}<small class="wk-src">근거: {escape(str(x.get("ev") or ""))}</small></article>'
+                        for i, x in enumerate(v.get("items") or []))
+        lis = "".join(f"<li>{rich(x)}</li>" for x in v.get("todo") or [])
+        return (f'<div data-view="{k}" hidden><h2>{rich(v.get("title"))}</h2><p class="wk-deck">{rich(v.get("lead"))}</p>'
+                f'{sec(dict(ROLES)[k] + " 면", "원문을 확인하고 쓰세요")}<div class="wk-cols">{cards}</div>{sec("이번 주 할 일")}<ul class="wk-todo">{lis}</ul></div>')
+
+    V = C.get("views") or {}
+    views = "".join(view(k, V[k]) for k, _ in ROLES if V.get(k))
+    return (f'{NP_CSS}<div class="f0 wk">{mast}{live}{warn}'
             f'<div class="f0-roles" role="group" aria-label="내 역할">{chips}</div>'
+            f'{views}<div data-view=""><h2>{rich(C["title"])}</h2><p class="wk-deck">{rich(C.get("lead"))}</p>'
             f'{sec("이번 주 세 가지 흐름", "AI 분석 · 원문을 확인하고 쓰세요 · <mark>형광펜</mark>은 먼저 읽을 곳")}<div class="wk-cols">{stories}</div>'
             f'{sec("면별로 한 줄")}<ul class="wk-list">{pages}</ul>'
             f'{sec("내 자리에서 할 일")}<div class="wk-cols wk-4">{todo}</div>'
-            f'<small class="wk-src">해석은 결론이 아니라 확인할 거리입니다. {escape(str(C.get("note") or ""))}</small></div>')
+            f'<small class="wk-src">해석은 결론이 아니라 확인할 거리입니다. {escape(str(C.get("note") or ""))}</small></div></div>')
 
 
 if __name__ == "__main__":
