@@ -69,6 +69,20 @@ def _public():
     return bids, plans
 
 
+def _team(T):
+    """이번 주 우리 팀: 1셀·2셀 활동 → 내가 점검·안내할 것 → CG·Core 소식(비공개 weekly_flow.json admin.team)."""
+    if not T.get("cells"):
+        return ""
+    r = flow_view.rich
+    cells = "".join(f"<article><b class='af-k'>{h(c.get('name', ''))}</b><h4>{r(c.get('head'))}</h4><ul class='af-b'>" + "".join(f"<li>{r(x)}</li>" for x in c.get("did") or [])
+                    + f"</ul><p><b class='af-k'>읽는 법</b> {r(c.get('read'))}</p></article>" for c in T["cells"])
+    me = "".join(f"<li><b class='{'af-warn' if m.get('k') == '점검' else 'af-k'}'>{h(m.get('k', ''))} · {h(m.get('to', ''))}</b><span>{r(m.get('t'))}</span><span>{h(m.get('due', ''))}</span></li>" for m in T.get("me") or [])
+    cg = "".join(f"<li><b>{h(g.get('who', ''))}</b><span>{r(g.get('new'))}</span><span>{r(g.get('us'))}</span></li>" for g in T.get("cg") or [])
+    return (f"<h4 class='af-s'>이번 주 1셀·2셀 <small>{h(T.get('src', ''))}</small></h4><div class='af-j af-2'>{cells}</div>"
+            f"<h4 class='af-s'>내가 점검하고 안내할 것</h4><ul class='af-g af-me'>{me}</ul>"
+            f"<h4 class='af-s'>CG·Core 소식 <small>오른쪽은 우리와 이어지는 점</small></h4><ul class='af-g af-cg'>{cg}</ul>")
+
+
 def _weekly():
     """이번 주 판단(비공개 weekly_flow.json 의 admin). 매주 월요일 Claude 가 새로 쓴다."""
     W = flow_view.load()
@@ -92,6 +106,7 @@ def _weekly():
     done = [c for c in A.get("checks") or [] if c.get("result")]
     hit = sum(str(c["result"]).startswith("맞음") for c in done)
     return (f"<p class='af-k'>이번 주 판단 · 기준 {h(str(W.get('as_of')))}</p>{warn}<h3 class='af-h'>{r(A['title'])}</h3><p>{r(A.get('lead'))}</p>"
+            + _team(A.get("team") or {}) +
             f"<h4 class='af-s'>밖과 안을 겹쳐 본 판단</h4><div class='af-j'>{js}</div>"
             f"<h4 class='af-s'>관리 묶음마다 이것만 보세요</h4><ul class='af-g'>{gs}</ul>"
             "<h4 class='af-s'>놓치기 쉬운 것</h4><ul class='af-b'>" + "".join(f"<li>{r(b)}</li>" for b in A.get("blind") or []) + "</ul>"
@@ -207,7 +222,7 @@ def build(sec=None):
            ".af-j{display:grid;gap:16px 26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));word-break:keep-all}.af-j h4{font-size:17px;line-height:1.42;margin:0 0 6px}.af-j p{margin:0 0 7px}"
            ".af .f0-ch,.af-j .f0-ch{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.af-j .f0-ch span{background:#6d5bd022;border-radius:6px;padding:2px 8px;font-weight:600}.af-j .f0-ch i{font-style:normal;opacity:.6}"
            ".af-g{list-style:none;margin:0;padding:0}.af-g li{display:grid;grid-template-columns:110px 1fr 1.2fr auto;gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px solid #8883;font-size:14px;word-break:keep-all}.af-b{margin:0;padding-left:18px}"
-           ".af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}@media(max-width:760px){.af-g li{grid-template-columns:1fr auto}.af-g li span{grid-column:1/-1}.af-g li .af-go{grid-row:1;grid-column:2}}</style>")
+           ".af-2 .af-b{margin:0 0 7px}.af-me li{grid-template-columns:110px 1fr 110px}.af-cg li{grid-template-columns:130px 1fr 1.2fr}.af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}@media(max-width:760px){.af-g li,.af-me li,.af-cg li{grid-template-columns:1fr auto}.af-g li span{grid-column:1/-1}.af-g li .af-go{grid-row:1;grid-column:2}}</style>")
     bridge = ("<p>↕ 두 사슬이 만나는 곳: <b>생태계 대학·강단 → 성장 4 강사 무대</b> · "
               "<b>생태계 샘포트 → 성장 6 서비스·회원</b> · <b>생태계 발굴 ↔ KPI 발굴·성장</b></p>")
 
