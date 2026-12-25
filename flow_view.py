@@ -40,8 +40,30 @@ def load():
 
 
 def rich(t):
-    """이스케이프한 뒤 **굵게** 만 되살린다."""
-    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(str(t or "")))
+    """이스케이프한 뒤 **굵게** 와 ==형광펜== 만 되살린다."""
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(str(t or "")))
+    return re.sub(r"==(.+?)==", r"<mark>\1</mark>", s)
+
+
+# 신문 지면(사용자 지시 2026-12-25). 일반·관리 '0. 전체흐름'이 함께 쓴다. 외부 글꼴을 받지 않는다.
+NP_CSS = """<style>
+.wk{--ink:#1b1a17;--soft:#57534a;--rule:#1b1a17;--hair:#c9c2b2;--hl:#ffe66b;--hl2:#c9ecd9;--red:#a3231b;background:#fbf8f0;color:var(--ink);padding:clamp(14px,3vw,34px);border:1px solid var(--hair);box-shadow:0 10px 30px rgba(0,0,0,.14);word-break:keep-all;line-height:1.75;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:15px}
+.wk *{box-sizing:border-box}.wk p,.wk li,.wk h2,.wk h3,.wk h4{color:inherit}.wk p{margin:0 0 10px}
+.wk-ser,.wk h2,.wk h3,.wk h4,.wk-mast b{font-family:'Nanum Myeongjo','Noto Serif KR','KoPubWorld Batang',AppleMyungjo,Batang,serif;letter-spacing:-.02em}
+.wk-mast{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;border-bottom:4px double var(--rule);padding-bottom:8px}.wk-mast b{padding:0;margin:0;font-size:clamp(28px,4.4vw,46px);font-weight:800;line-height:1.1}.wk-mast span{font-size:12px;color:var(--soft)}
+.wk-line{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--rule);padding:6px 0;font-size:12.5px;color:var(--soft)}
+.wk h2{font-size:clamp(24px,3.6vw,40px);line-height:1.32;font-weight:800;margin:18px 0 8px;text-align:center}.wk-deck{text-align:center;max-width:62em;margin:0 auto 6px!important;font-size:16px;color:var(--soft)}
+.wk-sec{display:flex;align-items:center;gap:12px;margin:26px 0 12px;border-top:2px solid var(--rule);padding-top:8px}.wk h3{font-size:19px;font-weight:800;margin:0}.wk-sec small{font-size:12px;color:var(--soft)}
+.wk-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:33px;overflow:hidden}.wk .wk-cols>*{min-width:0;padding:0 0 8px;border:0;position:relative}.wk .wk-cols>*::before{content:'';position:absolute;left:-17px;top:0;bottom:0;width:1px;background:var(--hair)}.wk .wk-4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.wk h4{font-size:20px;line-height:1.42;font-weight:800;margin:0 0 8px}.wk-cols>.wk-lead h4{font-size:25px}
+.wk mark{background:linear-gradient(transparent 46%,var(--hl) 46%,var(--hl) 92%,transparent 92%);color:inherit;font-weight:700;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.wk-kick{display:inline-block;font-size:12px;font-weight:700;color:var(--red);border-bottom:2px solid var(--red);margin-bottom:6px}.wk-lb{display:block;font-size:12px;font-weight:700;color:var(--soft);border-top:1px solid var(--hair);padding-top:6px;margin-top:8px}
+.wk small.wk-src{display:block;font-size:12px;color:var(--soft);margin-top:6px}
+.wk .f0-go,.wk .af-go,.wk .f0-roles button,.wk .af-ck button{font:inherit;font-size:13px;min-height:40px;padding:5px 14px;margin:4px 6px 4px 0;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
+.wk button:hover:not(:disabled){background:var(--ink);color:#fbf8f0}.wk button:focus-visible,.wk summary:focus-visible{outline:3px solid #1d5fbf;outline-offset:2px}.wk button[aria-pressed=true]{background:var(--ink);color:#fbf8f0}.wk button:disabled{opacity:.45;cursor:default}
+.wk-list{list-style:none;margin:0;padding:0}.wk-list li{display:grid;grid-template-columns:120px 1fr 1.2fr auto;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+@media(max-width:760px){.wk{padding:14px 12px}.wk .wk-cols>*::before{display:none}.wk .wk-cols>*{padding:0 0 14px;border-bottom:1px solid var(--hair);margin-bottom:14px}.wk-list li{grid-template-columns:1fr auto}.wk-list li span{grid-column:1/-1}.wk-list li button{grid-row:1;grid-column:2}}
+</style>"""
 
 
 def chain(items):
@@ -70,32 +92,36 @@ def build(today=None):
     W = load()
     C = W.get("cp") or {}
     bids = open_bids(today)
-    live = ("<p class='f0-live'><b>오늘</b> " + (f"마감 전 교원연수 공고 {len(bids)}건 · " + " · ".join(
-        f"{escape(b['c'][5:10].replace('-', '/'))} {escape(b.get('r', ''))} {escape(b['t'][:30])}{'…' if len(b['t']) > 30 else ''}" for b in bids[:3])
-        if bids else "마감 전 교원연수 공고가 없습니다") + "</p>")
+    live = ("<div class='wk-line'><b>오늘</b><span>" + (f"마감 전 교원연수 공고 {len(bids)}건</span>" + "".join(
+        f"<span>{escape(b['c'][5:10].replace('-', '/'))} {escape(b.get('r', ''))} {escape(b['t'][:30])}{'…' if len(b['t']) > 30 else ''}</span>" for b in bids[:3])
+        if bids else "마감 전 교원연수 공고가 없습니다</span>") + "</div>")
+    mast = f"<div class='wk-mast'><b>비바샘 연수 주간</b><span>0. 전체흐름 · 기준 {escape(str(W.get('as_of') or today))} · 매주 월요일 발행</span></div>"
     if not C.get("title"):
-        return f'<div class="f0"><h2>이번 주 전체 흐름</h2>{live}<p>데이터 준비 중</p></div>'
+        return f'{NP_CSS}<div class="f0 wk">{mast}{live}<p>데이터 준비 중</p></div>'
 
     def go(tab, label):
         return f'<button type="button" class="f0-go" data-go="{escape(str(tab))}">{escape(str(label))} →</button>'
 
-    warn = '<p class="f0-warn">지난주 해석입니다 · 갱신 필요</p>' if stale(W.get("as_of"), today) else ""
+    def sec(t, sub=""):
+        return f"<div class='wk-sec'><h3>{t}</h3><small>{sub}</small></div>"
+
+    warn = '<p class="wk-kick">지난주 지면입니다 · 갱신 필요</p>' if stale(W.get("as_of"), today) else ""
     chips = '<button type="button" data-role="" aria-pressed="true">전체</button>' + "".join(
         f'<button type="button" data-role="{k}" aria-pressed="false">{n}</button>' for k, n in ROLES)
     stories = "".join(
-        f'<article class="f0-card" data-roles="{escape(" ".join(s.get("roles") or []))}"><h4>{rich(s.get("h"))}</h4>{chain(s.get("chain"))}'
-        f'<p><b class="f0-k">새로 나온 것</b> {rich(s.get("new"))}</p><p><b class="f0-k">읽는 법</b> {rich(s.get("read"))}</p>'
-        f'{go(s.get("tab"), s.get("go") or "자세히 보기")}<small>근거: {escape(str(s.get("ev") or ""))}</small></article>' for s in C.get("stories") or [])
-    pages = "".join(f'<li><b>{escape(p.get("name", ""))}</b><span>{rich(p.get("new"))}</span><span class="f0-rd">{rich(p.get("read"))}</span>{go(p.get("tab"), "열기")}</li>'
+        f'<article class="f0-card{" wk-lead" if i == 0 else ""}" data-roles="{escape(" ".join(s.get("roles") or []))}"><span class="wk-kick">{escape(" → ".join(map(str, s.get("chain") or [])))}</span>'
+        f'<h4>{rich(s.get("h"))}</h4><p>{rich(s.get("new"))}</p><span class="wk-lb">왜 봐야 하나</span><p>{rich(s.get("read"))}</p>'
+        f'{go(s.get("tab"), s.get("go") or "자세히 보기")}<small class="wk-src">근거: {escape(str(s.get("ev") or ""))}</small></article>' for i, s in enumerate(C.get("stories") or []))
+    pages = "".join(f'<li><b class="wk-ser">{escape(p.get("name", ""))}</b><span>{rich(p.get("new"))}</span><span>{rich(p.get("read"))}</span>{go(p.get("tab"), "열기")}</li>'
                     for p in C.get("pages") or [])
-    todo = "".join(f'<div class="f0-card" data-roles="{k}"><b class="f0-k">{n}</b><p>{rich((C.get("roles") or {}).get(k))}</p></div>'
+    todo = "".join(f'<div class="f0-card" data-roles="{k}"><h4>{n}</h4><p>{rich((C.get("roles") or {}).get(k))}</p></div>'
                    for k, n in ROLES if (C.get("roles") or {}).get(k))
-    return (f'<div class="f0"><p class="f0-k">이번 주 읽을 흐름 · 기준 {escape(str(W.get("as_of")))}</p>{warn}<h2>{rich(C["title"])}</h2><p class="f0-lead">{rich(C.get("lead"))}</p>'
-            f'{live}<div class="f0-roles" role="group" aria-label="내 역할">{chips}</div>'
-            f'<h3>이번 주 새 흐름 <small>AI 분석 · 원문 확인 후 사용</small></h3><div class="f0-grid">{stories}</div>'
-            f'<h3>페이지마다 이것만 보세요</h3><ul class="f0-pages">{pages}</ul>'
-            f'<h3>내 일로 바꾸면</h3><div class="f0-grid f0-mine">{todo}</div>'
-            f'<p class="f0-foot">매주 월요일 갱신 · 해석은 결론이 아니라 확인할 거리입니다. {escape(str(C.get("note") or ""))}</p></div>')
+    return (f'{NP_CSS}<div class="f0 wk">{mast}{live}{warn}<h2>{rich(C["title"])}</h2><p class="wk-deck">{rich(C.get("lead"))}</p>'
+            f'<div class="f0-roles" role="group" aria-label="내 역할">{chips}</div>'
+            f'{sec("이번 주 세 가지 흐름", "AI 분석 · 원문을 확인하고 쓰세요 · <mark>형광펜</mark>은 먼저 읽을 곳")}<div class="wk-cols">{stories}</div>'
+            f'{sec("면별로 한 줄")}<ul class="wk-list">{pages}</ul>'
+            f'{sec("내 자리에서 할 일")}<div class="wk-cols wk-4">{todo}</div>'
+            f'<small class="wk-src">해석은 결론이 아니라 확인할 거리입니다. {escape(str(C.get("note") or ""))}</small></div>')
 
 
 if __name__ == "__main__":

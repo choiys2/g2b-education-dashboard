@@ -1084,14 +1084,7 @@ document.addEventListener('click', function (e) {
   <section id="kmBar" class="km-bar" hidden aria-label="오늘의 키메시지"></section>
 
   <div class="tabpanel" id="panel-flow0">
-<style>.f0{word-break:keep-all;line-height:1.6}.f0 h2{margin:2px 0 6px;font-size:clamp(21px,2.6vw,28px);line-height:1.38}.f0 h3{margin:20px 0 8px;padding-top:12px;border-top:2px solid currentColor;font-size:17px}.f0 h3 small,.f0-foot,.f0-card small{font-size:12px;font-weight:400;opacity:.75}
-.f0 p{margin:0 0 8px}.f0-lead{font-size:15px}.f0-k{color:#0b6b78;font-weight:700}.f0-warn{color:#b45309;font-weight:700}.f0-live{border-radius:10px;padding:8px 12px;background:rgba(11,93,99,.1);font-size:13px}
-.f0-roles{display:flex;gap:6px;flex-wrap:wrap}.f0-roles button,.f0-go{font:inherit;font-size:13px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;cursor:pointer}.f0-roles button[aria-pressed="true"]{background:#0b5d63;border-color:#0b5d63;color:#fff}
-.f0-grid{display:grid;gap:14px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.f0-mine{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.f0-card{min-width:0}.f0-card.dim{opacity:.45}.f0-card h4{margin:0 0 6px;font-size:18px;line-height:1.42}.f0-card small{display:block;margin-top:6px}
-.f0-ch{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}.f0-ch span{background:rgba(11,93,99,.12);border-radius:6px;padding:2px 8px;font-weight:600}.f0-ch i{font-style:normal;opacity:.6}
-.f0-pages{list-style:none;margin:0;padding:0}.f0-pages li{display:grid;grid-template-columns:110px 1fr 1.2fr auto;gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25);font-size:14px}.f0-foot{margin-top:14px!important}
-@media(max-width:760px){.f0-pages li{grid-template-columns:1fr auto}.f0-pages li span{grid-column:1/-1}.f0-pages li .f0-go{grid-row:1;grid-column:2}.f0-rd{opacity:.8}}
-.f0-entry{display:block;width:100%;margin:0 0 10px;min-height:44px;border:0;border-radius:12px;background:#0b5d63;color:#fff;font-weight:700;font-size:15px;text-align:left;padding:10px 14px;cursor:pointer}.f0-entry small{font-weight:400;opacity:.85;margin-left:8px;font-size:13px}</style>
+<style>.f0-card{min-width:0}.f0-card.dim{opacity:.4}.f0-entry{display:block;width:100%;margin:0 0 10px;min-height:44px;border:0;border-radius:12px;background:#0b5d63;color:#fff;font-weight:700;font-size:15px;text-align:left;padding:10px 14px;cursor:pointer}.f0-entry small{font-weight:400;opacity:.85;margin-left:8px;font-size:13px}</style>
 <!--__FLOW0__-->
 </div>
   <div class="tabpanel active" id="panel-market">
@@ -6787,7 +6780,7 @@ window.notesInit = async function (root, base) {
         li.classList.toggle('ok', ok); li.hidden = ok && !open;
         li.querySelectorAll('.af-ck button').forEach(b => { const on = b.dataset.s === m.s; b.disabled = false; b.setAttribute('aria-pressed', on);
           b.textContent = (b.dataset.s === 'done' ? '완료' : '이어짐') + (on && m.d ? ' ' + m.d.slice(5).replace('-', '/') : ''); });
-        ul.appendChild(li);
+        li.parentNode.appendChild(li);
       });
       more.hidden = !n; more.textContent = open ? '완료한 항목 접기' : `완료한 항목 ${n}건 보기`;
     };
@@ -15452,7 +15445,7 @@ window.farm3d = function (host, C) {
     }
     box.querySelectorAll('[data-vnews]').forEach(b => b.addEventListener('click', () => { if (window.fmNewsstand) window.fmNewsstand(x => { home = false; gsel = null; go(x); }); }));
     box.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { home = false; const gk = +b.dataset.g, first = GROUPS[gk][2][0];
-      if (GD && first && !GROUPS[gk][2].includes(cur())) { gsel = null; go(first); return; }  // 텃밭: 팻말 = 그 밭으로 이동(팻말과 아래 이랑 장면이 늘 같은 밭)
+      if (first && !GROUPS[gk][2].includes(cur())) { gsel = null; go(first); return; }  // 묶음 = 그 묶음 첫 화면으로 바로 이동(오피스·텃밭·모바일 공통, 전체흐름에서 안 눌리던 문제)
       gsel = gk; draw(); }));
     box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { home = false; gsel = null; if (!isG) folded = true; go(b.dataset.t); }));
     box.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { home = false; gsel = null; go('flow0'); }));

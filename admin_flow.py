@@ -69,20 +69,33 @@ def _public():
     return bids, plans
 
 
+def _ask(m, who=""):
+    """질문 한 줄: 중요도 표시 + 완료·이어짐(id 로 다음 주까지 기억)."""
+    r, key = flow_view.rich, re.sub('[^a-z0-9-]', '', str(m.get('id') or ''))
+    q = f"<mark>{r(m.get('q'))}</mark>" if m.get('lv') == 1 else r(m.get('q'))
+    return (f"<li data-ck='{key}'><span class='af-q wk-ser'>{who}{q}</span><small class='wk-src'>{'이번 주 꼭' if m.get('lv') == 1 else '방향'} · {r(m.get('why'))}</small>"
+            "<span class='af-ck'><button type='button' data-s='done' aria-pressed='false' disabled>완료</button><button type='button' data-s='carry' aria-pressed='false' disabled>이어짐</button></span></li>")
+
+
+def _sec(t, sub=""):
+    return f"<div class='wk-sec'><h3>{t}</h3><small>{sub}</small></div>"
+
+
 def _team(T):
-    """이번 주 우리 팀: 1셀·2셀 활동 → 내가 점검·안내할 것 → CG·Core 소식(비공개 weekly_flow.json admin.team)."""
+    """이번 주 사업총괄의 지면: 보고에서 꺼낼 말 → 1·2셀 → 부서에 물을 것(비공개 weekly_flow.json admin.team)."""
     if not T.get("cells"):
         return ""
     r = flow_view.rich
-    cells = "".join(f"<article><b class='af-k'>{h(c.get('name', ''))}</b><h4>{r(c.get('head'))}</h4><ul class='af-b'>" + "".join(f"<li>{r(x)}</li>" for x in c.get("did") or [])
-                    + f"</ul><p><b class='af-k'>읽는 법</b> {r(c.get('read'))}</p></article>" for c in T["cells"])
-    me = "".join(f"<li data-ck='{re.sub('[^a-z0-9-]', '', str(m.get('id') or ''))}'><b class='{'af-warn' if m.get('k') == '점검' else 'af-k'}'>{h(m.get('k', ''))} · {h(m.get('to', ''))}</b><span>{r(m.get('t'))}</span><span>{h(m.get('due', ''))}</span>"
-                 "<span class='af-ck'><button type='button' data-s='done' aria-pressed='false' disabled>완료</button><button type='button' data-s='carry' aria-pressed='false' disabled>이어짐</button></span></li>" for m in T.get("me") or [])
-    cg = "".join(f"<li><b>{h(g.get('who', ''))}</b><span>{r(g.get('new'))}</span><span>{r(g.get('us'))}</span></li>" for g in T.get("cg") or [])
-    return (f"<h4 class='af-s'>이번 주 1셀·2셀 <small>{h(T.get('src', ''))}</small></h4><div class='af-j af-2'>{cells}</div>"
-            f"<h4 class='af-s'>내가 점검하고 안내할 것 <small id='afCkSt' role='status'></small></h4><ul class='af-g af-me' id='afCk'>{me}</ul>"
-            "<button type='button' class='af-go' id='afCkMore' hidden></button>"
-            f"<h4 class='af-s'>CG·Core 소식 <small>오른쪽은 우리와 이어지는 점</small></h4><ul class='af-g af-cg'>{cg}</ul>")
+    say = "".join(f"<li>{r(x)}</li>" for x in T.get("say") or [])
+    chk = f"<ul class='af-qs'>{_ask(T['check'])}</ul>" if T.get("check") else ""
+    cells = "".join(f"<article><span class='wk-kick'>{h(c.get('name', ''))}</span><h4>{r(c.get('head'))}</h4><ul>" + "".join(f"<li>{r(x)}</li>" for x in c.get("now") or [])
+                    + f"</ul><span class='wk-lb'>길게 준비할 것</span><p>{r(c.get('long'))}</p><span class='wk-lb'>제가 물을 것</span><ul class='af-qs'>"
+                    + "".join(_ask(m) for m in c.get("asks") or []) + "</ul></article>" for c in T["cells"])
+    depts = "".join(f"<article><span class='wk-kick'>{h(d.get('who', ''))}</span><p>{r(d.get('news'))}</p><ul class='af-qs'>{_ask(d)}</ul></article>" for d in T.get("depts") or [])
+    return ("<div id='afCk'>" + _sec("이번 주 보고에서 꺼낼 말", h(T.get('src', ''))) + f"<ol class='af-say wk-ser'>{say}</ol>{chk}"
+            + _sec("1셀·2셀과 나눌 이야기", "<mark>형광펜</mark>은 이번 주에 꼭 · <span id='afCkSt' role='status'></span>") + f"<div class='wk-cols af-2'>{cells}</div>"
+            + _sec("다른 부서에 물어볼 것") + f"<div class='wk-cols'>{depts}</div>"
+            + "<button type='button' class='af-go' id='afCkMore' hidden></button></div>")
 
 
 def _weekly():
@@ -96,24 +109,24 @@ def _weekly():
     def go(k, t):
         return f"<button type='button' class='af-go' onclick=\"admPane('{re.sub('[^a-z0-9]', '', str(k))}')\">{h(str(t))} →</button>"
 
-    warn = "<p class='af-warn'><b>지난주 판단입니다 · 갱신 필요</b></p>" if flow_view.stale(W.get("as_of"), today) else ""
-    js = "".join(f"<article><h4>{r(j.get('h'))}</h4>{flow_view.chain(j.get('chain'))}"
-                 + "".join(f"<p><b class='af-k'>{t}</b> {r(j.get(k))}</p>" for k, t in (("out", "밖"), ("in", "안"), ("so", "그래서"), ("but", "반대로 보면")) if j.get(k))
-                 + "".join(go(k, t) for k, t in j.get("links") or []) + "</article>" for j in A.get("judgments") or [])
-    gs = "".join(f"<li><b>{h(g.get('name', ''))}</b><span>{r(g.get('new'))}</span><span>{r(g.get('mean'))}</span>{go(g.get('pane'), '열기')}</li>" for g in A.get("groups") or [])
+    warn = "<p class='wk-kick'>지난주 판단입니다 · 갱신 필요</p>" if flow_view.stale(W.get("as_of"), today) else ""
+    js = "".join(f"<article{' class=wk-lead' if i == 0 else ''}><span class='wk-kick'>{h(' → '.join(map(str, j.get('chain') or [])))}</span><h4>{r(j.get('h'))}</h4>"
+                 + "".join(f"<span class='wk-lb'>{t}</span><p>{r(j.get(k))}</p>" for k, t in (("out", "바깥 상황"), ("in", "우리 상황"), ("so", "제 생각"), ("but", "걸리는 점")) if j.get(k))
+                 + "".join(go(k, t) for k, t in j.get("links") or []) + "</article>" for i, j in enumerate(A.get("judgments") or []))
+    gs = "".join(f"<li><b class='wk-ser'>{h(g.get('name', ''))}</b><span>{r(g.get('new'))}</span><span>{r(g.get('mean'))}</span>{go(g.get('pane'), '열기')}</li>" for g in A.get("groups") or [])
     cs = []
     for c in A.get("checks") or []:
         late = not c.get("result") and str(c.get("due", "")) < today.isoformat()
         cs.append([h(c.get("said", "")), h(str(c.get("due", ""))), r(c.get("result")) or ("<b class='af-warn'>결과 확인 필요</b>" if late else "지켜보는 중")])
     done = [c for c in A.get("checks") or [] if c.get("result")]
     hit = sum(str(c["result"]).startswith("맞음") for c in done)
-    return (f"<p class='af-k'>이번 주 판단 · 기준 {h(str(W.get('as_of')))}</p>{warn}<h3 class='af-h'>{r(A['title'])}</h3><p>{r(A.get('lead'))}</p>"
-            + _team(A.get("team") or {}) +
-            f"<h4 class='af-s'>밖과 안을 겹쳐 본 판단</h4><div class='af-j'>{js}</div>"
-            f"<h4 class='af-s'>관리 묶음마다 이것만 보세요</h4><ul class='af-g'>{gs}</ul>"
-            "<h4 class='af-s'>놓치기 쉬운 것</h4><ul class='af-b'>" + "".join(f"<li>{r(b)}</li>" for b in A.get("blind") or []) + "</ul>"
-            f"<h4 class='af-s'>우리 예측은 맞았나 <small>{f'확인 {len(done)}건 중 맞음 {hit}건' if done else '아직 확인된 예측 없음'}</small></h4>"
-            + _table(["이렇게 봤습니다", "확인일", "결과"], cs))
+    return (f"<div class='wk'><div class='wk-mast'><b>총괄 주간</b><span>관리 · 0. 전체흐름 · 기준 {h(str(W.get('as_of')))}</span></div>{warn}<h2>{r(A['title'])}</h2><p class='wk-deck'>{r(A.get('lead'))}</p>"
+            + _team(A.get("team") or {})
+            + _sec("사설 · 바깥과 안을 겹쳐 보면") + f"<div class='wk-cols'>{js}</div>"
+            + _sec("면별로 한 줄") + f"<ul class='wk-list'>{gs}</ul>"
+            + _sec("놓치기 쉬운 것") + "<ul>" + "".join(f"<li>{r(b)}</li>" for b in A.get("blind") or []) + "</ul>"
+            + _sec("지난 예상은 맞았나", f"확인 {len(done)}건 중 맞음 {hit}건" if done else "아직 확인된 것이 없습니다")
+            + _table(["이렇게 봤습니다", "확인일", "결과"], cs) + "</div>")
 
 
 def build(sec=None):
@@ -219,19 +232,17 @@ def build(sec=None):
            ".af-chain li span{display:block;color:var(--muted)}.af-chain li.gap{border:1px dashed #d97706}"
            ".af-go{margin:6px 6px 0 0;min-height:32px;padding:2px 10px;border-radius:99px;border:1px solid #8886;background:none;color:inherit;cursor:pointer;font-size:12px}"
            ".af-bar{display:inline-block;width:70px;height:8px;border-radius:4px;background:#8883;vertical-align:middle;overflow:hidden}"
-           ".af-bar i{display:block;height:100%;background:#14b8a6}.af-warn{color:#d97706}"
-           ".af-k{color:#6d5bd0;font-weight:700}.af-h{font-size:clamp(20px,2.4vw,27px);line-height:1.4;margin:2px 0 6px;word-break:keep-all}.af-s{margin:20px 0 8px;padding-top:10px;border-top:2px solid currentColor;font-size:16px}.af-s small{font-weight:400;font-size:12px;opacity:.75}"
-           ".af-j{display:grid;gap:16px 26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));word-break:keep-all}.af-j h4{font-size:17px;line-height:1.42;margin:0 0 6px}.af-j p{margin:0 0 7px}"
-           ".af .f0-ch,.af-j .f0-ch{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.af-j .f0-ch span{background:#6d5bd022;border-radius:6px;padding:2px 8px;font-weight:600}.af-j .f0-ch i{font-style:normal;opacity:.6}"
-           ".af-g{list-style:none;margin:0;padding:0}.af-g li{display:grid;grid-template-columns:110px 1fr 1.2fr auto;gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px solid #8883;font-size:14px;word-break:keep-all}.af-b{margin:0;padding-left:18px}"
-           ".af-2 .af-b{margin:0 0 7px}.af-me li{grid-template-columns:110px 1fr 110px 220px}.af-me li[hidden]{display:none}.af-me li.ok{opacity:.6}.af-me li.ok span:nth-child(2){text-decoration:line-through}.af-ck{display:flex;gap:6px;justify-content:flex-end}.af-ck button{font:inherit;font-size:13px;min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}.af-ck button[aria-pressed=true]{background:#5b4bb5;border-color:#5b4bb5;color:#fff}.af-ck button:disabled{opacity:.5;cursor:default}.af-cg li{grid-template-columns:130px 1fr 1.2fr}.af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}@media(max-width:760px){.af-ck{justify-content:flex-start}.af-g li,.af-me li,.af-cg li{grid-template-columns:1fr auto}.af-g li span{grid-column:1/-1}.af-g li .af-go{grid-row:1;grid-column:2}}</style>")
+           ".af-bar i{display:block;height:100%;background:#14b8a6}.af-warn{color:#d97706}.af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}"
+           ".wk .af-say{margin:0;padding-left:1.4em;font-size:18px;line-height:1.7}.wk .af-say li{margin-bottom:6px}.wk .af-qs{list-style:none;margin:0;padding:0}.wk .af-qs li{padding:8px 0;border-bottom:1px dotted var(--hair)}.wk .af-qs li[hidden]{display:none}"
+           ".wk .af-q{display:block;font-size:16.5px;line-height:1.65;font-weight:700}.wk .af-ck{display:flex;gap:2px}.wk .af-qs li.ok{opacity:.5}.wk .af-qs li.ok .af-q{text-decoration:line-through}.wk .af-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}"
+           ".wk .af-t table{width:100%;border-collapse:collapse;font-size:13.5px}.wk .af-t th,.wk .af-t td{border-bottom:1px solid var(--hair);padding:6px 8px;text-align:left;color:inherit;background:transparent}.wk-lead p{font-size:15.5px}</style>")
     bridge = ("<p>↕ 두 사슬이 만나는 곳: <b>생태계 대학·강단 → 성장 4 강사 무대</b> · "
               "<b>생태계 샘포트 → 성장 6 서비스·회원</b> · <b>생태계 발굴 ↔ KPI 발굴·성장</b></p>")
 
     def wide(x):
         return x.replace("class='af-box'", "class='af-box af-wide'", 1)
 
-    return (css + "<h3>0. 전체흐름</h3>" + _weekly()
+    return (flow_view.NP_CSS + css + _weekly()
             + f"<details class='af-d'><summary>가치사슬·KPI·매출 숫자표 보기</summary><p class='adm-muted'>업무 기준 {h(week or '–')} · KPI 기준 {h(str(kpi.get('as_of', '–')))} · 점선은 숫자가 없는 고리</p><div class='af'>"
             + _box("① 지금 위치 — 시장 신호 대 우리 업무", _table(["사업 축", "신호", "업무", "판단"], [[h(a[0]), a[1], a[2], h(a[3])] for a in axes]),
                    [("strat", "27 전략실"), ("edu", "교육청 인사이트")])

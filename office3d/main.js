@@ -600,7 +600,7 @@ function office3d(host, o) {
   /* 크기 */
   let composer = null, bloom = null, tilt = null, slow = 0, lvl = 0, fcount = 0;
   const resize = () => { const w = wrap.clientWidth || 800, h = wrap.clientHeight || 450; const nar = w / h < 1.2; OV.p.set(0, nar ? 14 : 19, nar ? 46 : 50); OV.t.set(0, nar ? 3.6 : 2.6, nar ? -1.5 : 1); if (mode === 'ov' && !tw) { camera.position.copy(OV.p); controls.target.copy(OV.t); camera.lookAt(OV.t); } renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h >= 1.5 ? 38 : Math.min(62, 2 * Math.atan(Math.tan(19 * Math.PI / 180) * Math.min(2.1, 1.78 / (w / h)) * .85) * 180 / Math.PI);  /* 세로로 긴 화면(모바일)은 시야각을 넓혀 가로 폭이 잘리지 않게 */ camera.updateProjectionMatrix(); if (composer) { composer.setSize(w, h); } };
-  if (!low) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), .06 + night * .5, .5, .97); composer.addPass(bloom);
+  if (!low && !soft) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), .06 + night * .5, .5, .97); composer.addPass(bloom);
     tilt = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, focus: { value: .52 }, aspect: { value: 1.78 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform sampler2D tDiffuse; uniform float amt, focus, aspect; varying vec2 vUv; void main(){ float d = abs(vUv.y - focus); float b = smoothstep(.2, .65, d) * amt * .006; if (b < .0003) { gl_FragColor = texture2D(tDiffuse, vUv); return; } vec2 s = vec2(b / aspect, b); vec4 c = texture2D(tDiffuse, vUv) * .25; c += texture2D(tDiffuse, vUv + vec2(s.x, 0.)) * .125 + texture2D(tDiffuse, vUv - vec2(s.x, 0.)) * .125; c += texture2D(tDiffuse, vUv + vec2(0., s.y)) * .125 + texture2D(tDiffuse, vUv - vec2(0., s.y)) * .125; c += texture2D(tDiffuse, vUv + s) * .0625 + texture2D(tDiffuse, vUv - s) * .0625 + texture2D(tDiffuse, vUv + vec2(s.x, -s.y)) * .0625 + texture2D(tDiffuse, vUv + vec2(-s.x, s.y)) * .0625; gl_FragColor = c; }' });
@@ -648,9 +648,16 @@ function office3d(host, o) {
       done.push({ x: best[0], y: best[1], w: hw, h: hh }); L.el.style.transform = `translate(${best[0].toFixed(1)}px,${best[1].toFixed(1)}px) translate(-50%,-100%)`; });
     placed = [];
   };
+  /* 가볍게: 초당 24~30장(느린 기기 8장), 마우스가 3D 밖(탭·버튼)에 있으면 6장. 한 장이 오래 걸리면 그만큼 쉬어 클릭이 밀리지 않게 한다 */
+  const STEP = (soft || weak) ? 125 : (coarse ? 41 : 33);
+  let next = 0, away = false;
+  const onPoint = e => { const out = !wrap.contains(e.target); if (away && !out) next = 0; away = out; };
+  document.addEventListener('pointermove', onPoint, { passive: true }); document.addEventListener('pointerdown', onPoint, { passive: true });
   function frame(now) {
     raf = requestAnimationFrame(frame); if (dead || document.hidden || !visible) { last = now; return; }
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (now < next && !tw) return;
+    const gap = away ? Math.max(166, STEP) : STEP, t0 = performance.now();
+    const real = (now - last) / 1000, dt = Math.min(.1, real); last = now; next = now + gap - 4;
     if (tw) { const k = Math.min(1, (now - tw.t0) / tw.ms), e = ease(k); camera.position.lerpVectors(tw.a, tw.b, e); controls.target.lerpVectors(tw.at, tw.bt, e); camera.lookAt(controls.target); if (k >= 1) tw = null; }
     else if (mode === 'ov') controls.update();
     if (!reduce) mixers.forEach(mx => mx.update(dt));
@@ -672,9 +679,10 @@ function office3d(host, o) {
     flushLabels();
     if (tilt) { const goal = mode === 'ov' ? 1 : 0; tilt.uniforms.amt.value += (goal - tilt.uniforms.amt.value) * Math.min(1, dt * 5); tilt.enabled = tilt.uniforms.amt.value > .03; }
     // 느린 기기 자동 대응: 평균 프레임이 길면 후처리 → 해상도 → 그림자 순으로 낮춘다
-    if (!tw && ++fcount > 30) { slow = slow * .96 + dt * .04; if (fcount > 150 && slow > .036 && lvl < 3) { lvl++; fcount = 60; slow = .02; degrade(); } }
+    if (!tw && ++fcount > 30) { slow = slow * .96 + Math.max(0, Math.min(.1, real) - gap / 1000) * .04; if (fcount > 90 && slow > .014 && lvl < 3) { lvl++; fcount = 45; slow = 0; degrade(); } }
     if (composer) composer.render(); else renderer.render(scene, camera);
     if (wantSnap) { wantSnap = false; makeSnap(); }
+    const cost = performance.now() - t0; if (cost * 3 > gap) next = now + Math.min(600, cost * 3);
   }
   raf = requestAnimationFrame(frame);
 
@@ -690,7 +698,7 @@ function office3d(host, o) {
       tb.addEventListener('click', e => { e.stopPropagation(); const op = dk.classList.toggle('open'); tb.setAttribute('aria-expanded', String(op)); tb.innerHTML = (op ? '▶' : '◀') + '<br>도구' + (AL.length ? '<i>' + AL.length + '</i>' : ''); tb.setAttribute('aria-label', op ? '도구 닫기' : '도구 열기'); });
     }
   }
-  const dispose = () => { dead = true; try { window.__o3ro && window.__o3ro.disconnect(); } catch (e) {} clearInterval(window.__o3mi); cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); ro && ro.disconnect(); io && io.disconnect(); controls.dispose();
+  const dispose = () => { dead = true; document.removeEventListener('pointermove', onPoint); document.removeEventListener('pointerdown', onPoint); try { window.__o3ro && window.__o3ro.disconnect(); } catch (e) {} clearInterval(window.__o3mi); cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); ro && ro.disconnect(); io && io.disconnect(); controls.dispose();
     scene.traverse(n => { if (n.geometry) n.geometry.dispose(); const m = n.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map && x.map.dispose(); x.dispose(); }); });
     composer && composer.dispose && composer.dispose(); pm.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* 이미 해제 */ } host.textContent = ''; };
   return { dispose, enter, leave, camera, renderer, host };
