@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 PLAYBOOK = ("공공 입찰 제안서. 누락=해당 항목 최하점, 모호표현(~할 수 있다·가능하다·고려 중)=불가능 간주, 기술점수 85% 미만 탈락. "
-            "개조식: ■ 가. 소제목 → ○ 주장 한 줄 → - 근거·방법(~함/~임). 한 쪽=한 주장(lead) + 증거(표·수치·도식). "
+            "개조식: ■ 가. 소제목 → ○ 주장 한 줄 → - 근거·방법(~함/~임). 한 쪽=한 주장, 첫 블록 lead 는 자연스러운 설명글 2~3문장 + 증거(표·수치·도식). "
             "표준안 ver2 도식 fig 를 먼저 쓴다: {type:'fig',fig:종류,text:'한 줄에 하나, 칸은 | '}. 관계로 고름 — 선발 funnel(단계|숫자|설명), 비중 donut(항목|값|설명), 시간 ratio(활동|값), 크기 bars(이름|값|표시), 전후 dumbbell(항목|이전|이후), 수준 stairs(단계|재는 방법|목표), 긴 순서 serpent(단계|시기|묶음번호), 개선 loop4(이름|일|걸리는 시간, 4줄), 위험 riskmap(위험|가능성1~4|영향1~4), 보고 timeline(이름|때|내용|내용), 일정 gantt(작업|YYYY-MM-DD|YYYY-MM-DD|기한), 겹치는 날 calendar(이름|시작일|끝일|1줄·2줄|색), 시간표 timetable(# 1일차|2일차 / 시각|09|10… / 날번호|시작칸|칸수|제목|설명|색), 동시 진행 dayline(줄 이름|9|13:30|할 일|색). 색은 진한색·하늘색·파랑·청록·회색·연한색. 값은 근거가 있을 때만, 앞 쪽과 다른 종류. "
             "그 밖의 도식은 cycle·hub·roadmap·pyramid·venn·funnel·bars·donut 중 내용에 맞는 것을 한 쪽 1~2개, 같은 도식 연속 금지, bars·donut 은 실제 값만. "
             "수주작 문법: 도식 = 제목(핵심어만 강조) → 전제 띠 → 본체(강조 카드 1개) → 결론 띠 한 문장. 도식 쪽과 글·표 쪽을 번갈아. 본문 핵심 구는 __밑줄 굵게__. "
@@ -87,6 +87,8 @@ def build(out, mascot=None, intel=None):
     s = s.replace("/*@COMPANY*/{}", js(json.loads((HERE / "std" / "company.json").read_text(encoding="utf-8"))))
     s = s.replace("/*@STDPAGES*/[]", js([{"name": n, "src": _uri(HERE / "assets" / "std" / f"{k}.jpg")} for k, n in names]))
     from proposal_studio.std import theme as TH
+    from proposal_studio.std import dio as DI, dio_samples as DS
+    s = s.replace("/*@DIO*/{}", js({"rel": DI.REL, "list": [{"id": k, "name": n, "rel": r, "src": _uri(HERE / "assets" / "std" / "dio" / f"{k}.jpg")} for k, n, r, _ in DS.S]}))
     look = HERE / "assets" / "std" / "look"
     s = s.replace("/*@STDLOOK*/{}", js({"themes": [{"id": k, "name": v["name"], "from": v["src"], "src": _uri(look / f"th_{k}.jpg")} for k, v in TH.THEMES.items()],
                                         "covers": [{"id": k, "name": v, "src": _uri(look / f"cv_{k}.jpg")} for k, v in TH.COVERS.items() if (look / f"cv_{k}.jpg").exists()]}))

@@ -7,12 +7,14 @@ from . import kit
 from .kit import *
 from .cover import ART
 from . import theme as TH
+from . import dio as DIO, figs as FG
 HERE=Path(__file__).resolve().parent
 RL=['I','II','III','IV','V','VI','VII','VIII']
 def load(run,name):
     sp=importlib.util.spec_from_file_location('book_'+name,run/(name+'.py')); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.PG
 def build(run):
     cf=json.loads((run/'book.json').read_text()); CL,PROJ,TITLE,DATE,CH,LOOK=[cf.get(k) for k in ('client','project','title','date','chapters','look')]; LOOK=LOOK or {}
+    FG.USED.clear(); DIO.LOOK[0]=cf.get('dio_look','flat')
     TH.RING_LABELS[:]=cf.get('ring_labels',[])[:6]
     tid,cid=cf.get('theme','sky'),cf.get('cover','paper'); ARTS=[]
     if tid not in TH.THEMES: raise SystemExit(f'테마 이름이 없습니다: {tid} (고를 수 있는 것: {", ".join(TH.THEMES)})')
@@ -78,7 +80,9 @@ def build(run):
         H.append(f'<section class="pg" data-kind="c" data-no="{p["no"]}">{head(p["ch"])}<div class="bd"><div class="in">'+(f'<div class="sec">{p["sec"]}</div>' if p['sec'] else '')+(f'<div class="sb">{p["sb"]}</div>' if p['sb'] else '')+p['body']+f'</div></div><div class="ft"><b>{CL}</b><span>{f"- {p['no']} -" if plain else p["no"]}</span>'+('' if blind else f'<img src="{V}">')+f'</div></section>')
     JS=r'''<script>addEventListener('load',async()=>{await document.fonts.ready;const R=[];for(const g of document.querySelectorAll('.pg[data-kind=c]')){const b=g.querySelector('.bd'),n=g.querySelector('.in'),H=966;const f=k=>{g.style.setProperty('--k',k);return n.getBoundingClientRect().height<=H};for(const z of [1.14,1.11,1.08,1.05,1.02,1]){n.style.zoom=z;if(f(z>1?1.15:.45))break}let lo=.45,hi=2.6;if(f(hi))lo=hi;else for(let i=0;i<12;i++){const m=(lo+hi)/2;f(m)?lo=m:hi=m}f(lo);let w=0;n.querySelectorAll('*').forEach(e=>{if(e.closest('svg')&&e.tagName!='svg')return;const q=e.getBoundingClientRect();w=Math.max(w,q.right-b.getBoundingClientRect().right)});R.push([g.dataset.no,+lo.toFixed(2),Math.round(H-n.getBoundingClientRect().height),Math.round(w)])}window.__R=R;const tb=document.querySelector('.tocb');if(tb){let z=1;while(tb.getBoundingClientRect().height>918&&z>.72){z-=.01;tb.style.zoom=z}window.__TOC=tb.getBoundingClientRect().height>918?0:z}document.body.dataset.ready=1})</script>'''
     html='<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;600;700;900&display=block"><style>'+CSS+'</style><body>'+HEXG.replace('class="art"','style="position:absolute;width:0;height:0"')+''.join(H)+JS
-    html=TH.recolor(html,tid)
+    html=TH.recolor(DIO.fill(html,run/'out'/'dio'),tid)
+    many={k:v for k,v in FG.USED.items() if v>cf.get('fig_max',4) and k!='scene'}
+    if many: print('되풀이된 도식(다른 그림으로 바꿀 것):',', '.join(f'{k} {v}번' for k,v in sorted(many.items(),key=lambda x:-x[1])))
     for i,a in enumerate(ARTS): html=html.replace(f'<!--ART{i}-->',a)
     words=re.sub(r'<style.*?</style>|<script.*?</script>|<[^>]+>',' ',html,flags=re.S); hit=[w for w in cf.get('blind_words',[]) if blind and w in words]
     if hit: raise SystemExit(f'평가본에 업체를 알 수 있는 말이 있습니다: {hit}')

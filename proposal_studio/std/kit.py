@@ -17,6 +17,16 @@ def li(items,c='dot'): return f'<ul class="{c}">'+''.join(f'<li>{md(x)}</li>' fo
 def band(t): return f'<div class="band"><svg viewBox="0 0 716 32" preserveAspectRatio="none"><path d="M0 0H716V32H0Z" fill="url(#gb)"/><path d="M0 0H8L34 32H0Z" fill="#c9def0"/><path d="M12 32L24 8L36 32Z" fill="#7cc242"/><path d="M680 0H716V32Z" fill="#0f8fa3"/><path d="M680 0L716 32H700Z" fill="#0a6f86"/></svg><span>{md(t)}</span></div>'
 def sub(t,r=''): return f'<div class="sub"><i></i><i></i><span>{md(t)}</span><em>{r}</em></div>'
 def para(t): return f'<p class="para">{md(t)}</p>'
+def lead(t):
+    """쪽 머리 설명글. 이 쪽에서 다루는 것 → 어떻게 하는지 → 왜 그렇게 정했는지를 이어지는 2~3문장으로 쓴다(~합니다)"""
+    return f'<p class="lead">{md(t)}</p>'
+def gj(t):
+    """'~합니다'를 개조식('~함')으로. 따옴표 안의 말은 그대로 둔다"""
+    def f(s):
+        s=re.sub(r'(듣|묻)습니다',lambda m:{'듣':'들음','묻':'물음'}[m[1]],s); s=s.replace('돕습니다','도움').replace('만듭니다','만듦').replace('습니다','음')
+        for a,b in (('포함했음','포함함'),('했음','함'),('적었음','적음'),('따랐음','따름'),('넣었음','넣음'),('나타냈음','나타냄'),('나눴음','나눔'),('되었음','됨'),('왔음','옴'),('갖음','가짐'),('만들었음','만듦')): s=s.replace(a,b)
+        return re.sub(r'([가-힣])니다',lambda m:chr(ord(m[1])-1) if (ord(m[1])-0xAC00)%28==17 else m[0],s)
+    return ''.join(x if i%2 else f(x) for i,x in enumerate(re.split(r'("[^"]*"|“[^”]*”)',t))) if isinstance(t,str) else t
 def note(t): return f'<p class="note">{md(t)}</p>'
 def tbl(head,rows,w=None,c='navy',center=(),lab=0,merge=(),cls=''):
     """c: navy|gray|lite  lab: 앞에서 몇 칸을 회색 이름칸으로  merge: 같은 값 세로 병합할 열"""
@@ -90,6 +100,8 @@ def sheet(rows):
     return o+'</table>'
 def exam(h,t='평가 문항'): return f'<div class="rel" style="border:1.500px solid #333;padding:11px 16px 12px;background:#fff;margin:12px 2px 4px"><div style="position:absolute;left:14px;top:-10px;background:#333;color:#fff;font-size:11.500px;padding:2px 12px">{t}</div><div style="font-size:13px;line-height:1.62;padding-top:5px">{h}</div></div>'
 def form(n,t,*b): return f'<div class="rel" style="border:1.500px solid #333;padding:14px 18px 12px;background:#fff;margin-top:4px"><div style="position:absolute;left:0;top:0;background:#17305a;color:#fff;font-size:12px;padding:3px 14px">서식 {n}</div><div style="text-align:center;font-size:18px;font-weight:800;margin:6px 0 10px">{t}</div>'+''.join(b)+'</div>'
+from .figs import counted as _ct
+for _n in 'pairs hexes circ chev vchev flow cards4'.split(): globals()[_n]=_ct(globals()[_n])
 def page(ch,sec,sb,*body,lim=1):
     return dict(k='c',ch=ch,sec=sec,sb=sb,body=''.join(body))
 HEXG='<svg class="art" viewBox="0 0 794 130"><defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc3e8"/><stop offset="1" stop-color="#1f74b5"/></linearGradient><linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#0a7fc0" stop-opacity="0"/><stop offset="1" stop-color="#0a83c2"/></linearGradient><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b4a78"/><stop offset="1" stop-color="#1b2f55"/></linearGradient></defs><path d="M8 95V42L130 60L150 95Z" fill="#ececec"/><path d="M8 0H158L118 52L74 28Z" fill="#8bd24a"/><path d="M8 0H104L74 28L8 62Z" fill="#3fae49"/><path d="M104 0H158L118 52L92 38Z" fill="#a6de63"/><path d="M74 26L107 43V78L74 95L41 78V43Z" fill="url(#h1)"/><path d="M74 26L107 43L74 60L41 43Z" fill="#a9d3f0" opacity=".75"/><path d="M74 60V95L41 78V43Z" fill="#2a80bf" opacity=".45"/><path d="M110 95.500H794" stroke="url(#ln)" stroke-width="2.500"/><g stroke="#dcdcdc" fill="none"><path d="M640 18L668 40L700 14L735 50L772 30M668 40L690 66L735 50L752 84M640 18L622 44L668 40"/></g><g fill="#fff" stroke="#d3d3d3" stroke-width="2"><circle cx="722" cy="20" r="9"/><circle cx="690" cy="52" r="12"/><circle cx="737" cy="50" r="13"/><circle cx="776" cy="52" r="9"/><circle cx="668" cy="40" r="5"/><circle cx="640" cy="18" r="4"/><circle cx="700" cy="14" r="4"/><circle cx="622" cy="44" r="4"/><circle cx="700" cy="118" r="6"/><circle cx="752" cy="112" r="4"/></g><g fill="none" stroke="#c4c4c4" stroke-width="1.600"><path d="M685 55l5-7 5 7zM731 46h12v8h-12zM772 52h8M776 48v8M719 20h6"/></g></svg>'
@@ -105,6 +117,7 @@ body{font-family:Cir,'Nanum Gothic',sans-serif;color:#222;font-size:13px;line-he
 .rb{position:absolute;right:14px;top:78px;height:29px;padding:0 20px;border-radius:9px;background:#0a83c2;color:#fff;font-size:11.5px;font-weight:700;line-height:29px;letter-spacing:-.4px}
 .bd{position:absolute;left:39px;right:39px;top:113px;height:966px}
 .sec{font-size:18px;font-weight:700;color:#4a4a4a;margin-bottom:7px}.sb{font-size:15.5px;color:#222;margin-bottom:8px;font-weight:700}
+.lead{font-size:13.300px;line-height:1.58;margin-bottom:11px;letter-spacing:-.25px;color:#222;word-break:keep-all;text-wrap:pretty}
 .para{font-size:13.3px;line-height:1.5;margin-bottom:10px;letter-spacing:-.25px}
 .note{font-size:11.3px;color:#555;margin-top:6px;line-height:1.45}
 .band{position:relative;height:32px;margin:3px 0 calc(9px*var(--k))}.band svg{position:absolute;width:100%;height:100%}.band span{position:absolute;left:46px;top:6px;color:#fff;font-weight:700;font-size:14.3px;letter-spacing:-.2px}

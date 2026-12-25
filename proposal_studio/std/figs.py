@@ -1,6 +1,13 @@
 """표준 도식 부품. 관계를 먼저 정하고 고른다(playbook §26 표). 폭 716, 값만 넘기면 된다."""
 from datetime import date,timedelta
 NAVY,BLUE,MID,SKY,TEAL,RED,GRAY,ORG='#17305a','#0a83c2','#3b7cb8','#8cb8dc','#12665c','#c00000','#5a6472','#d8862a'
+USED={}
+def counted(f):
+    """몇 번 썼는지 센다. make 가 한 권에서 많이 되풀이된 도식을 알려 준다"""
+    import functools
+    @functools.wraps(f)
+    def g(*a,**k): USED[f.__name__]=USED.get(f.__name__,0)+1; return f(*a,**k)
+    return g
 def T(x,y,t,s=12.5,b=0,c='#222',a='middle'): return f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{a}" font-size="{s:.3f}" {"font-weight=\"700\"" if b else ""} fill="{c}">{t}</text>'
 def svg(h,b,bg=''): return f'<svg viewBox="0 0 716 {h:.0f}" style="width:100%;display:block;{"background:"+bg if bg else ""}">{b}</svg>'
 def funnel(rows):
@@ -167,3 +174,4 @@ def scene(fid,text):
     r=subprocess.run(['node','-e','const F=require(process.argv[1]);process.stdout.write(F.draw(process.argv[2],process.argv[3]))',str(Path(__file__).with_name('figs.js')),fid,text],capture_output=True,text=True)
     if r.returncode: raise ValueError(next((x for x in r.stderr.splitlines() if 'Error:' in x),r.stderr[-300:]))
     return r.stdout
+for _n in 'funnel donut dumbbell stairs serpent swim gantt timeline loop4 riskmap ratio bars orgchart room timetable calendar dayline'.split(): globals()[_n]=counted(globals()[_n])
