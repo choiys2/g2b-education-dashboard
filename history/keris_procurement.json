@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -17773,6 +17773,16 @@
    "first": "주식회사 소프트아이텍",
    "first_amt": 1198500000,
    "first_rate": "99.996"
+  },
+  "R26BK01922507-000": {
+   "t": "학습 커뮤니티 위두랑 서비스 종료 후속조치(수의시담)",
+   "kind": "용역",
+   "d": "2026-12-24",
+   "n": 1,
+   "status": "개찰완료",
+   "first": "주식회사 퓨전소프트",
+   "first_amt": 90000000,
+   "first_rate": "99.438"
   }
  },
  "awards": {
@@ -22265,6 +22275,16 @@
    "rate": "",
    "n": 13,
    "co": ""
+  },
+  "R26BK01922507-000": {
+   "t": "학습 커뮤니티 위두랑 서비스 종료 후속조치(수의시담)",
+   "kind": "용역",
+   "d": "2026-12-24",
+   "winner": "주식회사 퓨전소프트",
+   "amt": 90000000,
+   "rate": "99.438",
+   "n": 1,
+   "co": ""
   }
  },
  "participants": {
@@ -26620,13 +26640,22 @@
     "rate": "",
     "co": ""
    }
+  ],
+  "R26BK01922507-000": [
+   {
+    "corp": "주식회사 퓨전소프트",
+    "rank": 1,
+    "amt": 90000000,
+    "rate": "99.438",
+    "co": ""
+   }
   ]
  },
  "status": {
   "covered_days": 1095,
   "target_days": 1095,
   "diag": [
-   "getScsbidListSttusServcPPSSrch/ntceInsttCd 2026-11: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/as/ScsbidInfo"
+   "getScsbidListSttusThngPPSSrch/ntceInsttCd 2026-11: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/as/ScsbidInfo"
   ],
   "fields": {
    "bid": [
