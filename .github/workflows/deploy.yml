@@ -660,7 +660,7 @@ jobs:
 
       # 수집 장애 감시(B1): 핵심 단계 결과를 history/pipeline_watch.jsonl 에 남기고 Sentry 크론 감시에 체크인(실패·미실행 시 메일)
       - name: 수집 장애 감시
-        if: always()
+        if: ${{ !cancelled() }}  # 중간에 취소한 실행은 장애가 아니다(2026-12-25 오경보)
         continue-on-error: true
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
@@ -680,7 +680,7 @@ jobs:
 
       # 수집 장애 알림(효율-2, 2026-11-28): 지연·중단 자료와 핵심 단계 실패를 비공개 저장소에 적으면 그쪽 워크플로가 알림 글(메일)을 연다
       - name: 수집 장애 알림 → 비공개 저장소
-        if: always() && steps.q.outputs.quick != 'true'
+        if: ${{ !cancelled() && steps.q.outputs.quick != 'true' }}
         continue-on-error: true
         run: |
           if [ ! -d _private/.git ]; then echo "비공개 저장소 없음 - 건너뜀"; exit 0; fi
