@@ -15331,7 +15331,6 @@ window.farm3d = function (host, C) {
       document.documentElement.classList.remove('vs-home');
       box.innerHTML = `<aside class="vside" aria-label="화면 목차(세로)">${GROUPS.map(G => `<div class="vside-g"><div class="vside-h" style="--gc:${G[1]}">${h(G[0])}</div>${G[2].map(x => `<button type="button" data-t="${x}" class="vside-i" style="--gc:${G[1]}" title="${h(name(x))}" ${x === t ? 'aria-current="page"' : ''}><span class="ic">${ICON[x] || '📄'}</span><span class="nm">${h(SHORT[x] || name(x))}</span></button>${EXT(x, 'vside-i vside-x')}`).join('')}</div>`).join('')}</aside>`;
       box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { home = false; gsel = null; go(b.dataset.t); }));
-      box.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { home = false; gsel = null; go('flow0'); }));
       const on = box.querySelector('[aria-current="page"]'); if (on && on.scrollIntoView) on.scrollIntoView({block: 'nearest', inline: 'center'});
       return;
     }
@@ -15413,6 +15412,7 @@ window.farm3d = function (host, C) {
       if (GD && first && !GROUPS[gk][2].includes(cur())) { gsel = null; go(first); return; }  // 텃밭: 팻말 = 그 밭으로 이동(팻말과 아래 이랑 장면이 늘 같은 밭)
       gsel = gk; draw(); }));
     box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { home = false; gsel = null; if (!isG) folded = true; go(b.dataset.t); }));
+    box.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { home = false; gsel = null; go('flow0'); }));
     const o = box.querySelector('.vopen'); if (o) o.addEventListener('click', () => { folded = false; draw(); });
     const fo = box.querySelector('.vfold'); if (fo) fo.addEventListener('click', () => { folded = true; draw(); });
   }
