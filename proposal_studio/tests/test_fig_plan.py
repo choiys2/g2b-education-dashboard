@@ -56,7 +56,7 @@ class FigPlan(unittest.TestCase):
 
     def test_studio_matches(self):
         src = Path("proposal_studio/artifact/app.html").read_text(encoding="utf-8")
-        fn = src[src.index("const isoWords"):src.index("function isoFind")] + src[src.index("function figGroups"):src.index("async function figDraft")]
+        fn = src[src.index("const isoWords"):src.index("function isoFind")] + src[src.index("function figGroups"):src.index("async function learnFigs")]
         lst = [{k: m[k] for k in ("id", "name", "g", "kw", "lo", "hi", "v")} for m in T.values()]
         iso = json.dumps({"groups": GROUP, "words": F.W, "light": sorted(F.LIGHT), "list": lst}, ensure_ascii=False)
         q = [r.split("|")[2].strip() for r in ROWS]

@@ -217,6 +217,14 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   ok('이름 바꾸기', await pg.evaluate(id => S.projects.find(p => p.id === id)?.title === '이름 바꾼 사업', other));
   await shot('9_manage');
 
+  // 13-2 배움 노트: 결과 → 다음 기획·집필, 끄기·지우기, 무료 AI 초벌에는 안 감
+  await pg.evaluate(async () => { await learnOutcome('- 선발 기준을 먼저 보임\n<img src=x onerror=1>', '강사 일정이 늦게 정해짐'); await learnSave({ id: 'note-t', kind: '규칙', text: '물량표를 앞쪽에 둔다' }) });
+  ok('배움 노트: 결과 저장이 다음 기획·집필로', await pg.evaluate(() => { const p = PLAN_PROMPT({}, '', {}), l = learnPrompt(); return S.learned.length >= 4 && p.includes('선발 기준을 먼저 보임') && l.indexOf('물량표') < l.indexOf('강사 일정') }));
+  await C('#btnStd'); await C('[data-stab="learn"]'); ok('배움 노트: 화면·이스케이프', await pg.locator('[data-lon]').count() >= 4 && await pg.locator('.secrow img').count() === 0);
+  await C('[data-lon="note-t"]'); await pg.waitForTimeout(300); ok('배움 노트: 끄면 안 씀', await pg.evaluate(() => !learnPrompt().includes('물량표')));
+  await C('[data-ldel="note-t"]'); await C('[data-ldel="note-t"]'); await pg.waitForTimeout(300); ok('배움 노트: 지우기', await pg.evaluate(() => !S.learned.some(x => x.id === 'note-t') && !window.__st['learned/note-t']));
+  ok('배움 노트: 바꾼 그림에서 관계를 배움', await pg.evaluate(async () => { const a = await figMatch('강사 배정표', 3), b = await figMatch('강사 배정표', 3, 0, [], '', [{ w: ['배정표'], g: '공간과 배치', no: a[0] }, { w: ['배정표'], g: '공간과 배치', no: a[0] }]); return !b.includes(a[0]) && b.some(k => STDISO.list.find(m => m.id === k).g === '공간과 배치') }));
+
   // 14 ▶ 전체 진행: 새 프로젝트 + RFP 만 넣고 한 번에
   await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '전체 진행 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
