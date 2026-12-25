@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import creator_stage as cs
+import ring_diagram as rd
 
 HERE = Path(__file__).parent
 E = cs.E
@@ -55,6 +56,26 @@ def _kpis(D):
         box.append(f"<div><b>{E(v) if v is not None else '입력 전'}</b><span class='cs-s'>{E(k)}</span></div>")
     ramp = " → ".join(f"{E(t.get('year'))} {E(t.get('n'))}명" for t in D.get("targets") or [])
     return f"<div class='cs-k'>{''.join(box)}</div>" + (f"<p class='cs-s' style='margin:0 0 10px'>규모 구상: {ramp}</p>" if ramp else "")
+
+
+def _ring(D):
+    """순환 도식 — 단계 이름·설명은 비공개 json 의 cycle, 숫자는 actual(직접 입력)에서만."""
+    act = D.get("actual") or {}
+    tg = {t.get("year"): t.get("n") for t in D.get("targets") or []}
+    N = []
+    for i, x in enumerate(D.get("cycle") or [], 1):
+        v, goal = act.get(x.get("key")), x.get("goal")
+        num = isinstance(v, (int, float))
+        N.append(dict(n=i, t=x.get("t"), v=f"{v:,}{x.get('unit') or ''}" if num else "–",
+                      st="none" if not num else "warn" if goal and v < goal else "ok",
+                      body=(f"<p>{E(x.get('what'))}</p><dl><dt>보는 숫자</dt><dd>{E(x.get('key'))}"
+                            + (f" · 구상 {E(goal)}{E(x.get('unit'))}" if goal else "") + f"</dd><dt>다음 행동</dt><dd><b>{E(x.get('do'))}</b></dd></dl>")))
+    if len(N) < 3:
+        return ""
+    empty = sum(1 for x in N if x["st"] == "none")
+    note = (f"<p class='cs-s'>{len(N)}단계 중 {empty}단계가 아직 숫자 입력 전입니다(점선). 숫자를 채팅으로 주시면 채워집니다.</p>" if empty else "")
+    return rd.ring("sbRing", N, "신입 교사 네트워크", f"2027 구상 {tg[2027]}명" if tg.get(2027) else "",
+                   {"ok": "진행", "warn": "구상 미달"}) + note
 
 
 def _stages(D):
@@ -161,7 +182,7 @@ def build(sec=None):
     out = cs.CSS
     out += sec("🌉 샘브릿지 ver2 — 신입 교사 발굴·육성·네트워크",
                f"연수 강사 확보가 아니라 임용 1~8년차 신입 교사를 키우고 비바샘 서비스와 잇는 사업. 기준일 {E(as_of)} · 내부 자료(비밀번호 뒤) · 구상 수치는 확정 목표 아님",
-               _kpis(D) + "<details open><summary style='cursor:pointer;font-weight:700'>단계별 진행판</summary>" + _stages(D) + "</details>")
+               _kpis(D) + _ring(D) + "<details open><summary style='cursor:pointer;font-weight:700'>단계별 진행판</summary>" + _stages(D) + "</details>")
     if txt:
         out += sec("🧭 전략 한 장", "관점 전환·서비스 연결·육성 방식·교수 피드백(기여도 측정 설계)·3자산",
                    "<div class='cs-doc'>" + cs._md(txt) + "</div>")

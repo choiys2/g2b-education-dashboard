@@ -156,28 +156,29 @@ def nodes():
         top = W[0]["short"] if W else ""
     except Exception:  # noqa: BLE001
         W, top = [], ""
-    out.append(dict(n="0", t="교육청 접점", k=f"계획 공개 {pub}/17", st="ok" if pub >= 5 else "warn",
+    out.append(dict(n="0", t="교육청 접점", k=f"계획 공개 {pub}/17", v=f"{pub}/17", st="ok" if pub >= 5 else "warn",
                     why="연수원이 교육청을 만나는 자리. 2027 계획이 공개되는 지금이 접점의 적기입니다." if ins else "교육청과의 정기 접점이 모든 고리의 출발점입니다.",
                     do=f"이번 주 접촉 10곳 진행(1순위 {top})" if top else "이번 주 접촉 10곳 진행", go="rebuy", q="어느 교육청을 이번 주에 만나나?"))
     try:
         R = big_radar()
     except Exception:  # noqa: BLE001
         R = dict(own=[0, 0], total=0, up=[], wins={})
-    out.append(dict(n="1", t="대형 사업 포착", k=f"우리 {R['own'][0]} / {R['total']}건", st="bad" if R["own"][0] == 0 else "warn",
+    out.append(dict(n="1", t="대형 사업 포착", k=f"우리 {R['own'][0]} / {R['total']}건", v=f"{R['own'][0]}/{R['total']}건", st="bad" if R["own"][0] == 0 else "warn",
                     why=f"직접 들어갈 수 있는 3.5억 이상 시장에서 아직 수주가 없습니다. 다가오는 공고·발주계획 {len(R['up'])}건.",
                     do="공고 전 6개월에 대상 사업을 정하고 컨소를 꾸린다", go="rebuy", q="올해 컨소로 노릴 대형 사업 2개는?"))
     strong = sum(1 for p in P if REL.get(p.get("rel"), 0) >= 2 and p.get("type") != "교사 단체")
     uni = sum(1 for p in P if p.get("type") == "대학 산학단" and REL.get(p.get("rel"), 0) >= 2)
-    out.append(dict(n="2", t="컨소 파트너", k=f"관계 중 이상 {strong}곳 · 대학 {uni}곳", st="bad" if uni == 0 else "warn" if strong < 4 else "ok",
+    out.append(dict(n="2", t="컨소 파트너", k=f"관계 중 이상 {strong}곳 · 대학 {uni}곳", v=f"대학 {uni}곳", st="bad" if uni == 0 else "warn" if strong < 4 else "ok",
                     why="KERIS는 대학 산학단으로, 대형은 컨소로 갑니다. 대학·교수·AI 기업 관계가 수주의 선행 조건입니다.",
                     do="대학 산학단 1곳과 공동 사업 탐색 미팅" if uni == 0 else "관계 '중' 파트너를 '강'으로", go="partners", q="대학·AI 기업 중 누구와 먼저 손잡나?"))
     act = [c for c in C if c.get("stage") not in ("결과",)]
-    out.append(dict(n="3", t="컨소 제안·수주", k=f"진행 {len(act)}건", st="bad" if not act else "ok",
+    out.append(dict(n="3", t="컨소 제안·수주", k=f"진행 {len(act)}건", v=f"{len(act)}건", st="bad" if not act else "ok",
                     why="연수 + 플랫폼(AI 기업) + 대학 3자 패키지가 기본형. 서비스의 공기관 진출과도 같은 길입니다.",
                     do="교육청 AI 사업용 컨소 표준안 1개 준비", go="studio", q="첫 컨소 제안의 역할 분담은?"))
     S = F.get("stage") or {}
     has = S.get("new_instructors_q") is not None
     out.append(dict(n="4", t="강사 무대", k=(f"신규·성장 강사 무대 {S.get('stages_q')}회 · 상위 1인 {S.get('top1_share_pct')}%" if has else "입력 대기"),
+                    v=f"{S.get('stages_q')}회" if has else "–",
                     st=("ok" if has and (S.get("top1_share_pct") or 100) < 50 else "warn") if has else "none",
                     why="특정 강사 연계는 이제 다른 곳도 따라옵니다. 신규 강사를 키우는 무대와 고·저경력 연계(샘브릿지)가 새 우위입니다.",
                     do="분기 신규 강사 무대 수·상위 1인 의존도를 채팅으로 알려 주기", go="tb3", q="다음 분기 새로 세울 강사 3명은?"))
@@ -189,49 +190,35 @@ def nodes():
         e0 = ev[0]
         sec_n = (e0.get("mid") or 0) + (e0.get("high") or 0)
         evk = f" · 최근 {e0.get('name', '')} {e0.get('n', 0)}명(중·고 {round(sec_n / max(1, e0.get('n') or 1) * 100)}%)"
-    out.append(dict(n="5", t="교사 네트워크", k=f"교사 단체 {tgs}/{len(tg)}곳 관계 중 이상{evk}", st="warn" if tgs < len(tg) / 2 else "ok",
+    out.append(dict(n="5", t="교사 네트워크", k=f"교사 단체 {tgs}/{len(tg)}곳 관계 중 이상{evk}", v=f"{tgs}/{len(tg)}곳", st="warn" if tgs < len(tg) / 2 else "ok",
                     why="아이디어를 가져가는 회사가 아니라 무대를 주는 회사로 — 공정한 보상과 공동 무대가 주도권을 만듭니다.",
                     do="교사 단체 1곳과 공동 실시간 연수(기여 표기·수익 배분 명시)", go="cwatch", q="교사 아이디어를 어떻게 보상할까?"))
     by = {r["y"]: r for r in (M.get("by_year") or [])}
     if 2020 in by and 2025 in by:
         ch = (by[2025]["mem"] - by[2020]["mem"]) / by[2020]["mem"] * 100
         k6 = f"연수 수강 회원 {by[2025]['mem']:,}명(2025) · 2020 대비 {ch:+.0f}%"
+        v6 = f"{ch:+.0f}%"
         st6 = "bad" if ch < -20 else "warn"
     else:
-        k6, st6 = "데이터 준비 중", "none"
-    out.append(dict(n="6", t="서비스·회원 연결", k=k6, st=st6,
+        k6, v6, st6 = "데이터 준비 중", "–", "none"
+    out.append(dict(n="6", t="서비스·회원 연결", k=k6, v=v6, st=st6,
                     why="연수원은 서비스와 연수를 잇는 다리. 지금 회원 활동은 교과서 자료 다운로드에 머뭅니다.",
                     do="다운로드 → 연수 → 서비스 재방문 전환율을 매월 1~7일 내부 자료로 채우기", go="member", q="연수 이수 교사를 어느 서비스로 이을까?"))
     return out
 
 
 def build(sec):
+    import ring_diagram as rd
     N = nodes()
-    lab = {"ok": ("양호", "#15803d"), "warn": ("보강", "#b45309"), "bad": ("막힘", "#b91c1c"), "none": ("입력 대기", "var(--muted)")}
     weak = next((x for x in N if x["st"] == "bad"), None) or next((x for x in N if x["st"] == "warn"), None)
 
-    def card(x):
-        l, c = lab[x["st"]]
-        return (f"<div class='fc-c' style='--st:{c}'><div class='fc-h'><span class='fc-n'>{E(x['n'])}</span><b>{E(x['t'])}</b>"
-                f"<span class='fc-st'>{l}</span></div><div class='fc-k'>{E(x['k'])}</div><p>{E(x['why'])}</p>"
-                f"<div class='fc-do'>다음 행동 · {E(x['do'])}</div><div class='fc-q'>판단 질문 · {E(x['q'])}</div>"
-                f"<button type='button' class='fc-go' onclick='admPane(\"{E(x['go'])}\")'>자세히 보기 →</button></div>")
-    top = N[:4]
-    bot = list(reversed(N[4:]))
-    arrow = "<div class='fc-a' aria-hidden='true'>→</div>"
-    larrow = "<div class='fc-a' aria-hidden='true'>←</div>"
-    row1 = arrow.join(card(x) for x in top)
-    row2 = larrow.join(card(x) for x in bot)
-    css = ("<style>.fc-flow{display:grid;gap:10px}.fc-row{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr 18px 1fr;align-items:stretch;gap:4px}"
-           ".fc-row2{grid-template-columns:1fr 18px 1fr 18px 1fr 18px 1fr}.fc-a{display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}"
-           ".fc-c{border:1px solid var(--border);border-top:4px solid var(--st);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:5px;font-size:12.5px}"
-           ".fc-h{display:flex;align-items:center;gap:6px}.fc-h b{font-size:14px}.fc-n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--surface-2);align-items:center;justify-content:center;font-size:11.5px;font-weight:700}"
-           ".fc-st{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--st)}.fc-k{font-size:15px;font-weight:700;color:var(--ink)}.fc-c p{margin:0;color:var(--ink-2);line-height:1.5}"
-           ".fc-do{font-weight:700}.fc-q{color:var(--muted)}.fc-go{all:unset;cursor:pointer;margin-top:auto;font-size:12px;font-weight:700;color:var(--accent)}.fc-go:focus-visible{outline:2px solid var(--accent)}"
-           ".fc-back{font-size:12px;color:var(--muted);text-align:right}.fc-weak{border:1px solid #b91c1c55;background:color-mix(in srgb,#b91c1c 6%,var(--surface));border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:10px}"
+    for x in N:
+        x["body"] = (f"<p><b>{E(x['k'])}</b></p><p>{E(x['why'])}</p><dl><dt>다음 행동</dt><dd><b>{E(x['do'])}</b></dd>"
+                     f"<dt>판단 질문</dt><dd>{E(x['q'])}</dd></dl>" + rd.go(x["go"]))
+    css = ("<style>.fc-weak{border:1px solid #b91c1c55;background:color-mix(in srgb,#b91c1c 6%,var(--surface));border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:10px}"
            ".fc-t{width:100%;border-collapse:collapse;font-size:13px}.fc-t th,.fc-t td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}.fc-t th{font-size:12px;color:var(--muted)}.fc-t .num{text-align:right}"
            ".fc-pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.fc-pg h4{margin:0 0 6px;font-size:13px}.fc-p{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}.fc-s{color:var(--muted);font-size:12px;margin-top:2px}"
-           "@media (max-width:980px){.fc-gap{display:none}.fc-row,.fc-row2{grid-template-columns:1fr}.fc-a{transform:rotate(90deg);height:16px}}</style>")
+           "</style>")
     weak_html = (f"<div class='fc-weak'>🔎 <b>지금 가장 약한 고리: {E(weak['n'])} {E(weak['t'])}</b> — {E(weak['do'])}. "
                  f"이 고리가 풀려야 다음 고리로 힘이 넘어갑니다.</div>") if weak else ""
     where = [("0 교육청 접점", "2027 시즌 감시 · 이번 주 접촉 10곳", "교육청 인사이트 · 재구매 후보", "매일"),
@@ -243,12 +230,12 @@ def build(sec):
              ("6 서비스·회원", "수강 회원 추이 · 전환율", "회원·교사 세그먼트", "매월 1~7일")]
     tbl = ("<div class='tbl-wrap'><table class='fc-t'><thead><tr><th>고리</th><th>무엇을 보나</th><th>자료가 있는 칸</th><th>갱신</th></tr></thead><tbody>"
            + "".join(f"<tr><td><b>{E(a)}</b></td><td>{E(b)}</td><td>{E(c)}</td><td>{E(d)}</td></tr>" for a, b, c, d in where) + "</tbody></table></div>")
-    flow = (css + weak_html + f"<div class='fc-flow'><div class='fc-row'>{row1}</div><div class='fc-back'>↓ 수주가 강사 무대·교사 네트워크로 이어집니다</div>"
-            f"<div class='fc-row fc-row2'><div class='fc-gap'></div><div class='fc-gap'></div>{row2}</div><div class='fc-back'>⟲ 6 서비스·회원 활동이 다시 0 교육청 접점의 근거가 됩니다</div></div>")
+    flow = css + weak_html + rd.ring("fcRing", N, "교육청 접점에서 서비스까지",
+                                     "수주가 강사와 교사 네트워크로 이어지고, 회원 활동이 다시 교육청을 만날 근거가 됩니다")
     return (sec("🔗 연결고리 한 장 — 교육청 접점에서 서비스까지",
                 "자료는 각 칸에서 따로 돌지만 판단은 이 순서로 합니다. 연수원은 교육청을 만나고(0), 직접 들어갈 수 있는 대형 사업을 일찍 잡아(1), "
                 "대학·교수·AI 기업과 컨소로 따내고(2·3), 그 무대에서 강사를 키우고(4), 교사 네트워크의 주도권을 잡아(5), 서비스·회원 활동으로 잇습니다(6). "
-                "카드의 '자세히 보기'를 누르면 자료가 있는 칸으로 갑니다.", flow)
+                "원에서 단계를 누르면 설명·다음 행동·판단 질문이 나오고, '자세히 보기'는 자료가 있는 칸으로 갑니다.", flow)
             + sec("🗂️ 자료 위치표", "각 고리의 근거가 어느 칸에 있고 언제 갱신되는지입니다.", tbl))
 
 
