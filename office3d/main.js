@@ -690,7 +690,7 @@ function office3d(host, o) {
       tb.addEventListener('click', e => { e.stopPropagation(); const op = dk.classList.toggle('open'); tb.setAttribute('aria-expanded', String(op)); tb.innerHTML = (op ? '▶' : '◀') + '<br>도구' + (AL.length ? '<i>' + AL.length + '</i>' : ''); tb.setAttribute('aria-label', op ? '도구 닫기' : '도구 열기'); });
     }
   }
-  const dispose = () => { dead = true; try { window.__o3ro && window.__o3ro.disconnect(); } catch (e) {} clearInterval(window.__o3mi); const mk = window.__o3made; setTimeout(() => { if (window.__o3made === mk) music.stop(); }, 1200); cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); ro && ro.disconnect(); io && io.disconnect(); controls.dispose();
+  const dispose = () => { dead = true; try { window.__o3ro && window.__o3ro.disconnect(); } catch (e) {} clearInterval(window.__o3mi); cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); ro && ro.disconnect(); io && io.disconnect(); controls.dispose();
     scene.traverse(n => { if (n.geometry) n.geometry.dispose(); const m = n.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map && x.map.dispose(); x.dispose(); }); });
     composer && composer.dispose && composer.dispose(); pm.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* 이미 해제 */ } host.textContent = ''; };
   return { dispose, enter, leave, camera, renderer, host };
