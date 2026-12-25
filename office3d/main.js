@@ -207,7 +207,7 @@ function appCard(g, w, h, G) {
   g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(120 + i * 110, 60 + (i % 3) * 140, 70 + (i % 4) * 20, 0, 7); g.fill(); }
   if (G.apps && G.apps.length > 1) {
     g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    const N = Math.min(G.apps.length, 4), cw = w / N, big = N < 3, sm = N > 3;
+    const N = Math.min(G.apps.length, 5), cw = w / N, big = N < 3, sm = N > 3;
     G.apps.slice(0, N).forEach((a, k) => { const cx = cw * (k + .5);
       g.font = (big ? 150 : sm ? 96 : 120) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(a.icon || '🎮', cx, h / 2 - (big ? 80 : 70));
       g.font = '800 ' + (big ? 42 : sm ? 28 : 34) + 'px system-ui,"Malgun Gothic",sans-serif'; g.fillText(String(a.name).slice(0, big ? 14 : sm ? 8 : 11), cx, h / 2 + 40);
@@ -339,7 +339,7 @@ function office3d(host, o) {
   const slots = []; const WOOD = woodTex(), TILE = tileTex(); const SKY = skyTex({ cond: COND, hour, day, night, wx: o.wx || {} });
   const AP = o.apps || {};
   const groups = o.noSpecial ? o.groups.slice(0, 7) : o.groups.slice(0, 5).concat([
-    { name: '휴게실', color: (AP.game && AP.game.color) || (AP.car && AP.car.color) || (AP.samurai && AP.samurai.color) || '#15803d', tabs: [], special: 'lounge', app: AP.game || AP.car || AP.samurai, apps: [AP.game, AP.car, AP.samurai, AP.game2].filter(Boolean) },
+    { name: '휴게실', color: (AP.game && AP.game.color) || (AP.car && AP.car.color) || (AP.samurai && AP.samurai.color) || '#15803d', tabs: [], special: 'lounge', app: AP.game || AP.car || AP.samurai, apps: [AP.game, AP.car, AP.samurai, AP.game2, AP.game3].filter(Boolean) },
     { name: '회의실', color: (AP.meeting && AP.meeting.color) || '#4338ca', tabs: [], special: 'meeting', app: AP.meeting }]);
   groups.forEach((G, i) => {
     const gx = (i - (groups.length - 1) / 2) * RW, col = new THREE.Color(G.color);
@@ -378,8 +378,8 @@ function office3d(host, o) {
       const pp = person(col); pp.position.set(0, 0, -.7); pp.scale.setScalar(.95); pp.visible = (t.state === '정상' || t.state === '지연'); d.add(pp); slots.push({ g: pp, k: 'sit', i: slots.length, st: t.state });
       labels.push({ pos: new THREE.Vector3(gx + cx, 1.5 + ((k * 7) % 5) * .17, cz), t });
     });
-    if (G.special) { const AL = (G.apps && G.apps.length > 1) ? G.apps.slice(0, 4) : [G.app];
-      AL.forEach((ap, k) => labels.push({ pos: new THREE.Vector3(gx + .35 + (AL.length > 1 ? (k - (AL.length - 1) / 2) * (AL.length > 3 ? 1.0 : AL.length > 2 ? 1.3 : 2.0) : 0), 3.35, -RD / 2 + .4), t: { id: '__app', name: ap ? G.name + ' · ' + ap.name + ' 열기' : G.name + ' · 준비 중', icon: (ap && ap.icon) || '🛋️', state: ap ? '정상' : '없음' }, app: ap })); }
+    if (G.special) { const AL = (G.apps && G.apps.length > 1) ? G.apps.slice(0, 5) : [G.app];
+      AL.forEach((ap, k) => labels.push({ pos: new THREE.Vector3(gx + .35 + (AL.length > 1 ? (k - (AL.length - 1) / 2) * (AL.length > 4 ? 0.85 : AL.length > 3 ? 1.0 : AL.length > 2 ? 1.3 : 2.0) : 0), 3.35, -RD / 2 + .4), t: { id: '__app', name: ap ? G.name + ' · ' + ap.name + ' 열기' : G.name + ' · 준비 중', icon: (ap && ap.icon) || '🛋️', state: ap ? '정상' : '없음' }, app: ap })); }
     // 오피스 가구 세트: 방마다 쓰임에 맞는 구성(앞쪽 공간)
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshStandardMaterial({ map: rugTex('#' + col.clone().lerp(new THREE.Color('#ffffff'), .35).getHexString()), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .125, 3.0); rug.receiveShadow = true; r.add(rug);
     const kit = G.special === 'lounge' ? 5 : G.special === 'meeting' ? 6 : i % 5;
