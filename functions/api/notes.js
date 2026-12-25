@@ -3,7 +3,7 @@
 // - 본 주소는 Cloudflare Access(이메일 로그인) 뒤에 있고, 미리보기 주소는 _middleware.js 가 404 로 막는다.
 //   여기서도 Access 흔적 헤더가 없으면 거절한다(이중 확인). 이메일은 저장하지 않는다.
 // - 무료 한도 보호: 하루 쓰기 300건, 한 번에 읽기 300건, 본문 16KB 상한.
-const KINDS = new Set(['decision', 'plan', 'sales']);
+const KINDS = new Set(['decision', 'plan', 'sales', 'check'])  // check = 전체흐름 점검 항목의 완료·이어짐;
 const DAY_WRITE_CAP = 300, LIST_CAP = 300, CT_MAX = 16000;
 const H = {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex'};
 const j = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: H});

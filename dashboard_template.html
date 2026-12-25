@@ -6770,6 +6770,46 @@ window.notesInit = async function (root, base) {
       if (hit === undefined) return; const m = li.querySelector('.ip-qd'); if (m) { m.textContent = '✅ ' + (hit ? hit.slice(5) + ' ' : '') + '결정'; m.hidden = false; }
       li.classList.add('ip-ok'); ol.appendChild(li); });
   };
+  // 0. 전체흐름 '내가 점검하고 안내할 것': 완료·이어짐(항목 id 기준). 다음 주에 같은 id 가 다시 와도 완료한 것은 접는다. 저장소가 안 되면 이 기기에만 저장
+  const flowCheck = async () => {
+    const ul = root.querySelector('#afCk'), st2 = root.querySelector('#afCkSt'), more = root.querySelector('#afCkMore'); if (!ul) return;
+    const LS = 'af.check', M = {}; let local = false, open = false;
+    try { for (const it of (await api('GET', '?kind=check')).items || []) {
+      try { const v = JSON.parse(dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub(it.iv)}, key, ub(it.ct)))); if (v.c && !M[v.c]) M[v.c] = {s: v.s, d: v.d, id: it.id}; } catch (e) {} } }
+    catch (e) { local = true; try { Object.assign(M, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e2) {} }
+    const lis = [...ul.querySelectorAll('li[data-ck]')].filter(li => li.dataset.ck);
+    const tell = t => { st2.textContent = t || (local ? '저장소 연결 전이라 이 기기에만 저장됩니다' : ''); };
+    const draw = () => {
+      const rank = li => ({carry: 0, done: 2})[(M[li.dataset.ck] || {}).s] ?? 1;
+      let n = 0;
+      lis.slice().sort((a, b) => rank(a) - rank(b)).forEach(li => {
+        const m = M[li.dataset.ck] || {}, ok = m.s === 'done'; if (ok) n++;
+        li.classList.toggle('ok', ok); li.hidden = ok && !open;
+        li.querySelectorAll('.af-ck button').forEach(b => { const on = b.dataset.s === m.s; b.disabled = false; b.setAttribute('aria-pressed', on);
+          b.textContent = (b.dataset.s === 'done' ? '완료' : '이어짐') + (on && m.d ? ' ' + m.d.slice(5).replace('-', '/') : ''); });
+        ul.appendChild(li);
+      });
+      more.hidden = !n; more.textContent = open ? '완료한 항목 접기' : `완료한 항목 ${n}건 보기`;
+    };
+    more.onclick = () => { open = !open; draw(); };
+    lis.forEach(li => li.querySelectorAll('.af-ck button').forEach(b => b.onclick = async () => {
+      const c = li.dataset.ck, old = M[c], off = old && old.s === b.dataset.s, bs = li.querySelectorAll('.af-ck button');
+      bs.forEach(x => { x.disabled = true; }); tell('저장 중…');
+      try {
+        if (local) { if (off) delete M[c]; else M[c] = {s: b.dataset.s, d: today()}; localStorage.setItem(LS, JSON.stringify(M)); }
+        else if (off) { await api('DELETE', '?id=' + encodeURIComponent(old.id)); delete M[c]; }
+        else {
+          const v = {c, s: b.dataset.s, d: today()}, iv = crypto.getRandomValues(new Uint8Array(12));
+          const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, enc.encode(JSON.stringify(v)));
+          const r = await api('POST', '', {kind: 'check', id: old ? old.id : undefined, iv: b64(iv), ct: b64(ct)}); M[c] = {s: v.s, d: v.d, id: r.id};
+        }
+        tell(off || local ? '' : '저장했습니다');
+      } catch (e) { tell('저장하지 못했습니다. ' + err(e)); }
+      draw();
+    }));
+    tell(); draw();
+  };
+  flowCheck().catch(e => console.warn('flowCheck', e));
   drawForm();
   // 📘 월간 경영 패스포트 №05·№06: 기록장(결정·기획서·영업)을 이 브라우저에서 풀어 넘겨 준다(오류면 '저장소 준비 중' 표시)
   const mpDec = async () => {

@@ -76,10 +76,12 @@ def _team(T):
     r = flow_view.rich
     cells = "".join(f"<article><b class='af-k'>{h(c.get('name', ''))}</b><h4>{r(c.get('head'))}</h4><ul class='af-b'>" + "".join(f"<li>{r(x)}</li>" for x in c.get("did") or [])
                     + f"</ul><p><b class='af-k'>읽는 법</b> {r(c.get('read'))}</p></article>" for c in T["cells"])
-    me = "".join(f"<li><b class='{'af-warn' if m.get('k') == '점검' else 'af-k'}'>{h(m.get('k', ''))} · {h(m.get('to', ''))}</b><span>{r(m.get('t'))}</span><span>{h(m.get('due', ''))}</span></li>" for m in T.get("me") or [])
+    me = "".join(f"<li data-ck='{re.sub('[^a-z0-9-]', '', str(m.get('id') or ''))}'><b class='{'af-warn' if m.get('k') == '점검' else 'af-k'}'>{h(m.get('k', ''))} · {h(m.get('to', ''))}</b><span>{r(m.get('t'))}</span><span>{h(m.get('due', ''))}</span>"
+                 "<span class='af-ck'><button type='button' data-s='done' aria-pressed='false' disabled>완료</button><button type='button' data-s='carry' aria-pressed='false' disabled>이어짐</button></span></li>" for m in T.get("me") or [])
     cg = "".join(f"<li><b>{h(g.get('who', ''))}</b><span>{r(g.get('new'))}</span><span>{r(g.get('us'))}</span></li>" for g in T.get("cg") or [])
     return (f"<h4 class='af-s'>이번 주 1셀·2셀 <small>{h(T.get('src', ''))}</small></h4><div class='af-j af-2'>{cells}</div>"
-            f"<h4 class='af-s'>내가 점검하고 안내할 것</h4><ul class='af-g af-me'>{me}</ul>"
+            f"<h4 class='af-s'>내가 점검하고 안내할 것 <small id='afCkSt' role='status'></small></h4><ul class='af-g af-me' id='afCk'>{me}</ul>"
+            "<button type='button' class='af-go' id='afCkMore' hidden></button>"
             f"<h4 class='af-s'>CG·Core 소식 <small>오른쪽은 우리와 이어지는 점</small></h4><ul class='af-g af-cg'>{cg}</ul>")
 
 
@@ -222,7 +224,7 @@ def build(sec=None):
            ".af-j{display:grid;gap:16px 26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));word-break:keep-all}.af-j h4{font-size:17px;line-height:1.42;margin:0 0 6px}.af-j p{margin:0 0 7px}"
            ".af .f0-ch,.af-j .f0-ch{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.af-j .f0-ch span{background:#6d5bd022;border-radius:6px;padding:2px 8px;font-weight:600}.af-j .f0-ch i{font-style:normal;opacity:.6}"
            ".af-g{list-style:none;margin:0;padding:0}.af-g li{display:grid;grid-template-columns:110px 1fr 1.2fr auto;gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px solid #8883;font-size:14px;word-break:keep-all}.af-b{margin:0;padding-left:18px}"
-           ".af-2 .af-b{margin:0 0 7px}.af-me li{grid-template-columns:110px 1fr 110px}.af-cg li{grid-template-columns:130px 1fr 1.2fr}.af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}@media(max-width:760px){.af-g li,.af-me li,.af-cg li{grid-template-columns:1fr auto}.af-g li span{grid-column:1/-1}.af-g li .af-go{grid-row:1;grid-column:2}}</style>")
+           ".af-2 .af-b{margin:0 0 7px}.af-me li{grid-template-columns:110px 1fr 110px 220px}.af-me li[hidden]{display:none}.af-me li.ok{opacity:.6}.af-me li.ok span:nth-child(2){text-decoration:line-through}.af-ck{display:flex;gap:6px;justify-content:flex-end}.af-ck button{font:inherit;font-size:13px;min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}.af-ck button[aria-pressed=true]{background:#5b4bb5;border-color:#5b4bb5;color:#fff}.af-ck button:disabled{opacity:.5;cursor:default}.af-cg li{grid-template-columns:130px 1fr 1.2fr}.af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}@media(max-width:760px){.af-ck{justify-content:flex-start}.af-g li,.af-me li,.af-cg li{grid-template-columns:1fr auto}.af-g li span{grid-column:1/-1}.af-g li .af-go{grid-row:1;grid-column:2}}</style>")
     bridge = ("<p>↕ 두 사슬이 만나는 곳: <b>생태계 대학·강단 → 성장 4 강사 무대</b> · "
               "<b>생태계 샘포트 → 성장 6 서비스·회원</b> · <b>생태계 발굴 ↔ KPI 발굴·성장</b></p>")
 
