@@ -89,6 +89,13 @@ def checks():
         out.append(("주간 수집 결과 날짜", not late, ", ".join(late) or "정상", False))
     except Exception as e:  # noqa: BLE001
         out.append(("주간 수집 결과 날짜", False, f"점검 실패({type(e).__name__})", False))
+    # AI 결과물이 옛것으로 버티는 '조용한 실패' 감시(2026-12-25: 답을 못 읽어 8일간 옛 키워드를 쓴 사고)
+    kd = str((_j("history/teacher_trend2027_ai.json", {}) or {}).get("date") or "")
+    try:
+        kage = (td - datetime.fromisoformat(kd).date()).days
+    except ValueError:
+        kage = 99
+    out.append(("교사 트렌드 AI 키워드", kage <= 8, f"마지막 {kd or '없음'}" + (f"({kage}일, 7일마다 갱신)" if kage > 8 else ""), False))
     priv = next((Path(x) for x in (os.environ.get("PRIVATE_DATA_DIR", ""), "_private", "private.local") if x and Path(x).is_dir()), None)
     if priv:
         bd = priv / "reports" / "board" / f"{td:%Y-%m}.json"

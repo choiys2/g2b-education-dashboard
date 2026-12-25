@@ -156,6 +156,8 @@ def ai_keywords(rows, today):
                   "근거": {k: v for k, v in r["ev"].items() if v is not None}, "자사과정수": r["own"],
                   "사례": {k: v for k, v in r["samples"].items() if v}} for r in top]
         out = g.generate_json(PROMPT + json.dumps(brief, ensure_ascii=False), temperature=0.6, public=True)
+        if isinstance(out, dict):  # {"keywords": [...]} 처럼 감싸서 답하는 AI 도 받는다
+            out = next((v for v in out.values() if isinstance(v, list)), [])
         ids = {r["id"] for r in rows}
         kws = [{k: str(x.get(k, ""))[:160] for k in ("keyword", "topic", "summary", "why", "action")}
                for x in (out if isinstance(out, list) else []) if x.get("topic") in ids and x.get("keyword")][:10]

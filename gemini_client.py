@@ -83,6 +83,33 @@ _cf_calls = [0]
 _cf_gw_off = [False]
 
 
+def pick_json(text):
+    """AI 답에서 JSON 하나를 꺼낸다 — 객체·목록 모두, 앞뒤 설명·```json 울타리가 붙어도 된다. 여러 개면 가장 긴 것.
+    (2026-12-25: 첫 { 부터 마지막 } 까지 자르던 방식은 목록 [{..},{..}] 답을 깨뜨려 멀쩡한 답을 버렸다)"""
+    text = (text or "").strip()
+    try:
+        return json.loads(text)
+    except ValueError as e:
+        err = e
+    dec, best, i, broken = json.JSONDecoder(), None, 0, 0
+    while True:
+        m = re.compile(r"[\[{]").search(text, i)
+        if not m:
+            break
+        try:
+            v, end = dec.raw_decode(text, m.start())
+        except ValueError as e:
+            broken = max(broken, e.pos - m.start())  # 여기까지 읽다가 끊긴 길이(중간에 잘린 답 판별)
+            i = m.start() + 1
+            continue
+        if best is None or end - m.start() > best[0]:
+            best = (end - m.start(), v)
+        i = end
+    if best is None or broken > best[0]:  # 잘린 답의 안쪽 조각을 온전한 답으로 받지 않는다
+        raise err
+    return best[1]
+
+
 def cf_ai(prompt, temperature=0.3, as_text=False):
     """Cloudflare Workers AI(2순위, 무료 일일 사용량) -> JSON 또는 원문. 토큰·계정·상한이 없거나 실패하면 None."""
     tok, acc = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
@@ -92,7 +119,7 @@ def cf_ai(prompt, temperature=0.3, as_text=False):
     _cf_calls[0] += 1
     model_name = os.environ.get("CF_AI_MODEL", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
     body = {"temperature": temperature, "max_tokens": 1500,
-            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력. 설명 문장 금지.")}]}
+            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 위에서 정한 형식의 JSON 하나만 출력. 설명 문장 금지.")}]}
     hdr = {"Content-Type": "application/json", "Authorization": f"Bearer {tok}"}
     gw = os.environ.get("CF_AIG_ID", "vs-insight")  # 2026-12-13 AI Gateway 경유(캐시·횟수 제한·기록). 게이트웨이가 없거나 권한이 없으면 직접 호출로 한 번 더
     if gw and not _cf_gw_off[0]:
@@ -124,7 +151,7 @@ def cf_ai(prompt, temperature=0.3, as_text=False):
             text = str(out or "")
         if not text:
             raise RuntimeError("빈 응답")
-        r2 = text if as_text else json.loads((re.search(r"\{.*\}", text, re.S) or [text])[0])
+        r2 = text if as_text else pick_json(text)
         print(f"[AI 2순위] Cloudflare Workers AI 사용 ({_cf_calls[0]}/{cap})")
         USED.append(("Cloudflare Workers AI", True, ""))
         return r2
@@ -140,7 +167,7 @@ _oai_calls = [0]
 
 def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None, timeout=90):
     body = {"model": model_name, "temperature": temperature,
-            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
+            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 위에서 정한 형식의 JSON 하나만 출력.")}]}
     if not as_text:
         body["response_format"] = {"type": "json_object"}
     req = Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Accept": "application/json",
@@ -162,8 +189,7 @@ def _chat(url, tok, model_name, prompt, temperature, as_text, extra=None, timeou
         raise RuntimeError("응답 형식 이상: " + re.sub(r"\s+", " ", raw[:120]))
     if as_text:
         return text
-    m = re.search(r"\{.*\}", text or "", re.S)  # ```json 울타리 등이 붙어 와도 본문 객체만
-    return json.loads(m.group(0) if m else text)
+    return pick_json(text)
 
 
 def openai_chat(prompt, temperature=0.3, as_text=False):
@@ -199,7 +225,7 @@ def _nv(prompt, temperature, as_text, model, cap, counter, thinking, label, time
     body = {"model": model, "temperature": temperature, "top_p": 0.95,
             "max_tokens": int(os.environ.get("NVIDIA_MAX_TOKENS", "8192") or 8192),
             "chat_template_kwargs": {"enable_thinking": thinking},
-            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력.")}]}
+            "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 위에서 정한 형식의 JSON 하나만 출력.")}]}
     if images:
         body["messages"][0]["content"] = [{"type": "text", "text": body["messages"][0]["content"]}] + [
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b}} for b in images]
@@ -208,12 +234,10 @@ def _nv(prompt, temperature, as_text, model, cap, counter, thinking, label, time
     try:
         with urlopen(req, timeout=timeout) as r:
             text = json.loads(r.read().decode("utf-8", "replace"))["choices"][0]["message"]["content"] or ""
+        r2 = text if as_text else pick_json(text)
         print(f"[AI] {label} 사용 ({counter[0]}/{cap})")
         USED.append((label, True, ""))
-        if as_text:
-            return text
-        m = re.search(r"\{.*\}", text, re.S)
-        return json.loads(m.group(0) if m else text)
+        return r2
     except HTTPError as e:
         print(f"[AI] {label} 실패: {e.code}")
         USED.append((label, False, str(e.code)))
@@ -268,7 +292,7 @@ def exaone_chat(prompt, temperature=0.3, as_text=False):
             time.sleep(wait)
         _exa_last[0] = time.time()
         try:
-            text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 JSON 객체 하나만 출력."), temperature, True,
+            text = _chat(url, tok, mdl, prompt + ("" if as_text else "\n\n반드시 위에서 정한 형식의 JSON 하나만 출력."), temperature, True,
                          timeout=int(os.environ.get("EXAONE_TIMEOUT", "30") or 30))  # 긴 글(제안서 절)은 워크플로에서 늘림
             print(f"[AI 4순위] EXAONE 사용 ({_exa_calls[0]}/{cap})")
             USED.append(("EXAONE", True, ""))

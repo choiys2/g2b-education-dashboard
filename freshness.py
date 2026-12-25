@@ -159,7 +159,7 @@ MANUAL_ASOF = {  # 날짜 키가 없는 수동 파일: (기준일, 내용 지문
     "static_data/branch_network.enc.json": ("2026-11-12", "d215256665"),
     "static_data/aiep_private.enc.json": ("2026-11-10", "ac0d617f9b"),
     "static_data/industry_trend_private.enc.json": ("2026-11-10", "2a7532287c"),
-    "static_data/own_profile.json": ("2026-10-04", "19f8142806"),
+    "static_data/own_profile.json": ("2026-12-24", "b27892d64c"),
 }
 LIVE = ("*live", None)
 TAB_SOURCES = {
