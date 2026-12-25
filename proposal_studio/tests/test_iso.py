@@ -42,9 +42,10 @@ def problems(k, items):
 
 class Iso(unittest.TestCase):
     def test_two_hundred(self):
-        self.assertEqual(len(T), 200)
-        self.assertEqual([sum(m["g"] == g for m in T.values()) for g in GROUP], [10] * 20)
-        self.assertEqual(len({m["name"] for m in T.values()}), 200)
+        """200종에서 시작해 제안서마다 더한다. 줄어들거나 이름이 겹치면 안 된다"""
+        self.assertGreaterEqual(len(T), 205)
+        self.assertTrue(all(sum(m["g"] == g for m in T.values()) >= 10 for g in GROUP))
+        self.assertEqual(len({m["name"] for m in T.values()}), len(T))
 
     def test_text_never_overlaps(self):
         bad = []

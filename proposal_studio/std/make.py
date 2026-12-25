@@ -14,6 +14,8 @@ def load(run,name):
     sp=importlib.util.spec_from_file_location('book_'+name,run/(name+'.py')); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.PG
 def build(run):
     cf=json.loads((run/'book.json').read_text()); CL,PROJ,TITLE,DATE,CH,LOOK=[cf.get(k) for k in ('client','project','title','date','chapters','look')]; LOOK=LOOK or {}
+    from . import fig_plan
+    want=fig_plan.gate(run,PROJ) if cf.get('fig_plan',True) else []
     FG.USED.clear(); DIO.LOOK[0]=cf.get('dio_look','flat')
     TH.RING_LABELS[:]=cf.get('ring_labels',[])[:6]
     tid,cid=cf.get('theme','sky'),cf.get('cover','paper'); ARTS=[]
@@ -83,6 +85,8 @@ def build(run):
     html=TH.recolor(DIO.fill(html,run/'out'/'dio'),tid)
     many={k:v for k,v in FG.USED.items() if v>cf.get('fig_max',4) and k!='scene'}
     if many: print('되풀이된 도식(다른 그림으로 바꿀 것):',', '.join(f'{k} {v}번' for k,v in sorted(many.items(),key=lambda x:-x[1])))
+    miss=[k for k in dict.fromkeys(want) if not FG.USED.get(k)]
+    if miss: print('그림 구조에는 있는데 본문에 없는 도식:',', '.join(miss))
     for i,a in enumerate(ARTS): html=html.replace(f'<!--ART{i}-->',a)
     words=re.sub(r'<style.*?</style>|<script.*?</script>|<[^>]+>',' ',html,flags=re.S); hit=[w for w in cf.get('blind_words',[]) if blind and w in words]
     if hit: raise SystemExit(f'평가본에 업체를 알 수 있는 말이 있습니다: {hit}')

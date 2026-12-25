@@ -60,7 +60,17 @@
 5. `decide` 의 물음은 '예'라고 답하면 그 아래 할 일로 가는 문장으로 쓴다("~인가"). 이름표가 길면 줄을 나누지 말고 글을 줄인다.
 6. draw.io 묶음을 받을 수 없는 곳(인터넷이 막힌 채팅 환경)에서는 위 `figs.py` 도식만 쓰고 그렇게 했다고 알린다. 그림은 만드는 컴퓨터 안에서만 그리고 바깥으로 보내지 않는다.
 
-## 입체 도식 200종 (`iso_types.py`)
+## 그림 구조 먼저 (`fig_plan.py`)
+글을 다 쓴 뒤 그림을 찾으면 늘 화살표 상자가 된다. 그래서 순서를 바꾼다.
+
+1. 쪽 목록을 한 줄씩 쓴다: `쪽 | 배점 | 주장 | 항목 수`. 스튜디오에서 '구조표 복사'로 받은 표도 그대로 넣을 수 있다.
+2. `fig_plan <폴더> --draft 쪽목록.txt` 가 쪽마다 관계와 후보 4개를 `figs.json` 에 적는다. **후보는 시작점이다.** 배점이 큰 쪽부터 주장과 그림의 뜻이 맞는지 직접 보고 `fig` 를 고친다. 표·사진·서식·화면이 더 정확하면 `form` 을 바꾼다. 맞는 그림이 없는 쪽은 비워 둔 채 나오니 억지로 채우지 않는다.
+3. **새 도식 1~3종을 더한다.** 대상, 장소, 하는 일 가운데 이 RFP에만 있는 장면을 고른다(예: 섬 학교 순회, 영상 심사, 자료 이관). `iso_types.py` 끝에 `into('묶음')` 과 `@t(...)` 로 잇고 `figs.json` 의 `new` 에 `{"id","at","why"}` 를 적는다. 이름과 그림에 사업명·기관명은 넣지 않아 다음 제안서에서도 쓴다.
+   - 그린 뒤: `iso_samples` 로 세 가지 풍과 가장 적은·많은 항목 수를 눈으로 보고, `tests/test_iso.py`(겹침)를 돌리고, 견본 `assets/std/iso/<id>.webp` 를 만든다.
+4. `fig_plan <폴더> --ok`. 앞 쪽과 같은 그림, 4번 초과, 항목 수 어긋남, 쓰지 않는 새 도식이 있으면 확정되지 않는다.
+5. `make` 는 확정된 구조가 없으면 멈추고, 다 만든 뒤 구조에는 있는데 본문에 없는 도식을 알려 준다. 쓰다가 그림을 바꾸면 `figs.json` 도 함께 고친다.
+
+## 입체 도식 (`iso_types.py`, 200종에서 시작해 제안서마다 더함)
 개념을 물건이나 장면으로 바꿔 보여 주는 셋째 묶음이다. 20개 개념 묶음마다 10종이 있고, **넣는 값의 모양이 모두 같아** 그림만 바꿔 끼울 수 있다. 결과는 PDF·PPTX와 고칠 수 있는 `.drawio` 로 함께 남는다.
 
 ```python
@@ -86,15 +96,15 @@ iso('donut3',[('기초','개념 익히기','35%'),('심화','사례 보기','65%
 | 중심과 둘레 | `solar` 태양과 행성 · `hub` 중앙 기둥과 다리 · `fountain` 분수대 · `carousel` 회전목마 · `roundtable` 둥근 탁자 회의 · `flower` 꽃잎 · `fruittree` 열매 맺은 나무 · `fanwheel` 부채꼴 원판 · `idealamp` 전구에서 나온 생각 · `plaza` 광장과 둘레 집 |
 | 되풀이와 순환 | `arcs` 둥근 화살표 고리 · `watermill` 물레방아 · `gears3` 도는 톱니 무리 · `watercycle` 비와 바다의 순환 · `infinity` 무한대 띠 · `ferris` 대관람차 · `helix` 솟는 나선 · `track` 운동장 트랙 · `polyarrow` 모서리 화살표 · `dialcycle` 큰 시계 바닥판 |
 | 견줌과 선택 | `scale3` 양팔 저울 · `seesaw` 시소 · `fork` 두 갈래 길 · `beforeafter` 앞뒤 섬과 화살 · `twobldg` 마주 선 두 건물 · `tug` 줄다리기 · `doors` 두 개의 문 · `tubes` 눈금 원통 둘 · `cliffs` 벌어진 두 절벽 · `twoscreens` 마주 본 두 화면 |
-| 연결과 협력 | `bridge3` 아치 다리 · `jigsaw` 맞춰지는 퍼즐 · `chain` 사슬 고리 · `plug` 플러그 연결 · `rowing` 함께 젓는 배 · `cablecar` 케이블카 · `network` 그물 연결점 · `liftup` 함께 든 판 · `relay` 이어달리기 · `pulley` 도르래 |
+| 연결과 협력 | `bridge3` 아치 다리 · `jigsaw` 맞춰지는 퍼즐 · `chain` 사슬 고리 · `plug` 플러그 연결 · `rowing` 함께 젓는 배 · `cablecar` 케이블카 · `network` 그물 연결점 · `liftup` 함께 든 판 · `relay` 이어달리기 · `pulley` 도르래 · `handover` 인수인계 책상 |
 | 나눔과 비율 | `pie3` 두꺼운 파이 · `donut3` 두꺼운 고리 · `cubebars` 네모 기둥 그래프 · `beakers` 비커 채우기 · `coinbars` 동전 탑 비교 · `risingpie` 높이 다른 파이 · `tiles100` 백 칸 타일 · `stackcyl` 한 기둥에 쌓기 · `peoplerow` 열 명 가운데 · `landblocks` 땅 나누기 블록 |
 | 묶음과 분류 | `openboxes` 열린 상자 · `shelf` 벽 선반 · `baskets` 바구니와 공 · `folders3` 서류철 · `mailboxes` 우편함 · `trays` 층층 쟁반 · `lunchbox` 칸막이 도시락 · `gardenbeds` 텃밭 이랑 · `lockers` 사물함 · `jars` 유리병 저장고 |
 | 거르기와 모으기 | `funnel3` 깔때기 · `sieves` 겹친 체 · `dam` 댐과 수문 · `streams` 모이는 물줄기 · `lens` 돋보기 살피기 · `hourglass` 모래시계 · `gates` 개찰구 · `magnetpull` 자석으로 끌기 · `narrowroad` 좁아지는 길 · `sorter` 갈라 담는 분류기 |
 | 기준과 판정 | `traffic` 신호등 · `gauge` 계기판 · `bullseye` 누운 과녁 · `rulers` 긴 자 · `thermo` 온도계 · `podium3` 시상대 · `clipboard` 점검판 · `stampdoc` 도장 찍는 문서 · `starpoles` 별점 기둥 · `highjump` 높이뛰기 바 |
-| 안전과 위험 대비 | `shields` 줄지은 방패 · `umbrella3` 큰 우산 · `castle` 성벽 · `safetynet` 안전망 · `conesrow` 안전 고깔 · `vault` 금고 문 · `breakwater` 방파제와 등대 · `riskcubes` 위험 높이 지도 · `dome` 투명한 돔 · `lifebuoys` 구명튜브 |
-| 사람과 역할 | `orgtree` 조직 단상 · `teamisles` 팀 섬 · `stagecrew` 무대와 조명 · `humanpyr` 사람 탑 · `lineup` 이름표 단 사람들 · `counter` 상담 창구 · `mentors` 이끄는 계단 · `orchestra` 지휘자와 연주자 · `sharedbus` 함께 탄 버스 · `speechrow` 말풍선과 사람 |
-| 수업과 학교 | `classroom` 교실 · `popupbook` 펼친 책 위 마을 · `blackboard` 칠판 앞 수업안 · `pencilroad` 연필이 그린 길 · `gradsteps` 학사모 계단 · `backpack` 책가방 · `flasks` 실험 기구 · `globe` 지구본 · `spines` 책등에 쓴 목록 · `tabnote` 색인 공책 |
-| 디지털과 시스템 | `laptoppop` 노트북에서 솟는 기능 · `tablets` 세운 태블릿 · `servers` 서버 층 · `cloudlink` 구름과 기기 · `apptiles` 누운 앱 타일 · `datapipe` 자료 기둥 흐름 · `robot` 도우미 로봇 · `wallscreens` 관제 화면 벽 · `playclip` 영상 재생 틀 · `chatphone` 대화하는 휴대폰 |
+| 안전과 위험 대비 | `shields` 줄지은 방패 · `umbrella3` 큰 우산 · `castle` 성벽 · `safetynet` 안전망 · `conesrow` 안전 고깔 · `vault` 금고 문 · `breakwater` 방파제와 등대 · `riskcubes` 위험 높이 지도 · `dome` 투명한 돔 · `lifebuoys` 구명튜브 · `datalife` 개인정보의 한살이 |
+| 사람과 역할 | `orgtree` 조직 단상 · `teamisles` 팀 섬 · `stagecrew` 무대와 조명 · `humanpyr` 사람 탑 · `lineup` 이름표 단 사람들 · `counter` 상담 창구 · `mentors` 이끄는 계단 · `orchestra` 지휘자와 연주자 · `sharedbus` 함께 탄 버스 · `speechrow` 말풍선과 사람 · `deskstairs` 층층이 상담 창구 |
+| 수업과 학교 | `classroom` 교실 · `popupbook` 펼친 책 위 마을 · `blackboard` 칠판 앞 수업안 · `pencilroad` 연필이 그린 길 · `gradsteps` 학사모 계단 · `backpack` 책가방 · `flasks` 실험 기구 · `globe` 지구본 · `spines` 책등에 쓴 목록 · `tabnote` 색인 공책 · `passport` 도장 모으는 여권 |
+| 디지털과 시스템 | `laptoppop` 노트북에서 솟는 기능 · `tablets` 세운 태블릿 · `servers` 서버 층 · `cloudlink` 구름과 기기 · `apptiles` 누운 앱 타일 · `datapipe` 자료 기둥 흐름 · `robot` 도우미 로봇 · `wallscreens` 관제 화면 벽 · `playclip` 영상 재생 틀 · `chatphone` 대화하는 휴대폰 · `filmstrip` 필름 띠 |
 | 자원과 돈 | `coinsteps` 동전 계단 · `piggy` 돼지 저금통 · `safe` 칸칸이 든 금고 · `tanks` 물탱크와 관 · `batteries` 충전되는 배터리 · `convoy` 줄지은 화물차 · `treasure` 보물 상자 · `moneytree` 돈나무 · `pallets` 창고 선반 · `envelopes` 나눈 봉투 |
 | 문제와 해결 | `keylock` 열쇠와 자물쇠 · `maze` 미로와 길잡이 · `roottree` 문제 뿌리 나무 · `boulders` 길 위의 바위 · `missing` 빈칸 채우는 퍼즐 · `climbwall` 벽을 넘는 사다리 · `gapfill` 끊긴 다리 잇기 · `compass` 나침반 · `toolbox` 공구함 · `bulbrow` 켜지는 전구 |
 | 확산과 성과 | `mega` 확성기 · `ripples` 물결 파문 · `peaks` 깃발 꽂은 봉우리 · `trophies` 트로피 진열 · `dandelion` 민들레 씨앗 · `billboard` 큰 전광판 · `fireworks` 밤하늘 불꽃 · `fieldrows` 늘어나는 밭이랑 · `snowball` 굴러 커지는 눈덩이 · `tower` 송신탑 |

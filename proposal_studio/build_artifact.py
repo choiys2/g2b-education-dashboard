@@ -89,8 +89,8 @@ def build(out, mascot=None, intel=None):
     from proposal_studio.std import theme as TH
     from proposal_studio.std import dio as DI, dio_samples as DS
     s = s.replace("/*@DIO*/{}", js({"rel": DI.REL, "list": [{"id": k, "name": n, "rel": r, "src": _uri(HERE / "assets" / "std" / "dio" / f"{k}.jpg")} for k, n, r, _ in DS.S]}))
-    from proposal_studio.std import iso_types as IT
-    s = s.replace("/*@ISO*/{}", js({"groups": IT.GROUP, "list": [{"id": m["id"], "name": m["name"], "g": m["g"], "kw": m["kw"], "lo": m["lo"], "hi": m["hi"], "v": m["v"], "src": _uri(HERE / "assets" / "std" / "iso" / f"{m['id']}.webp")} for m in IT.T.values()]}))
+    from proposal_studio.std import iso_types as IT, fig_plan as FP
+    s = s.replace("/*@ISO*/{}", js({"groups": IT.GROUP, "words": json.loads((HERE / "std" / "fig_words.json").read_text(encoding="utf-8")), "light": sorted(FP.LIGHT), "list": [{"id": m["id"], "name": m["name"], "g": m["g"], "kw": m["kw"], "lo": m["lo"], "hi": m["hi"], "v": m["v"], "src": _uri(HERE / "assets" / "std" / "iso" / f"{m['id']}.webp")} for m in IT.T.values()]}))
     look = HERE / "assets" / "std" / "look"
     s = s.replace("/*@STDLOOK*/{}", js({"themes": [{"id": k, "name": v["name"], "from": v["src"], "src": _uri(look / f"th_{k}.jpg")} for k, v in TH.THEMES.items()],
                                         "covers": [{"id": k, "name": v, "src": _uri(look / f"cv_{k}.jpg")} for k, v in TH.COVERS.items() if (look / f"cv_{k}.jpg").exists()]}))

@@ -1,4 +1,4 @@
-"""입체 도식 200종. 개념 20갈래 × 10종. 모두 같은 자료를 받는다: 항목 목록 [(이름, 설명, 값)] 과 제목.
+"""입체 도식(200종에서 시작해 제안서마다 조금씩 더한다). 개념 20갈래. 모두 같은 자료를 받는다: 항목 목록 [(이름, 설명, 값)] 과 제목.
 from proposal_studio.std.iso_types import iso   →   iso('stones',[('신청','온라인'),('확인','3일 안')])
 말로 찾기: python3 -m proposal_studio.std.iso_types "여러 기관이 힘을 모아 잇는다" """
 import hashlib,json,math,re,sys
@@ -1166,6 +1166,56 @@ def _(it,ti):
         for c in range(5): x,y=170+(c-2)*60,62-r*56-6; i=H_.index((c,r)) if (c,r) in H_ else -1; on=i>=0; k=i%n; h=10+7*((i*3)%4) if on else 4; s.new(y).box(x,y,0,52,44,h,C(k) if on else '#f7fafc'); s.num(k+1,x,y,h,NAVY,17) if on else 0
     s.new(301); [s.text(D_[c],170+(c-2)*60,-112,-7,40,13,1,NAVY) for c in range(5)]; return s.right(it)
 
+# ── 200종 뒤에 조금씩 더한 도식. 제안서를 만들 때마다 1~3종을 여기에 잇는다(묶음 이름을 into 로 정한다) ──
+def into(n): assert n in GROUP,n; _g[0]=n
+into('연결과 협력')
+@t('handover','인수인계 책상','인수인계 넘겨주기 자료 이관 종료 뒤 전달',2,5)
+def _(it,ti):
+    s=Sc(); n=len(it); s.new(60).desk(358,10,0,520,64,34); q=[358+(i-(n-1)/2)*(470/n) for i in range(n)]
+    for i,x in enumerate(q): s.new(-4).box(x-6,10,38,56,40,24,[WD,YL,SKY,GR,CO][i],14); s.on; s.new(-6).doc(x-4,6,62,26,32,WH,-18,3,C(i)); s.num(i+1,x-4,-26,50,NAVY,19)
+    s.new(20).person(56,14,0,1.75,C(0)); s.person(660,14,0,1.75,C(3)); s.new(-60); go(s,358,-62,0,150,26,YL,4); return s.cols(it,q)
+into('안전과 위험 대비')
+@t('datalife','개인정보의 한살이','개인정보 수집 보관 이용 파기 보안 자료 폐기',3,5)
+def _(it,ti):
+    s=Sc(); n=len(it); q=X(n); O={3:(0,1,4),4:(0,1,2,4),5:(0,1,2,3,4)}[n]
+    def shred(x): s.box(x,0,26,58,34,22,NAVY); s.box(x,0,0,50,28,26,'#dfe7ee'); s.doc(x,4,46,30,30,WH,-14,2,CO); [s.face([(x-20+k*8,-14.4,4),(x-16+k*8,-14.4,4),(x-16+k*8,-14.4,24),(x-20+k*8,-14.4,24)],WH,raw=1) for k in range(6)]
+    F=[lambda x:s.doc(x,0,0,46,62,WH,-20,5,BLUE),lambda x:s.lock(x,0,2,1.35,YL),lambda x:(s.screen(x,0,0,72,50,TEAL),0),lambda x:s.shield(x,0,0,1.05,GR),shred]
+    for i,x in enumerate(q): s.new(9).shadow(x+3,2,38,18); s.new(0); F[O[i]](x); s.num(i+1,x-40,-10,62,C(i),20); (go(s.new(5),x+W/n/2-2,0,0,30,20,ST,3) if i<n-1 else 0)
+    return s.cols(it,q)
+into('디지털과 시스템')
+@t('filmstrip','필름 띠','영상 제작 촬영 편집 검수 콘텐츠 개발 순서',3,6)
+def _(it,ti):
+    s=Sc(); n=len(it); w=684/n; q=X(n,16); s.new(5).up(mv(rect(704,104),0,56),358,0,0,'#2c3a4d',9,0)
+    [s.on(mv(rrect(11,7,2),-340+k*20,z),'#ffffff') for k in range(35) for z in (10.5,101.5)]
+    for i,x in enumerate(q):
+        a=x-358; c=C(i); s.on(mv(rrect(w-12,72,5),a,56),mix(c,'#ffffff',.72)); k=i%6
+        if k==0: s.on(mv(rrect(38,46,3),a,56),'#ffffff'); [s.on(mv(rect(26-6*(j%2),3.4),a-3*(j%2),68-j*8),c) for j in range(4)]
+        elif k==1: s.on(mv(rrect(40,28,5),a-5,54),c); s.on(mv(ngon(9,20),a-5,54),'#ffffff'); s.on([(a+17,50),(a+30,43),(a+30,65),(a+17,58)],c)
+        elif k==2: [s.on(mv(rect(l,6.5),a+o,72-j*11),mix(c,'#ffffff',.2*j)) for j,(l,o) in enumerate(((48,0),(30,-9),(40,-4),(22,8)))]
+        elif k==3: s.on(mv(ngon(20,24),a,56),c); s.on(mv(sc(CHECK,12),a,56),'#ffffff')
+        elif k==4: s.on(mv(ngon(20,24),a,56),c); s.on([(a-6,46),(a+11,56),(a-6,66)],'#ffffff')
+        else: s.on(mv(star(21),a,56),c)
+        s.num(i+1,x-w/2+17,-2,84,NAVY,17)
+    return s.cols(it,q)
+into('사람과 역할')
+@t('deskstairs','층층이 상담 창구','문의 민원 상담 1차 2차 단계별 해결 이관 고객지원',2,4)
+def _(it,ti):
+    s=Sc(); n=len(it); w=640/n; q=X(n,38)
+    for i,x in enumerate(q):
+        z=16+30*i; s.new(-i).box(x,0,0,w,96,z,mix(C(i),'#ffffff',.1)); s.new(-i-.2).person(x+4,16,z,1.3,C(i+1)); s.new(-i-.4).desk(x+16,-10,z,74,24,14); s.laptop(x+38,-10,z+18,20,ST); s.num(i+1,x+w/2-20,-48.5,z/2,NAVY,20)
+        if i==0: s.new(-9).person(x-w*.3,-12,z,1.05,CO)
+        if i<n-1: s.new(-9.5); X0=x+w/2; s.line([(X0-24,-34,z+6),(X0-6,-34,z+34),(X0+16,-34,z+36)],CO,3); s.face([(X0+14,-34,z+30),(X0+25,-34,z+36),(X0+14,-34,z+42)],CO,raw=1)
+    return s.cols(it,q)
+into('수업과 학교')
+@t('passport','도장 모으는 여권','이수 인증 참여 기록 도장 수료 활동 확인',3,6)
+def _(it,ti):
+    s=Sc(); n=len(it); A=[None]*n; L=(n+1)//2; s.new(50).shadow(358,0,176,40)
+    def side(x,rr,a,m,o):
+        s.new(0 if x<358 else -1).up(mv(rrect(172,172,8),0,86),x,0,0,NAVY,7,rr); s.on(mv(rrect(158,158,5),0,86),CR); y=lambda k:86+(0 if m==1 else 48-k*(96/(m-1))); q=30 if m<3 else 23
+        for k in range(m):
+            c=C(a+k); u=o*(24 if k%2 else -18); v=y(k); s.on(mv(ngon(q,30),u,v),c); s.on(mv(ngon(q-3,30),u,v),CR); s.on(mv(ngon(q-6,30),u,v),mix(c,'#ffffff',.6)); [s.on(mv(rect(w,3),-u*1.6,v+d),'#e6d8bd') for w,d in ((44,6),(30,-6))]
+            P=s.F((u,v),-.6); s.num(a+k+1,*P,c,18); A[a+k]=s.F((u-o*0+(-q if x<358 else q),v),-.6)
+    side(270,12,0,L,1); side(446,-12,L,n-L,-1); return s.sides(it,A,left=list(range(L)))
 WORDS=lambda q:[w for w in re.split(r'[^0-9A-Za-z가-힣]+',q) if len(w)>1]
 def find(q,n=6,items=0,exclude=()):
     """하고 싶은 말로 도식 찾기. 이름·묶음·쓰임 낱말과 앞 두 글자까지 견준다(AI 없음)"""

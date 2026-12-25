@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const [HTML, OLD, OUT] = process.argv.slice(2);
 const spec = JSON.parse(fs.readFileSync(OLD + '/keris_final/spec.json'));
-const plan = JSON.parse(fs.readFileSync(OLD + '/keris_final/plan.json'));
+const plan = Object.assign(JSON.parse(fs.readFileSync(OLD + '/keris_final/plan.json')), { scene: '가상 학교 세 곳에 강사가 찾아가는 하루' });
 const lib = Object.assign(JSON.parse(fs.readFileSync(OLD + '/library/비상교육.json')), { key: 'visang' });
 const rfpText = fs.readFileSync(OLD + '/keris_final/rfp.txt', 'utf8');
 const log = [], fail = [];
@@ -86,6 +86,13 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await C('#approve'); await pg.waitForTimeout(400);
   ok('기획 승인', await pg.evaluate(() => S.plan?.approved === true));
   // 6 집필
+  await step('write'); ok('그림 구조 전에는 골격 잠김', await pg.locator('#doScaffold').isDisabled());
+  await step('plan'); await C('#figDraft'); await pg.waitForTimeout(500);
+  ok('그림 구조: 절마다 추천', await pg.evaluate(() => S.plan.figs.rows.length === S.spec.toc.length && S.plan.figs.rows.every(r => r.form)));
+  await pg.fill('#figScene', ''); await pg.press('#figScene', 'Tab'); await pg.waitForTimeout(400); ok('그림 구조: 새 장면 없으면 확정 못 함', await pg.locator('#figOk').isDisabled());
+  await pg.fill('#figScene', '<b>섬 학교</b>에 찾아가는 하루'); await pg.press('#figScene', 'Tab'); await pg.waitForTimeout(400);
+  await pg.selectOption('[data-ff="0"]', '사진'); await pg.waitForTimeout(400); await shot('6_figs'); await C('#figOk'); await pg.waitForTimeout(400);
+  ok('그림 구조 확정', await pg.evaluate(() => figReady() && figPrompt(S.plan.figs.rows[0].at).includes('사진') && figPrompt(S.plan.figs.rows.find(r => r.form === '도식').at).includes('주 그림')));
   await step('write'); await C('#doScaffold'); await pg.waitForTimeout(1200);
   const nsec = await pg.evaluate(() => S.sections.length);
   ok('골격 만들기', nsec > 0, `절 ${nsec}개 · 쪽 ${await pg.evaluate(() => S.sections.reduce((a, s) => a + s.pages.length, 0))}`);
@@ -227,6 +234,9 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 60000 }).catch(() => {});
   ok('전체 진행: 자동 승인 끄면 기획 뒤 멈춤', await pg.evaluate(() => AUTO.steps.find(x => x.name === '기획 승인')?.st === 'wait' && S.sections.length === 0));
   await C('#approve'); await pg.waitForTimeout(400); await C('#autoAgain');
+  await pg.waitForFunction(() => !AUTO.on, null, { timeout: 60000 }).catch(() => {});
+  ok('전체 진행: 그림 구조에서 멈춤', await pg.evaluate(() => AUTO.steps.find(x => x.name === '그림 구조')?.st === 'wait' && S.sections.length === 0));
+  await C('#figOk'); await pg.waitForTimeout(400); await C('#autoAgain');
   await pg.waitForFunction(() => !AUTO.on, null, { timeout: 120000 }).catch(() => {});
   ok('전체 진행: 이어서 진행', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok')));
   ok('페이지 오류 없음', errs.length === 0, errs.slice(0, 5).join(' | '));

@@ -36,7 +36,7 @@ def library(out):
 def main(a):
     run=Path(a[0]).resolve(); q=[x for x in a[1:] if not x.startswith('--')]; tid=q[0] if q else 'lt_sky'; look=q[1] if len(q)>1 else 'flat'; run.mkdir(parents=True,exist_ok=True); D.LOOK[0]=look
     n={g:sum(T[k]['g']==g for k in T) for g in GROUP}
-    (run/'book.json').write_text(json.dumps(dict(client='비상교육',project='입체 도식 200종 견본집',title=['입체 도식','200종 견본집'],date='가상 내용',subtitle='개념을 한 장면으로',theme=tid,cover='shelf',chapters=[c for c,_ in CH],modules=['book_iso'],dio_look=look,fig_max=9,guide=False,dividers=False,look={f'{j}. {GROUP[g]}':f'{n[GROUP[g]]}종' for _,gs in CH for j,g in enumerate(gs,1)}),ensure_ascii=False))
+    (run/'book.json').write_text(json.dumps(dict(client='비상교육',project='입체 도식 200종 견본집',title=['입체 도식','200종 견본집'],date='가상 내용',subtitle='개념을 한 장면으로',theme=tid,cover='shelf',chapters=[c for c,_ in CH],modules=['book_iso'],dio_look=look,fig_max=9,guide=False,fig_plan=False,dividers=False,look={f'{j}. {GROUP[g]}':f'{n[GROUP[g]]}종' for _,gs in CH for j,g in enumerate(gs,1)}),ensure_ascii=False))
     (run/'book_iso.py').write_text('from proposal_studio.std.iso_book import pages\nPG=pages()\n')
     from . import make,iso_samples
     print('도형 모음',library(run/'입체도식200.xml')//1024,'KB')
