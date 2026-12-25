@@ -265,6 +265,17 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await pg.waitForFunction(() => !AUTO.on, null, { timeout: 120000 }).catch(() => {});
   ok('전체 진행: 다듬기 단계를 건너뛰고 끝까지', await pg.evaluate(() => AUTO.steps.find(x => x.name === '처음 읽는 위원 검토')?.st === 'skip' && AUTO.steps.at(-1).st === 'ok'), await pg.evaluate(() => AUTO.steps.map(x => x.name + ':' + x.st).join(' ') + ' | ' + AUTO.note));
   await pg.evaluate(() => { runGoldfish = window.__gf; });
+  // 끊긴 절(일부 쪽만 씀)은 남은 쪽만 이어 쓴다
+  const resume = await pg.evaluate(async () => {
+    const s = clone(S.sections.find(x => (x.pages || []).length >= 4) || S.sections[0]);
+    const blank = () => ({ heading: '[작성] 세부 방안 9', blocks: [{ type: 'lead', text: '[작성]' }] });
+    const keep = JSON.stringify(s.pages[0]); s.pages[s.pages.length - 1] = blank();
+    await save(P('sections', s.id), { pages: s.pages, status: '초안' }, true); await new Promise(r => setTimeout(r, 400));
+    const before = unwritten(S.sections.find(x => x.id === s.id)); await draftSection(s.id); await new Promise(r => setTimeout(r, 400));
+    const now = S.sections.find(x => x.id === s.id);
+    return { before, after: unwritten(now), same: JSON.stringify(now.pages[0]) === keep, err: S.err };
+  });
+  ok('끊긴 절은 남은 쪽만 이어 씀', resume.before && !resume.after && resume.same, JSON.stringify(resume));
   ok('페이지 오류 없음', errs.length === 0, errs.slice(0, 5).join(' | '));
   console.log(log.join('\n')); console.log(fail.join('\n')); console.log(`통과 ${log.length} / 실패 ${fail.length}`);
   await b.close();
