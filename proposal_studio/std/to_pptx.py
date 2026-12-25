@@ -7,6 +7,11 @@ from pptx.enum.shapes import MSO_SHAPE,MSO_CONNECTOR
 from pptx.enum.text import PP_ALIGN,MSO_ANCHOR
 from pptx.oxml.ns import qn
 from lxml import etree
+import itertools
+from pptx.oxml.shapes.groupshape import CT_GroupShape
+from pptx.shapes.shapetree import _BaseShapes
+# 도형 번호를 이어서 매긴다. 기본값은 도형을 더할 때마다 한 쪽 전체를 다시 세어, 도형이 수천 개면 몇 분이 걸린다
+NO=itertools.count(10); CT_GroupShape._next_shape_id=_BaseShapes._next_shape_id=property(lambda s:next(NO))
 D,OUT=sys.argv[1:3]; FONT=sys.argv[3] if len(sys.argv)>3 else '맑은 고딕'
 E=lambda v:Emu(int(round(v*9525))); FN={'go':FONT,'pen':'나눔손글씨 펜' if FONT!='NanumGothic' else 'Nanum Pen Script','my':'바탕' if FONT!='NanumGothic' else 'NanumMyeongjo'}
 SC=.985

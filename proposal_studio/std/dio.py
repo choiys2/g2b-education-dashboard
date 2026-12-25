@@ -268,12 +268,13 @@ def find():
     q=Path.home()/'.cache'/'proposal-drawio'/VER; q.mkdir(parents=True,exist_ok=True); (q/'package.json').write_text('{"private":true}')
     subprocess.run(['npm','i','--ignore-scripts','--no-audit','--no-fund','--silent',f'@next-ai-drawio/mcp-server@{VER}'],cwd=q,check=True,timeout=300); return find()
 KEEP='3f8f2f 5aa83a 7cc242 e9f5e3 dff0d8 eef7ee f1f8ee fff8dc e0b000 fdeeec d9534f'.split() # 초록·노랑·빨강처럼 뜻이 있는 색. 테마를 입혀도 그대로 둔다
+NAT=set() # 입체 도식(iso.py)이 쓰는 자연의 색. 역시 테마를 입혀도 그대로 둔다
 def clean(t,k,h):
     """draw.io SVG 를 본문에 넣을 모양으로 다듬는다"""
     t=t[t.index('<svg'):]; t=re.sub(r'<style.*?</style>|<switch>.*?</switch>|<!--.*?-->','',t,flags=re.S); t=re.sub(r'\sstyle="[^"]*light-dark[^"]*"',lambda m:'',t); t=re.sub(r'light-dark\((#[0-9a-fA-F]{3,8}|rgb\([^)]*\)),[^()]*(?:\([^)]*\))?[^()]*\)',r'\1',t)
     t=re.sub(r'rgb\((\d+),\s*(\d+),\s*(\d+)\)',lambda m:'#%02x%02x%02x'%tuple(map(int,m.groups())),t); t=re.sub(r'\bid="([^"]+)"',rf'id="{k}-\1"',t); t=re.sub(r'url\((?:&quot;)?#([^)&]+)(?:&quot;)?\)',rf'url(#{k}-\1)',t)
     t=re.sub(r'font-family="[^"]*"','',t); m=re.search(rf'<rect x="([-\d.]+)" y="([-\d.]+)" width="716" height="{h}"',t); ox,oy=(m[1],m[2]) if m else (0,0)
-    t=re.sub('#('+'|'.join(KEEP)+')',lambda m:'rgb(%d,%d,%d)'%tuple(int(m[1][i:i+2],16) for i in (0,2,4)),t)
+    t=re.sub('#('+'|'.join([*KEEP,*NAT])+r')\b',lambda m:'rgb(%d,%d,%d)'%tuple(int(m[1][i:i+2],16) for i in (0,2,4)),t)
     return re.sub(r'<svg[^>]*>',f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{ox} {oy} 716 {h:.0f}" style="width:100%;display:block;margin:3px 0 5px">',t,count=1)
 def fill(html,cache):
     """자리표를 그림으로 바꾼다"""
