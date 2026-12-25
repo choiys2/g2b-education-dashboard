@@ -1,35 +1,34 @@
 {
- "at": "2026-12-25 08:46",
- "places": 304,
+ "at": "2026-12-25 12:05",
+ "places": 323,
  "by_region": {
   "서울": 25,
   "부산": 9,
   "대구": 3,
   "인천": 2,
   "광주": 1,
-  "대전": 2,
-  "울산": 31,
+  "대전": 0,
+  "울산": 30,
   "세종": 0,
   "경기": 42,
-  "강원": 27,
+  "강원": 8,
   "충북": 33,
-  "충남": 1,
+  "충남": 33,
   "전북": 34,
   "전남": 0,
   "경북": 37,
-  "경남": 26,
-  "제주": 31
+  "경남": 32,
+  "제주": 34
  },
  "errors": [
-  "대구 연수원: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
-  "대구 컨벤션: Remote end closed connection without response",
-  "대구 수련원: Remote end closed connection without response",
-  "대전 연수원: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>",
-  "세종 교육원: Remote end closed connection without response",
-  "세종 컨벤션: Remote end closed connection without response",
-  "충남 숙박: Remote end closed connection without response",
-  "충남 수련원: Remote end closed connection without response",
-  "경남 수련원: Remote end closed connection without response",
-  "제주 컨벤션: Remote end closed connection without response"
+  "부산 컨벤션: Remote end closed connection without response",
+  "부산 수련원: Remote end closed connection without response",
+  "대전 숙박: Remote end closed connection without response",
+  "대전 연수원: Remote end closed connection without response",
+  "울산 컨벤션: Remote end closed connection without response",
+  "강원 숙박: Remote end closed connection without response",
+  "강원 연수원: Remote end closed connection without response",
+  "전남 숙박: Remote end closed connection without response",
+  "전남 연수원: Remote end closed connection without response"
  ]
 }
