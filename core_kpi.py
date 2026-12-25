@@ -76,8 +76,7 @@ CSS = ("<style>.ck{font-size:13px}.ck .grid{display:grid;grid-template-columns:r
        ".ck .gS{background:#7c3aed}.ck .gA{background:#0e7a6e}.ck .gB{background:#0f6cbd}.ck .gC{background:#d97706}.ck .gD{background:#dc2626}.ck .g_{background:#94a3b8}"
        ".ck table{width:100%;border-collapse:collapse;font-size:12.6px}.ck td,.ck th{padding:5px 7px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}"
        ".ck .ck-go{font-size:11.5px;padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);cursor:pointer;margin:2px 4px 0 0}"
-       ".ck .flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0 10px}.ck .flow span{padding:4px 9px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:var(--surface-2)}"
-       ".ck .flow b{color:var(--muted)}.ck .weak{border-color:#dc2626!important;color:#dc2626}.ck ul{margin:4px 0 0;padding-left:18px;line-height:1.6}"
+       ".ck ul{margin:4px 0 0;padding-left:18px;line-height:1.6}"
        ".ck .st{font-size:11.5px}.ck .old{color:#dc2626}</style>")
 
 
@@ -347,13 +346,19 @@ def build_flow(sec=None):
         weak.append("F")
     if empty_sido and len(empty_sido) >= 6:
         weak.append("B")
-    flow = "<div class='flow'>" + " <b>→</b> ".join(
-        f"<span class='{'weak' if s[0] in weak else ''}'>{s[0]} {E(s[1])}</span>" for s in stages) + " <b>↺</b></div>"
-    cards = "".join(
-        f"<div class='c'><h5>{a} · {E(n)} <span class='m'>({E(cell)} · KPI {', '.join(map(str, kp))})</span></h5>"
-        f"<div>📊 {E(num)}</div><div style='margin-top:4px'>💡 {E(why)}</div><div style='margin-top:4px'>▶ {E(nxt)}</div>"
-        f"<div style='margin-top:4px'>" + "".join(_btn(p) for p in panes) + "</div>" + frh + "</div>"
-        for a, n, cell, kp, num, why, nxt, panes, frh in stages)
+    our = next((v for k, v in share.items() if "비바샘" in k), None)
+    big = {"A": f"기사 {len(s30):,}건", "B": f"빈 시도 {len(empty_sido)}곳" if "B" in weak else f"후보 {tr.get('육성 후보', 0)}명",
+           "C": f"격차 {top_gap[3]}개" if top_gap and top_gap[3] > 0 else "–", "D": f"점유 {our:.1f}" if our is not None else "–",
+           "E": f"입찰 {len(b30)}건", "F": f"발주 {len(op27)}건",
+           "G": f"{kk[1]['actual']:,}{kk[1]['unit']}" if kk.get(1) and kk[1].get("actual") is not None else "–"}  # 목표는 설명에만, 원에는 실적만
+    import ring_diagram as rd
+    ring = rd.ring("ckRing", [dict(
+        n=a, t=n.split("(")[0], v=big[a], st="bad" if a in weak else "none" if big[a] == "–" else "ok",
+        body=(f"<p style='color:var(--ink-2)'>{E(n)} · {E(cell)} · KPI {', '.join(map(str, kp))}</p><p><b>{E(num)}</b></p><p>{E(why)}</p>"
+              f"<dl><dt>다음 행동</dt><dd><b>{E(nxt)}</b></dd></dl><div style='margin-top:8px'>" + "".join(_btn(p) for p in panes) + "</div>" + frh))
+        for a, n, cell, kp, num, why, nxt, panes, frh in stages], "Core 선순환",
+        "신호를 보고 사람과 콘텐츠를 키워 제안하고, 성과가 다시 현장으로 이어집니다",
+        {"ok": "자료 있음", "bad": "끊김", "none": "실적 입력 전"})
     gtab = ""
     if gaps:
         names = list(tot)
@@ -378,9 +383,9 @@ def build_flow(sec=None):
                   + "<li><b>교사 관심 × 교육청 주제 교집합</b>: 두 신호가 겹치는 주제로 실시간 연수 1회 시험 → 반응 좋으면 블렌디드 모델로 교육청 제안 → KPI 4·8</li>"
                   + "<li><b>AX 사례화</b>: 이 대시보드의 자동 수집·브리핑이 줄인 시간을 월 1회 기록 → KPI 9(효과 측정 보고서)</li></ul></div>")
     body = (CSS + "<div class='ck'><div class='c' style='margin-bottom:10px'><b>Core 선순환</b> — 현장에서 신호를 보고(2셀) 사람·콘텐츠를 발굴해(1셀) "
-            "비상 서비스와 연결하고 교육청·학교에 제안합니다. 빨간 단계는 자료가 비어 흐름이 끊긴 곳입니다." + flow
+            "비상 서비스와 연결하고 교육청·학교에 제안합니다. 빨간 단계는 자료나 사람이 비어 흐름이 끊긴 곳이고, 원에서 단계를 누르면 해석과 다음 행동이 나옵니다." + ring
             + "<b>이번 달 흐름 진단</b><ul>" + "".join(f"<li>{E(x)}</li>" for x in diag) + "</ul></div>"
-            + "<div class='grid'>" + cards + "</div>" + gtab + ideas_html + "</div>")
+            + gtab + ideas_html + "</div>")
     return sec("🧭 데이터 흐름·해석", "대시보드의 자료를 Core 선순환 단계(현장 신호 → 사람 → 콘텐츠 → 연결 → 현장 사업 → 제안 → 성과)로 꿰어 지금 숫자·해석·다음 행동과 이어지는 KPI를 봅니다. 날짜가 빨간 자료는 8일 넘게 갱신되지 않은 것입니다.", body)
 
 
