@@ -69,6 +69,36 @@ def _public():
     return bids, plans
 
 
+def _weekly():
+    """이번 주 판단(비공개 weekly_flow.json 의 admin). 매주 월요일 Claude 가 새로 쓴다."""
+    W = flow_view.load()
+    A = W.get("admin") or {}
+    if not A.get("title"):
+        return "<p>이번 주 판단: 데이터 준비 중</p>"
+    r, today = flow_view.rich, flow_view.kst_today()
+
+    def go(k, t):
+        return f"<button type='button' class='af-go' onclick=\"admPane('{re.sub('[^a-z0-9]', '', str(k))}')\">{h(str(t))} →</button>"
+
+    warn = "<p class='af-warn'><b>지난주 판단입니다 · 갱신 필요</b></p>" if flow_view.stale(W.get("as_of"), today) else ""
+    js = "".join(f"<article><h4>{r(j.get('h'))}</h4>{flow_view.chain(j.get('chain'))}"
+                 + "".join(f"<p><b class='af-k'>{t}</b> {r(j.get(k))}</p>" for k, t in (("out", "밖"), ("in", "안"), ("so", "그래서"), ("but", "반대로 보면")) if j.get(k))
+                 + "".join(go(k, t) for k, t in j.get("links") or []) + "</article>" for j in A.get("judgments") or [])
+    gs = "".join(f"<li><b>{h(g.get('name', ''))}</b><span>{r(g.get('new'))}</span><span>{r(g.get('mean'))}</span>{go(g.get('pane'), '열기')}</li>" for g in A.get("groups") or [])
+    cs = []
+    for c in A.get("checks") or []:
+        late = not c.get("result") and str(c.get("due", "")) < today.isoformat()
+        cs.append([h(c.get("said", "")), h(str(c.get("due", ""))), r(c.get("result")) or ("<b class='af-warn'>결과 확인 필요</b>" if late else "지켜보는 중")])
+    done = [c for c in A.get("checks") or [] if c.get("result")]
+    hit = sum(str(c["result"]).startswith("맞음") for c in done)
+    return (f"<p class='af-k'>이번 주 판단 · 기준 {h(str(W.get('as_of')))}</p>{warn}<h3 class='af-h'>{r(A['title'])}</h3><p>{r(A.get('lead'))}</p>"
+            f"<h4 class='af-s'>밖과 안을 겹쳐 본 판단</h4><div class='af-j'>{js}</div>"
+            f"<h4 class='af-s'>관리 묶음마다 이것만 보세요</h4><ul class='af-g'>{gs}</ul>"
+            "<h4 class='af-s'>놓치기 쉬운 것</h4><ul class='af-b'>" + "".join(f"<li>{r(b)}</li>" for b in A.get("blind") or []) + "</ul>"
+            f"<h4 class='af-s'>우리 예측은 맞았나 <small>{f'확인 {len(done)}건 중 맞음 {hit}건' if done else '아직 확인된 예측 없음'}</small></h4>"
+            + _table(["이렇게 봤습니다", "확인일", "결과"], cs))
+
+
 def build(sec=None):
     import strategy_room
     base = strategy_room._private()
@@ -172,14 +202,20 @@ def build(sec=None):
            ".af-chain li span{display:block;color:var(--muted)}.af-chain li.gap{border:1px dashed #d97706}"
            ".af-go{margin:6px 6px 0 0;min-height:32px;padding:2px 10px;border-radius:99px;border:1px solid #8886;background:none;color:inherit;cursor:pointer;font-size:12px}"
            ".af-bar{display:inline-block;width:70px;height:8px;border-radius:4px;background:#8883;vertical-align:middle;overflow:hidden}"
-           ".af-bar i{display:block;height:100%;background:#14b8a6}.af-warn{color:#d97706}</style>")
+           ".af-bar i{display:block;height:100%;background:#14b8a6}.af-warn{color:#d97706}"
+           ".af-k{color:#6d5bd0;font-weight:700}.af-h{font-size:clamp(20px,2.4vw,27px);line-height:1.4;margin:2px 0 6px;word-break:keep-all}.af-s{margin:20px 0 8px;padding-top:10px;border-top:2px solid currentColor;font-size:16px}.af-s small{font-weight:400;font-size:12px;opacity:.75}"
+           ".af-j{display:grid;gap:16px 26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));word-break:keep-all}.af-j h4{font-size:17px;line-height:1.42;margin:0 0 6px}.af-j p{margin:0 0 7px}"
+           ".af .f0-ch,.af-j .f0-ch{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}.af-j .f0-ch span{background:#6d5bd022;border-radius:6px;padding:2px 8px;font-weight:600}.af-j .f0-ch i{font-style:normal;opacity:.6}"
+           ".af-g{list-style:none;margin:0;padding:0}.af-g li{display:grid;grid-template-columns:110px 1fr 1.2fr auto;gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px solid #8883;font-size:14px;word-break:keep-all}.af-b{margin:0;padding-left:18px}"
+           ".af-d{margin:18px 0}.af-d summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700}@media(max-width:760px){.af-g li{grid-template-columns:1fr auto}.af-g li span{grid-column:1/-1}.af-g li .af-go{grid-row:1;grid-column:2}}</style>")
     bridge = ("<p>↕ 두 사슬이 만나는 곳: <b>생태계 대학·강단 → 성장 4 강사 무대</b> · "
               "<b>생태계 샘포트 → 성장 6 서비스·회원</b> · <b>생태계 발굴 ↔ KPI 발굴·성장</b></p>")
 
     def wide(x):
         return x.replace("class='af-box'", "class='af-box af-wide'", 1)
 
-    return (css + f"<h3>0. 전체흐름</h3><p class='adm-muted'>업무 기준 {h(week or '–')} · KPI 기준 {h(str(kpi.get('as_of', '–')))} · 점선은 숫자가 없는 고리</p><div class='af'>"
+    return (css + "<h3>0. 전체흐름</h3>" + _weekly()
+            + f"<details class='af-d'><summary>가치사슬·KPI·매출 숫자표 보기</summary><p class='adm-muted'>업무 기준 {h(week or '–')} · KPI 기준 {h(str(kpi.get('as_of', '–')))} · 점선은 숫자가 없는 고리</p><div class='af'>"
             + _box("① 지금 위치 — 시장 신호 대 우리 업무", _table(["사업 축", "신호", "업무", "판단"], [[h(a[0]), a[1], a[2], h(a[3])] for a in axes]),
                    [("strat", "27 전략실"), ("edu", "교육청 인사이트")])
             + _box("② 결정 후보", "<ol>" + "".join(f"<li>{h(d)}</li>" for d in decide) + "</ol>" if decide else "<p>데이터 준비 중</p>",
@@ -191,4 +227,4 @@ def build(sec=None):
             + _box("⑥ 매출", rev, [("plan", "2027 계획·예산")])
             + _box("⑦ 앞으로", ahead, [("strat", "27 전략실")])
             + _box("⑧ 위험·45일 안 일정", "<ul>" + "".join(risk) + "</ul>" if risk else "<p>데이터 준비 중</p>", [("actions", "할 일·일정")])
-            + "</div>")
+            + "</div></details>")

@@ -105,6 +105,11 @@ def checks():
         age = (datetime.now().timestamp() - wk[-1].stat().st_mtime) / 86400 if wk else 99
         last = wk[-1].stem if wk else "없음"
         out.append(("Claude 주간보고", bool(wk), f"마지막 {last}", False))
+        try:  # 0. 전체흐름 주간 해석(월요일 갱신) — 빠지면 지난주 글이 남으므로 날짜로 감시
+            fage = (td - datetime.fromisoformat((_j(str(priv / "strategy_room" / "weekly_flow.json"), {}) or {}).get("as_of", "")).date()).days
+        except ValueError:
+            fage = 99
+        out.append(("Claude 주간 전체흐름", fage <= 8, f"{fage}일 전 글" if fage < 99 else "기록 없음", False))
         # U2(2026-12-11): AI 공간 자료 신선도 — 07:00 루틴이 올린 날짜 표식(내용 없음)으로 2일 이상 밀림 감시
         asj = _j(str(priv / "status" / "ai_space.json"), {}) or {}
         try:

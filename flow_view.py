@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""'0. 전체흐름' 탭(일반 화면): 공개 자료만으로 소식 → 발주 → 지역 → 우리 과정을 한 장에 잇는다. 규칙 기반·AI 호출 없음."""
-import collections
+"""'0. 전체흐름' 탭(일반 화면): 이번 주 새 흐름 → 읽는 법 → 열어볼 화면.
+
+해석 글은 비공개 strategy_room/weekly_flow.json 의 cp 에서만 읽는다(공개 저장소에 두지 않는다). 매주 월요일 갱신.
+오늘 줄(마감 전 공고)만 공개 history 로 매일 새로 계산한다. AI 호출 없음.
+"""
 import json
+import os
 import re
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
-H = Path(__file__).parent / "history"
-TP = {"ai": "AI·디지털", "safety": "안전", "eval": "평가", "care": "돌봄", "mind": "마음건강", "basic": "기초학력", "teacher": "교원", "career": "진로",
-      "parent": "학부모", "multi": "다문화", "special": "특수", "curri": "교육과정", "lesson": "수업", "math": "수학"}
-KW = {"AI": "AI|인공지능|챗GPT|클로드", "평가": "평가|서술|논술", "마음·상담": "마음|상담|정서|번아웃", "학부모·민원": "학부모|민원|교권", "다문화": "다문화|이주", "기초학력": "기초학력|문해"}
+HERE = Path(__file__).resolve().parent
+H = HERE / "history"
+ROLES = (("plan", "콘텐츠 기획"), ("ops", "운영"), ("sales", "영업"), ("lead", "셀 리더"))
+STALE = 8  # 월요일 갱신이 빠지면 화면에 표시
 
 
 def _lines(name):
@@ -20,68 +24,79 @@ def _lines(name):
         return []
 
 
-def _table(head, rows):
-    if not rows:
-        return '<p class="f0-none">데이터 준비 중</p>'
-    return ("<table><thead><tr>" + "".join(f"<th>{escape(str(h))}</th>" for h in head) + "</tr></thead><tbody>"
-            + "".join("<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>")
+def kst_today():
+    return datetime.now(timezone(timedelta(hours=9))).date()
 
 
-def _card(key, roles, title, num, unit, body, tab, label):
-    return (f'<section class="f0-card" data-roles="{roles}" data-k="{key}"><h3>{title}</h3><p class="f0-num">{num}<small>{unit}</small></p>{body}'
-            f'<button type="button" class="f0-go" data-go="{tab}">→ {label}에서 자세히</button></section>')
+def load():
+    """비공개 주간 해석. 없거나 깨졌으면 빈 값."""
+    for d in (os.environ.get("PRIVATE_DATA_DIR", "").strip(), HERE / "_private", HERE / "private.local"):
+        if d and Path(d).is_dir():
+            try:
+                return json.loads((Path(d) / "strategy_room" / "weekly_flow.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return {}
+    return {}
+
+
+def rich(t):
+    """이스케이프한 뒤 **굵게** 만 되살린다."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(str(t or "")))
+
+
+def chain(items):
+    return '<p class="f0-ch">' + "<i aria-hidden='true'>→</i>".join(f"<span>{escape(str(x))}</span>" for x in items or []) + "</p>" if items else ""
+
+
+def stale(as_of, today):
+    try:
+        return (today - date.fromisoformat(str(as_of))).days > STALE
+    except ValueError:
+        return True
+
+
+def open_bids(today):
+    """마감 전 교원연수 공고(공개 자료). 재공고로 두 번 든 것은 하나로."""
+    out = {}
+    for b in _lines("training_bids.jsonl"):
+        t = b.get("t", "")
+        if str(b.get("c") or "")[:10] >= today.isoformat() and re.search("교원|교사|교직|연수원", t) and "현장체험" not in t:
+            out[re.sub(r"\W|긴급|재공고", "", t)] = b
+    return sorted(out.values(), key=lambda b: b["c"])
 
 
 def build(today=None):
-    today = today or datetime.now(timezone(timedelta(hours=9))).date()
-    sig = _lines("edu_office_signals.jsonl")
-    recent = [s for s in sig if (today - timedelta(days=7)).isoformat() <= str(s.get("d", "")) <= today.isoformat()]
-    topics = collections.Counter(t for s in recent for t in s.get("tp") or [] if t in TP).most_common(3)
-    regions = collections.Counter(s["s"] for s in recent if s.get("s")).most_common(3)
+    today = today or kst_today()
+    W = load()
+    C = W.get("cp") or {}
+    bids = open_bids(today)
+    live = ("<p class='f0-live'><b>오늘</b> " + (f"마감 전 교원연수 공고 {len(bids)}건 · " + " · ".join(
+        f"{escape(b['c'][5:10].replace('-', '/'))} {escape(b.get('r', ''))} {escape(b['t'][:30])}{'…' if len(b['t']) > 30 else ''}" for b in bids[:3])
+        if bids else "마감 전 교원연수 공고가 없습니다") + "</p>")
+    if not C.get("title"):
+        return f'<div class="f0"><h2>이번 주 전체 흐름</h2>{live}<p>데이터 준비 중</p></div>'
 
-    bids = [b for b in _lines("training_bids.jsonl") if str(b.get("c") or "") >= today.isoformat()
-            and re.search("교원|교사|교직|연수원", b.get("t", "")) and "현장체험" not in b.get("t", "")]
-    bids.sort(key=lambda b: b["c"])
-    plans = [p for p in _lines("order_plans.jsonl") if re.search("(교원|교사|교직원).*연수|직무연수", p.get("t", ""))]
+    def go(tab, label):
+        return f'<button type="button" class="f0-go" data-go="{escape(str(tab))}">{escape(str(label))} →</button>'
 
-    try:
-        cat = json.loads((H / "competitor_course_catalog.json").read_text(encoding="utf-8"))["companies"]
-    except (OSError, ValueError, KeyError):
-        cat = {}
-    ours = next((n for n in cat if "비바샘" in n), None)
-    total = {n: len(cat[n].get("courses") or []) for n in cat}
-    cnt = {n: {k: sum(bool(re.search(r, c.get("title", ""))) for c in cat[n].get("courses") or []) for k, r in KW.items()} for n in cat}
-    share = [(n, f"{cnt[n]['AI'] * 100 / total[n]:.0f}%") for n in cat if total[n]]
-    low = sorted(cnt.get(ours, {}).items(), key=lambda x: x[1])[:2]
-
-    def trim(t):
-        return t if len(t) <= 22 else t[:21] + "…"
-
-    cards = [
-        _card("out", "plan lead", "① 밖에서 바뀐 것", len(recent), "건 · 교육청 소식 7일", _table(["주제", "건"], [(TP[k], v) for k, v in topics]), "trend2027", "시장·정책"),
-        _card("bid", "sales lead", "② 발주", len(bids), "건 · 마감 전 교원연수 공고",
-              _table(["마감", "시도", "공고"], [(b["c"][5:], b.get("r", ""), trim(b["t"])) for b in bids[:3]]) + f'<p>교원연수 발주계획 {len(plans)}건</p>', "g2bfull", "조달·발주"),
-        _card("reg", "sales ops", "③ 먼저 볼 지역", len(regions), "곳 · 소식이 많은 곳",
-              _table(["시도", "소식", "발주계획"], [(s, n, sum(p.get("r") == s for p in plans)) for s, n in regions]), "pipeline", "영업"),
-        _card("course", "plan lead ops", "④ 우리 과정", total.get(ours, 0), "개 · 공개 과정",
-              _table(["연수원", "AI 과정 비중"], share) + (f'<p>적은 주제: {escape(" , ".join(f"{k} {v}개" for k, v in low))}</p>' if low else ""), "competitor", "경쟁·성과"),
-    ]
-    todo = []
-    if bids:
-        todo.append(f"{bids[0]['c'][5:].replace('-', '/')} 마감 공고 참가 여부")
-    if low:
-        todo.append(f"{' / '.join(k for k, _ in low)} 과정 검토")
-    if regions:
-        best = max(regions, key=lambda x: sum(p.get("r") == x[0] for p in plans))[0]
-        todo.append(f"{best} 접촉 시점")
-    as_of = max((str(s.get("d", "")) for s in sig if str(s.get("d", "")) <= today.isoformat()), default=today.isoformat())
-    chips = "".join(f'<button type="button" data-role="{v}" aria-pressed="{"true" if not v else "false"}">{t}</button>'
-                    for v, t in (("", "전체"), ("plan", "콘텐츠 기획"), ("ops", "운영"), ("sales", "영업"), ("lead", "셀 리더")))
-    return (f'<div class="f0"><h2>이번 주 전체 흐름 <small>기준 {escape(as_of)}</small></h2><div class="f0-roles" role="group" aria-label="내 역할">{chips}</div>'
-            f'<div class="f0-grid">{"".join(cards)}</div>'
-            + (f'<div class="f0-todo"><b>이번 주 확인할 일</b>' + "".join(f"<label><input type=\"checkbox\"> {escape(t)}</label>" for t in todo) + "</div>" if todo else "")
-            + "</div>")
+    warn = '<p class="f0-warn">지난주 해석입니다 · 갱신 필요</p>' if stale(W.get("as_of"), today) else ""
+    chips = '<button type="button" data-role="" aria-pressed="true">전체</button>' + "".join(
+        f'<button type="button" data-role="{k}" aria-pressed="false">{n}</button>' for k, n in ROLES)
+    stories = "".join(
+        f'<article class="f0-card" data-roles="{escape(" ".join(s.get("roles") or []))}"><h4>{rich(s.get("h"))}</h4>{chain(s.get("chain"))}'
+        f'<p><b class="f0-k">새로 나온 것</b> {rich(s.get("new"))}</p><p><b class="f0-k">읽는 법</b> {rich(s.get("read"))}</p>'
+        f'{go(s.get("tab"), s.get("go") or "자세히 보기")}<small>근거: {escape(str(s.get("ev") or ""))}</small></article>' for s in C.get("stories") or [])
+    pages = "".join(f'<li><b>{escape(p.get("name", ""))}</b><span>{rich(p.get("new"))}</span><span class="f0-rd">{rich(p.get("read"))}</span>{go(p.get("tab"), "열기")}</li>'
+                    for p in C.get("pages") or [])
+    todo = "".join(f'<div class="f0-card" data-roles="{k}"><b class="f0-k">{n}</b><p>{rich((C.get("roles") or {}).get(k))}</p></div>'
+                   for k, n in ROLES if (C.get("roles") or {}).get(k))
+    return (f'<div class="f0"><p class="f0-k">이번 주 읽을 흐름 · 기준 {escape(str(W.get("as_of")))}</p>{warn}<h2>{rich(C["title"])}</h2><p class="f0-lead">{rich(C.get("lead"))}</p>'
+            f'{live}<div class="f0-roles" role="group" aria-label="내 역할">{chips}</div>'
+            f'<h3>이번 주 새 흐름 <small>AI 분석 · 원문 확인 후 사용</small></h3><div class="f0-grid">{stories}</div>'
+            f'<h3>페이지마다 이것만 보세요</h3><ul class="f0-pages">{pages}</ul>'
+            f'<h3>내 일로 바꾸면</h3><div class="f0-grid f0-mine">{todo}</div>'
+            f'<p class="f0-foot">매주 월요일 갱신 · 해석은 결론이 아니라 확인할 거리입니다. {escape(str(C.get("note") or ""))}</p></div>')
 
 
 if __name__ == "__main__":
-    print(build(date.today())[:200])
+    print(build()[:300])
