@@ -113,7 +113,7 @@ def _weekly():
     js = "".join(f"<article{' class=wk-lead' if i == 0 else ''}><span class='wk-kick'>{h(' → '.join(map(str, j.get('chain') or [])))}</span><h4>{r(j.get('h'))}</h4>"
                  + "".join(f"<span class='wk-lb'>{t}</span><p>{r(j.get(k))}</p>" for k, t in (("out", "바깥 상황"), ("in", "우리 상황"), ("so", "제 생각"), ("but", "걸리는 점")) if j.get(k))
                  + "".join(go(k, t) for k, t in j.get("links") or []) + "</article>" for i, j in enumerate(A.get("judgments") or []))
-    gs = "".join(f"<li><b class='wk-ser'>{h(g.get('name', ''))}</b><span>{r(g.get('new'))}<small class='wk-src'>{r(g.get('mean'))}</small></span><span class='wk-q'>{r(g.get('q') or g.get('mean'))}</span>{go(g.get('pane'), '열기')}</li>" for g in A.get("groups") or [])
+    gs = "".join(flow_view.row(g.get("name"), g, go(g.get("pane"), "열기"), "mean") for g in A.get("groups") or [])
     cs = []
     for c in A.get("checks") or []:
         late = not c.get("result") and str(c.get("due", "")) < today.isoformat()

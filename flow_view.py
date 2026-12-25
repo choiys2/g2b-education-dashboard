@@ -61,8 +61,10 @@ NP_CSS = """<style>
 .wk small.wk-src{display:block;font-size:12px;color:var(--soft);margin-top:6px}
 .wk .f0-go,.wk .af-go,.wk .f0-roles button,.wk .af-ck button{font:inherit;font-size:13px;min-height:40px;padding:5px 14px;margin:4px 6px 4px 0;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
 .wk button:hover:not(:disabled){background:var(--ink);color:#fbf8f0}.wk button:focus-visible,.wk summary:focus-visible{outline:3px solid #1d5fbf;outline-offset:2px}.wk button[aria-pressed=true]{background:var(--ink);color:#fbf8f0}.wk button:disabled{opacity:.45;cursor:default}
-.wk .wk-q{font-family:'Nanum Myeongjo','Noto Serif KR','KoPubWorld Batang',AppleMyungjo,Batang,serif;font-weight:700;font-size:16px;line-height:1.6}.wk p.wk-q{border-left:3px solid var(--red);padding-left:10px;margin:8px 0 10px}.wk-todo{margin:0;padding-left:1.3em}.wk-todo li{padding:4px 0}.wk .f0-roles{justify-content:center;display:flex;flex-wrap:wrap;margin-top:10px}.wk-list{list-style:none;margin:0;padding:0}.wk-list li{display:grid;grid-template-columns:120px 1fr 1.3fr auto;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
-@media(max-width:760px){.wk{padding:14px 12px}.wk .wk-cols>*::before{display:none}.wk .wk-cols>*{padding:0 0 14px;border-bottom:1px solid var(--hair);margin-bottom:14px}.wk-list li{grid-template-columns:1fr auto}.wk-list li span{grid-column:1/-1}.wk-list li button{grid-row:1;grid-column:2}}
+.wk .wk-q{font-family:'Nanum Myeongjo','Noto Serif KR','KoPubWorld Batang',AppleMyungjo,Batang,serif;font-weight:700;font-size:16px;line-height:1.6}.wk p.wk-q{border-left:3px solid var(--red);padding-left:10px;margin:8px 0 10px}.wk-todo{margin:0;padding-left:1.3em}.wk-todo li{padding:4px 0}.wk .f0-roles{justify-content:center;display:flex;flex-wrap:wrap;margin-top:10px}.wk-list{list-style:none;margin:0;padding:0}.wk .wk-list li{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:6px 22px;align-items:start;margin:0;padding:16px 8px 16px 12px;border-bottom:1px solid var(--hair);border-left:4px solid transparent;box-shadow:none}
+.wk .wk-list li.wk-first{border-left-color:var(--red);background:#fffdf3}.wk-list li>b{font-size:15px;line-height:1.6}.wk-list em{display:block;width:max-content;margin-top:6px;font:700 12px/1.6 'Malgun Gothic',sans-serif;font-style:normal;color:#fff;background:var(--red);padding:0 7px;border-radius:2px}
+.wk .wk-list .wk-q{margin:0 0 6px;border:0;padding:0;font-size:19px;line-height:1.55}.wk-list div>span{display:block;font-size:14px}.wk-list div>small{margin-top:2px;font-size:13px}.wk-list li>button{align-self:center}
+@media(max-width:760px){.wk{padding:14px 12px}.wk .wk-cols>*::before{display:none}.wk .wk-cols>*{padding:0 0 14px;border-bottom:1px solid var(--hair);margin-bottom:14px}.wk .wk-list li{grid-template-columns:minmax(0,1fr) auto;padding:14px 4px 14px 10px}.wk-list li>div{grid-column:1/-1;grid-row:2}.wk .wk-list .wk-q{font-size:17px}}
 </style>"""
 
 
@@ -85,6 +87,14 @@ def open_bids(today):
         if str(b.get("c") or "")[:10] >= today.isoformat() and re.search("교원|교사|교직|연수원", t) and "현장체험" not in t:
             out[re.sub(r"\W|긴급|재공고", "", t)] = b
     return sorted(out.values(), key=lambda b: b["c"])
+
+
+def row(name, o, button, sub="read"):
+    """면별 질문 한 줄: 이름(먼저 볼 것 표시) · 질문 크게 · 그 아래 사실과 읽는 법."""
+    first = o.get("lv") == 1
+    q = rich(o.get("q") or o.get(sub))
+    return (f'<li class="{"wk-first" if first else ""}"><b class="wk-ser">{escape(str(name or ""))}{"<em>먼저 볼 것</em>" if first else ""}</b>'
+            f'<div><p class="wk-q">{"<mark>" + q + "</mark>" if first else q}</p><span>{rich(o.get("new"))}</span><small class="wk-src">{rich(o.get(sub))}</small></div>{button}</li>')
 
 
 def build(today=None):
@@ -112,8 +122,7 @@ def build(today=None):
         f'<article class="f0-card{" wk-lead" if i == 0 else ""}" data-roles="{escape(" ".join(s.get("roles") or []))}"><span class="wk-kick">{escape(" → ".join(map(str, s.get("chain") or [])))}</span>'
         f'<h4>{rich(s.get("h"))}</h4><p>{rich(s.get("new"))}</p><span class="wk-lb">왜 봐야 하나</span><p>{rich(s.get("read"))}</p>'
         f'{go(s.get("tab"), s.get("go") or "자세히 보기")}<small class="wk-src">근거: {escape(str(s.get("ev") or ""))}</small></article>' for i, s in enumerate(C.get("stories") or []))
-    pages = "".join(f'<li><b class="wk-ser">{escape(p.get("name", ""))}</b><span>{rich(p.get("new"))}<small class="wk-src">{rich(p.get("read"))}</small></span><span class="wk-q">{rich(p.get("q") or p.get("read"))}</span>{go(p.get("tab"), "열기")}</li>'
-                    for p in C.get("pages") or [])
+    pages = "".join(row(p.get("name"), p, go(p.get("tab"), "열기")) for p in C.get("pages") or [])
     todo = "".join(f'<div class="f0-card" data-roles="{k}"><h4>{n}</h4><p>{rich((C.get("roles") or {}).get(k))}</p></div>'
                    for k, n in ROLES if (C.get("roles") or {}).get(k))
     def ask(o):

@@ -14670,7 +14670,7 @@ window.farm3d = function (host, C) {
   const hash = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/NEW/g, '').trim();
   const fmt = s => { const m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(s || ''); return m ? `${+m[2]}.${+m[3]}${m[4] ? ' ' + m[4] : ''}` : (s || ''); };
-  const SKIP = '.tab-asof, .vs-new-bar, nav, .vs-seg, .gd-field, .cpv-box, .tvz, script, style, template';
+  const SKIP = '.wk, .tab-asof, .vs-new-bar, nav, .vs-seg, .gd-field, .cpv-box, .tvz, script, style, template';
   // 화면 안의 '항목'과 '수치'를 뽑는다(표의 줄·목록·카드 제목 / KPI 라벨→값)
   const items = panel => { const out = new Map();
     panel.querySelectorAll('tbody tr, ul > li, ol > li, .ow-card, .tp-org, .rfp-list > *, .school-card-grid > *').forEach(el => {
@@ -15510,7 +15510,7 @@ window.farm3d = function (host, C) {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장 불가 */ } };
   const hash = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
   const norm = t => String(t || '').replace(/\s+/g, ' ').replace(/NEW/g, '').trim();
-  const SKIP = '.adm-guide, .tvz, .vs-new-bar, nav, .vs-seg, script, style, template';
+  const SKIP = '.wk, .adm-guide, .tvz, .vs-new-bar, nav, .vs-seg, script, style, template';
   const items = pane => { const out = new Map();
     pane.querySelectorAll('tbody tr, ul > li, ol > li').forEach(el => { if (el.closest(SKIP)) return;
       const t = norm(el.matches('tr') ? [...el.cells].slice(0, 3).map(c => c.textContent).join('|') : el.textContent).slice(0, 140);
