@@ -42,12 +42,18 @@ def _one(r, open_=True):
             + "</details>")
 
 
+_GO = ('<p class="cpv-note" style="margin:0 0 10px">💬 안건을 바로 협의해 보고 싶다면 → '
+       '<button type="button" class="ac-sm" style="font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;cursor:pointer" '
+       'onclick="admPane(\'aichat\')">🗣️ AI 단톡방 › 이사회 모드</button> '
+       '<small>(공개 정보·상중하 서술만 — 내부 수치가 필요한 정식 협의는 이 칸의 월간 회의록으로)</small></p>')
+
+
 def build(sec=None):
     R = load()
     if not R:
-        return '<div class="cpv-wrap"><p class="cpv-note">데이터 준비 중 — 첫 회의록이 올라오면 여기에 표시됩니다.</p></div>'
+        return '<div class="cpv-wrap">' + _GO + '<p class="cpv-note">데이터 준비 중 — 첫 회의록이 올라오면 여기에 표시됩니다.</p></div>'
     body = _one(R[-1], True) + "".join(_one(r, False) for r in R[-2::-1][:11])
-    return (f'<div class="cpv-wrap"><div class="cpv-grid"><section class="cpv-card"><header><span class="cpv-ic">🎭</span><div><b>가상 이사회</b>'
+    return (f'<div class="cpv-wrap">{_GO}<div class="cpv-grid"><section class="cpv-card"><header><span class="cpv-ic">🎭</span><div><b>가상 이사회</b>'
             f'<small>경쟁사·교육청 시각으로 본 비바샘 · 매월 2일 갱신 · 누적 {len(R)}회</small></div></header>{body}</section></div></div>')
 
 
