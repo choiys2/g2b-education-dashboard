@@ -61,7 +61,7 @@ NP_CSS = """<style>
 .wk small.wk-src{display:block;font-size:12px;color:var(--soft);margin-top:6px}
 .wk .f0-go,.wk .af-go,.wk .f0-roles button,.wk .af-ck button{font:inherit;font-size:13px;min-height:40px;padding:5px 14px;margin:4px 6px 4px 0;border:1px solid var(--ink);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
 .wk button:hover:not(:disabled){background:var(--ink);color:#fbf8f0}.wk button:focus-visible,.wk summary:focus-visible{outline:3px solid #1d5fbf;outline-offset:2px}.wk button[aria-pressed=true]{background:var(--ink);color:#fbf8f0}.wk button:disabled{opacity:.45;cursor:default}
-.wk-todo{margin:0;padding-left:1.3em}.wk-todo li{padding:4px 0}.wk .f0-roles{justify-content:center;display:flex;flex-wrap:wrap;margin-top:10px}.wk-list{list-style:none;margin:0;padding:0}.wk-list li{display:grid;grid-template-columns:120px 1fr 1.2fr auto;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.wk .wk-q{font-family:'Nanum Myeongjo','Noto Serif KR','KoPubWorld Batang',AppleMyungjo,Batang,serif;font-weight:700;font-size:16px;line-height:1.6}.wk p.wk-q{border-left:3px solid var(--red);padding-left:10px;margin:8px 0 10px}.wk-todo{margin:0;padding-left:1.3em}.wk-todo li{padding:4px 0}.wk .f0-roles{justify-content:center;display:flex;flex-wrap:wrap;margin-top:10px}.wk-list{list-style:none;margin:0;padding:0}.wk-list li{display:grid;grid-template-columns:120px 1fr 1.3fr auto;gap:4px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}
 @media(max-width:760px){.wk{padding:14px 12px}.wk .wk-cols>*::before{display:none}.wk .wk-cols>*{padding:0 0 14px;border-bottom:1px solid var(--hair);margin-bottom:14px}.wk-list li{grid-template-columns:1fr auto}.wk-list li span{grid-column:1/-1}.wk-list li button{grid-row:1;grid-column:2}}
 </style>"""
 
@@ -112,13 +112,16 @@ def build(today=None):
         f'<article class="f0-card{" wk-lead" if i == 0 else ""}" data-roles="{escape(" ".join(s.get("roles") or []))}"><span class="wk-kick">{escape(" → ".join(map(str, s.get("chain") or [])))}</span>'
         f'<h4>{rich(s.get("h"))}</h4><p>{rich(s.get("new"))}</p><span class="wk-lb">왜 봐야 하나</span><p>{rich(s.get("read"))}</p>'
         f'{go(s.get("tab"), s.get("go") or "자세히 보기")}<small class="wk-src">근거: {escape(str(s.get("ev") or ""))}</small></article>' for i, s in enumerate(C.get("stories") or []))
-    pages = "".join(f'<li><b class="wk-ser">{escape(p.get("name", ""))}</b><span>{rich(p.get("new"))}</span><span>{rich(p.get("read"))}</span>{go(p.get("tab"), "열기")}</li>'
+    pages = "".join(f'<li><b class="wk-ser">{escape(p.get("name", ""))}</b><span>{rich(p.get("new"))}<small class="wk-src">{rich(p.get("read"))}</small></span><span class="wk-q">{rich(p.get("q") or p.get("read"))}</span>{go(p.get("tab"), "열기")}</li>'
                     for p in C.get("pages") or [])
     todo = "".join(f'<div class="f0-card" data-roles="{k}"><h4>{n}</h4><p>{rich((C.get("roles") or {}).get(k))}</p></div>'
                    for k, n in ROLES if (C.get("roles") or {}).get(k))
+    def ask(o):
+        return f'<p class="wk-q">{rich(o.get("q"))}</p>' if o.get("q") else ""
+
     def view(k, v):
         cards = "".join(f'<article class="f0-card{" wk-lead" if i == 0 else ""}"><h4>{rich(x.get("h"))}</h4><p>{rich(x.get("new"))}</p><span class="wk-lb">이 자리에서 볼 것</span>'
-                        f'<p>{rich(x.get("read"))}</p>{go(x.get("tab"), x.get("go") or "자세히 보기")}<small class="wk-src">근거: {escape(str(x.get("ev") or ""))}</small></article>'
+                        f'<p>{rich(x.get("read"))}</p>{ask(x)}{go(x.get("tab"), x.get("go") or "자세히 보기")}<small class="wk-src">근거: {escape(str(x.get("ev") or ""))}</small></article>'
                         for i, x in enumerate(v.get("items") or []))
         lis = "".join(f"<li>{rich(x)}</li>" for x in v.get("todo") or [])
         return (f'<div data-view="{k}" hidden><h2>{rich(v.get("title"))}</h2><p class="wk-deck">{rich(v.get("lead"))}</p>'
@@ -130,7 +133,7 @@ def build(today=None):
             f'<div class="f0-roles" role="group" aria-label="내 역할">{chips}</div>'
             f'{views}<div data-view=""><h2>{rich(C["title"])}</h2><p class="wk-deck">{rich(C.get("lead"))}</p>'
             f'{sec("이번 주 세 가지 흐름", "AI 분석 · 원문을 확인하고 쓰세요 · <mark>형광펜</mark>은 먼저 읽을 곳")}<div class="wk-cols">{stories}</div>'
-            f'{sec("면별로 한 줄")}<ul class="wk-list">{pages}</ul>'
+            f'{sec("면마다 하나씩, 이번 주 질문", "답은 옆의 열기에서 찾아보세요")}<ul class="wk-list">{pages}</ul>'
             f'{sec("내 자리에서 할 일")}<div class="wk-cols wk-4">{todo}</div>'
             f'<small class="wk-src">해석은 결론이 아니라 확인할 거리입니다. {escape(str(C.get("note") or ""))}</small></div></div>')
 
