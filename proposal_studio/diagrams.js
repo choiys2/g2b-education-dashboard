@@ -227,7 +227,31 @@
   /* 표준안 ver2 도식: {type:'fig', fig:'funnel', text:'줄마다 칸 | 칸'} */
   var SF = typeof require === "function" && typeof module !== "undefined" ? require("./std/figs.js") : root.STDFIGS;
   function fig(b) { return SF ? SF.block(b) : ""; }
-  var X = { fig: fig, board: board, arch: arch, pair: pair, band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
+  // 주고받는 순서(2026-12-25, 원본의 절차 그림): actors=[이름] 2~5, msgs=[{from,to,text}] (번호는 0부터)
+  function seq(b) {
+    var A = (b.actors || []).slice(0, 5), M = (b.msgs || []).slice(0, 10), n = Math.max(1, A.length), W = 660, cw = W / n, H = 46 + M.length * 30;
+    var X0 = function (i) { return cw * (Math.max(0, Math.min(n - 1, +i || 0)) + 0.5); };
+    var d = A.map(function (a, i) { return '<line x1="' + X0(i) + '" y1="30" x2="' + X0(i) + '" y2="' + H + '" style="stroke:' + V("line") + ';stroke-dasharray:3 3"/><rect x="' + (X0(i) - cw * 0.4) + '" y="2" width="' + cw * 0.8 + '" height="28" rx="3" style="fill:' + V(i % 2 ? "primary-dark" : "primary") + '"/>' + text(X0(i), 17, a, { fs: 12, bold: 1, fill: "#fff", w: cw * 0.76, lines: 1 }); }).join("");
+    d += M.map(function (q, k) {
+      var y = 56 + k * 30, x1 = X0(q.from), x2 = X0(q.to), dir = x2 >= x1 ? 1 : -1;
+      if (x1 === x2) return '<rect x="' + (x1 - cw * 0.42) + '" y="' + (y - 13) + '" width="' + cw * 0.84 + '" height="21" rx="3" style="fill:' + V("soft") + ';stroke:' + V("accent") + '"/>' + text(x1, y - 2, q.text, { fs: 11, w: cw * 0.8, lines: 1 });
+      return '<line x1="' + x1 + '" y1="' + y + '" x2="' + (x2 - 6 * dir) + '" y2="' + y + '" style="stroke:' + V("primary") + ';stroke-width:1.6"/><path d="M' + x2 + " " + y + "l" + (-8 * dir) + " -4v8z" + '" style="fill:' + V("primary") + '"/>' + text((x1 + x2) / 2, y - 8, q.text, { fs: 11, w: Math.abs(x2 - x1) - 10, lines: 1 });
+    }).join("");
+    return svg(W, H, d, b.title || "순서");
+  }
+  // 단계 행(원본의 '때 → 하는 일'): rows=[{when,title,body}]
+  function chevrons(b) {
+    return '<div class="xchev">' + (b.rows || []).slice(0, 8).map(function (r, i) { return '<div class="cr c' + (i % 3) + '"><span class="w">' + m(r.when || "") + '</span><b>' + m(r.title || "") + '</b><span class="t">' + m(r.body || "") + "</span></div>"; }).join("") + "</div>";
+  }
+  // 꺾은선(누적·추이): labels=[때], values=[수]. 실제 계획 값만
+  function line(b) {
+    var L = b.labels || [], v = (b.values || []).map(function (x) { return +String(x).replace(/,/g, "") || 0; }), n = v.length; if (n < 2) return "";
+    var W = 660, H = 150, mx = Math.max.apply(null, v) || 1, X0 = function (i) { return 40 + i * (600 / (n - 1)); }, Y = function (x) { return 118 - 96 * x / mx; };
+    var d = '<line x1="30" y1="118" x2="650" y2="118" style="stroke:' + V("line") + '"/><polyline points="' + v.map(function (x, i) { return X0(i) + "," + Y(x); }).join(" ") + '" style="fill:none;stroke:' + V("primary") + ';stroke-width:2.4"/>';
+    d += v.map(function (x, i) { return '<circle cx="' + X0(i) + '" cy="' + Y(x) + '" r="4" style="fill:#fff;stroke:' + V("primary") + ';stroke-width:2"/>' + text(X0(i), Y(x) - 12, x.toLocaleString("en-US") + (b.unit || ""), { fs: 10.5, bold: 1 }) + text(X0(i), 134, L[i] || "", { fs: 11, fill: V("muted") }); }).join("");
+    return svg(W, H, d, b.title || "추이");
+  }
+  var X = { seq: seq, chevrons: chevrons, line: line, fig: fig, board: board, arch: arch, pair: pair, band: band, steps: steps, vflow: vflow, numcards: numcards, tracks: tracks, members: members, versus: versus };
   var R = { cycle: cycle, pyramid: pyramid, venn: venn, roadmap: roadmap, funnel: funnel, hub: hub, bars: bars, donut: donut };
   function render(b) {
     var x = X[b && b.type];

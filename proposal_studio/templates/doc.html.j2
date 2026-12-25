@@ -210,6 +210,22 @@ u{text-underline-offset:.6mm}
 .ft.v24 .lg{justify-self:end;font-weight:800;color:var(--primary)}.ft.v24 .lg img{height:5mm}
 .st-v24 table.t th{background:var(--table-head);color:#fff}
 .st-v24 .xband.dark{border-radius:0}
+/* 비상 표준·맑은 하늘(style=std): 원본 표준안의 머리 띠·덩어리 띠·요구번호 */
+.xchev{display:flex;flex-direction:column;gap:1.2mm}.xchev .cr{display:grid;grid-template-columns:30mm 40mm 1fr;align-items:center;background:var(--soft);font-size:8.6pt;padding-right:3mm;clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%)}
+.xchev .w{align-self:stretch;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--primary);clip-path:polygon(0 0,calc(100% - 3mm) 0,100% 50%,calc(100% - 3mm) 100%,0 100%);padding:1.4mm 4mm 1.4mm 2mm;text-align:center}
+.xchev .c1 .w{background:var(--primary-dark)}.xchev .c2 .w{background:#0b8a72}.xchev b{padding-left:3mm;color:var(--primary-dark)}
+.st-std .pg[data-sid]:before{content:"";position:absolute;left:0;top:0;width:24mm;height:24mm;background:#f6cf2e;clip-path:polygon(0 0,100% 0,0 100%);opacity:.95}
+.st-std .hd.v24{border-bottom:0;margin:0 10mm;padding-top:11mm}
+.st-std .hd.v24 .hex{z-index:1;width:17mm;height:15mm;background:linear-gradient(160deg,#35a8de,#0a5f9e);font-family:'Nanum Myeongjo',serif;font-size:19pt}
+.st-std .hd.v24 h1{font-size:16pt;color:#3a3a3a;font-weight:700}
+.st-std .hd.v24 .pill{margin-bottom:-6mm;border-radius:6px;background:#0a83c2;box-shadow:none;font-size:7.8pt;padding:1.6mm 4mm}
+.st-std .sect{font-size:13pt;color:#4a4a4a;margin-top:5mm}
+.st-std .reqtag{margin-left:auto;font-size:7.6pt;font-weight:400;color:#555}
+.st-std .headbar{background:linear-gradient(90deg,#1b86c6,#0a5f9e);clip-path:none;padding:1.8mm 5mm 1.8mm 11mm;position:relative}
+.st-std .headbar:after{content:"";position:absolute;left:0;top:0;bottom:0;right:auto;width:8mm;background:linear-gradient(135deg,#cfe6f6 0 50%,#f6cf2e 50%);clip-path:polygon(0 0,35% 0,100% 100%,0 100%)}
+.st-std .btitle:before{content:"";display:inline-block;width:3mm;height:3mm;border-radius:50%;background:#0a7fc0;box-shadow:-1.6mm 0 0 #7fd0ee;margin:0 1.6mm 0 1.6mm}
+.st-std table.t th{background:#0a6aa8}.st-std table.t td:first-child{background:#eef1f5;font-weight:700}
+.st-std .diagram svg[viewBox="0 0 440 220"]{max-height:46mm!important}
 .xarch{display:flex;flex-direction:column;align-items:stretch;gap:1.6mm}
 .xarch .roof{margin:0 6mm;height:16mm;clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--secondary-soft);display:flex;align-items:flex-end;justify-content:center;padding-bottom:2mm}
 .xarch .roof span{font-weight:900;font-size:9.5pt;color:var(--primary-dark)}

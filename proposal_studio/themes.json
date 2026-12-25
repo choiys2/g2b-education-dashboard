@@ -26,6 +26,32 @@
    "logos": "visang"
   },
   {
+   "id": "std24",
+   "name": "비상 표준·맑은 하늘",
+   "desc": "노란 삼각 머리·파란 육각 장 배지·장 이름·파란 덩어리 띠·요구번호 표시",
+   "best_for": "KERIS·교육부 연수 공모, 비상교육 주관 제안",
+   "vars": {
+    "primary": "#0a7fc0",
+    "primary-dark": "#0f4c81",
+    "secondary": "#2BB5EC",
+    "secondary-soft": "#E5F4FC",
+    "accent": "#2BB5EC",
+    "ink": "#1A1D23",
+    "muted": "#5A6470",
+    "line": "#C9D3DE",
+    "soft": "#F2F6FA",
+    "table-head": "#0a6aa8",
+    "table-head-ink": "#ffffff",
+    "cover-bg": "#7fd0ee",
+    "cover-band": "#14284B",
+    "radius": "2px"
+   },
+   "deco": "waves",
+   "style": "std",
+   "logos": "visang",
+   "ref": "표준안 ver2 lt_sky"
+  },
+  {
    "id": "visang24",
    "name": "비상 2024 표준",
    "desc": "하늘색 표지 카드·육각 장 배지·남색 사선 절 띠·장별 쪽 번호(Ⅰ-3)·바닥글 발주처/비상 로고",
