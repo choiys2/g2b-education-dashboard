@@ -1369,6 +1369,7 @@ function bindChecks(){  document.querySelectorAll("[data-check]").forEach(b=>b.o
 /* ───────── ▶ 전체 진행: 분석 → 기획 → (승인) → 골격 → 절 초안(하나씩) → 넘친 쪽 → 수치 → 점검 → 제출 목록 ─────────
    각 단계는 기존 단추를 그대로 눌러 하나씩 처리한다. 이미 끝난 단계는 건너뛰고, 멈추면 다음에 이어서 한다. */
 const AUTO={on:false,stop:false,steps:[],note:""};
+const OPTIONAL=["처음 읽는 위원 검토","문제 절 고치기"]; /* 다듬기 단계: 건너뛰어도 결과물이 나온다 */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=600000){const t=Date.now();while(Date.now()-t<ms){if(AUTO.stop)return false;try{if(fn())return true}catch(e){}await sleep(250)}return false}
 async function go(step){S.step=step;S.err="";paint();await sleep(200)}
@@ -1380,9 +1381,10 @@ function autoPanel(){let el=$("#autoPanel");if(!AUTO.steps.length){el?.remove();
   el.innerHTML=`<h3>▶ 전체 진행 <span class="chip ${AUTO.on?"acc":""}">${AUTO.on?"진행 중":AUTO.steps.some(x=>x.msg==="검토 대기"||x.msg==="확인 필요")?"내 확인 대기":"멈춤"}</span></h3>
   <ol>${AUTO.steps.map(x=>`<li class="${x.st||""}"><span class="m">${icon[x.st]||""}</span><span>${h(x.name)}</span><small>${h(x.msg||"")}</small></li>`).join("")}</ol>
   ${AUTO.note?`<div class="note" style="margin-bottom:8px">${h(AUTO.note)}</div>`:""}
-  <div class="row" style="justify-content:flex-end">${AUTO.on?`<button class="btn" id="autoStop">멈추기(이 단계 끝나고)</button>`:`<button class="btn" id="autoClose">닫기</button><button class="btn run" id="autoAgain">${AUTO.steps.some(x=>x.msg==="검토 대기")?"승인하고 이어서 진행":AUTO.steps.some(x=>x.msg==="확인 필요")?"추천 그림으로 확정하고 이어서 진행":"이어서 진행"}</button>`}</div>`;
+  <div class="row" style="justify-content:flex-end">${AUTO.on?`${AUTO.steps.some(x=>x.st==="run"&&OPTIONAL.includes(x.name))?`<button class="btn run" id="autoSkip">이 단계 건너뛰기</button>`:""}<button class="btn" id="autoStop">멈추기(이 단계 끝나고)</button>`:`<button class="btn" id="autoClose">닫기</button><button class="btn run" id="autoAgain">${AUTO.steps.some(x=>x.msg==="검토 대기")?"승인하고 이어서 진행":AUTO.steps.some(x=>x.msg==="확인 필요")?"추천 그림으로 확정하고 이어서 진행":"이어서 진행"}</button>`}</div>`;
   el.querySelector("li.run,li.err,li.wait")?.scrollIntoView({block:"nearest"});
   const st=$("#autoStop");if(st)st.onclick=()=>{AUTO.stop=true;AUTO.note="지금 하는 단계를 마치고 멈춥니다.";autoPanel()};
+  const sk=$("#autoSkip");if(sk)sk.onclick=()=>{AUTO.skip=true;ctl?.abort();AUTO.note="이 단계를 건너뛰고 다음으로 갑니다.";autoPanel()};
   const cl=$("#autoClose");if(cl)cl.onclick=()=>{AUTO.steps=[];autoPanel()};const ag=$("#autoAgain");if(ag)ag.onclick=async()=>{if(AUTO.steps.some(x=>x.msg==="검토 대기")&&S.plan&&!S.plan.approved){await go("plan");await press("approve");await until(()=>S.plan?.approved||S.err,10000)}if(AUTO.steps.some(x=>x.msg==="확인 필요"))await figAccept();runAll(AUTO.opt||{})}}
 function autoAsk(){const e=autoPlan();
   modal(`<h3>▶ 전체 진행</h3><div class="sub">남은 단계를 순서대로 하나씩 처리합니다. 끝난 단계는 건너뛰고, 중간에 멈추면 다음에 그 자리부터 이어 갑니다.</div>
@@ -1390,7 +1392,7 @@ function autoAsk(){const e=autoPlan();
   <div class="warnbox" style="background:var(--warn-soft);color:var(--warn)">예상 AI 작업 약 <b>${e.calls}회</b>(한 번에 1~2분). Claude 사용량이 많은 작업입니다. 아끼려면 '골격·집필'의 <b>무료 AI 초벌</b>을 먼저 쓰고, 여기서는 초벌이 없는 절만 씁니다.</div>
   <label class="f" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="aoApprove" style="width:auto"> 1차 기획을 자동 승인 (끄면 기획 뒤에 멈추고 검토를 기다림)</label>
   <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="aoCheck" checked style="width:auto"> 무료 AI 초벌이 들어온 절은 다시 쓰지 않고 'Claude 검수'만</label>
-  <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="aoFix" checked style="width:auto"> 점검 뒤 처음 읽는 위원 검토 + 문제 절 고치기(90점까지 최대 2회)</label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="aoFix" style="width:auto"> 점검 뒤 처음 읽는 위원 검토 + 문제 절 고치기(선택 · 오래 걸립니다)</label>
   <div class="acts"><button class="btn" data-x>취소</button><button class="btn run" data-ok>시작</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
     m.querySelector("[data-ok]").onclick=()=>{const o={approve:m.querySelector("#aoApprove").checked,check:m.querySelector("#aoCheck").checked,fix:m.querySelector("#aoFix").checked};c();runAll(o)}})}
 async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;AUTO.stop=false;AUTO.note="";const pid=S.pid;
@@ -1419,14 +1421,15 @@ async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;A
     if(AUTO.stop||S.pid!==pid){AUTO.note="멈췄습니다. '이어서 진행'으로 다시 시작합니다.";break}
     if(steps[i].done()){st.st="ok";st.msg="완료";autoPanel();continue}
     st.st="run";st.msg="";autoPanel();S.err="";
-    let r;try{r=await steps[i].run(st)}catch(e){S.err=errText?errText(e):String(e)}
+    let r;AUTO.skip=false;try{r=await steps[i].run(st)}catch(e){S.err=errText?errText(e):String(e)}
+    if(OPTIONAL.includes(steps[i].name)&&!AUTO.stop&&(AUTO.skip||S.err)){AUTO.skip=false;S.err="";st.st="skip";st.msg="건너뜀";autoPanel();continue}
     if(r==="FIG"){st.st="wait";st.msg="확인 필요";AUTO.note="고장이 아닙니다. 추천 그림대로 가려면 아래 단추를 누르세요. 바꾸려면 1차 기획 화면의 '그림 구조'에서 고치고 확정한 뒤 이어서 진행하세요.";break}
     if(r==="WAIT"){st.st="wait";st.msg="검토 대기";AUTO.note="고장이 아닙니다. 1차 기획을 읽어 본 뒤 '승인하고 이어서 진행'을 누르세요.";break}
     if(typeof r==="string"&&r!=="멈춤"){st.st="err";st.msg="필요";AUTO.note=r;break}
     if(S.err){st.st="err";st.msg="오류";AUTO.note=S.err+" — 고친 뒤 '이어서 진행'.";break}
     if(r==="멈춤"||AUTO.stop){st.st="wait";st.msg="멈춤";AUTO.note="멈췄습니다. '이어서 진행'으로 다시 시작합니다.";break}
     st.st="ok";st.msg=st.msg||"완료";autoPanel()}
-  AUTO.on=false;if(AUTO.steps.every(x=>x.st==="ok")){const td=humanTodo();AUTO.note=`끝났습니다. 점검 ${S.qa?.score??"-"}점 · 높음 ${S.qa?.count?.H??"-"}건. 본문·요약서 HTML을 내려받았습니다(브라우저로 열고 인쇄 → PDF).`+(td.length?` 사람이 할 일: ${td.slice(0,4).join(" / ")}`:"")}autoPanel();paint()}
+  AUTO.on=false;if(AUTO.steps.every(x=>x.st==="ok"||x.st==="skip")){const td=humanTodo();AUTO.note=`끝났습니다. 점검 ${S.qa?.score??"-"}점 · 높음 ${S.qa?.count?.H??"-"}건. 본문·요약서 HTML을 내려받았습니다(브라우저로 열고 인쇄 → PDF).`+(td.length?` 사람이 할 일: ${td.slice(0,4).join(" / ")}`:"")}autoPanel();paint()}
 async function draftAll(){const todo=S.sections.filter(s=>!s.status||s.status==="골격");for(const s of todo){if(S.err)break;await draftSection(s.id)}}
 
 /* ───────── 사진 넣기: 자사 사진 올리기 + 공개 라이선스 사진 묶음(출처 자동 표기) ─────────
@@ -1518,7 +1521,7 @@ function fixTargets(q){const by={};(q?.issues||[]).forEach(i=>{if(!i.where||!S.s
 async function runQAOnce(extra){const ov=await measureOverflow().catch(()=>[]);const q=Object.assign(runQA(assemble(),S.spec||{},ov),extra||{},{at:new Date().toISOString()});await save(P("data","qa"),{qa:q});await touch({qaScore:q.score,qaProgress:q.progress});await until(()=>S.qa&&S.qa.score===q.score,8000);return q}
 async function fixLoop(rounds=2,onStep){let q=S.qa||await runQAOnce();
   for(let r=0;r<rounds;r++){if(q.score>=90&&!q.count.H)break;const tg=fixTargets(q);const ids=Object.keys(tg);if(!ids.length)break;const before=q.score;
-    let k=0;for(const id of ids){if(AUTO.stop||S.err)return q;k++;onStep&&onStep(`${r+1}회차 ${k}/${ids.length} · ${id}`);await fixSection(id,tg[id]);await sleep(200)}
+    let k=0;for(const id of ids){if(AUTO.stop||AUTO.skip||S.err)return q;k++;onStep&&onStep(`${r+1}회차 ${k}/${ids.length} · ${id}`);await fixSection(id,tg[id]);await sleep(200)}
     if(S.goldfish&&!S.goldfish.applied)await save(P("data","goldfish"),{goldfish:Object.assign({},S.goldfish,{applied:true})});
     q=await runQAOnce();if(q.score<=before)break}  // 더 오르지 않으면 같은 일을 반복하지 않음
   q=await runQAOnce({fixed:true});return q}

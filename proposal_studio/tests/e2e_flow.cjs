@@ -253,6 +253,18 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await C('#btnAuto'); await pg.waitForTimeout(300); await C('.modal [data-ok]');
   for (let k = 0; k < 3; k++) { await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 120000 }).catch(() => {}); if (await pg.evaluate(() => AUTO.steps.every(x => x.st === 'ok'))) break; await C('#autoAgain'); await pg.waitForTimeout(600); }
   ok('전체 진행: 단추만 눌러 끝까지', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok')), await pg.evaluate(() => AUTO.steps.map(x => x.name + ':' + x.st).join(' ') + ' | ' + AUTO.note));
+  // 다듬기 단계는 건너뛸 수 있고 결과물까지 간다
+  await C('#autoClose'); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '건너뛰기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
+  await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
+  await C('#btnAuto'); await pg.waitForTimeout(300);
+  ok('전체 진행: 위원 검토·고치기는 기본 꺼짐', await pg.evaluate(() => !document.querySelector('#aoFix').checked));
+  await pg.evaluate(() => { window.__gf = runGoldfish; runGoldfish = async () => { await new Promise(r => setTimeout(r, 2500)); S.err = '시험 실패'; }; });
+  await C('.modal #aoFix'); await C('.modal [data-ok]');
+  for (let k = 0; k < 3; k++) { await pg.waitForFunction(() => (!AUTO.on && AUTO.steps.length) || document.querySelector('#autoSkip'), null, { timeout: 120000 }).catch(() => {}); if (await pg.$('#autoSkip')) break; await C('#autoAgain'); await pg.waitForTimeout(600); }
+  await C('#autoSkip').catch(() => {});
+  await pg.waitForFunction(() => !AUTO.on, null, { timeout: 120000 }).catch(() => {});
+  ok('전체 진행: 다듬기 단계를 건너뛰고 끝까지', await pg.evaluate(() => AUTO.steps.find(x => x.name === '처음 읽는 위원 검토')?.st === 'skip' && AUTO.steps.at(-1).st === 'ok'), await pg.evaluate(() => AUTO.steps.map(x => x.name + ':' + x.st).join(' ') + ' | ' + AUTO.note));
+  await pg.evaluate(() => { runGoldfish = window.__gf; });
   ok('페이지 오류 없음', errs.length === 0, errs.slice(0, 5).join(' | '));
   console.log(log.join('\n')); console.log(fail.join('\n')); console.log(`통과 ${log.length} / 실패 ${fail.length}`);
   await b.close();
