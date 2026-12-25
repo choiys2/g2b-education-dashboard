@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-주간 경영 보고(최근 7일) - live/weekly.html (사이트 full/weekly.html) + live/weekly_mail.txt(메일 본문용 평문)
+주간 경영 보고(최근 7일) - live/weekly.html (사이트 full/weekly.html) + 메일 본문은 같은 페이지의 복사 단추(암호화된 화면 안). 평문 파일은 만들지 않는다
 
 매일 배포 때 다시 만들어지는 '최근 7일' 스냅샷이다. 월요일 아침 열면 지난 한 주 요약이 된다.
 입력: combine_dashboard.py 가 남기는 live/_weekly_inputs.json, briefings/*.json
@@ -72,7 +72,8 @@ def main():
         lines += [f"  - {t}" for t, _ in items] or ["  - 해당 없음"]
         lines.append("")
     lines.append("대시보드(회사 이메일 로그인): https://vs-insight.pages.dev/full/")
-    OUT_TXT.write_text("\n".join(lines), encoding="utf-8")
+    mail = "\n".join(lines)
+    OUT_TXT.unlink(missing_ok=True)  # 2026-12-25: 평문 배포 중단(지난 수집 묶음에 남은 파일도 지움)
 
     e = html.escape
 
@@ -98,7 +99,8 @@ a{{color:inherit}} .none{{color:var(--muted);font-size:13px;margin:0}} .bar{{dis
 @media print{{.bar{{display:none}}}}
 </style></head><body><div class="wrap">
 <h1>B2G 주간 보고</h1><p class="sub">{wk} ~ {today.isoformat()} · 매일 자동 갱신(최근 7일) · 나라장터·경쟁사 카탈로그·조간 브리핑 기준</p>
-<div class="bar"><a href="./">대시보드로</a><a href="weekly_mail.txt" download>메일 본문(텍스트)</a><button onclick="print()">인쇄·PDF 저장</button></div>
+<div class="bar"><a href="./">대시보드로</a><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('mail').value).then(()=>{{this.textContent='복사했습니다'}},()=>{{const m=document.getElementById('mail');m.hidden=false;m.select();this.textContent='아래 글을 복사하세요'}})">메일 본문 복사</button><button onclick="print()">인쇄·PDF 저장</button></div>
+<textarea id="mail" hidden readonly rows="14" style="width:100%">{e(mail)}</textarea>
 {body}</div></body></html>""", encoding="utf-8")
     print(f"weekly: 신규 {len(new_bids)} · 마감임박 {len(due)} · 조기경보 {len(early)} · 신규과정 {len(new_courses)} · 브리핑 {len(briefs)}")
 

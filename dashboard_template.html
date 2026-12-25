@@ -848,10 +848,11 @@ svg { max-width: 100%; }
 html.vs-side body{padding-left:96px;}
 .vside{position:fixed;left:0;top:0;bottom:0;width:88px;z-index:60;overflow-y:auto;overflow-x:hidden;background:var(--surface);border-right:1px solid var(--border,#e5e7eb);padding:10px 6px 20px;box-shadow:2px 0 12px rgba(0,0,0,.05);scrollbar-width:thin;}
 .vside-g{margin-bottom:10px;}.vside-h{font-size:10px;font-weight:800;color:var(--gc);text-align:center;letter-spacing:.2px;padding:6px 2px 4px;border-top:2px solid var(--gc);margin:0 6px 2px;}
-.vside-i{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:8px 2px;border-radius:var(--r-5);cursor:pointer;color:var(--ink-2);text-align:center;font-size:11px;line-height:1.25;word-break:keep-all;}
+.vside-i{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:8px 2px;border-radius:var(--r-5);cursor:pointer;color:var(--ink-2);text-align:center;font-size:12px;line-height:1.25;word-break:keep-all;}
+.vside-i{overflow-wrap:anywhere;padding-left:0;padding-right:0;}.vside-h{overflow-wrap:anywhere;margin-left:2px;margin-right:2px;}
 .vside-i .ic{font-size:20px;line-height:1;}.vside-i:hover{background:var(--surface-2);color:var(--ink);}
 .vside-i[aria-current="page"]{background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--ink);font-weight:800;box-shadow:inset 3px 0 0 var(--gc);}
-.vside-i:focus-visible{outline:2px solid var(--gc);outline-offset:-2px;}.vside-x{font-size:10.5px;color:var(--muted);}.vside-x::before{content:'↗';font-size:14px;}
+.vside-i:focus-visible{outline:2px solid var(--gc);outline-offset:-2px;}.vside-x{font-size:12px;color:var(--muted);}.vside-x::before{content:'↗';font-size:14px;}
 @media (max-width:760px){html.vs-side body{padding-left:0;padding-bottom:78px;}.vside{top:auto;right:0;width:auto;height:70px;display:flex;overflow-x:auto;overflow-y:hidden;padding:4px 6px;border-right:0;border-top:1px solid var(--border,#e5e7eb);box-shadow:0 -2px 12px rgba(0,0,0,.08);}
 .vside-g{display:flex;margin:0;}.vside-h{writing-mode:vertical-rl;border-top:0;border-left:2px solid var(--gc);margin:4px 2px;padding:2px;font-size:9.5px;}.vside-i{width:64px;flex:0 0 64px;padding:6px 2px;}.vside-i[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--gc);}}
 @media print{.vside{display:none;}html.vs-side body{padding-left:0;}}
@@ -11605,7 +11606,7 @@ html.gd-skin header.top > .gd-hero svg{display:block;width:100%;height:100%;}
 html.gd-skin header.top > .gd-veil{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,251,240,.94) 0%,rgba(255,250,238,.82) 34%,rgba(255,250,238,0) 58%);}
 html.gd-skin.gd-skin.gd-skin.gd-skin header.top h1{color:#2d2219;text-shadow:none;max-width:560px;}
 html.gd-skin header.top h1::before{content:'VIVASAM GARDEN VILLAGE';display:block;font-size:11px;font-weight:900;letter-spacing:2.6px;color:#6aa53a;margin-bottom:6px;}
-html.gd-skin header.top .sub{color:#5b4632;max-width:520px;}
+html.gd-skin header.top .sub{color:#5b4632;max-width:440px;}
 html.gd-skin header.top .head-search{max-width:520px;}
 html.gd-skin.gd-skin.gd-skin.gd-skin header.top .search-box{background:rgba(255,253,247,.94);border:1px solid rgba(160,120,70,.3);border-radius:14px;color:#2d2219;box-shadow:0 8px 20px -12px rgba(60,40,20,.5);}
 html.gd-skin.gd-skin.gd-skin.gd-skin header.top .search-box::placeholder{color:#a08a6e;}
