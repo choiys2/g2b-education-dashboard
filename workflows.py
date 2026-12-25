@@ -357,11 +357,6 @@ def render():
         for p in w["phases"]:
             lanes = "".join('<div class="wf-lane">' + '<span class="wf-ar">→</span>'.join(_node(t) for t in ln.split(" > ")) + "</div>" for ln in p["lanes"])
             links = "".join(f'<span class="wf-lk {lvl}" data-goto="{F[k][0]}" data-anchor="{F[k][1]}">{E(F[k][2])}</span>' for k, lvl in p["links"])
-            try:
-                TN = __import__("ai_ops").TOOLS
-            except Exception:  # noqa: BLE001
-                TN = {}
-            links += "".join(f'<span class="wf-lk ai" data-adm="aiops" data-anchor="ait-{n}">🤖 {E(TN.get(n, ""))}</span>' for n in _tools(w["id"], p["name"]) if n in TN)
             links = links or '<span style="font-size:12px;color:var(--muted);">연계 화면 없음</span>'
             gaps = "".join(f'<div class="wf-gap">{E(g)}</div>' for g in p["gaps"])
             seen, items = set(), []

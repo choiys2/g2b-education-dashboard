@@ -39,7 +39,7 @@ export function wordCloud(g, w, h, words, color) {
 export function buildCity(c) {
   const { world, std, box, night, day, rainy, snowy, season, Q, o } = c;
   const rnd = mulberry(20261219);
-  const dyn = { cars: [], signals: [], books: [], disposables: [] };
+  const dyn = { signals: [], books: [], disposables: [] };
 
   /* ===== 1. 도로 ===== */
   const asphalt = canvasTex(128, 128, (g, w, h) => { const r = mulberry(5); g.fillStyle = '#3b4048'; g.fillRect(0, 0, w, h); for (let i = 0; i < 800; i++) { g.fillStyle = `rgba(${r() > .5 ? '255,255,255' : '0,0,0'},${r() * .07})`; g.fillRect(r() * w, r() * h, 2, 2); } }, [60, 2]);
@@ -124,11 +124,11 @@ export function buildCity(c) {
     truck(col) { const g = new THREE.Group(); box(1.7, 1.9, 2.1, mat('b', col), 2.1, 1.35, 0, g); box(.15, .7, 1.9, glassM, 2.95, 1.7, 0, g, false); box(4.2, 2.3, 2.2, mat('b', '#f8fafc', .6, .1), -.9, 1.7, 0, g); box(4.22, .4, 2.22, mat('b', '#00B3E3', .5, .1), -.9, 1.1, 0, g, false); wheels(g, [-2.3, -.4, 2.2], .95, .42); headlights(g, 3.0, .9, .7); return { g, len: 6.2, v: 3.8 }; },
     van(col) { const g = new THREE.Group(); box(3.6, 1.3, 1.6, mat('b', col), 0, .95, 0, g); box(1.2, .6, 1.62, glassM, 1.0, 1.35, 0, g, false); wheels(g, [-1.2, 1.2], .74); headlights(g, 1.81, .8, .55); return { g, len: 3.8, v: 4.2 }; },
   };
-  const plan = [['bus', '#00B3E3', -1, 60], ['sedan', '#ef4444', 1, -60], ['truck', '#f59e0b', -1, 10], ['taxi', '', 1, -20], ['sedan', '#2563eb', -1, -30], ['van', '#8b5cf6', 1, 25], ['bus', '#22c55e', 1, 70], ['sedan', '#f8fafc', 1, 50], ['truck', '#ef4444', -1, -55], ['taxi', '', -1, 35], ['van', '#0ea5e9', -1, 80]];
+  // 차량은 5대를 세워 둔다(2026-12-26 사용자 지시: 움직임 때문에 느려짐). 버스는 정류장 앞.
+  const plan = [['bus', '#00B3E3', -1, STOP.x + 1.6], ['sedan', '#ef4444', 1, -34], ['taxi', '', -1, -24], ['truck', '#f59e0b', 1, 36], ['van', '#8b5cf6', -1, 46]];
   plan.forEach(([kind, col, dir, x], k) => {
-    const K = KINDS[kind](col); const g = K.g; g.position.set(x, 0, dir > 0 ? LANE.east : LANE.west); g.rotation.y = dir > 0 ? 0 : Math.PI;
-    g.traverse(n => { if (n.isMesh) n.castShadow = Q > 1; });
-    g.userData = { dir, v0: K.v + (k % 3) * .5, v: K.v, len: K.len, bus: !!K.bus, dwell: 0, served: false }; world.add(g); dyn.cars.push(g);
+    const g = KINDS[kind](col).g; g.position.set(x, 0, dir > 0 ? LANE.east : LANE.west); g.rotation.y = dir > 0 ? 0 : Math.PI;
+    world.add(g);
   });
 
   /* ===== 6. 버스 정류장 ===== */
@@ -175,18 +175,6 @@ export function buildCity(c) {
   const update = (dt) => {
     if (puddles.length) { const tt = performance.now() / 1400; puddles.forEach(m => { const k = 1 + Math.sin(tt + m.userData.ph) * .06; m.scale.set(k, k, 1); }); }
     clock += dt; const cyc = clock % 20; const ph = cyc < 12 ? 'green' : cyc < 14 ? 'yellow' : 'red'; if (ph !== phase) setSignal(ph);
-    const cars = dyn.cars;
-    cars.forEach(a => {
-      const u = a.userData; let target = u.v0;
-      // 앞차와 간격 유지
-      cars.forEach(b => { if (b === a || b.userData.dir !== u.dir) return; const gap = (b.position.x - a.position.x) * u.dir - (b.userData.len + u.len) / 2; if (gap > 0 && gap < 7) target = Math.min(target, b.userData.v * Math.max(0, (gap - 1.5) / 5.5)); });
-      // 빨간불 정지선
-      if (phase !== 'green') { const line = u.dir > 0 ? -11 : 11, d = (line - a.position.x) * u.dir - u.len / 2; if (d > -.5 && d < 7) target = Math.min(target, Math.max(0, d - .2) * 1.1); }
-      // 버스 정류장 정차
-      if (u.bus && u.dir < 0) { const d = a.position.x - (STOP.x + 1.6); if (u.dwell > 0) { u.dwell -= dt; target = 0; } else if (d > -.3 && d < 8 && !u.served) { target = Math.min(target, Math.max(.3, d * .7)); if (d < .4) { u.dwell = 4; u.served = true; } } if (a.position.x > STOP.x + 20) u.served = false; }
-      u.v += (target - u.v) * Math.min(1, dt * 2.2); a.position.x += u.dir * u.v * dt;
-      if (a.position.x > 80) a.position.x = -80; else if (a.position.x < -80) a.position.x = 80;
-    });
   };
   return { update, stop: { pos: new THREE.Vector3(STOP.x, 3.0, STOP.z), paperPos: new THREE.Vector3(STOP.x + 3.5, 2.8, STOP.z + .4), cam: new THREE.Vector3(STOP.x - 2, 3.3, 24), target: new THREE.Vector3(STOP.x - .5, 1.5, STOP.z) }, books: dyn.books };
 }
