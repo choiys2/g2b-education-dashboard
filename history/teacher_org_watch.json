@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-24 23:17",
- "since": "2026-06-27",
+ "generated": "2026-12-25 23:14",
+ "since": "2026-06-28",
  "weeks": [
   "2026-06-29",
   "2026-07-06",
@@ -620,7 +620,7 @@
   {
    "name": "전교조",
    "cat": "union",
-   "n": 62,
+   "n": 60,
    "weekly": [
     0,
     0,
@@ -643,7 +643,7 @@
     0,
     0,
     0,
-    24,
+    22,
     9,
     7,
     10,
@@ -653,11 +653,11 @@
     "성명·입장": 26,
     "교권·처우": 3,
     "평가·입시": 5,
-    "리더십": 8,
+    "리더십": 7,
     "AI·디지털": 1
    },
    "r4": 38,
-   "p4avg": 12.0,
+   "p4avg": 11.0,
    "last": "2026-12-24",
    "all": [
     {
@@ -1163,7 +1163,7 @@
   {
    "name": "교사노조연맹",
    "cat": "union",
-   "n": 62,
+   "n": 63,
    "weekly": [
     0,
     0,
@@ -1187,22 +1187,45 @@
     0,
     0,
     0,
-    7,
+    5,
     24,
     23,
-    8
+    11
    ],
    "tags": {
-    "리더십": 18,
-    "평가·입시": 5,
-    "성명·입장": 26,
+    "리더십": 19,
+    "평가·입시": 4,
+    "성명·입장": 24,
     "교권·처우": 6,
     "협약·제휴": 1
    },
-   "r4": 62,
+   "r4": 63,
    "p4avg": 0.0,
-   "last": "2026-12-24",
+   "last": "2026-12-25",
    "all": [
+    {
+     "t": "경북교사노조 제5대 지도부 출범 앞둬…이미희·○○○ 당선",
+     "d": "2026-12-25",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261225024278180",
+     "tg": [
+      "리더십"
+     ]
+    },
+    {
+     "t": "세종교사노동조합 \" 교육청 학교 안전 강화 직접적인 책임져야\"",
+     "d": "2026-12-25",
+     "src": "cctimes.kr",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "[패트롤]경북도-경북개발공사-경북교사노동조합-코레일 경북본부",
+     "d": "2026-12-25",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261225022358149",
+     "tg": []
+    },
     {
      "t": "세종교사노조 \"학교안전 대책, 장비 설치로 끝나선 안 돼\"",
      "d": "2026-12-24",
@@ -1696,30 +1719,6 @@
      "tg": [
       "리더십"
      ]
-    },
-    {
-     "t": "세종교사노조 \"교사 84%, 학교에서 충분히 보호 못받는다 느껴\"",
-     "d": "2026-12-02",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBFZ1B2amx1OEVUdktKcGN5al9jMjRLaGVUME1EcHB4bGg2UHVuZkhWU0hoYjk1cGdvQlVPYmRDVWlDckdLWldHWVlDSW1VZE1HaGRsb1pLVFQ2Y2_SAWBBVV95cUxOTzNmSTY0UndHdUtmUGhPMFBlZzdTdWl3STF5eUFqRDhCNDhFT0VKVjRibE1SQkc0VktzdkJfT3ZVUmtGTlhQZ1BxbF9YZkMtVkc0RE5TckM2S1FnR0w3ZnA?oc=5",
-     "tg": []
-    },
-    {
-     "t": "교사노조 \"학교 외부인 출입 제한, 제대로 안 이뤄져‥인력·예산 필요\"",
-     "d": "2026-12-02",
-     "src": "MBC 뉴스",
-     "u": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1qME9MYXk2TWNUbmNCbHIya2NPM3lncWdkT0VSR05jY25aUzFESTdaX1ZrREk3X0tLS0ZXbE5kcUx0UWNXbTh0MjNRSkgtZ2RNRzc1bHBfOFJJM2Zrb0t0MW1VRzN6X0J0Q3EwZngybzdVYm9ZSEJz0gF3QVVfeXFMUHQxdnhReFRkTVdwVlAxM2E3dVFicmtRdlBlRFdQOXpvVTAxSmM4Y3NlVXJBOUMwcjd2cl9uaGpXWktyVnR1cGcwWmNUX1pNRXBjQ25RVGYtenBsel9vUUF2TVBObnlTaXdDVUljcEVSUDJPSEp3STQ?oc=5",
-     "tg": []
-    },
-    {
-     "t": "충북교사노조 \"시험관리 지침 졸속…지속 가능한 대책 마련해야\"",
-     "d": "2026-12-01",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9YVTJVVjdfcnc1RHEwVDFMU3FwaF8wbEkwekd1RDJQZXNtZ0lyT0dJaVBES0U4bjlmYklZRF9QQ19FSkkwSWVsZG13OVpiYVJlV2ttSk5mTVF2QjjSAWBBVV95cUxQZFlTellsYlh5MURCUDdxLWpMS1UwX3NzbHhJY21MQVZ4NkhRbG95cTROb25aRHJJLVAyTXpkTzkzQ28wTmVkQ3J1Z2pRQzdNZmdLTW13aVBXVTRYSTJZU3U?oc=5",
-     "tg": [
-      "성명·입장",
-      "평가·입시"
-     ]
     }
    ]
   },
@@ -1886,7 +1885,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 65,
+   "n": 63,
    "weekly": [
     0,
     0,
@@ -1911,17 +1910,17 @@
     0,
     0,
     0,
-    27,
+    25,
     21,
     17
    ],
    "tags": {
-    "AI·디지털": 14,
+    "AI·디지털": 13,
     "평가·입시": 3,
     "협약·제휴": 3,
-    "연수·행사": 6
+    "연수·행사": 5
    },
-   "r4": 65,
+   "r4": 63,
    "p4avg": 0.0,
    "last": "2026-12-24",
    "all": [
@@ -4803,6 +4802,17 @@
  ],
  "leadership": [
   {
+   "t": "경북교사노조 제5대 지도부 출범 앞둬…이미희·○○○ 당선",
+   "d": "2026-12-25",
+   "src": "ekn.kr",
+   "u": "https://www.ekn.kr/web/view.php?key=20261225024278180",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
    "t": "부산교사노조, 위원장 ○○○·수석부위원장 ○○○ 당선",
    "d": "2026-12-23",
    "src": "edupress.kr",
@@ -5006,17 +5016,6 @@
    "d": "2026-12-16",
    "src": "kado.net",
    "u": "https://www.kado.net/news/articleView.html?idxno=2091970",
-   "tg": [
-    "리더십"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "강원교사노조 제6대 위원장에 ○○○",
-   "d": "2026-12-16",
-   "src": "kwnews.co.kr",
-   "u": "https://www.kwnews.co.kr/article/20261216501944",
    "tg": [
     "리더십"
    ],
