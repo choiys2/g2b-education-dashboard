@@ -24,15 +24,12 @@ def rows():
     tp = _j("history/teacher_pulse.json", {}) or {}
     tg = _j("history/teacher_group_news.json", {}) or {}
     fc = _j("history/firecrawl_usage.json", {}) or {}
-    br = [x for x in ((ai.get("briefing") or {}).get("ai") or []) if x.get("n") == "Gemini"]
     nerr = (tp.get("src_err") or {}).get("검색A")
     nvia = (tg.get("via") or {}).get("naver")
     R = [
-        ("Gemini(무료 AI 1순위)", ai.get("gemini_key"), (ai.get("briefing") or {}).get("at") if any(x.get("ok") for x in br) else None,
-         "정상" if any(x.get("ok") for x in br) else ("실패" if br else "기록 없음"), "한도 초과·모델 종료 시 예비 순서로 자동 전환"),
-        ("Workers AI(예비 2순위)", ai.get("cf_key"), None, "설정됨" if ai.get("cf_key") else "미설정", "배포 키와 공용 — 배포가 되면 유효"),
-        ("Groq(예비 3순위)", ai.get("groq_key"), None, "설정됨" if ai.get("groq_key") else "미설정", "무료 등급 키 등록 시 예비 1단 추가(선택)"),
-        ("OpenAI(예비 4순위, 크레딧 있을 때)", ai.get("openai_key"), None, "설정됨" if ai.get("openai_key") else "미설정", "크레딧 소진 시 자동 건너뜀"),
+        ("Workers AI(짧은 일 1순위)", ai.get("cf_key"), None, "설정됨" if ai.get("cf_key") else "미설정", "배포 키와 공용 — 배포가 되면 유효"),
+        ("Groq(긴 글 1순위)", ai.get("groq_key"), None, "설정됨" if ai.get("groq_key") else "미설정", "무료 등급, 짧은 일은 2순위"),
+        ("OpenAI(마지막 예비, 크레딧 있을 때)", ai.get("openai_key"), None, "설정됨" if ai.get("openai_key") else "미설정", "크레딧 소진 시 자동 건너뜀"),
         ("네이버 검색(커뮤니티·단체 소식)", None, tp.get("generated") if not nerr else None,
          f"실패({nerr})" if nerr else ("실패(0건)" if nvia == 0 else "정상"),
          "401 = 키 인증 실패 → 네이버 개발자센터에서 재발급 후 시크릿 교체" if (nerr == "401" or nvia == 0) else "-"),

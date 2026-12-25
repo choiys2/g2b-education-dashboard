@@ -1,5 +1,5 @@
 name: AI 연결 시험(수동)
-# Gemini·Cloudflare Workers AI·OpenAI·GitHub Models·Groq 각각에 공개 문장 1개로 한 번씩 호출해 응답 여부만 찍는다(키 값은 찍지 않음).
+# Cloudflare Workers AI·OpenAI·GitHub Models·Groq 각각에 공개 문장 1개로 한 번씩 호출해 응답 여부만 찍는다(키 값은 찍지 않음).
 on:
   workflow_dispatch:
 permissions:
@@ -15,7 +15,6 @@ jobs:
           python-version: "3.12"
       - name: 세 AI 시험 호출
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 실험용(수동 비교 초안만)
@@ -25,6 +24,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
+          import time
           import gemini_client as g
           P = '다음 문장의 핵심어 2개를 JSON {"k": [..]} 로: "교육청 서·논술형 평가 연수가 늘고 있다"'
           def run(name, fn):
@@ -33,13 +33,17 @@ jobs:
                   print(f"{name}: {'성공 → ' + str(r)[:80] if r is not None else '응답 없음(키 없음·한도·오류)'}")
               except Exception as e:
                   print(f"{name}: 실패 → {g.mask(str(e))[:160]}")
-          run("1) Gemini", lambda: g._gemini(P, retries=1) if g.key() else None)
           run("3) Cloudflare Workers AI", lambda: g.cf_ai(P))
           t1=time.time(); run("7) NVIDIA(실험용)", lambda: g.nvidia_chat(P)); print(f"NVIDIA 걸린 시간: {time.time()-t1:.0f}초")
           run("4) OpenAI", lambda: g.openai_chat(P))
           run("5) GitHub Models(2026-07-30 서비스 종료)", lambda: g.gh_models(P))
           run("6) Groq", lambda: g.groq_chat(P))
-          print("사용 모델(Gemini):", g.model())
+          L = '연수 주제 6개를 JSON 목록 [{"keyword":"..","topic":".."}] 로만 답하라: 문해력, 진로, 평가, 디지털, 독서, 상담'
+          for n, f in (("Workers AI", g.cf_ai), ("Groq", g.groq_chat)):
+              run("목록 답 " + n, lambda f=f: (lambda r: r if r is None else f"{type(r).__name__} {len(r)}개")(f(L)))
+          import rfp_analysis, doc_text
+          T = "교원 직무연수 위탁 운영 과업지시서\\n" + "과업 내용: 온라인 직무연수 15차시, 대상 초·중등 교원 300명, 이수율 90% 이상. 평가: 기술 80 가격 20.\\n" * 260
+          run("긴 제안요청서 형식", lambda: list(g.generate_json(rfp_analysis.PROMPT + "시험 공고\\n기관: 시험\\n\\n문서 본문:\\n" + doc_text.squeeze(T), public=True)))
           PY
       - name: 네이버 검색·데이터랩 시험(응답 코드만)
         env:

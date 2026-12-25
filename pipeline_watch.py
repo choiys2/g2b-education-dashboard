@@ -57,7 +57,7 @@ def checks():
     ai = _j("history/ai_insights_status.json", {}) or {}
     _ad = ai.get("date", "")
     _today = datetime.now(KST).date().isoformat()
-    _pv = ai.get("provider") or "Gemini"
+    _pv = ai.get("provider") or "무료 AI"
     _am = (f"오늘 해석 정상({_pv})" if ai.get("ok") else f"오늘 실패({str(ai.get('error', ''))[:30]}) → 이전 해석본 사용") if _ad == _today \
         else f"오늘 실행 기록 없음(마지막 {_ad or '-'}) → 이전 해석본 사용"
     out.append(("AI 해석", bool(ai.get("ok")) and _ad == _today, _am, False))  # False=경고 단계(이전 해석본 유지)
@@ -90,12 +90,13 @@ def checks():
     except Exception as e:  # noqa: BLE001
         out.append(("주간 수집 결과 날짜", False, f"점검 실패({type(e).__name__})", False))
     # AI 결과물이 옛것으로 버티는 '조용한 실패' 감시(2026-12-25: 답을 못 읽어 8일간 옛 키워드를 쓴 사고)
-    kd = str((_j("history/teacher_trend2027_ai.json", {}) or {}).get("date") or "")
-    try:
-        kage = (td - datetime.fromisoformat(kd).date()).days
-    except ValueError:
-        kage = 99
-    out.append(("교사 트렌드 AI 키워드", kage <= 8, f"마지막 {kd or '없음'}" + (f"({kage}일, 7일마다 갱신)" if kage > 8 else ""), False))
+    for nm, f, cap in (("교사 트렌드 AI 키워드", "teacher_trend2027_ai.json", 8), ("경영 스토리라인 해석", "exec_story_last.json", 3)):
+        kd = str((_j("history/" + f, {}) or {}).get("date") or "")
+        try:
+            kage = (td - datetime.fromisoformat(kd).date()).days
+        except ValueError:
+            kage = 99
+        out.append((nm, kage <= cap, f"마지막 {kd or '없음'}" + (f"({kage}일 지남)" if kage > cap else ""), False))
     priv = next((Path(x) for x in (os.environ.get("PRIVATE_DATA_DIR", ""), "_private", "private.local") if x and Path(x).is_dir()), None)
     if priv:
         bd = priv / "reports" / "board" / f"{td:%Y-%m}.json"

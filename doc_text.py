@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""첨부 문서(HWP·HWPX·PDF) -> Gemini 입력. PDF는 파일 그대로, 한글 문서는 본문 텍스트로 바꾼다.
+"""첨부 문서(HWP·HWPX·PDF) -> 본문 텍스트. 공개 공고 문서만 다룬다.
 
 HWP(5.x)는 OLE 복합문서: BodyText/SectionN 스트림(압축 시 raw deflate)의 레코드 중
 HWPTAG_PARA_TEXT(67)가 UTF-16LE 문단 텍스트다. 인라인·확장 컨트롤 문자는 8 wchar 를 차지하므로 건너뛴다.
@@ -61,19 +61,41 @@ def _hwpx_text(data):
     return "\n".join(texts)
 
 
-def to_gemini_input(data, name=""):
-    """-> ('file', mime, bytes) | ('text', None, str) | (None, None, 사유)"""
-    head = data[:8]
-    nm = (name or "").lower()
+def _pdf_text(data):
+    from pypdf import PdfReader  # CI 에서 pip install pypdf
+    return "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(data)).pages[:80])
+
+
+def to_text(data, name=""):
+    """-> (본문, "") 또는 ("", 사유)"""
+    head, nm = data[:8], (name or "").lower()
     try:
         if head.startswith(b"%PDF"):
-            return ("file", "application/pdf", data) if len(data) < 15_000_000 else (None, None, "PDF 용량 초과")
-        if head.startswith(b"\xd0\xcf\x11\xe0") or nm.endswith(".hwp"):
-            t = _hwp5_text(data)
-            return ("text", None, t) if len(t) > 200 else (None, None, "HWP 본문 추출 실패")
-        if head.startswith(b"PK") and (nm.endswith(".hwpx") or b"Contents/" in data[:4000] or True):
-            t = _hwpx_text(data)
-            return ("text", None, t) if len(t) > 200 else (None, None, "압축 문서 본문 없음")
-    except Exception as e:
-        return (None, None, f"추출 오류: {str(e)[:80]}")
-    return (None, None, "지원하지 않는 형식")
+            t, bad = _pdf_text(data) if len(data) < 15_000_000 else "", "PDF 글자 없음(스캔본이거나 용량 초과)"
+        elif head.startswith(b"\xd0\xcf\x11\xe0") or nm.endswith(".hwp"):
+            t, bad = _hwp5_text(data), "HWP 본문 추출 실패"
+        elif head.startswith(b"PK"):
+            t, bad = _hwpx_text(data), "압축 문서 본문 없음"
+        else:
+            return "", "지원하지 않는 형식"
+    except Exception as e:  # noqa: BLE001
+        return "", f"추출 오류: {str(e)[:80]}"
+    return (t, "") if len(t.strip()) > 200 else ("", bad)
+
+
+KEY = re.compile(r"자격|실적|평가|배점|과업|요구|차시|시간|대상|인원|기간|예산|금액|산출|납품|제출|공동수급|하도급|운영|콘텐츠|강사")
+
+
+def squeeze(text, cap=14000):
+    """무료 AI 가 한 번에 읽을 길이로 줄인다: 앞부분 4,000자 + 자격·평가·과업 등 판단에 쓰는 줄 우선, 원래 순서 유지."""
+    text = re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n", text)).strip()
+    if len(text) <= cap:
+        return text
+    lines, head = text[4000:].split("\n"), text[:4000]
+    left, keep = cap - 4100, set()
+    for want in (True, False):
+        for i, ln in enumerate(lines):
+            if i not in keep and bool(KEY.search(ln)) == want and len(ln) + 1 <= left:
+                keep.add(i)
+                left -= len(ln) + 1
+    return head + "\n(중간 일부 생략)\n" + "\n".join(lines[i] for i in sorted(keep))

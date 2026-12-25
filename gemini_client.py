@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
 """
-Gemini API 공용 호출부(배포 과정 전용, 키: 환경변수 GEMINI_API_KEY).
+무료 AI 공용 호출부(배포 과정 전용). 파일 이름은 예전 그대로지만 **Gemini 는 쓰지 않는다**
+(사용자 결정 2026-12-25: AI 스튜디오 토큰은 사용자가 직접 쓴다).
 
-- (2026-12-20) 공개 자료 호출은 Workers AI/Groq 를 먼저, Gemini 는 마지막 예비(AI_ORDER=gemini_first 로 복귀). 안정판 flash(GEMINI_MODEL, 기본 gemini-2.5-flash)를 먼저 쓰고, 최신 flash 는 예비로(2026-12-05: 최신 모델이 가장 혼잡해 503 잦음)
-- JSON 응답 강제(responseMimeType), 파일(PDF 등)은 inline_data 로 첨부
-- 무료 등급 분당 호출 제한을 넘지 않게 호출 사이 간격을 둔다(MIN_INTERVAL)
-- 예비 순서(2026-12-05 사용자 승인 변경): Gemini 가 실패하면 public=True(공개 자료만 담긴 호출)일 때에 한해
-  2순위 Cloudflare Workers AI(무료 일일 사용량, CF_AI_MAX_CALLS 기본 15 — 2026-12-13 상향)
-  (GitHub Models 는 2026-07-30 서비스 종료 — 호출해도 'OK' 만 돌아와 순서에서 뺐다. 함수는 시험용으로만 남김)
-  → 3순위 Groq(무료 등급, GROQ_API_KEY 있을 때만, GROQ_MAX_CALLS 기본 30 — 2026-12-13 상향) → NVIDIA 라이트닝(예비, 5회)
-  (LG EXAONE 은 시간 초과 반복으로 2026-12-16 사용자 결정에 따라 무료 AI 사용에서 뺐다 — exaone_chat 은 항상 None)
-  → 4순위 OpenAI(크레딧 있을 때, OPENAI_MAX_CALLS 기본 5).
-  내부 자료 호출(public=False 기본)은 절대 넘기지 않는다. 키는 로그에 찍지 않는다.
+- 짧은 일: Cloudflare Workers AI → Groq → NVIDIA 라이트닝 → OpenAI(크레딧 있을 때). 긴 글: Groq → Workers AI → 라이트닝 → OpenAI.
+- 실행당 상한: CF_AI_MAX_CALLS·GROQ_MAX_CALLS·OPENAI_MAX_CALLS. LG EXAONE 은 제외(2026-12-16), GitHub Models 는 종료로 시험용만.
+- **내부 자료는 어떤 외부 AI 로도 보내지 않는다**: public=True(공개 자료만 담긴 호출)가 아니면 호출 자체를 막는다.
+- 파일 첨부는 없다. 문서는 doc_text 로 글자를 뽑아 보낸다. 키는 로그에 찍지 않는다.
 """
-import base64
 import json
 import os
 import re
@@ -21,9 +15,6 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-API = "https://generativelanguage.googleapis.com/v1beta"
-MIN_INTERVAL = 6.5  # 초. 무료 등급(분당 약 10회) 여유
-_last = [0.0]
 class _Used(list):
     """이번 실행에서 실제로 응답한 AI 기록(값 없음, 상태 파일용): [(이름, 성공여부, 메모)].
     2026-12-13: 추가될 때마다 사용량 기록(usage_log → D1, 주간 보고)에 횟수만 더한다."""
@@ -36,46 +27,15 @@ class _Used(list):
 
 
 USED = _Used()
-_model = [None]
-_fallbacks = []  # 과부하(503) 때 차례로 넘어갈 다른 flash 모델
 
 
-def key():
-    return os.environ.get("GEMINI_API_KEY")
+def ready():
+    """쓸 수 있는 AI 키가 하나라도 있나(값은 보지 않음)."""
+    return any(os.environ.get(k) for k in ("CLOUDFLARE_API_TOKEN", "GROQ_API_KEY", "NVIDIA_API_KEY", "OPENAI_API_KEY"))
 
 
 def mask(s):
     return re.sub(r"key=[^&\s]+", "key=***", str(s))
-
-
-def _http(url, body=None, timeout=120):
-    req = Request(url, data=json.dumps(body).encode() if body is not None else None,
-                  headers={"Content-Type": "application/json"})
-    with urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
-
-
-def model():
-    if _model[0]:
-        return _model[0]
-    pin = os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
-    name = pin if pin.startswith("models/") else "models/" + pin
-    try:
-        ms = _http(f"{API}/models?key={key()}&pageSize=200").get("models", [])
-        cands = [m["name"] for m in ms if "generateContent" in m.get("supportedGenerationMethods", [])
-                 and "flash" in m["name"] and not re.search(r"lite|image|tts|live|exp|preview|thinking|audio", m["name"])]
-        ver = lambda n: float((re.search(r"gemini-(\d+(?:\.\d+)?)", n) or [0, 0])[1] or 0)
-        if cands:
-            ranked = sorted(set(cands), key=ver, reverse=True)
-            if name in ranked:  # 안정판 우선, 최신 flash 들은 예비(과부하·한도 때 차례로)
-                _fallbacks[:] = [m for m in ranked if m != name][:3]
-            else:
-                name = ranked[0]
-                _fallbacks[:] = ranked[1:4]
-    except Exception:
-        pass
-    _model[0] = name
-    return name
 
 
 CF_AI = "https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model}"
@@ -118,7 +78,7 @@ def cf_ai(prompt, temperature=0.3, as_text=False):
         return None
     _cf_calls[0] += 1
     model_name = os.environ.get("CF_AI_MODEL", "@cf/meta/llama-3.3-70b-instruct-fp8-fast")
-    body = {"temperature": temperature, "max_tokens": 1500,
+    body = {"temperature": temperature, "max_tokens": 4000,
             "messages": [{"role": "user", "content": prompt + ("" if as_text else "\n\n반드시 위에서 정한 형식의 JSON 하나만 출력. 설명 문장 금지.")}]}
     hdr = {"Content-Type": "application/json", "Authorization": f"Bearer {tok}"}
     gw = os.environ.get("CF_AIG_ID", "vs-insight")  # 2026-12-13 AI Gateway 경유(캐시·횟수 제한·기록). 게이트웨이가 없거나 권한이 없으면 직접 호출로 한 번 더
@@ -371,81 +331,21 @@ def last_provider():
     return ""
 
 
-def generate_json(prompt, files=None, temperature=0.3, retries=3, as_text=False, public=False, long=None):
-    """prompt(문자열) + files[(mime, bytes)] -> 파싱된 JSON(as_text=True 면 마크다운 등 원문). 실패 시 예외.
-    public=True: 공개 자료만 담긴 호출 - Gemini 실패 시 예비 AI 로 한 번씩 더(파일 첨부 호출은 제외).
-    2026-12-16 배치(사용자 결정, EXAONE 제외): 짧은 일 = Workers AI → Groq → NVIDIA 라이트닝 → OpenAI,
-    긴 한국어 글(as_text 또는 long=True) = Groq → Workers AI → NVIDIA 라이트닝 → OpenAI."""
+def generate_json(prompt, temperature=0.3, as_text=False, public=False, long=None, **_old):
+    """prompt -> 파싱된 JSON(as_text=True 면 원문). 모두 실패하면 예외.
+    public=True(공개 자료만)일 때만 부른다. long=True 또는 as_text 는 긴 글 순서."""
+    if not public:
+        raise RuntimeError("내부 자료일 수 있어 외부 AI 로 보내지 않음(public=True 아님)")
     long = as_text if long is None else long
-    # 2026-12-20 사용자 지시: Gemini 무료 사용량이 AI 스튜디오 사용으로 소진될 수 있어, 공개 자료 호출은 다른 무료 AI 를 먼저 쓰고
-    # Gemini 는 마지막 예비로 둔다(AI_ORDER=gemini_first 로 되돌릴 수 있음). 내부 자료·파일 첨부 호출은 예전처럼 Gemini 만.
-    chain = (groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, openai_chat)  # 2026-12-16 EXAONE 제외(사용자 결정)
-    others_first = public and not files and os.environ.get("AI_ORDER", "others_first") != "gemini_first"
-    if others_first:
-        for fb in chain:
-            try:
-                r = fb(prompt, temperature, as_text)
-            except Exception as e:  # noqa: BLE001
-                USED.append((getattr(fb, "__name__", "AI"), False, mask(str(e))[:40]))
-                r = None
-            if r is not None:
-                return r
-    try:
-        if not key():
-            raise RuntimeError("GEMINI_API_KEY 없음")
-        r = _gemini(prompt, files, temperature, retries, as_text)
-        USED.append(("Gemini", True, ""))
-        return r
-    except Exception as e:
-        USED.append(("Gemini", False, mask(str(e))[:40]))
-        if public and not files and not others_first:
-            for fb in chain:
-                r = fb(prompt, temperature, as_text)
-                if r is not None:
-                    return r
-        raise e
-
-
-def _gemini(prompt, files=None, temperature=0.3, retries=3, as_text=False):
-    parts = [{"text": prompt}]
-    for mime, data in files or []:
-        parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode()}})
-    body = {"contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {"temperature": temperature, "responseMimeType": "text/plain" if as_text else "application/json"}}
-    for attempt in range(retries + 1):
-        wait = MIN_INTERVAL - (time.time() - _last[0])
-        if wait > 0:
-            time.sleep(wait)
-        _last[0] = time.time()
+    chain = (groq_chat, cf_ai, nvidia_lite, openai_chat) if long else (cf_ai, groq_chat, nvidia_lite, openai_chat)
+    n0 = len(USED)
+    for fb in chain:
         try:
-            res = _http(f"{API}/{model()}:generateContent?key={key()}", body)
-            text = "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"] if not p.get("thought"))
-            return text if as_text else json.loads(text)
-        except HTTPError as e:
-            if e.code == 429 and attempt < retries:
-                msg = e.read()[:400].decode("utf-8", "replace")
-                if "quota" in msg.lower() and _fallbacks:  # 일일 무료 한도 소진 - 한도가 따로인 다른 모델로
-                    _model[0] = _fallbacks.pop(0)
-                    continue
-                time.sleep(30)  # 분당 한도 - 잠시 쉬고 재시도
-                continue
-            if e.code in (500, 503) and attempt < retries:  # 일시 과부하 - 바로 다른 모델로 넘기고, 없으면 잠시 뒤 재시도
-                if _fallbacks:
-                    _model[0] = _fallbacks.pop(0)
-                    time.sleep(3)
-                else:
-                    time.sleep(10 * (attempt + 1))
-                continue
-            raise RuntimeError(mask(f"HTTP {e.code}: {e.read()[:200]!r}"))
-        except (TimeoutError, OSError) as e:  # 2026-11-29: 응답 시간 초과가 잦음 - 다른 flash 모델로 넘기고 재시도
-            if isinstance(e, HTTPError):
-                raise
-            if attempt < retries:
-                if _fallbacks:
-                    _model[0] = _fallbacks.pop(0)
-                continue
-            raise RuntimeError(f"응답 시간 초과: {type(e).__name__}")
-        except (KeyError, IndexError, json.JSONDecodeError) as e:
-            if attempt < retries:
-                continue
-            raise RuntimeError(f"응답 해석 실패: {e}")
+            r = fb(prompt, temperature, as_text)
+        except Exception as e:  # noqa: BLE001
+            USED.append((getattr(fb, "__name__", "AI"), False, mask(str(e))[:40]))
+            r = None
+        if r is not None:
+            return r
+    why = " / ".join(f"{n} {m}" for n, ok, m in USED[n0:] if not ok) or "키 없음 또는 실행당 상한"
+    raise RuntimeError(f"무료 AI 모두 실패: {why[:200]}")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 '교사 트렌드 2027' 탭 데이터 - 이미 모으는 신호를 연수 주제(training_topics 13개) 단위로 합친다.
-combine_dashboard.py 에서 호출. 수치는 전부 데이터에서 계산하고, 키워드 이름·설명 문장만 Gemini 가 짓는다
+combine_dashboard.py 에서 호출. 수치는 전부 데이터에서 계산하고, 키워드 이름·설명 문장만 무료 AI 가 짓는다
 (키가 없거나 실패하면 주제명으로 대체). AI 결과는 history/teacher_trend2027_ai.json 에 캐시(주 1회·순위 변동 시 갱신).
 
   신호(0~1 정규화)            가중   출처
@@ -150,7 +150,7 @@ def ai_keywords(rows, today):
         return cache["keywords"], cache.get("date"), "cache"
     try:
         import gemini_client as g
-        if not g.key():
+        if not g.ready():
             raise RuntimeError("no key")
         brief = [{"id": r["id"], "주제": r["name"], "점수": r["score"], "성장%": r["growth"], "단계": r["stage"],
                   "근거": {k: v for k, v in r["ev"].items() if v is not None}, "자사과정수": r["own"],

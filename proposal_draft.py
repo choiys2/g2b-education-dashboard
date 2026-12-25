@@ -9,7 +9,7 @@
   - 강사 구성: 강사풀 암호문(static_data/pool_people.enc.json)을 STRATEGY_KEY 로 풀어 공고 조건에 맞는 상위 5명(연락처 없음)
   - 수행 실적: 자사 계약(history/competitor_contracts.jsonl 의 비바샘 건) 최근 10건
   - 연계 단체: 교사단체 공개 집계(static_data/teacher_groups.json)
-  --ai 를 준 경우에만 Gemini 로 '추진 전략' 문단을 다듬는다(그 외 AI 호출 없음 = 비용 없음).
+  --ai 를 준 경우에만 공개 RFP 로 1차 초벌을 무료 AI 가 쓴다(자사 근거가 든 '추진 전략'은 AI 로 보내지 않음).
 출력은 비공개 저장소 proposals/ 에만 저장한다(강사 실명 포함).
 """
 import json
@@ -110,18 +110,6 @@ def pool():
         return None
 
 
-def ai_strategy(bid, a, go, inst):
-    import gemini_client
-    prompt = (f"비바샘원격교육연수원이 아래 공공 교원연수 입찰에 낼 제안서의 '추진 전략' 부분을 한국어 개조식 6~8줄로 써라. "
-              f"공고·분석·자사 근거에 있는 사실만 쓰고 없는 수치·실적은 만들지 마라.\n공고: {bid.get('t')} / {bid.get('o')} / 예산 {bid.get('a')}\n"
-              f"요구사항: {a.get('requirements')}\n평가: {a.get('evaluation')}\n제안 포인트(분석): {a.get('pitch')}\n"
-              f"참여 판단: {go.get('label')} {go.get('reasons')}\n강사 후보 조건: {[i['why'] for i in inst]}")
-    try:
-        return gemini_client.generate_json(prompt, as_text=True, temperature=0.4)
-    except Exception as e:
-        return f"(AI 다듬기 실패: {type(e).__name__} - 아래 골격으로 작성)"
-
-
 def ai_public_sections(bid, a):
     """공개 RFP 내용만으로 만드는 1차 초벌(2026-11-30 토큰 절약형) - 자사 실적·강사·단가는 넣지 않으므로 무료 예비 AI(Workers AI·Groq 등) 허용."""
     import gemini_client
@@ -172,9 +160,7 @@ def build(q, use_ai=False):
     if fit and fit.get("reasons"):
         L += [f"- 확인 필요: {x}" for x in fit["reasons"]]
     L += ["", "## 3. 추진 전략", ""]
-    if use_ai and os.environ.get("GEMINI_API_KEY"):
-        L += [ai_strategy(bid, a, go, inst), ""]
-    if use_ai and a:  # 공개 RFP 만 쓰므로 Gemini 키가 없어도 무료 예비(Workers AI·Groq)로 만든다
+    if use_ai and a:  # 공개 RFP 만 보낸다
         L += ["## 1차 초벌(공개 RFP 기반 · AI 초안 — 검토 후 사용)", "", ai_public_sections(bid, a), ""]
     L += ["**골격(작성자가 채움)**", "", *[f"- {x}" for x in (a.get("pitch") or [])],
           "- 비바샘 교과서·교사몰 자료와 연계한 현장 적용형 과정(차시별 수업 적용 과제)",

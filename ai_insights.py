@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-Gemini로 '오늘의 AI 브리핑'(나라장터 종합 탭 AI 인사이트 상단)을 만든다.
+무료 AI로 '오늘의 AI 브리핑'(나라장터 종합 탭 AI 인사이트 상단)을 만든다.
 
 - 입력: combine_dashboard.py 가 남긴 live/_weekly_inputs.json(입찰공고·조기경보·2027 추천·경쟁사 신규과정·계약 점유)
   + 최신 조간 브리핑 헤드라인. 모두 공개 데이터이고 자사 영업 파이프라인은 넣지 않는다.
-- 키: GitHub Secret GEMINI_API_KEY. 배포 과정에서만 호출하고 브라우저에는 결과(JSON)만 싣는다.
+- 키: GitHub Secrets(무료 AI). 배포 과정에서만 호출하고 브라우저에는 결과(JSON)만 싣는다.
 - 모델: 사용 가능한 모델 목록에서 최신 flash 계열을 고른다(모델명이 바뀌어도 동작하도록).
   python ai_insights.py [out_json]
 """
 import json
-import os
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -71,29 +70,26 @@ actions는 정확히 3개, watch는 2개.
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "live/ai_insights.json")
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        print("[경고] GEMINI_API_KEY 없음 - AI 브리핑 건너뜀", file=sys.stderr)
+    if not gc.ready():
+        print("[경고] AI 키 없음 - AI 브리핑 건너뜀", file=sys.stderr)
         return
     status = {"date": _today().isoformat()}
     # 2026-12-05: 워크플로 시간 상한(timeout)으로 끊기면 상태가 안 남아 며칠 전 실패가 계속 보였다 → 먼저 '시간 초과'로 적어 둔다
     STATUS.write_text(json.dumps({**status, "ok": False, "error": "시간 초과(응답 지연)"}, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
         data = compact_inputs()
-        status["model"] = gc.model()
         ai = gc.generate_json(PROMPT + json.dumps(data, ensure_ascii=False), public=True)
-        prov = gc.last_provider() or "Gemini"  # 2026-12-20: 실제로 쓴 AI(Workers AI·Groq 우선 순서 이후 기록용)
-        model = gc.model() if prov == "Gemini" else prov  # 한도·과부하로 대체 모델·예비 AI 를 썼을 수 있다
+        prov = gc.last_provider()  # 실제로 쓴 AI
         ai = {"summary": str(ai.get("summary", ""))[:400],
               "actions": [{k: str(a.get(k, ""))[:160] for k in ("title", "why", "owner")} for a in ai.get("actions", [])[:3]],
               "watch": [str(w)[:200] for w in ai.get("watch", [])[:3]],
-              "model": model.split("/")[-1], "provider": prov, "date": _today().isoformat()}
+              "model": prov, "provider": prov, "date": _today().isoformat()}
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(ai, ensure_ascii=False), encoding="utf-8")
         LAST.write_text(json.dumps(ai, ensure_ascii=False), encoding="utf-8")
         status["ok"] = True
         status["provider"] = prov
-        print(f"AI 브리핑 생성: {prov} ({model})")
+        print(f"AI 브리핑 생성: {prov}")
     except Exception as e:
         status["ok"] = False
         status["error"] = gc.mask(e)[:300]

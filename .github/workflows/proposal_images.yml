@@ -1,7 +1,7 @@
 name: 제안서 그림 생성(버튼 실행)
 
 # 제안서 표지·간지 일러스트를 무료 사용량 안에서 만든다. 정기 실행 없음(누를 때만).
-# 1순위 Cloudflare Workers AI flux-1-schnell(하루 40장 상한 ≈ 무료 일일량의 1/4) → 2순위 Gemini 무료 등급(월 30장).
+# 1순위 Cloudflare Workers AI flux-1-schnell(하루 40장 상한 ≈ 무료 일일량의 1/4).
 # 실행당 최대 5장. 한도·결제 필요 응답이 오면 다음 순위로 넘기거나 멈춘다(유료 모델로 넘어가지 않음).
 # 결과는 비공개 저장소 proposals/images/ 에만 저장한다. 공개 저장소·사이트에는 남기지 않는다.
 on:
@@ -43,7 +43,6 @@ jobs:
           git clone --depth 1 -q "https://x-access-token:${PRIVATE_DATA_TOKEN}@github.com/${PRIVATE_DATA_REPO}.git" _private
       - name: 그림 만들기
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_AI_MAX_CALLS: "5"

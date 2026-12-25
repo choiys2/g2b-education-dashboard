@@ -47,7 +47,7 @@ try:
         except Exception as e:  # noqa: BLE001
             exa["test"] = "실패: " + type(e).__name__
     out = {"at": datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
-           "exaone": exa, "gemini_key": pres("GEMINI_API_KEY"), "groq_key": pres("GROQ_API_KEY"), "cf_key": pres("CLOUDFLARE_API_TOKEN"), "openai_key": pres("OPENAI_API_KEY")}
+           "exaone": exa, "groq_key": pres("GROQ_API_KEY"), "cf_key": pres("CLOUDFLARE_API_TOKEN"), "openai_key": pres("OPENAI_API_KEY")}
     os.makedirs("history", exist_ok=True)
     try:  # 브리핑 초벌 기록 등 기존 항목은 유지
         old = json.load(open("history/ai_status.json", encoding="utf-8"))

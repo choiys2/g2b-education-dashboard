@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-조간 브리핑 AI 보조 - 최신 브리핑을 Gemini로 3줄 요약·영업 한마디·키워드로 정리한다.
+조간 브리핑 AI 보조 - 최신 브리핑을 무료 AI로 3줄 요약·영업 한마디·키워드로 정리한다.
 
 - 입력: briefings/YYYY-MM-DD.json (평문만 추려 보낸다)
 - 출력: history/news_ai.jsonl {date, summary[3], sales_brief, keywords[], model} - 같은 날짜는 다시 호출하지 않는다.
@@ -56,8 +56,8 @@ def load():
 
 def main():
     src = Path(sys.argv[1] if len(sys.argv) > 1 else "briefings")
-    if not gc.key():
-        print("[경고] GEMINI_API_KEY 없음 - 브리핑 AI 요약 건너뜀", file=sys.stderr)
+    if not gc.ready():
+        print("[경고] AI 키 없음 - 브리핑 AI 요약 건너뜀", file=sys.stderr)
         return
     cache = load()
     made = 0
@@ -72,7 +72,7 @@ def main():
         cache[f.stem] = {"date": f.stem, "summary": [str(x)[:120] for x in r.get("summary", [])[:3]],
                          "sales_brief": str(r.get("sales_brief", ""))[:200],
                          "keywords": [str(x)[:20] for x in r.get("keywords", [])[:5]],
-                         "risk": str(r.get("risk", ""))[:200], "model": gc.model().split("/")[-1]}
+                         "risk": str(r.get("risk", ""))[:200], "model": gc.last_provider()}
         made += 1
     CACHE.write_text("".join(json.dumps(cache[k], ensure_ascii=False) + "\n" for k in sorted(cache)), encoding="utf-8")
     print(f"브리핑 AI 요약: 새로 {made}건, 누적 {len(cache)}건")

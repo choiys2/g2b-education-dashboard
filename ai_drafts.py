@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-2027 연수 개발 추천 상위 주제의 '기획서 초안'을 Gemini로 고도화한다.
+2027 연수 개발 추천 상위 주제의 '기획서 초안'을 무료 AI로 고도화한다.
 
 - 입력: live/_weekly_inputs.json 의 topics(공고 표본·정책 근거·경쟁 과정·가격) + history/rfp_analysis.jsonl
   (같은 주제 공고의 제안요청서 요구사항). 모두 공개 데이터.
@@ -72,8 +72,8 @@ def rfps_by_topic():
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "live/ai_drafts.json")
-    if not gc.key():
-        print("[경고] GEMINI_API_KEY 없음 - AI 기획서 초안 건너뜀", file=sys.stderr)
+    if not gc.ready():
+        print("[경고] AI 키 없음 - AI 기획서 초안 건너뜀", file=sys.stderr)
         return
     topics = json.loads((HERE / "live" / "_weekly_inputs.json").read_text(encoding="utf-8")).get("topics", [])
     topics = [t for t in topics if t.get("n")][:TOP_N]
@@ -92,7 +92,7 @@ def main():
             print(f"[경고] {t['name']} 초안 실패: {gc.mask(e)[:160]}", file=sys.stderr)
             continue
         cache[t["id"]] = {"md": md.strip()[:12000], "date": date.today().isoformat(), "n": t["n"],
-                          "rfp": len(rf.get(t["id"], [])), "model": gc.model().split("/")[-1]}
+                          "rfp": len(rf.get(t["id"], [])), "model": gc.last_provider()}
         made += 1
     CACHE.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
     keep = {t["id"] for t in topics}

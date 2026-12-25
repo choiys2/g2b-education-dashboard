@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-제안요청서(과업지시서) AI 분석 - 최근 교원 연수 입찰공고의 첨부문서를 Gemini로 구조화한다.
+제안요청서(과업지시서) AI 분석 - 최근 교원 연수 입찰공고의 첨부문서를 무료 AI로 구조화한다.
 
 - 대상: history/training_bids.jsonl 중 최근 60일, 교원 대상, 첨부(f)가 있는 공고. 예산 큰 순.
 - 첨부 중 제안요청서·과업지시서·규격서를 우선 고르고(PDF는 파일 그대로, HWP/HWPX는 본문 텍스트)
@@ -9,7 +9,6 @@
 - 무료 등급을 고려해 1회 실행당 MAX_PER_RUN 건만 새로 분석한다.
 """
 import json
-import os
 import re
 import sys
 from datetime import date, timedelta
@@ -111,21 +110,18 @@ def analyze(row):
         except Exception as e:
             tried.append(f"{name}: 다운로드 실패 {str(e)[:60]}")
             continue
-        kind, mime, payload = doc_text.to_gemini_input(data, name)
-        if not kind:
-            tried.append(f"{name}: {payload}")
+        text, why = doc_text.to_text(data, name)
+        if not text:
+            tried.append(f"{name}: {why}")
             continue
         prompt = PROMPT + row["t"] + "\n기관: " + row.get("o", "")
-        if kind == "file":
-            res = gc.generate_json(prompt, files=[(mime, payload)])
-        else:
-            res = gc.generate_json(prompt + "\n\n문서 본문:\n" + payload[:40000], public=True)  # 공개 공고 문서 → 무료 예비(Workers AI·Groq 등) 허용
+        res = gc.generate_json(prompt + "\n\n문서 본문:\n" + doc_text.squeeze(text), public=True)  # 공개 공고 문서
         return res, name, tried
     return None, None, tried
 
 
 def main():
-    if not (gc.key() or os.environ.get("GROQ_API_KEY") or os.environ.get("CLOUDFLARE_API_TOKEN")):
+    if not (gc.ready()):
         print("[경고] AI 키 없음 - 제안요청서 분석 건너뜀", file=sys.stderr)
         return
     cache = {k: v for k, v in load_cache().items() if relevant(v)}  # 판정 규칙이 바뀌면(예: 국제교류 제외) 기존 결과도 정리
@@ -144,7 +140,7 @@ def main():
         else:
             rec["skip"] = "; ".join(tried)[:300]
             # 분석 실패도 기록해 매일 같은 문서를 다시 시도하지 않게 한다(429 같은 일시 오류는 제외)
-            if any("HTTP 429" in t or "HTTP 5" in t for t in tried):
+            if any("HTTP 429" in t or "HTTP 5" in t or "모두 실패" in t for t in tried):
                 continue
         cache[row["k"]] = rec
     CACHE.write_text("".join(json.dumps(v, ensure_ascii=False) + "\n"

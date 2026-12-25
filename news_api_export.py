@@ -94,7 +94,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     now = datetime.now(KST)
     issues = []
-    ai = {}  # news_ai.py(Gemini) 결과: 3줄 요약·영업 한마디·키워드
+    ai = {}  # news_ai.py 결과: 3줄 요약·영업 한마디·키워드
     ai_path = Path(__file__).parent / "history" / "news_ai.jsonl"
     if ai_path.exists():
         for line in ai_path.read_text(encoding="utf-8").splitlines():

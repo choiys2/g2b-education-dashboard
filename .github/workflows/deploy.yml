@@ -75,7 +75,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  models: read   # 2026-11-29: Gemini 실패 시 공개 자료 호출만 GitHub Models(무료)로
+  models: read
 
 concurrency:
   group: pages
@@ -147,7 +147,7 @@ jobs:
       - name: install dependencies
         timeout-minutes: 15
         run: |
-          pip install openpyxl reportlab PublicDataReader playwright google-auth olefile cryptography
+          pip install openpyxl reportlab PublicDataReader playwright google-auth olefile pypdf cryptography
           # 우분투 미러 장애(DNS)가 배포를 막거나 오래 붙잡지 않게(2026-11-11 장애 대응):
           #  - 빠른 배포는 스크래핑을 하지 않으므로 시스템 패키지 설치를 건너뛴다
           #  - 전체 수집도 apt 는 시간 제한 + 실패해도 경고만
@@ -377,8 +377,8 @@ jobs:
         run: python build_news_briefing.py briefings live/news
 
       # 비상 영업용 앱(v-edu-board) 뉴스 위젯이 읽는 공개 JSON (api/news/*.json, 명세: docs/NEWS_API.md)
-      # Gemini: 최신 브리핑 3줄 요약·영업 한마디·키워드(history/news_ai.jsonl, 호당 1회 호출)
-      - name: 조간 브리핑 AI 요약 (Gemini)
+      # 무료 AI: 최신 브리핑 3줄 요약·영업 한마디·키워드(history/news_ai.jsonl, 호당 1회 호출)
+      - name: 조간 브리핑 AI 요약
         if: steps.q.outputs.quick != 'true'
         timeout-minutes: 3
         continue-on-error: true
@@ -389,7 +389,6 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python news_ai.py briefings
 
       - name: 뉴스 공개 JSON(API) 생성
@@ -434,15 +433,16 @@ jobs:
             if [ -s "/tmp/bg/$n.json" ]; then cp -p "/tmp/bg/$n.json" "live/$n.json"; fi
           done
 
-      # Gemini: 연수 입찰 첨부(제안요청서·과업지시서) 구조화 - 하루 최대 8건, 결과는 history 에 누적
-      - name: 제안요청서 AI 분석 (Gemini)
+      # 무료 AI: 연수 입찰 첨부(제안요청서·과업지시서) 구조화 - 하루 최대 8건, 결과는 history 에 누적
+      - name: 제안요청서 AI 분석
         if: steps.q.outputs.quick != 'true'
         timeout-minutes: 12
         continue-on-error: true
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # 2026-12-05 무료 예비 3순위(공개 자료 호출만)
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python rfp_analysis.py
 
       # 대표 전용 주간보고(콘텐츠Company)는 비공개 저장소에만 둔다. 배포 때만 내려받아 관리 탭 암호문 안에 싣는다.
@@ -480,7 +480,6 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python secret_status.py
 
       - name: 통합 대시보드 조합
@@ -497,7 +496,6 @@ jobs:
           PLAN_2027_JSON: ${{ secrets.PLAN_2027_JSON }}   # 2027 경영계획(관리 탭 암호문 안에만)
           MGMT_JSON: ${{ secrets.MGMT_JSON }}   # 경영 실적 합계(관리 탭 암호문 안에만)
           ADMIN_LINKS: ${{ secrets.ADMIN_LINKS }}   # 관리 탭 바로가기(주소는 시크릿에만)
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # 교사 트렌드 2027 키워드 작명(주 1회 캐시)
           STRATEGY_KEY: ${{ secrets.STRATEGY_KEY }}   # 에듀테크 전략 브리핑 복호화(암호문만 저장소에)
           INSTRUCTOR_POOL_URL: ${{ secrets.INSTRUCTOR_POOL_URL || vars.INSTRUCTOR_POOL_URL }}   # 강사풀 버튼 링크(공개 저장소에 주소를 두지 않음)
           POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}   # 사용 분석 수집(공개 쓰기 전용 키, 탭 이름만)
@@ -507,8 +505,8 @@ jobs:
           GA4_SA_JSON: ${{ secrets.GA4_SA_JSON }}
         run: SPLIT_ASSETS=1 python combine_dashboard.py dashboard_template.html live/neis_dashboard_full.html   # 오피스 3D 는 live/assets/ 로 따로 뺌
 
-      # Gemini로 '오늘의 AI 브리핑' 생성 후 대시보드를 한 번 더 조합(조합 결과를 입력으로 쓰기 때문)
-      - name: 오늘의 AI 브리핑 (Gemini)
+      # 무료 AI 로 '오늘의 AI 브리핑' 생성 후 대시보드를 한 번 더 조합(조합 결과를 입력으로 쓰기 때문)
+      - name: 오늘의 AI 브리핑
         if: steps.q.outputs.quick != 'true' && (steps.combine.outcome == 'success')
         timeout-minutes: 15
         continue-on-error: true
@@ -519,7 +517,6 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}   # 2026-12-13 짧은 일 4순위 예비(라이트닝, 실행당 5회·공개 자료만)
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           PLAN_2027_JSON: ${{ secrets.PLAN_2027_JSON }}   # 2027 경영계획(관리 탭 암호문 안에만)
           MGMT_JSON: ${{ secrets.MGMT_JSON }}   # 경영 실적 합계(관리 탭 암호문 안에만)

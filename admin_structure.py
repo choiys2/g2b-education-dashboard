@@ -34,7 +34,7 @@ SOURCES = [
     ("tour", "관광공사 연수·숙박 시설", "KorService2", "TOUR_API_KEY"),
     ("wx", "기상청 단기예보", "VilageFcst", "G2B_SERVICE_KEY"),
     ("news", "조간 브리핑(언론 취재)", "briefings/*.json", "-"),
-    ("gemini", "Gemini(요약·분석·초안)", "Google AI", "GEMINI_API_KEY"),
+    ("gemini", "무료 AI(요약·분석·초안)", "Workers AI·Groq", "CLOUDFLARE_API_TOKEN · GROQ_API_KEY"),
 ]
 # 수집 스크립트: (id, 이름, 파일, 읽는 소스, 저장 위치, 분석 모듈)
 COLLECT = [

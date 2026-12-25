@@ -14,7 +14,7 @@
 
 ## 비용 — 연결 커넥터·외부 API는 무료 사용량 안에서만 (사용자 지시 2026-11-15)
 1. **모든 커넥터·API는 무료 요금제 한도 안에서만** 쓴다. 유료 결제·유료 요금제가 필요해지면 **실행 전에** 사용자에게 예상 비용과 대안을 말하고 승인을 받는다.
-2. 과금형 도구(Firecrawl·WebSearch extended·Gemini·OpenAI 등)는 호출 상한을 코드에 둔다. AI 예비 순서(2026-12-05 사용자 승인 변경): Gemini(안정판 gemini-2.5-flash 우선, 최신 flash 는 예비) → Cloudflare Workers AI(무료, 실행당 `CF_AI_MAX_CALLS`=8) → Groq(무료 등급, `GROQ_API_KEY` 있을 때만, 실행당 `GROQ_MAX_CALLS`=8) → OpenAI(크레딧 있을 때, 실행당 5). **LG EXAONE 은 시간 초과 반복으로 무료 AI 사용에서 제외(사용자 결정 2026-12-16)** — `gemini_client.exaone_chat` 은 항상 None, 워크플로에서 키도 넘기지 않는다. GitHub Models 는 2026-07-30 서비스 종료로 제외. 자동 실행에 구독 계정 중계(magpie 등)는 쓰지 않는다(약관·비밀값 위험, 2026-12-05 검토). 예비는 공개 자료 호출만. Firecrawl: 실행당 `FIRECRAWL_MAX_CALLS`, 자동 수집 월 `FIRECRAWL_MONTH_CAP`=500(무료 1,000의 절반, 나머지는 수동 확인 여유), 사용량은 `history/firecrawl_usage.json`.
+2. 과금형 도구(Firecrawl·WebSearch extended·Gemini·OpenAI 등)는 호출 상한을 코드에 둔다. **Gemini 는 쓰지 않는다(사용자 결정 2026-12-25 — AI 스튜디오 토큰은 사용자가 직접 쓴다. 워크플로에 키도 넘기지 않음).** 무료 AI 순서: 짧은 일 Workers AI(실행당 `CF_AI_MAX_CALLS`=30) → Groq(`GROQ_MAX_CALLS`=60) → NVIDIA 라이트닝 → OpenAI(크레딧 있을 때, 5), 긴 글은 Groq 먼저. **내부 자료는 외부 AI 로 못 나간다**: `gemini_client.generate_json` 은 `public=True` 가 아니면 호출을 막는다. **LG EXAONE 은 시간 초과 반복으로 무료 AI 사용에서 제외(사용자 결정 2026-12-16)** — `gemini_client.exaone_chat` 은 항상 None, 워크플로에서 키도 넘기지 않는다. GitHub Models 는 2026-07-30 서비스 종료로 제외. 자동 실행에 구독 계정 중계(magpie 등)는 쓰지 않는다(약관·비밀값 위험, 2026-12-05 검토). 예비는 공개 자료 호출만. Firecrawl: 실행당 `FIRECRAWL_MAX_CALLS`, 자동 수집 월 `FIRECRAWL_MONTH_CAP`=500(무료 1,000의 절반, 나머지는 수동 확인 여유), 사용량은 `history/firecrawl_usage.json`.
 3. 대화 중 수동 확인도 아껴 쓴다(추측성 주소 반복 시도 금지). 한도의 80%에 닿으면 사용자에게 알린다.
 4. 새 커넥터를 붙일 때 무료 범위(월 한도)를 먼저 확인해 보고에 함께 적는다.
 
@@ -34,9 +34,9 @@
 - 수집 스크립트·워크플로를 바꾼 경우만 전체 수집(약 1시간). 앞 배포가 돌고 있으면 대기가 붙으니, 큰 변경은 묶어서 한 번에 올린다.
 
 ## 토큰 절약형 루틴 (사용자 지시 2026-11-30)
-- 매일·반복 작업의 초벌·대량 처리는 GitHub 의 무료 AI(Gemini → Workers AI → Groq)가 하고, Claude 루틴은 **검토·최소 수정만** 한다(조간·전략 브리핑: radar.yml → briefing_draft.py, 07:00 루틴은 검토 모드).
+- 매일·반복 작업의 초벌·대량 처리는 GitHub 의 무료 AI(Workers AI → Groq)가 하고, Claude 루틴은 **검토·최소 수정만** 한다(조간·전략 브리핑: radar.yml → briefing_draft.py, 07:00 루틴은 검토 모드).
 - 무료 AI 실패·한도·정책 변경·수집 지연은 pipeline_watch(무료 AI·브리핑 초벌 항목) → source_alert 알림, 07:00 루틴 보고 ⑤ 로 **사전에 안내**한다.
-- 제안서 스튜디오 집필도 같은 원칙: 공개 RFP 기반 절 초벌은 무료 AI(Gemini → Workers AI → Groq, proposal_seed.yml → proposal_studio/exaone_draft.py), Claude 는 'Claude 검수'(고칠 쪽만)로 품질 관리.
+- 제안서 스튜디오 집필도 같은 원칙: 공개 RFP 기반 절 초벌은 무료 AI(Groq → Workers AI, proposal_seed.yml → proposal_studio/exaone_draft.py), Claude 는 'Claude 검수'(고칠 쪽만)로 품질 관리.
 - 내부 자료가 들어가는 작업(주간보고·가상 이사회·경영계획)은 외부 AI 로 넘기지 않는다(Claude 유지).
 - (2026-12-05) Claude 정기 작업은 **매번 새 세션**으로 돈다(긴 대화 재사용으로 인한 토큰 낭비 방지): 07:00 브리핑 검토·월간 가상 이사회·월간 품질 점검. 주간보고(월·금)는 드라이브 연결이 필요해 기존 세션 유지.
 - Claude 가 멈춰도 지면 품질을 지키도록 radar.yml 이 `briefing_autocheck.py`(규칙 기반 1차 검수: 수집본에 없는 기사 제외·막연한 헤드라인 교체·방법 노출 문장 삭제)를 돌린다.
@@ -175,7 +175,7 @@
 - (2026-12-16) '🎯 KPI·데이터 흐름'(core_kpi.py, 관리 › 경영 판단 맨 앞, 칸 안 탭 2개): ① Core KPI 진척판 — 목표·실적은 비공개 strategy_room/core_kpi_2027.json(`actual` 에 실적, 채팅 → Claude 갱신) → 예상 등급 D~S. ② 데이터 흐름·해석 — 선순환 단계(현장 신호 → 사람 → 콘텐츠 → 연결 → 현장 사업 → 제안 → 성과)에 자료를 걸어 숫자·해석·다음 행동·신선도·연결 KPI. 규칙 기반·0 AI. **내부 목표 숫자·일정은 코드에 적지 않고 비공개 자료에서만 읽는다.**
 
 ## AI·네이버 배치와 주간 사용량 보고 (사용자 지시 2026-12-13)
-- AI 경로(gemini_client.generate_json): 짧은 일(JSON) Gemini → Workers AI(실행당 15) → Groq(gpt-oss-120b, 30) → NVIDIA 라이트닝(5) → OpenAI. 긴 글(`as_text`·`long=True`) Gemini → Groq → Workers AI → 라이트닝 → OpenAI. (EXAONE 제외 2026-12-16)
+- AI 경로(gemini_client.generate_json — 파일 이름만 예전 그대로, Gemini 없음 2026-12-25): 짧은 일(JSON) Workers AI → Groq(gpt-oss-120b) → NVIDIA 라이트닝(5) → OpenAI. 긴 글(`as_text`·`long=True`) Groq → Workers AI → 라이트닝 → OpenAI. PDF·한글 문서는 `doc_text.to_text` 로 글자를 뽑아 `squeeze`(14,000자)로 줄여 보낸다. 경영 스토리라인은 공개 지표만 AI, 자사 해석은 화면의 규칙 문장. 모집 문구·결과보고 초안은 AI 없이 기본 양식(더 다듬을 때는 채팅으로 Claude 에게).
 - NVIDIA(무료 체험=개발·시험용, 공개 자료만): 울트라-550B 는 수동(proposal_seed engine=nvidia, 3회)만, 슈퍼-VL 은 경쟁사 공개 이벤트 화면 배너 주 1회(competitor_banner_vl.py, 5회), 라이트닝은 예비만.
 - 네이버는 NAVER API HUB 우선(naver_api.py, 옛 주소 예비). naver_signals 매일(검색 약 70회·데이터랩 약 16회, 관심 추세 포함), 교사단체·협력사 뉴스 매일, SNS·크리에이터는 주 1회.
 - 호출 횟수만 usage_log.py → D1 usage_log 표에 기록(내용·키 없음). usage_report.py 가 배포마다 집계 → 관리 › 키 상태판 '📈 무료 한도 사용량'.
@@ -183,7 +183,7 @@
 - (2026-12-14) 강사풀 DB(instructor_pool.py): 지역채널 전략 페이지의 강사 1,191명·연구회 51곳 → static_data/instructor_pool_seed.json(구조 칸 평문, 이름·소속 행마다 공개키 암호문, 연락처 미저장) (+ 채팅 추가분 static_data/instructor_pool_extra.json, 같은 암호화) → instructor_pool.yml 이 D1 inst_pool·inst_group 에 반영(상태·메모 유지). 갈래: 핵심(우리)·활동·육성 후보·파트너(단체·연구회·협회 대표, 고경력 상위 5%는 따로 표시)·1회. 화면 관리 › 교사 생태계 맨 앞 '🎓 우리 강사 지도'(시도×초중고, 빈 칸 = 육성 후보 + 찐 교사 블로거 + 지역 연구회). 원칙: 파트너는 협업, 찐 교사를 우리 강사로 육성, 연구회와 묶어 제안. 상태 갱신·신규 강사 추가는 채팅으로 → Claude 가 D1 갱신. 내부 자료 — 외부 AI 금지.
 - (2026-12-14) 경쟁 연수원 출강 기록(competitor_instructors.py, competitor_instructors.yml 월 03:20): 티처빌·아이스크림 공개 과정 상세의 강사 이름·경력 한 줄, 티처빌 실시간 연수·모임 진행자, 아이스크림 쌤라이브(가능 시)를 암호화 저장(history/competitor_instructors.enc.json). 강사 지도의 '🔎 경쟁 연수원 출강 기록'에서 강사풀 이름과 대조(동명이인 주의). 요청 사이 1초, 실행당 상세 450건(60분 제한), 60일 안에 본 과정은 건너뜀.
 - (2026-12-14) 외부 검증 교사(수상) 추가분: 2026 정보교육상·수학교육상·올해의 과학교사상·정보과학 공모전 수상자(공개 기사 기준). 출판사·KERIS·연수원 주관 수상 명단은 공개 기사에서 못 찾음 — 사용자 제공 시 추가.
-- **매주 월요일 정기 세션이 사용량을 보고**하고, 20%↑면 줄이기·5% 미만이면 늘리기(무료 범위 안)를 먼저 제안한다. 유료 전환은 비용 승인 규칙 그대로.
+- **매주 월요일 정기 세션이 사용량을 보고하고 주간 개선 점검(멈춘 자료·오류, 작은 고장 수정 1건, 화면 변경은 제안만)도 함께 한다(사용자 지시 2026-12-25)**. 사용량은, 20%↑면 줄이기·5% 미만이면 늘리기(무료 범위 안)를 먼저 제안한다. 유료 전환은 비용 승인 규칙 그대로.
 - (2026-12-25) AI 답에서 JSON 꺼내기는 `gemini_client.pick_json` 하나만 쓴다(객체·목록·울타리 허용, 잘린 답 거부). 예전 `{.*}` 정규식은 목록 답을 깨뜨려 '교사 트렌드 AI 키워드'가 8일간 옛것으로 버텼다. **교훈: 실패하면 옛 결과를 쓰는 기능은 반드시 결과 날짜를 `pipeline_watch` 에 넣는다.**
 
 ## V2030 지식 저장소 (사용자 지시 2026-12-13)
@@ -203,6 +203,6 @@
 - (2026-12-20) 📱 모바일 홈 '테마' 폴더(🎨): 오피스·텃밭·카드·책장·기본·세로 앱 아이콘으로 기존 테마 전환(설정 앱에도 같은 전환). PC 에서는 보기 막대가 📱 모바일에서도 보이고, 폭 760px 이하에서만 숨긴다.
 - (2026-12-20) 배치 점검(ux_boost.html 하단 CSS): 모바일 보기 막대 한 줄 스크롤(글자 줄바꿈 제거)·그룹 탭 한 줄 스크롤·터치 영역 36~44px·좁은 화면 오피스 한 문장 말풍선 숨김. 점검 스크립트는 모바일·폴드·PC × 7개 보기 조합.
 - (2026-12-20) 오피스 이름표 겹침 해소: office3d flushLabels 가 방 이름표 우선 확정 → 겹치면 위·아래·옆 후보로 빈 자리 탐색 → 없으면 일반 이름표만 잠시 숨김(번들 재생성 필요, 약 2.9MB).
-- (2026-12-20 AI 순서 전환, 사용자 지시): Gemini 무료 사용량이 AI 스튜디오 사용으로 소진될 수 있어 **공개 자료 호출(public=True)은 Workers AI·Groq 를 먼저, Gemini 는 마지막 예비**(gemini_client.generate_json, `AI_ORDER=gemini_first` 로 복귀). 짧은 일 Workers AI → Groq → NVIDIA 라이트닝 → OpenAI → Gemini, 긴 글 Groq → Workers AI → … → Gemini. 상한 상향: CF_AI_MAX_CALLS 30, GROQ_MAX_CALLS 60. 내부 자료·파일 첨부(PDF) 호출은 예전처럼 Gemini 만. 전환된 호출: ai_insights·ai_drafts·teacher_trend2027·curation_weekly·briefing 등 public=True 전부.
+- (2026-12-20 AI 순서 전환 → 2026-12-25 대체) Gemini 사용 중단. 위 '비용' 2번과 'AI 경로' 가 기준이다.
 - (2026-12-20) 📱 모바일 홈 중복 정리: 독(오늘·영업·뉴스·시장정책)과 홈 격자(조달·경쟁·연결·관리·설정·폴더)가 겹치지 않음, 독에도 배지. 📅 오늘(달력) = '이번 주 일정'(월~일 띠 + 입찰 마감 D-day + 예상 공고, 공개 자료만).
 - (2026-12-20) 📱 모바일 홈 5종(phone_home.html, CP 공개·이 기기 저장만·외부 전송 0): ① 배경화면 7종(자동=시간대·날씨, 비바샘·아침·노을·숲·밤하늘·단색, 비·눈 효과) ② 자주 연 화면 4개가 독을 자동 구성(사용 6회 미만이면 기본 독)·앱 길게 누르면 자주 연 화면 3개 빠른 메뉴 ③ 홈 2쪽(이번 주 입찰 마감·확인 필요 화면·오늘 볼 것) — '경쟁사 다음 수'는 내부 판단이라 CP 홈에 두지 않음(관리 전용 유지) ④ 제스처(좌우 쓸기=2쪽, 아래로 당기기=검색, 왼쪽 가장자리 쓸기=뒤로)·진동(설정에서 끔) ⑤ 읽기 쉬운 모드(글자 보통·크게·아주 크게, 자동·라이트·다크). 저장 키 ph.wp/ph.use/ph.tuse/ph.ts/ph.dm/ph.hp.

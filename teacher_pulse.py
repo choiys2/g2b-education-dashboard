@@ -6,7 +6,7 @@
 - 출처는 공개·공식 경로만(사용자 결정 2026-11-24: 쿠키 수집 안 함): 네이버 검색 API(뉴스·블로그·카페글, 무료 일 25,000회)
   약 36회/일, YouTube Data API(무료 일 10,000 유닛) 약 110 유닛/일(OR 검색 1회 + 채널 최근 영상). 인스타그램·페이스북은 수집하지 않는다.
 - 저장: 제목(실명은 ○○○로 가림)·날짜·종류·원문 링크·주제 태그만. 본문·작성자 이름·연락처는 저장하지 않는다.
-- 핵심 메시지: Gemini(무료 등급) 하루 1회. 실패하면 규칙 문장으로 대신한다. 외부 제목은 데이터로만 넘긴다.
+- 핵심 메시지: 무료 AI 하루 1회. 실패하면 규칙 문장으로 대신한다. 외부 제목은 데이터로만 넘긴다.
 - 키가 없으면 그 출처만 건너뛰고 기존 값을 유지한다. 로그에는 건수와 설정됨/미설정만.
 """
 import html
@@ -365,8 +365,7 @@ def main():
     global NAMES_RE
     NAMES_RE = re.compile("|".join(rx for *_, rx in TARGETS) + r"|교사크리에이터|크리에이터협|대표|회장", re.I)
     today = datetime.now(timezone(timedelta(hours=9))).date()
-    print("NAVER:", "설정됨" if os.environ.get("NAVER_CLIENT_ID") else "미설정", "· KAKAO:", "설정됨" if os.environ.get("KAKAO_REST_KEY") else "미설정", "· YOUTUBE:", "설정됨" if os.environ.get("YOUTUBE_API_KEY") else "미설정",
-          "· GEMINI:", "설정됨" if os.environ.get("GEMINI_API_KEY") else "미설정")
+    print("NAVER:", "설정됨" if os.environ.get("NAVER_CLIENT_ID") else "미설정", "· KAKAO:", "설정됨" if os.environ.get("KAKAO_REST_KEY") else "미설정", "· YOUTUBE:", "설정됨" if os.environ.get("YOUTUBE_API_KEY") else "미설정", "· 무료 AI:", "설정됨" if __import__("gemini_client").ready() else "미설정")
     prev = load()
     items, channels, keys = collect(today)
     if not (keys["naver"] or keys["yt"]):
