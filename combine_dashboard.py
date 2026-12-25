@@ -1222,6 +1222,7 @@ def main():
     if subs["__ECOSYSTEM_JSON__"]:
         E = subs["__ECOSYSTEM_JSON__"]
         print(f"생태계 연결: 노드 {len(E['nodes'])} · 연결 {len(E['edges'])} · 인사이트 {len(E['insights'])} · 출처 {len(E['sources'])}")
+    html = html.replace("<!--__FLOW0__-->", _safe(lambda: __import__("flow_view").build(), "전체흐름") or "<p>데이터 준비 중</p>", 1)   # HTML 그대로(flow_view 가 이스케이프)
     for token, value in subs.items():
         if token not in html:
             print(f"WARNING: 템플릿에 {token} 없음", file=sys.stderr)
