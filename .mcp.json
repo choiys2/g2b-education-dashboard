@@ -29,6 +29,16 @@
         "BLENDER_MCP_SAFE_MODE": "1",
         "BLENDERMCP_NO_UPDATE_CHECK": "1"
       }
+    },
+    "drawio": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@next-ai-drawio/mcp-server@0.4.15"
+      ],
+      "env": {
+        "DRAWIO_DARK": "0"
+      }
     }
   }
 }
