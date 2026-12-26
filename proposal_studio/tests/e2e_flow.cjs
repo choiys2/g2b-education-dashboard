@@ -120,7 +120,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   ok('미리보기 그림', (await txt('#pvInfo')).includes('쪽'), await txt('#pvInfo'));
   ok('도식 렌더(SVG)', await pg.evaluate(() => { const h = document.querySelector('#pv')?.shadowRoot?.innerHTML || document.querySelector('#pv')?.innerHTML || ''; return /<svg/.test(h) }));
   for (const m of ['summary', 'slides', 'body']) { await C(`#modeSeg [data-m="${m}"]`); await pg.waitForTimeout(700); ok('미리보기 ' + m, (await txt('#pvInfo')).includes('쪽')) }
-  await C('[data-th="visang24"]'); await pg.waitForTimeout(800);
+  await C('.thbox summary'); await C('[data-th="visang24"]'); await pg.waitForTimeout(800);
   ok('테마 바꾸기(visang24)', await pg.evaluate(() => S.p.theme === 'visang24'));
   await pg.$eval('[data-dc="primary"]', e => { e.value = '#aa3300'; e.dispatchEvent(new Event('change')) }); await pg.waitForTimeout(600);
   ok('문서 색 직접 고르기', await pg.evaluate(() => themeOf('visang24').vars.primary === '#aa3300'));
