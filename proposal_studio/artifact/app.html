@@ -2,7 +2,8 @@
 <meta name="claude:search" content="공공 입찰 제안서를 만드는 작업 도구. 입찰 공고를 고르고 RFP를 분석해 전략, 기획, 집필, 디자인, 점검, 제출까지 이어서 작업한다. 표준안 ver2 화면에서 도식 14종을 글로 고쳐 만들고 쪽 구성과 글쓰기 기준을 본다. Proposal studio, RFP response builder, diagram maker.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -14,7 +15,7 @@
   --accent:#1E2F86;--accent-ink:#FFFFFF;--accent-soft:#EEF1FB;--tab:#0092FF;--tag:#8A509C;
   --good:#127A3A;--good-soft:#E6F4EA;--warn:#805500;--warn-soft:#FFF4D6;--bad:#B42318;--bad-soft:#FEECEB;
   --k1:#1E2F86;--k2:#0092FF;--k3:#8A509C;--k4:#127A3A;
-  --sans:"IBM Plex Sans KR",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:var(--sans);
   --r:10px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E1220;--panel:#161B2E;--panel2:#1B2136;--ink:#E8ECF5;--ink2:#C5CCDB;--muted:#94A0B8;--line:#2A3250;--line2:#222943;--side:#0A0E1A;--side2:#141A2E;--accent:#9DB1FF;--accent-ink:#0E1220;--accent-soft:#1E2747;--good:#7BD69B;--good-soft:#16301F;--warn:#F2C94C;--warn-soft:#33290D;--bad:#FF9C94;--bad-soft:#3A1A18;--sh:0 1px 3px rgba(0,0,0,.4);color-scheme:dark}}
@@ -34,7 +35,7 @@
 .tl-t{all:unset;box-sizing:border-box;position:relative;border-radius:6px;padding:10px 12px;color:#fff;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s,box-shadow .12s;min-width:0}
 .tl-t:hover,.tl-t:focus-visible{transform:scale(1.03);box-shadow:0 6px 16px rgba(0,0,0,.18);outline:2px solid var(--ink);outline-offset:1px}
 .tl-t .ic{font-size:20px;line-height:1}.tl-t .nm{font-size:13px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tl-t .lv{font-size:12px;opacity:1;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-t .big{font-size:28px;font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tl-t .lv{font-size:12px;opacity:1;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-t .big{font-size:28px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tl-t .ic.r{position:absolute;right:10px;top:10px}
 .tl-w{grid-column:span 2}.tl-l{grid-column:span 2;grid-row:span 2}.tl-x{grid-column:span 4}
 .tl-t.lite{background:var(--panel)!important;color:var(--ink);border:1px solid var(--line)}
@@ -206,7 +207,7 @@ button{cursor:pointer}
 .kpis .kpi:nth-child(4n+2):before{background:var(--k2)}.kpis .kpi:nth-child(4n+3):before{background:var(--k3)}.kpis .kpi:nth-child(4n+4):before{background:var(--k4)}
 .kpi .v{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
 .kpi .l{font-size:12px;color:var(--muted);font-weight:600}
-.big{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 table.t{border-collapse:collapse;width:100%;font-size:14px}
 table.t th{text-align:left;background:var(--panel2);color:var(--muted);font-weight:700;font-size:13px;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -286,6 +287,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px}
  .btn,.seg button,.flow button,.top .tools .btn,.crumbs button{min-height:44px}
  #topTools .lbl{display:none}#topTools .btn:not(.run){min-width:44px}
 }
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;letter-spacing:-.005em}td.num,.kpi .v,.big{font-variant-numeric:tabular-nums}
 </style>
 
 <div class="app">
