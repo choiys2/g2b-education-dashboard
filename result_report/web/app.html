@@ -364,8 +364,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.7 · 2026-12-20";
+const VERSION = "v1.7.1 · 2026-12-26";
 const CHANGELOG = [
+  "v1.7.1 (2026-12-26) 종단 시험 보완: 엑셀 산출물의 시트 사용 범위를 실제 데이터에 맞춰 명단이 1행만 읽히는 문제 수정, 만족도 조사 인원은 이수 건수와 비교(여러 과정 수강 시 오경고 방지)",
   "v1.7 (2026-12-20) 자체 점검 개선: 만족도 예시값이 서류에 섞이지 않게 원본을 올리면 비움, 이전 건 입력값(문서번호·관할청 등) 잔존 경고와 [새 건 시작], 같은 내용 파일 중복 업로드 제외, ZIP 파일명 특수문자 정리, 이수 0명·청구 0원·과정 30개 초과·공문 초과 칸 안내, 화면낭독기 알림",
   "v1.6 (2026-12-12) 총평 초안 만들기: 원본·만족도·분류한 후기의 실제 수치로 결과보고서 총평 8줄 초안을 만들고(누를 때마다 표현만 바뀜), 확인 후 총평에 적용",
   "v1.5 (2026-12-12) 계약 1건에 기수가 여러 개일 때 기수별 원본 파일을 한꺼번에(또는 [기수 파일 추가]로) 합쳐 하나의 결과보고·청구서로 작성, 기수별 건수 표시",
@@ -562,7 +563,14 @@ class XSheet{
   merges(){ let m=this.doc.getElementsByTagNameNS(XNS,"mergeCells")[0]; return m; }
   removeMerges(pred){ const m=this.merges(); if(!m) return; [...m.children].forEach(x=>{ if(pred(x.getAttribute("ref"))) m.removeChild(x); }); m.setAttribute("count",m.children.length); }
   addMerge(ref){ const m=this.merges(); const el=this.doc.createElementNS(XNS,"mergeCell"); el.setAttribute("ref",ref); m.appendChild(el); m.setAttribute("count",m.children.length); }
-  toString(){ return ser(this.doc); }
+  // 저장 전 사용 범위(<dimension>)를 실제 데이터 범위로 맞춘다. 양식의 옛 범위(A1:O2)가 남으면 엑셀·한글은 열리지만
+  // 교육청 시스템·SheetJS·pandas 같은 읽기 프로그램은 그 범위만 읽어 명단이 1행만 들어갈 수 있다.
+  fixDim(){ const dim=this.doc.getElementsByTagNameNS(XNS,"dimension")[0]; if(!dim) return;
+    let r0=1e9,r1=0,c0=1e9,c1=0;
+    for(const c of this.data.getElementsByTagNameNS(XNS,"c")){ const ref=c.getAttribute("r"); if(!ref) continue; const [col,row]=splitRef(ref), ci=colIdx(col);
+      if(row<r0) r0=row; if(row>r1) r1=row; if(ci<c0) c0=ci; if(ci>c1) c1=ci; }
+    if(r1) dim.setAttribute("ref",`${colName(c0)}${r0}:${colName(c1)}${r1}`); }
+  toString(){ this.fixDim(); return ser(this.doc); }
 }
 
 class XBook{
@@ -1211,7 +1219,7 @@ async function runVerify(){
     else if(!inv.청구금액) add("금액","warn","청구 금액이 0원입니다 — 단가·예산 입력을 확인하세요");
     if(inv.내역.length>30) add("금액","bad",`과정이 ${inv.내역.length}개라 청구서 양식(30줄)을 넘습니다 — 과정을 나눠 두 건으로 만드세요`);
     { const offs=[...new Set(st.raw.map(r=>S(r["관할교육청"])).filter(Boolean))]; if(c.관할청&&offs.length&&!offs.includes(c.관할청)) add("데이터","warn",`관할청 통일값 '${c.관할청}'이 원본의 '${offs.slice(0,2).join("·")}'과 달라 명단의 관할교육청이 모두 바뀝니다`); }
-    if(sin.resp>s.인원.이수인원) add("입력","warn",`만족도 조사 인원(${fmt(sin.resp)}명)이 이수 실인원(${fmt(s.인원.이수인원)}명)보다 많습니다 — RMS 통계와 대조하세요`);
+    if(sin.resp>tot.이수) add("입력","warn",`만족도 조사 인원(${fmt(sin.resp)}명)이 이수 건수(${fmt(tot.이수)}건)보다 많습니다 — RMS 통계와 대조하세요`);
     SURVEY_ITEMS.forEach(([n],i)=>{ const sum=sin.c[i].reduce((a,b)=>a+b,0); if(sin.resp&&sum!==sin.resp) add("입력","warn",`만족도 '${n}' 응답 합계 ${sum}명 ≠ 조사 인원 ${sin.resp}명`); });
     const end=(s.연수기간[0]||"").split("~").pop().trim(); if(c.청구일자&&end&&c.청구일자<end) add("입력","warn",`청구일자(${c.청구일자})가 연수 종료일(${end})보다 앞섭니다`);
     if(!c.문서번호) add("입력","warn","공문 문서번호가 비어 있어 '결재 시 자동생성'으로 들어갑니다");
@@ -1518,9 +1526,9 @@ async function init(){
   $("newCase").addEventListener("click",()=>{ if(confirm("지금 입력한 값(문서번호·예산·만족도·후기 등)을 비우고 새 건을 시작할까요?")) resetCase(); });
   $("caseReset").addEventListener("click",resetCase); $("caseKeep").addEventListener("click",()=>{ $("caseBanner").hidden=true; if(ST&&ST.s) store.set("caseSig",ST.s.기수.join(",")); });
   $("genSummary").addEventListener("click",()=>{ const t=draftSummary(); $("summaryDraft").value=t; $("applySummary").disabled=!t;
-    const N=+$("resp").value||0, done=ST&&ST.s?ST.s.인원.이수인원:0;
+    const N=+$("resp").value||0, done=ST&&ST.s?ST.s.총.이수:0;
     $("sumMsg").textContent=!t?"원본을 먼저 올리세요":SAMPLE?"예시 데이터 기준 초안입니다 — 원본을 올린 뒤 다시 만드세요"
-      :N>done?`확인: 조사 인원(${fmt(N)}명)이 이수 실인원(${fmt(done)}명)보다 많습니다 — 4단계 조사 인원을 RMS 통계와 맞춰 주세요`:"다시 누르면 다른 표현으로 바뀝니다(숫자는 같음)"; });
+      :N>done?`확인: 조사 인원(${fmt(N)}명)이 이수 건수(${fmt(done)}건)보다 많습니다 — 4단계 조사 인원을 RMS 통계와 맞춰 주세요`:"다시 누르면 다른 표현으로 바뀝니다(숫자는 같음)"; });
   $("applySummary").addEventListener("click",()=>{ const el=$("f_총평"); el.value=$("summaryDraft").value; el.dispatchEvent(new Event("input")); $("sumMsg").textContent="총평에 적용했습니다 — 다음에 받는 결과보고서에 들어갑니다"; });
   renderProfSel(); $("profSel").addEventListener("change",e=>applyProfile(e.target.value)); $("profSave").addEventListener("click",saveProfile);
   renderBoard(); $("boardYear").addEventListener("change",renderBoard); $("boardAdd").addEventListener("click",()=>recordRun(false));
@@ -1771,7 +1779,7 @@ function draftSummary(){
   const rate=pct(tot.이수율,1), topC=s.과정.slice().sort((a,b)=>b.참여-a.참여)[0], topN=topC?topC.과정명.trim():"";
   const pos=REVIEWS.filter(r=>r.sel==="pos").map(r=>r.text), neg=REVIEWS.filter(r=>r.sel==="neg").map(r=>r.text);
   const pt=topThemes(pos,POS_THEMES,2), nt=topThemes(neg,NEG_THEMES,2);
-  const respR=s.인원.이수인원?Math.round(N/s.인원.이수인원*100):0, q=t=>`'${t}'`;
+  const respR=tot.이수?Math.round(N/tot.이수*100):0, q=t=>`'${t}'`;
   const L=[];
   L.push(pick([
     `${org} 소속 교원 등 ${fmt(s.인원.신청인원)}명이 참여하여 이수율 ${rate}를 기록하였으며, 연수 만족도 또한 높게 나타남`,
@@ -1800,7 +1808,7 @@ function draftSummary(){
     `만족도 조사 결과를 바탕으로 콘텐츠·운영 품질 검증`]));
   L.push("연수 중 : "+(N
     ? pick([`${SURVEY_ITEMS.length}개 문항(${SURVEY_ITEMS.map(x=>x[0]).join("·")})으로 만족도 조사를 실시하여 ${fmt(N)}명이 응답하였음.`,
-            respR&&respR<=100?`원격 설문으로 만족도를 조사하여 ${fmt(N)}명이 응답하였음(이수자 대비 약 ${respR}%).`:`원격 설문으로 만족도를 조사하여 ${fmt(N)}명이 응답하였음.`])
+            respR&&respR<=100?`원격 설문으로 만족도를 조사하여 ${fmt(N)}명이 응답하였음(이수 건수 대비 약 ${respR}%).`:`원격 설문으로 만족도를 조사하여 ${fmt(N)}명이 응답하였음.`])
     : "만족도 조사 응답 자료가 없어 문항별 결과는 제외함."));
   L.push("연수 후 : "+(neg.length
     ? pick([`개선 의견 ${fmt(neg.length)}건은 ${nt.length?nt.map(q).join("·")+" 중심이며":"검토하여"}, 차기 연수 운영에 반영할 예정임.`,

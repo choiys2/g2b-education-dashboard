@@ -7,6 +7,8 @@ cd result_report/web/tests && npm install
 CHROME=/path/to/chrome node checks.js ../../dist/결과보고_자동화.html   # 실패 시 종료 코드 1
 ```
 
+`node e2e.js <html>` 은 가상 원본 2기수를 올려 ZIP을 받은 뒤 청구서·명단·공문·결과보고서를 독립 계산과 대조한다(LibreOffice 설치 시 청구서 수식 재계산까지).
+
 시험 항목: ZIP 파일명 특수문자 · 만족도 예시값이 서류에 안 섞임 · 이전 건 입력값 잔존 경고/초기화 ·
 같은 내용 파일 중복 업로드 제외 · 이수 0명/공문 초과 칸 안내 · 안내 문구 접근성(role=status, 입력칸 라벨).
 
