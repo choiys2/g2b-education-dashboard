@@ -18,6 +18,7 @@ from playwright.sync_api import sync_playwright
 MODES = [("group", 1280), ("farm", 1280), ("phone", 390), ("shelf", 1280), ("card", 1280), ("basic", 1280), ("side", 1280)]
 SM_MAX = int(os.environ.get("UI_GUARD_SM_MAX", "20"))
 TINY_MAX = int(os.environ.get("UI_GUARD_TINY_MAX", "10"))
+NODE_MAX = 65000   # 화면 요소 수 상한(긴 표를 다시 통째로 그리면 걸린다)
 GZ_MAX = int(os.environ.get("UI_GUARD_GZ_MAX", str(3_300_000)))
 
 
@@ -104,6 +105,14 @@ def main(path):
                 if m["sm"] > SM_MAX: fails.append(f"작은 터치 대상 {m['sm']} > {SM_MAX}")
                 if m["tiny"] > TINY_MAX: fails.append(f"12px 미만 글자 {m['tiny']} > {TINY_MAX}")
                 if not m["skip"] or m["h2"] < 1: fails.append("건너뛰기 링크·h2 없음")
+                n = pg.evaluate("document.getElementsByTagName('*').length")
+                pg.evaluate("document.querySelector('.tabbtn[data-tab=\"market\"]').click()"); pg.wait_for_timeout(400)
+                pg.evaluate("document.querySelector('.tabbtn[data-tab=\"g2b\"]').click()"); pg.wait_for_timeout(400)
+                pg.evaluate("history.back()"); pg.wait_for_timeout(600)
+                back = pg.evaluate("(document.querySelector('.tabpanel.active') || {}).id")
+                print(f"         화면 요소 {n}개(상한 {NODE_MAX}), 뒤로가기 → {back}")
+                if n > NODE_MAX: fails.append(f"화면 요소 {n} > {NODE_MAX}")
+                if back != "panel-market": fails.append("뒤로가기가 직전 화면으로 가지 않음")
             if over > 4:
                 fails.append(f"{mode} 가로 넘침 {over}px")
             pg.close()

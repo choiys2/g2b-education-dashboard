@@ -3105,7 +3105,24 @@ function parseHashState(){
 function writeHashState(patch){
   const state = { ...parseHashState(), ...patch };
   const parts = Object.entries(state).filter(([,v]) => v).map(([k,v]) => `${k}=${encodeURIComponent(v)}`);
-  history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname + location.search);
+  const url = parts.length ? '#' + parts.join('&') : location.pathname + location.search;
+  // 화면(탭)을 옮길 때만 방문 기록을 남긴다 → 뒤로가기가 직전 화면으로. 필터 변경은 기록하지 않는다.
+  const moved = patch.tab && (patch.tab !== (parseHashState().tab || 'flow0') || (history.state && history.state.vsHome));
+  if (moved) history.pushState({}, '', url); else history.replaceState(history.state, '', url);
+}
+/* 긴 표는 100줄씩 그린다(요소 수↓·탭 전환 속도↑). 검색·정렬·CSV 는 원본 목록 전체 기준 */
+function vsRows(tb, list, row, empty){
+  tb.dataset.total = list.length;   // 휴대폰 카드 전환 여부는 전체 줄 수로 판단
+  if (!list.length) { tb.innerHTML = empty; return; }
+  const step = innerWidth <= 760 ? 30 : 100;   // 휴대폰은 카드로 보여 30줄씩
+  let n = 0; tb.innerHTML = '';
+  (function more(){
+    const old = tb.querySelector(':scope > tr.vs-morerow'); if (old) old.remove();
+    const next = list.slice(n, n + step); tb.insertAdjacentHTML('beforeend', next.map(x => row(x)).join('')); n += next.length;
+    if (n >= list.length) return;
+    tb.insertAdjacentHTML('beforeend', `<tr class="vs-morerow"><td colspan="${tb.rows[0].cells.length}" style="text-align:center;"><button type="button" style="min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);font:inherit;font-weight:700;cursor:pointer;">더 보기 (${(list.length - n).toLocaleString('ko-KR')}건 남음)</button></td></tr>`);
+    tb.querySelector(':scope > tr.vs-morerow button').onclick = more;
+  })();
 }
 function activateTab(tabName){
   if (tabName === 'exec') { tabName = 'admin'; if (window.admPane) setTimeout(() => window.admPane('exec'), 0); }  // 경영 종합은 관리 탭 안(관리 비밀번호)
@@ -3124,6 +3141,10 @@ document.querySelectorAll('.tabbtn').forEach(btn => {
     activateTab(btn.dataset.tab);
     writeHashState({ tab: btn.dataset.tab });
   });
+});
+window.addEventListener('popstate', () => {
+  const st = parseHashState();
+  if (st.tab) activateTab(st.tab); else if (!location.hash) activateTab('flow0');
 });
 (function restoreTabFromHash(){
   const state = parseHashState();
@@ -4344,7 +4365,7 @@ const GRADE_COLOR = {'초':'var(--accent)', '중':'var(--accent-2)', '고':'var(
     current = B.items.filter(r => (!co || r.co === co) && (!cp || r.comps.includes(cp))
       && (!q || (r.t + ' ' + r.cat).toLowerCase().includes(q)));
     document.getElementById('bundleCount').textContent = `${fmt(current.length)}개`;
-    document.querySelector('#bundleTable tbody').innerHTML = current.map(r => `<tr>
+    vsRows(document.querySelector('#bundleTable tbody'), current, r => `<tr>
       <td><b>${h(r.co)}</b></td>
       <td class="title"><a href="${h(r.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;">${h(r.t)}</a></td>
       <td>${r.comps.map(c => `<span class="chip pre" style="margin:1px 3px 1px 0;">${h(c)}</span>`).join('')}</td>
@@ -4352,7 +4373,7 @@ const GRADE_COLOR = {'초':'var(--accent)', '중':'var(--accent-2)', '고':'var(
       <td style="font-size:12.5px;white-space:nowrap;">${h(r.credit || '-')}</td>
       <td class="num">${r.price != null ? fmt(r.price) + '원' : '-'}</td>
       <td class="num" style="color:${r.premium > 0 ? 'var(--warning)' : 'var(--ink-2)'};">${r.premium != null ? (r.premium > 0 ? '+' : '') + r.premium + '%' : '-'}</td>
-    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">조건에 맞는 결합상품이 없습니다.</td></tr>';
+    </tr>`, '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">조건에 맞는 결합상품이 없습니다.</td></tr>');
   }
   document.getElementById('bundleCsv').addEventListener('click', () => {
     const q = v => { const t = String(v == null ? '' : v).replace(/"/g, '""'); return /[",\n]/.test(t) ? `"${t}"` : t; };
@@ -5058,7 +5079,7 @@ window.__ownerQ.push(function renderAiBrief(){
   const st = {f: '', q: ''};
   const list = () => (E.rows || []).filter(r => (!st.f || (st.f === 'school' ? r.school : COMP.includes(r.vendor))) && (!st.q || (r.title + r.org).includes(st.q)));
   const draw = () => {
-    document.querySelector('#ecTable tbody').innerHTML = list().slice(0, 300).map(r => `<tr><td style="white-space:nowrap;">${h(r.date)}</td><td style="white-space:nowrap;">${h(r.sido)}</td><td style="font-size:12.5px;">${h(r.org)}</td><td><b>${h(r.title)}</b>${r.school ? ' <span class="fit" style="background:var(--surface);border:1px solid var(--border);color:var(--ink-2);">학교</span>' : ''}</td><td class="num" style="white-space:nowrap;">${fmtWon(r.amount)}</td><td style="white-space:nowrap;font-weight:${COMP.includes(r.vendor) ? 700 : 400};">${h(r.vendor || '-')}</td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted);">해당 계약이 없습니다.</td></tr>';
+    vsRows(document.querySelector('#ecTable tbody'), list(), r => `<tr><td style="white-space:nowrap;">${h(r.date)}</td><td style="white-space:nowrap;">${h(r.sido)}</td><td style="font-size:12.5px;">${h(r.org)}</td><td><b>${h(r.title)}</b>${r.school ? ' <span class="fit" style="background:var(--surface);border:1px solid var(--border);color:var(--ink-2);">학교</span>' : ''}</td><td class="num" style="white-space:nowrap;">${fmtWon(r.amount)}</td><td style="white-space:nowrap;font-weight:${COMP.includes(r.vendor) ? 700 : 400};">${h(r.vendor || '-')}</td></tr>`, '<tr><td colspan="6" style="color:var(--muted);">해당 계약이 없습니다.</td></tr>');
   };
   document.getElementById('ecFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.f = b.dataset.f; e.currentTarget.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
   document.getElementById('ecQ').addEventListener('input', e => { st.q = e.target.value.trim(); draw(); });
@@ -8007,7 +8028,7 @@ window.__ownerQ.push(function renderExec(){
   desc.innerHTML = `정식 입찰공고 전에 뜨는 <b>사전규격 ${fmt(c['사전규격'] || 0)}건</b>(의견등록 마감 전)과 <b>발주계획 ${fmt(c['발주계획'] || 0)}건</b>(예정월이 지나지 않은 것) 중 교원 연수 사업만 골랐습니다. 이 중 <b>${fmt(D.ready || 0)}건</b>은 같은 주제의 자사 강좌가 있어 바로 제안할 수 있습니다. 발주계획은 매일 받은 스냅샷을 누적합니다.`;
   function draw(st){
     const rows = D.items.filter(x => !st || (st === 'ready' ? x.own > 0 : x.stage === st));
-    tbody.innerHTML = rows.length ? rows.map(x => `<tr>
+    vsRows(tbody, rows, x => `<tr>
       <td><span class="chip ${x.stage === '사전규격' ? 'open' : 'pre'}">${h(x.stage)}</span></td>
       <td class="title">${x.url && !/g2b\.go\.kr\/?$/.test(x.url) ? `<a href="${h(x.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;">${h(x.t)}</a>` : h(x.t)}${x.extra ? `<div style="font-size:11.5px;color:var(--muted);">${h(x.extra)}</div>` : ''}</td>
       <td style="font-size:12.5px;">${h(x.o)}</td>
@@ -8015,7 +8036,7 @@ window.__ownerQ.push(function renderExec(){
       <td class="num" style="white-space:nowrap;">${h(x.due || '-')}</td>
       <td style="font-size:12px;">${x.topics.map(h).join(', ') || '-'}</td>
       <td style="font-size:12px;font-weight:700;color:${x.own ? 'var(--good)' : 'var(--warning)'};">${h(x.ready)}${x.own ? ` (${x.own}개)` : ''}</td>
-    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">해당 단계의 연수 사업이 지금은 없습니다.</td></tr>';
+    </tr>`, '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">해당 단계의 연수 사업이 지금은 없습니다.</td></tr>');
   }
   const tg = document.getElementById('ewToggle');
   tg.addEventListener('click', e => {
@@ -9012,7 +9033,7 @@ window.__ownerQ.push(function renderExec(){
       ).sort(SORTS[state.sort]);
       const base = state.view === 'new' ? newCount(state.co) : listCount(state.co);
       document.getElementById('newCourseCount').textContent = `${fmt(current.length)}건 표시 / ${fmt(base)}건`;
-      document.getElementById('newCourseBody').innerHTML = current.map(c => {
+      vsRows(document.getElementById('newCourseBody'), current, c => {
         const col = COLOR[c.company] || 'var(--muted)';
         const price = c.price == null ? '-'
           : c.price === 0 && c.orig_price ? `무료 <span style="color:var(--muted);text-decoration:line-through;">${fmt(c.orig_price)}원</span>`
@@ -9027,7 +9048,7 @@ window.__ownerQ.push(function renderExec(){
           <td>${h(c.credit || '-')}</td>
           <td class="num">${price}</td>
         </tr>`;
-      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">조건에 맞는 강좌가 없습니다.</td></tr>';
+      }, '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">조건에 맞는 강좌가 없습니다.</td></tr>');
     }
     document.getElementById('courseCsvBtn').addEventListener('click', () => {
       downloadCsv(`연수콘텐츠_${state.co ? label(state.co) : '3사'}_${nc.captured_date || ''}.csv`,
@@ -15372,7 +15393,7 @@ window.farm3d = function (host, C) {
       box.innerHTML = `<div class="vgroups"><button type="button" data-home="1" style="--gc:#0f6cbd" aria-pressed="${home}">${GD ? '🏡 마을 홈' : '🏠 앱 홈'}<small>${GD ? '텃밭 마을 한눈에' : '타일로 한눈에'}</small>${GD ? '<span class="gd-crop">🏡</span>' : ''}</button><button type="button" data-flow="1" style="--gc:#0b5d63" aria-pressed="${!home && t === 'flow0'}">0. 전체흐름<small>이번 주 한 장</small></button>${GROUPS.map((G, i) => `<button type="button" data-g="${i}" style="--gc:${G[1]}" aria-pressed="${!home && t !== 'flow0' && i === g}">${GD ? h(G[0]) + ' 밭' : `${i + 1}. ${h(G[0])}`}<small>${GD ? `${h(name(G[2][0] || ''))}${G[2].length > 1 ? ` 외 ${G[2].length - 1}` : ''}` : `${G[2].length}개 탭`}</small>${GD ? `<span class="gd-crop">${['🌽', '🍅', '🥕', '🎃', '🌻'][i % 5]}</span>` : ''}</button>`).join('')}</div>
         ${home && hvNow() !== 'phone' ? '<button type="button" class="f0-entry" data-flow="1">🧭 0. 전체흐름 <small>이번 주 새 소식과 흐름 보기 →</small></button>' : ''}${home ? (hvNow() === 'farm' ? farmHome() : hvNow() === '3d' ? iso3dHome() : hvNow() === 'phone' ? phoneHome() : tileHome(t)) : (t === 'flow0' ? (PH ? '<div class="phn"><div class="phn-top"><button type="button" data-home="1" class="phn-b">‹ 홈</button><b class="phn-t">0. 전체흐름</b></div></div>' : '') : PH ? phoneNav(t, g) : `<div class="vsub">${GROUPS[g][2].map(x => `<button type="button" data-t="${x}" ${x === t ? 'aria-current="page"' : ''}>${h(name(x))}</button>${EXT(x, 'vextl')}`).join('')}</div>`)}`;
       const phs = box.querySelector('[data-phs]'); if (phs) phs.addEventListener('click', () => { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true})); });
-      box.querySelectorAll('[data-home]').forEach(hb => hb.addEventListener('click', () => { home = true; gsel = null; draw(); window.scrollTo({top: 0}); }));
+      box.querySelectorAll('[data-home]').forEach(hb => hb.addEventListener('click', () => { if (!home) history.pushState({vsHome: 1}, '', location.href); home = true; gsel = null; draw(); window.scrollTo({top: 0}); }));
       const fh = box.querySelector('.cph-farm .cph-top'); if (GD && fh && window.gdBoard) { try { fh.insertAdjacentHTML('afterend', window.gdBoard({name})); window.gdBoardWire(box, x => { home = false; gsel = null; go(x); }); } catch (e) { console.warn('gdBoard', e); } }
       document.documentElement.classList.toggle('ph-on', PH && home);
       if (window.__ph) { try { window.__ph.dispose(); } catch (e) { /* 이미 해제 */ } window.__ph = null; }
@@ -15452,7 +15473,8 @@ window.farm3d = function (host, C) {
   bar.querySelectorAll('.vseg button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.v; save(mode); folded = false; gsel = null; draw(); }));
   bar.querySelector('.vreset').addEventListener('click', () => { mode = DEF; save(DEF); folded = false; gsel = null; draw(); });
   nav.addEventListener('click', () => setTimeout(draw, 0));  // 기본 탭 줄에서 바꿔도 다른 보기 상태가 따라오게
-  window.addEventListener('hashchange', () => { if (parseHashState().tab) home = false; setTimeout(draw, 0); });
+  window.addEventListener('hashchange', () => { if (parseHashState().tab && !(history.state && history.state.vsHome)) home = false; setTimeout(draw, 0); });
+  window.addEventListener('popstate', e => { if (location.hash && !parseHashState().tab) return; home = !!(e.state && e.state.vsHome); gsel = null; setTimeout(draw, 0); });
   draw();
   requestAnimationFrame(() => document.documentElement.classList.remove('vs-boot'));  // 비상 디자인이 다 그려진 뒤 한 번에 보여 준다
 })();

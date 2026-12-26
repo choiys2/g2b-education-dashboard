@@ -246,7 +246,7 @@ a.vcard.vext{overflow:hidden;text-overflow:ellipsis;}
     document.querySelectorAll('.tbl-wrap > table').forEach(tb => {
       if (tb.closest('#panel-admin,#adminBody')) return;
       const wrap = tb.parentElement, hr = tb.tHead && tb.tHead.rows.length === 1 ? tb.tHead.rows[0] : null;
-      const ok = !!hr && hr.cells.length >= 2 && !hr.querySelector('[colspan],[rowspan]') && tb.tBodies.length > 0 && tb.rows.length <= 600;
+      const ok = !!hr && hr.cells.length >= 2 && !hr.querySelector('[colspan],[rowspan]') && tb.tBodies.length > 0 && Math.max(tb.rows.length, +tb.tBodies[0].dataset.total || 0) <= 600;
       wrap.classList.toggle('ux-c', ok);
       let bar = wrap.previousElementSibling; if (bar && !bar.classList.contains('ux-tbar')) bar = null;
       if (!ok) { if (bar) bar.hidden = true; return; }
@@ -332,12 +332,30 @@ a.vcard.vext{overflow:hidden;text-overflow:ellipsis;}
     document.querySelectorAll('.tabpanel[id^="panel-"], #viewNav, #kmBar').forEach(p => {
       if (p.id === 'panel-admin' || !p.getClientRects().length) return;
       const n = p.getElementsByTagName('*').length; if (FS.get(p) === n) return; FS.set(p, n);
-      const w = document.createTreeWalker(p, NodeFilter.SHOW_ELEMENT); let e;
+      const w = document.createTreeWalker(p, NodeFilter.SHOW_ELEMENT), small = []; let e;
       while ((e = w.nextNode())) { if (e.namespaceURI !== 'http://www.w3.org/1999/xhtml' || /^(SCRIPT|STYLE|CANVAS)$/.test(e.tagName)) continue;
         let own = false; for (const c of e.childNodes) if (c.nodeType === 3 && c.textContent.trim()) { own = true; break; } if (!own) continue;
-        if (parseFloat(getComputedStyle(e).fontSize) < 12) e.style.fontSize = '12px'; } });
+        if (parseFloat(getComputedStyle(e).fontSize) < 12) small.push(e); }
+      small.forEach(x => { x.style.fontSize = '12px'; }); });   // 읽기를 다 한 뒤 한 번에 쓴다(화면 재계산 반복 방지)
   }
-  let tm = null; const tick = () => { clearTimeout(tm); tm = setTimeout(() => { hook(); aria(); chips(); t2c(); fold(); emptyFold(); skipH2(); brief(); lift(); minFont(); }, 400); };
+  /* 긴 화면 맨 위 '칸 바로가기' 한 줄 (책 보기·관리·전체흐름 제외) */
+  function jumpRow() {
+    if (document.documentElement.classList.contains('bk-shell')) return;
+    const p = document.querySelector('.tabpanel.active:not(#panel-admin):not(#panel-flow0)');
+    if (!p || !p.getClientRects().length || p.querySelector(':scope > .ux-jump') || p.offsetHeight < innerHeight * 3) return;
+    const list = [];
+    p.querySelectorAll('.panel').forEach(sec => { const t = sec.querySelector(':scope > .panel-head h2, :scope > .panel-head h3, :scope > .panel-head .panel-title, :scope > .panel-title, :scope > h3, :scope > .tp-hd h3');
+      if (!t || !sec.getClientRects().length) return; const own = [...t.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() || t.textContent.trim();
+      if (own) list.push([own.replace(/\s+/g, ' ').slice(0, 18), sec]); });
+    if (list.length < 3) return;
+    const bar = document.createElement('nav'); bar.className = 'ux-jump'; bar.setAttribute('aria-label', '이 화면의 칸 바로가기');
+    bar.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0;scrollbar-width:thin;';
+    list.slice(0, 20).forEach(([label, sec]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.style.cssText = 'flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);font:700 13px/1 inherit;cursor:pointer;white-space:nowrap;';
+      b.addEventListener('click', () => { sec.style.scrollMarginTop = '64px'; sec.scrollIntoView({behavior: 'smooth', block: 'start'}); }); bar.appendChild(b); });
+    p.insertBefore(bar, p.firstChild);
+  }
+  let tm = null; const tick = () => { clearTimeout(tm); tm = setTimeout(() => { hook(); aria(); chips(); t2c(); fold(); emptyFold(); skipH2(); brief(); lift(); minFont(); jumpRow(); }, 400); };
   new MutationObserver(tick).observe(document.body, { childList: true, subtree: true }); tick();
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
