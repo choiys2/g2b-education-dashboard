@@ -241,6 +241,8 @@ jobs:
           restore-keys: g2b-live-
       - name: 배포 가능 여부(정상 또는 대체 데이터)
         id: healthcheck
+        env:
+          FORCE_WITHOUT_G2B: ${{ github.event.inputs.force_without_g2b }}
         run: |
           if [ "${{ steps.fresh.outputs.healthy }}" = "true" ]; then
             echo "healthy=true" >> "$GITHUB_OUTPUT"; exit 0
@@ -262,7 +264,7 @@ jobs:
             echo "{\"date\": \"$d\", \"partial\": true}" > live/g2b_stale.json
             echo "healthy=true" >> "$GITHUB_OUTPUT"
             echo "::warning::보관분이 없어 누적 기록(~$d)으로 나라장터 화면을 채워 배포합니다"
-          elif [ "${{ github.event.inputs.force_without_g2b }}" = "true" ]; then
+          elif [ "$FORCE_WITHOUT_G2B" = "true" ]; then
             # 수동 실행에서만: 나라장터 수치는 비운 채 다른 탭 변경을 배포하고 상단에 점검 안내
             echo "healthy=true" >> "$GITHUB_OUTPUT"
             echo '{"date": "", "empty": true}' > live/g2b_stale.json
@@ -643,6 +645,7 @@ jobs:
         timeout-minutes: 9
         continue-on-error: true
         env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}

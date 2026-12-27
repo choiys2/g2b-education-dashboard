@@ -15,6 +15,16 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 E = html.escape
+
+
+def R(t):
+    """자료 문장: 전부 이스케이프하고 굵은 글씨(<b>·<strong>)만 되살린다."""
+    s = html.escape(str(t))
+    for x in ("b", "strong"):
+        s = s.replace(f"&lt;{x}&gt;", f"<{x}>").replace(f"&lt;/{x}&gt;", f"</{x}>")
+    return s
+
+
 NOTE = "color:var(--muted);font-size:12.5px;"
 CAT_C = {"교과서": "#2563eb", "교재": "#10b981", "소통": "#8b5cf6", "보상": "#f59e0b"}
 GRP_C = {"신간": "#ef4444", "육성": "#10b981", "메가": "#2563eb", "신규": "#8b5cf6", "선택과 집중": "#0ea5e9"}
@@ -76,7 +86,7 @@ def _eval(D):
             + "<div class='bs27-sim' style='overflow-x:auto;'><table class='tbl' style='width:100%;font-size:13px;'><thead><tr><th>구분</th><th>항목</th><th>가중치</th><th>달성률 입력</th><th>환산 점수</th></tr></thead>"
             + f"<tbody>{rows}</tbody><tfoot><tr><td colspan='4' style='text-align:right;'><b>합계(100점 만점)</b></td><td class='num'><b data-bs27t style='font-size:16px;'>100.0</b></td></tr></tfoot></table>"
             + f"<p style='{NOTE}margin:6px 0 0;'>시뮬레이터 가정: 환산 점수 = 가중치 × min(달성률, 100%)(초과 달성 가산은 발표 자료에 없어 넣지 않음). 지사 면담·목표 협의 때 '어느 항목 1%p가 몇 점인지' 보는 용도.</p></div>"
-            + (_box(ev["read"]) if ev.get("read") else ""))
+            + (_box(R(ev["read"])) if ev.get("read") else ""))
 
 
 def _brands(D):
@@ -123,7 +133,7 @@ def _link(D, S):
                     f"<tbody>{rows}</tbody><tfoot><tr><td><b>합계</b></td><td class='num'><b>{tot}</b></td><td colspan='3' style='{NOTE}'>기준일 {E(D['as_of'])} · 교판 지사 수는 지사 주소록(시도별)</td></tr></tfoot></table></div>",
                     viva, minw=340)
             + _box("<b>교원연수(우리 셀) 연계 — 발표에서 본사 창구로 지목됨</b><ul style='margin:4px 0 0 18px;padding:0;'>" + link + "</ul>"
-                   + (f"<div style='margin-top:6px;'><b>제안</b> {A['proposal']}</div>" if A.get("proposal") else "")))
+                   + (f"<div style='margin-top:6px;'><b>제안</b> {R(A['proposal'])}</div>" if A.get("proposal") else "")))
 
 
 def _calendar(D):

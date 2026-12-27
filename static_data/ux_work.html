@@ -87,8 +87,9 @@ body.ux-merged .vs-diffbar{display:none!important;}
   const goTab = k => { if (typeof window.activateTab === 'function') window.activateTab(k); else { const b = tabBtn(k); if (b) b.click(); } };
 
   function collect() {  // 마감 임박(0~3일) 공고 + 7일 안 예상 공고. 공개 목록만.
-    const out = [], seen = new Set(), add = (t, o, close, a, u, r, kind) => { const d = dday(close); if (d == null || d < 0) return; const k = (t || '') + '|' + close; if (seen.has(k)) return; seen.add(k); out.push({t: String(t || '').slice(0, 60), o: String(o || '').slice(0, 24), close: String(close).slice(0, 10), d, a: +a || 0, u: okUrl(u), r: r || '', kind, fit: kind === 'bid' ? fitOf(u) : null}); };
+    const out = [], seen = new Set(), add = (t, o, close, a, u, r, kind) => { const d = dday(close); if (d == null || d < 0 || (kind === 'bid' && /현장체험/.test(t || ''))) return; const k = (t || '') + '|' + String(close).slice(0, 10); if (seen.has(k)) return; seen.add(k); out.push({t: String(t || '').slice(0, 60), o: String(o || '').slice(0, 24), close: String(close).slice(0, 10), d, a: +a || 0, u: okUrl(u), r: r || '', kind, fit: kind === 'bid' ? fitOf(u) : null}); };
     try { ((typeof RFP_ANALYSIS !== 'undefined' && RFP_ANALYSIS && RFP_ANALYSIS.items) || []).forEach(x => x && x.close && add(x.t, x.o, x.close, x.a, x.u, x.r, 'bid')); } catch (e) { /* 자료 없음 */ }
+    try { ((typeof OPEN_BIDS !== 'undefined' && OPEN_BIDS) || []).forEach(x => x && x.c && add(x.t, x.o, x.c, x.a, x.u, x.r, 'bid')); } catch (e) { /* 자료 없음 */ }
     try { ((typeof G2B_FULL !== 'undefined' && G2B_FULL && G2B_FULL.detail) || []).forEach(x => x && x.마감일 && add(x.공고명 || x.사업명 || x.제목, x.기관 || x.발주기관, x.마감일, x.예산, x.url, x.지역, 'bid')); } catch (e) { /* 자료 없음 */ }
     try { ((window.__FC && window.__FC.items) || []).forEach(x => x && x.status === '예상' && x.exp && add(x.t, x.org, x.exp, x.a, '', '', 'plan')); } catch (e) { /* 자료 없음 */ }
     return out;

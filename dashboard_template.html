@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>__URL_GUARD__</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>17개 시도교육청 초·중등 교육시장 입체 분석</title>
 <script>/* 처음 화면 깜빡임 방지: 저장된 보기가 기본이 아니면(처음은 그룹) 비상 디자인으로 바로, 어느 보기든 다 그려질 때까지 비상 로고 화면.
@@ -2967,6 +2968,7 @@ window.__S5 = __STRENGTH5_JSON__;  // 강점 5분야 온도계(건수만)
 window.__SEARCHX = __SEARCHX_JSON__;  // 통합검색 확장: 교육 뉴스·경쟁사 강좌·교사 커뮤니티(공개 자료)
 window.__NEWSSTAND = __NEWSSTAND_JSON__;  // 📰 텃밭 신문소: 오늘의 조간(공개 지면) 전체
 window.__MORNING = __MORNING_JSON__;  // 오늘의 조간 머리기사(공개 지면)  // 에듀테크 전략 브리핑(strategy_crypto.load_all)
+const OPEN_BIDS = __OPEN_BIDS_JSON__;  // 마감 전 교원연수 공고(전체흐름·상태 띠 공용)
 const TREND2027 = __TREND2027_JSON__;  // 교사 트렌드 2027(teacher_trend2027.py)
 const NETI = __NETI_JSON__;
 const KERIS = __KERIS_JSON__;
@@ -6612,6 +6614,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const bsc = body.querySelector('#admBranchScore');
       if (bsc && window.renderBranchScore) { try { window.renderBranchScore(bsc); } catch (e) { console.warn('branch score', e); } }
       if (window.notesInit) { window.notesInit(body, base).catch(e => console.warn('notes', e)); }
+      if (window.visitInit) { window.visitInit(body).catch(e => console.warn('visit', e)); }
       ['tpSimInit', 'tpQuoteInit', 'aiOpsInit', 'tbAuthorsInit', 'bmAdminInit', 'siInit', 'bs27Init', 'mpInit'].forEach(f => { if (window[f]) { try { window[f](body); } catch (e) { console.warn(f, e); } } });
     } catch (ex) {
       err.textContent = '비밀번호가 맞지 않습니다.';
@@ -15721,3 +15724,39 @@ window.farm3d = function (host, C) {
 </style>
 <!--__UXBOOST__-->
 <!--__BOOKVIEW__-->
+<script>
+// 팀 방문 기록(functions/api/visit.js): 로그인 뒤 화면을 연 것만 남긴다(세션당 1번).
+(function(){
+  if (location.protocol !== 'https:') return;
+  try { if (sessionStorage.getItem('vs.visit')) return; sessionStorage.setItem('vs.visit', '1'); } catch (e) { /* 저장 불가 */ }
+  fetch('/api/visit', {method: 'POST', headers: {'x-vs-req': '1'}, credentials: 'same-origin'}).catch(() => {});
+})();
+// 관리 '👣 팀 방문': 열쇠(data-vk)는 관리 암호문 안에만 있다. 받은 암호문은 이 브라우저에서만 푼다.
+window.visitInit = async function(root){
+  const box = root.querySelector('#visitLog'); if (!box) return;
+  const st = box.querySelector('#vlSt'), out = box.querySelector('#vlBody');
+  const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const say = t => { st.textContent = t; };
+  try {
+    const raw = un(box.dataset.vk);
+    const hk = await crypto.subtle.importKey('raw', raw, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+    const tok = [...new Uint8Array(await crypto.subtle.sign('HMAC', hk, new TextEncoder().encode('read')))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const res = await fetch('/api/visit', {headers: {'x-vs-req': '1', 'x-vs-visit': tok}, credentials: 'same-origin'});
+    const d = await res.json().catch(() => ({}));
+    if (!d.ok) return say(d.error === 'not_bound' || d.error === 'not_ready' ? '데이터 준비 중' : '불러오지 못했습니다.');
+    const key = await crypto.subtle.importKey('raw', raw, {name: 'AES-GCM'}, false, ['decrypt']);
+    const rows = [];
+    for (const x of d.items) { try { rows.push(Object.assign({}, x, {who: new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: un(x.iv)}, key, un(x.ct)))})); } catch (e) { /* 열쇠가 바뀌기 전 기록 */ } }
+    const kd = ms => new Date(ms + 9 * 3600000).toISOString(), today = kd(Date.now()).slice(0, 10);
+    const M = new Map(), D = new Map();
+    rows.forEach(r => { const m = M.get(r.who) || {who: r.who, last: 0, days: 0, today: null}; m.days++; m.last = Math.max(m.last, r.last); if (r.day === today) m.today = r; M.set(r.who, m); D.set(r.day, (D.get(r.day) || 0) + 1); });
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const hm = ms => kd(ms).slice(11, 16);
+    const list = [...M.values()].sort((a, b) => b.last - a.last);
+    say(rows.length ? `오늘 ${list.filter(m => m.today).length}명 · 최근 60일 ${list.length}명` : '아직 기록이 없습니다.');
+    out.innerHTML = list.length ? '<ul style="list-style:none;margin:0;padding:0;">'
+      + list.map(m => `<li style="border-top:1px solid var(--border);padding:8px 2px;overflow-wrap:anywhere;"><b>${m.today ? '✅ ' : ''}${esc(m.who)}</b><div style="font-size:13px;color:var(--muted);">${m.today ? '오늘 ' + hm(m.today.first) + (m.today.last - m.today.first > 60000 ? '~' + hm(m.today.last) : '') + ' · ' : ''}마지막 ${kd(m.last).slice(0, 10)} ${hm(m.last)} · 방문 ${m.days}일</div></li>`).join('')
+      + '</ul><h4 style="margin:14px 0 6px;">날짜별 방문 인원</h4><p>' + [...D.entries()].sort((a, b) => b[0] < a[0] ? -1 : 1).slice(0, 14).map(([day, n]) => `${esc(day.slice(5))} <b>${n}</b>명`).join(' · ') + '</p>' : '';
+  } catch (e) { say('불러오지 못했습니다.'); }
+};
+</script>

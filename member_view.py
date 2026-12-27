@@ -147,7 +147,7 @@ def build(sec=None):
         f"2025 예측 {_won(P['pred2025'])} 대비 실적 {_won(P['act2025'])}(<b>{miss:+.1f}%</b>) — 단순 추세 연장 예측은 성장 카테고리를 과대평가했다. 2025 실측 성장은 평가 {c25[0]['g']:+.1f}%·수업혁신 {c25[1]['g']:+.1f}%·AI {next(x['g'] for x in c25 if x['k'] == 'AI'):+.1f}%.",
         f"재구매율은 {seg['rp'][0]}%→{seg['rp'][2]}%로 올랐지만 VIP(6회+) 비율은 {seg['vip_rate'][0]}%→{seg['vip_rate'][2]}%로 내려갔다 — '두 번은 오지만 단골은 안 된다'.",
         f"2023-24 구간 RFM 이탈위험+휴면 {risk_b}% — 두 구간 모두 40% 고착. 2025 코호트의 2026년(1~7월) 재방문은 {D['cohort']['C_2025'].get('2025→26partial', {}).get('2026partial잔존율(%)', '-')}%에 그친다.",
-        *([D["recommend"]] if D.get("recommend") else []),
+        *([h(str(D["recommend"])).replace("&lt;b&gt;", "<b>").replace("&lt;/b&gt;", "</b>")] if D.get("recommend") else []),
     ]
     out = [CSS, '<div class="mv">', f'<p class="mv-note">기준 {h(D["period"])} · 이수기록 {D["rows"]:,}건 · 고유 회원 {D["members"]:,}명 · {h(D["assume"])}</p>',
            '<ul class="mv-sum">' + "".join(f"<li>{x}</li>" for x in s) + "</ul>"]

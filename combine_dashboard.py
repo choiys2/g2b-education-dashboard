@@ -1152,6 +1152,7 @@ def main():
         print(f"[경고] owner_pack 저장 실패: {str(e)[:120]}")
 
     html = strip_dev_comments(open(template_path, encoding="utf-8").read())
+    html = html.replace("__URL_GUARD__", open("static_data/url_guard.js", encoding="utf-8").read(), 1)
     subs = {
         "__DATA_JSON__": data_rows, "__TOTALS_JSON__": totals, "__AI_ROWS_JSON__": ai_rows,
         "__LEADING_ROWS_JSON__": leading_rows, "__LEADING_BY_REGION_JSON__": leading_by_region,
@@ -1159,6 +1160,7 @@ def main():
         "__BETA_JSON__": beta, "__KOSIS_FINANCE_JSON__": kosis_finance,
         "__COMPETITOR_TRAINING_JSON__": competitor_training,
         "__TRAINING_TOPICS_JSON__": training_topic_data,
+        "__OPEN_BIDS_JSON__": _safe(lambda: [{k: b.get(k, "") for k in ("t", "o", "r", "c", "a", "u")} for b in __import__("flow_view").open_bids(__import__("flow_view").kst_today())], "마감 전 공고") or [],
         "__TREND2027_JSON__": json.loads(json.dumps(trend2027, ensure_ascii=False).replace('"http://', '"https://')),  # 바깥 링크는 https 만
         # 07:00 에듀테크 전략 브리핑(저장소에는 암호문만, STRATEGY_KEY 로 여기서만 복호화)
         "__STRATEGY_JSON__": _strategy(),
@@ -1174,7 +1176,7 @@ def main():
         "__BOOT_LOGO_JSON__": ("data:image/png;base64," + __import__("base64").b64encode(open("static_data/brand/visang_logo.png", "rb").read()).decode()
                                if os.path.exists("static_data/brand/visang_logo.png") else ""),  # 여는 중 화면(비상 로고)
         "__TEACHER_GROUPS_JSON__": load("static_data/teacher_groups.json") if os.path.exists("static_data/teacher_groups.json") else None,  # 교사단체(공개 집계)
-        "__GROUP_NEWS_JSON__": load("history/teacher_group_news.json") if os.path.exists("history/teacher_group_news.json") else None,  # 교사단체 소식
+        "__GROUP_NEWS_JSON__": json.loads(json.dumps(load("history/teacher_group_news.json"), ensure_ascii=False).replace('"http://', '"https://')) if os.path.exists("history/teacher_group_news.json") else None,  # 교사단체 소식
         "__POOL_PEOPLE_JSON__": _pool_people(),
         "__TEACHER_ECO_JSON__": _teacher_eco(),  # 교사 생태계 비교(공개 정리표·집계)
         "__TEACHER_ECO_PEOPLE_JSON__": _teacher_eco_people(),  # 경쟁사 강사 이름(암호문 -> 로그인 뒤 화면만)

@@ -47,12 +47,19 @@ if [ "$D1C" = "200" ]; then
     D1ID=$(python3 -c "import json;print((json.load(open('/tmp/d1_new.json')).get('result') or {}).get('uuid',''))" 2>/dev/null)
   fi
   if [ -n "$D1ID" ]; then
-    SQL='CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, kind TEXT NOT NULL, ts INTEGER NOT NULL, upd INTEGER NOT NULL, del INTEGER NOT NULL DEFAULT 0, iv TEXT NOT NULL, ct TEXT NOT NULL); CREATE INDEX IF NOT EXISTS notes_kind ON notes (kind, del, upd); CREATE INDEX IF NOT EXISTS notes_upd ON notes (upd);'
+    SQL='CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, kind TEXT NOT NULL, ts INTEGER NOT NULL, upd INTEGER NOT NULL, del INTEGER NOT NULL DEFAULT 0, iv TEXT NOT NULL, ct TEXT NOT NULL); CREATE INDEX IF NOT EXISTS notes_kind ON notes (kind, del, upd); CREATE TABLE IF NOT EXISTS visits (id TEXT PRIMARY KEY, day TEXT NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL, n INTEGER NOT NULL, iv TEXT NOT NULL, ct TEXT NOT NULL); CREATE INDEX IF NOT EXISTS visits_day ON visits (day); CREATE INDEX IF NOT EXISTS notes_upd ON notes (upd);'
     QC=$(python3 -c "import json,sys;print(json.dumps({'sql':sys.argv[1]}))" "$SQL" | curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
       -X POST "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$D1ID/query" --data @- || echo 000)
     BC=$(python3 -c "import json,sys;print(json.dumps({'deployment_configs':{'production':{'d1_databases':{'DB':{'id':sys.argv[1]}}}}}))" "$D1ID" | curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
       -X PATCH "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" --data @- || echo 000)
     echo "기록장 저장소(D1): 준비 · 표 $QC · 연결 $BC (200=정상)"
+    # 팀 방문 기록의 암호화 열쇠(관리 비밀번호에서 만든 값)를 Pages 비밀 환경값으로. 값은 출력하지 않는다.
+    if [ -n "${ADMIN_PASSWORD:-}" ]; then
+      VC=$(python3 -c "import json,visit_log,os;print(json.dumps({'deployment_configs':{'production':{'env_vars':{'VISIT_KEY':{'type':'secret_text','value':visit_log.key_b64(os.environ['ADMIN_PASSWORD'])}}}}}))" \
+        | curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+        -X PATCH "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" --data @- || echo 000)
+      echo "팀 방문 기록: 열쇠 설정 $VC (200=정상)"
+    fi
   else
     echo "::warning::기록장 저장소(D1) 만들기 실패 - 키에 'D1 편집' 권한이 있는지 확인"
   fi
@@ -61,6 +68,7 @@ else
   # 원인 진단: Cloudflare 오류 코드·문구만(키·ID 값 없음). 10000=인증(권한 없음·다른 토큰), 7003/7000=주소·계정 문제
   python3 -c "import json;d=json.load(open('/tmp/d1_list.json'));print('  Cloudflare 응답:', '; '.join(f\"{e.get('code')} {str(e.get('message',''))[:80]}\" for e in d.get('errors') or []) or '오류 없음')" 2>/dev/null || true
 fi
+unset ADMIN_PASSWORD  # 이 뒤의 도구(npx 등)에는 관리 비밀번호를 넘기지 않는다
 # 부가 기능(KV·방문 집계·백업 Worker·AI Gateway·Vectorize·알림) — 권한 있는 것만, 실패해도 배포는 계속
 D1ID="${D1ID:-}" bash cf_platform.sh "$DIR" "$PROJECT" || echo "::warning::클라우드 부가 기능 준비 중 오류(배포는 계속)"
 npx --yes wrangler@3 pages deploy "$DIR" --project-name="$PROJECT" --branch=main --commit-dirty=true > /tmp/cf_deploy_full.txt 2>&1
