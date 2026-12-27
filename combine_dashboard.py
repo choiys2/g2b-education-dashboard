@@ -1159,7 +1159,7 @@ def main():
         "__BETA_JSON__": beta, "__KOSIS_FINANCE_JSON__": kosis_finance,
         "__COMPETITOR_TRAINING_JSON__": competitor_training,
         "__TRAINING_TOPICS_JSON__": training_topic_data,
-        "__TREND2027_JSON__": trend2027,
+        "__TREND2027_JSON__": json.loads(json.dumps(trend2027, ensure_ascii=False).replace('"http://', '"https://')),  # 바깥 링크는 https 만
         # 07:00 에듀테크 전략 브리핑(저장소에는 암호문만, STRATEGY_KEY 로 여기서만 복호화)
         "__STRATEGY_JSON__": _strategy(),
         "__STRENGTH5_JSON__": _strength5(), "__CPX_JSON__": _cpx(), "__KEYMSG_JSON__": _keymsg(), "__SAMMADE_JSON__": _sammade(), "__MEMBER_JSON__": _safe(lambda: __import__("member_view").cp(), "회원 분석"), "__BUDGET27_JSON__": _safe(lambda: __import__("budget_view").cp(), "2027 교육부 예산"), "__ORGWATCH_JSON__": _safe(lambda: __import__("teacher_org_view").cp(), "교사단체 분석"), "__PULSE_JSON__": _safe(lambda: __import__("teacher_pulse_view").cp(), "교사 커뮤니티 동향"), "__SAMALL_TREND_JSON__": load("static_data/samall_trend.json") if os.path.exists("static_data/samall_trend.json") else None, "__MORNING_JSON__": _morning(), "__NEWSSTAND_JSON__": _safe(_newsstand, "텃밭 신문소"), "__SEARCHX_JSON__": _safe(_searchx, "통합검색 확장"),

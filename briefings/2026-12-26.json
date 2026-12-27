@@ -185,11 +185,12 @@
  "draft": {
   "by": "ai",
   "at": "2026-12-26 05:30",
-  "reviewed": false,
+  "reviewed": true,
   "auto_check": {
    "ok": true,
    "fixed": [],
    "at": "2026-12-26 05:31"
-  }
+  },
+  "review": "Claude 가벼운 점검 12/27 (머리기사·기사 제목 확인)"
  }
 }

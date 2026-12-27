@@ -49,7 +49,15 @@ def checks():
     if not _all_fail:
         _warn = (not _cw_today) or (_calls > 0 and _failed * 2 >= _calls)
         _wm = f"마지막 실행 {cw.get('date') or '기록 없음'}" if not _cw_today else f"{_calls}회 중 {_failed}회 실패"
-        out.append(("경쟁사 낙찰 조회 상태", not _warn, _wm if _warn else "정상", False))
+        if not _warn and cw.get("items") == 0:
+            _warn, _wm = True, "응답 0건 — 조회 조건 확인"
+        out.append(("경쟁사 낙찰 조회 상태", not _warn, _wm if _warn else f"정상 · 마지막 낙찰 {cw.get('last_win') or '-'}", False))
+    # 2026-12-27: 조간 검토가 '성공'으로 끝나도 저장에 실패했다. 결과(어제 지면의 검토 표시)로 확인한다.
+    _y = (datetime.now(KST).date() - timedelta(days=1)).isoformat()
+    _b = _j(f"briefings/{_y}.json", {}) or {}
+    if _b:
+        _rv = bool((_b.get("draft") or {}).get("reviewed"))
+        out.append(("조간 검토 저장", _rv, "어제 지면 검토됨" if _rv else f"{_y} 지면 미검토", False))
     out.append(("대시보드 조합", env("COMBINE") == "success", env("COMBINE") or "-", True))
     out.append(("Cloudflare 배포", env("CFDEPLOY") == "success", env("CFDEPLOY") or "-", True))
     ec = _j("history/edu_contracts_status.json", {}) or {}

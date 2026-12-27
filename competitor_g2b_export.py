@@ -23,6 +23,7 @@ ScsbidInfoService(낙찰정보서비스)는 낙찰업체명으로 서버측 필�
 import argparse
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -62,7 +63,7 @@ THEMES = [
 HISTORY_PATH = Path(__file__).parent / "history" / "competitor_wins.jsonl"
 # 조회 성공 여부를 따로 남긴다(2026-12-16: 낙찰이 10/20 뒤로 0건이라 '멈춤'과 '새 낙찰 없음'을 구분할 수 없었다)
 STATUS_PATH = Path(__file__).parent / "history" / "competitor_wins_status.json"
-CALLS = {"calls": 0, "failed": 0}
+CALLS = {"calls": 0, "failed": 0, "items": 0}  # items: 응답으로 받은 낙찰 건수(0이면 조회 조건 이상)
 
 
 def classify_theme(title):
@@ -121,6 +122,7 @@ def fetch_competitor_wins(cfg, days_back, keywords=COMPETITOR_KEYWORDS, until_da
                     print(f"  [경고] 조회 실패 (kw={kw}, {begin.date()}~{end.date()}, p{page}): {e}", file=sys.stderr)
                     break
                 items.extend(page_items)
+                CALLS["items"] += len(page_items)
                 if not page_items or page >= 20:  # 20페이지(4,000건) 상한 - 무한루프 방지
                     break
                 page += 1
@@ -266,7 +268,7 @@ def main():
         history[r["_key"]] = r
     save_history(history)
     if not args.until_days:  # 매일 조회만 기록(과거분 나눠 채우기는 제외)
-        STATUS_PATH.write_text(json.dumps({"date": date.today().isoformat(), "days": args.days, **CALLS, "new": added,
+        STATUS_PATH.write_text(json.dumps({"date": datetime.now(timezone(timedelta(hours=9))).date().isoformat(), "days": args.days, **CALLS, "new": added,
                                            "last_win": max((r.get("date") or "" for r in history.values()), default="")},
                                           ensure_ascii=False, indent=1), encoding="utf-8")
 

@@ -42,7 +42,9 @@ ROW = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S | re.I)
 CELL = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", re.S | re.I)
 
 
+import http.client
 import http.cookiejar
+import urllib.error
 from urllib.request import HTTPCookieProcessor, build_opener
 _OPENER = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
@@ -50,8 +52,15 @@ _OPENER = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def get(url, timeout=25, data=None):
     req = Request(url, data=urlencode(data).encode() if data else None,
                   headers={"User-Agent": UA, "Accept-Language": "ko", "Content-Type": "application/x-www-form-urlencoded"})
-    with _OPENER.open(req, timeout=timeout) as r:
-        raw = r.read()
+    for n in range(3):
+        try:
+            with _OPENER.open(req, timeout=timeout) as r:
+                raw = r.read()
+            break
+        except (ConnectionError, http.client.RemoteDisconnected, TimeoutError, urllib.error.URLError) as e:
+            if n == 2 or isinstance(e, urllib.error.HTTPError):
+                raise
+            time.sleep(5 * (n + 1))
     for enc in ("utf-8", "euc-kr"):
         try:
             return raw.decode(enc)

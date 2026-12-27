@@ -35,7 +35,7 @@ PROBE = r"""(root) => {
     blank_noopener: a.filter(x => x.target === '_blank' && !/noopener/.test(x.rel || '')).length,
     non_https: ext.filter(x => !/^https:/i.test(x.getAttribute('href'))).length,
     img_no_alt: [...R.querySelectorAll('img')].filter(i => vis(i) && !i.hasAttribute('alt')).length,
-    btn_no_name: [...R.querySelectorAll('button')].filter(b => vis(b) && !(b.innerText || '').trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')).length,
+    btn_no_name: [...R.querySelectorAll('button')].filter(b => vis(b) && !(b.textContent || '').trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')).length,
     tables: R.querySelectorAll('table').length,
     charts: R.querySelectorAll('svg, canvas').length,
   };

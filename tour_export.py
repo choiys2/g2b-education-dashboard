@@ -31,8 +31,15 @@ SKIP_TITLE = ("모텔", "펜션", "게스트하우스", "민박", "캠핑", "글
 
 def call(key, op, **q):
     q = {"serviceKey": key, "MobileOS": "ETC", "MobileApp": "g2bEduDashboard", "_type": "json", "pageNo": 1, **q}
-    with urlopen(f"{BASE}/{op}?{urlencode(q)}", timeout=25) as r:
-        raw = r.read().decode("utf-8")
+    for n in range(3):
+        try:
+            with urlopen(f"{BASE}/{op}?{urlencode(q)}", timeout=25) as r:
+                raw = r.read().decode("utf-8")
+            break
+        except OSError:  # 연결 끊김·시간 초과
+            if n == 2:
+                raise
+            time.sleep(3 * (n + 1))
     try:
         d = json.loads(raw)
     except json.JSONDecodeError:
@@ -99,6 +106,9 @@ def main():
     data = None
     if key:
         regions, errors = collect(key)
+        for name, rows in (prev or {}).get("regions", {}).items():  # 오류가 난 시도가 줄었으면 이전 자료를 유지
+            if len(rows) > len(regions.get(name, [])) and any(e.startswith(name + " ") for e in errors):
+                regions[name] = rows
         n = sum(len(v) for v in regions.values())
         print(f"tour: {n}곳 ({len(regions)}개 시도), 오류 {len(errors)}건 {errors[:3]}")
         (HERE / "history" / "tour_status.json").write_text(json.dumps(
