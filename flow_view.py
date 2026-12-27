@@ -2,7 +2,7 @@
 """'0. 전체흐름' 탭(일반 화면): 이번 주 새 흐름 → 읽는 법 → 열어볼 화면.
 
 해석 글은 비공개 strategy_room/weekly_flow.json 의 cp 에서만 읽는다(공개 저장소에 두지 않는다). 매주 월요일 갱신.
-오늘 줄(마감 전 공고)만 공개 history 로 매일 새로 계산한다. AI 호출 없음.
+오늘 줄(새 공고·교육청 소식 1건·마감 전 공고)만 공개 history 로 매일 새로 계산한다. AI 호출 없음.
 """
 import json
 import os
@@ -51,7 +51,7 @@ NP_CSS = """<style>
 .wk *{box-sizing:border-box}.wk p,.wk li,.wk h2,.wk h3,.wk h4{color:inherit}.wk p{margin:0 0 10px}
 .wk-ser,.wk h2,.wk h3,.wk h4,.wk-mast b{font-family:'Nanum Myeongjo','Noto Serif KR','KoPubWorld Batang',AppleMyungjo,Batang,serif;letter-spacing:-.02em}
 .wk-mast{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;border-bottom:4px double var(--rule);padding-bottom:8px}.wk-mast b{padding:0;margin:0;font-size:clamp(28px,4.4vw,46px);font-weight:800;line-height:1.1}.wk-mast span{font-size:12px;color:var(--soft)}
-.wk-line{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--rule);padding:6px 0;font-size:12.5px;color:var(--soft)}
+.wk-line{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid var(--rule);padding:6px 0;font-size:12.5px;color:var(--soft)}.wk-line a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .wk h2{font-size:clamp(24px,3.6vw,40px);line-height:1.32;font-weight:800;margin:18px 0 8px;text-align:center}.wk-deck{text-align:center;max-width:62em;margin:0 auto 6px!important;font-size:16px;color:var(--soft)}
 .wk-sec{display:flex;align-items:center;gap:12px;margin:26px 0 12px;border-top:2px solid var(--rule);padding-top:8px}.wk h3{font-size:19px;font-weight:800;margin:0}.wk-sec small{font-size:12px;color:var(--soft)}
 .wk-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:33px;overflow:hidden}.wk .wk-cols>*{min-width:0;padding:0 0 8px;border:0;position:relative}.wk .wk-cols>*::before{content:'';position:absolute;left:-17px;top:0;bottom:0;width:1px;background:var(--hair)}.wk .wk-4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
@@ -89,6 +89,59 @@ def open_bids(today):
     return sorted(out.values(), key=lambda b: b["c"])
 
 
+# '오늘' 줄에 올리지 않는 말(사건·징계류). 엉뚱한 기사는 static_data/today_skip.json 에 주소를 넣으면 빠진다.
+NOT_NEWS = re.compile("사건|사고|징계|폭행|폭력|고발|고소|수사|경찰|검찰|비리|횡령|사망|감사원|의혹|논란|갈등|선거|압수")
+
+
+def _link(url, text):
+    text = escape(text)
+    if not str(url or "").startswith("https://"):
+        return text
+    return f'<a href="{escape(str(url), quote=True)}" target="_blank" rel="noopener noreferrer">{text}</a>'
+
+
+def _cut(t, n=30):
+    return t[:n] + ("…" if len(t) > n else "")
+
+
+def edu_news(today):
+    """어제 이후 들어온 교육청 새 소식 1건(수업·연수·평가·교사 관련). 없으면 None."""
+    since = (today - timedelta(days=1)).isoformat()
+    try:
+        skip = set(json.loads((HERE / "static_data" / "today_skip.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        skip = set()
+    cand = [n for n in _lines("edu_office_signals.jsonl")
+            if since <= str(n.get("d") or "") <= today.isoformat() and str(n.get("u") or "").startswith("https://")
+            and n["u"] not in skip and re.search("연수|교원|교사|수업|평가", n.get("t", "")) and not NOT_NEWS.search(n.get("t", ""))]
+    # 연수·교원이 제목에 있는 것 → 주제가 붙은 것 → 최신 순
+    cand.sort(key=lambda n: (bool(re.search("연수|교원", n["t"])), bool(n.get("tp")), n["d"]), reverse=True)
+    return cand[0] if cand else None
+
+
+def today_line(today):
+    """'오늘' 줄: 새로 생긴 사실만. 알림·배지·요청 문구를 넣지 않는다(사용자 결정 2026-12-28)."""
+    bids = open_bids(today)
+    since = (today - timedelta(days=1)).isoformat()
+    new = [b for b in bids if str(b.get("d") or "")[:10] >= since]
+    rest = [b for b in bids if b not in new]
+    news = edu_news(today)
+
+    def item(b):
+        return f"<span>{escape(b['c'][5:10].replace('-', '/'))} 마감 {escape(b.get('r', ''))} {_link(b.get('u'), _cut(b['t']))}</span>"
+
+    out = []
+    if new:
+        out.append("<span>새 공고</span>" + "".join(item(b) for b in new[:2]))
+    if news:
+        out.append(f"<span>교육청 소식 · {escape(str(news.get('s') or ''))} {_link(news['u'], _cut(news['t'], 40))}</span>")
+    if not out:
+        out.append("<span>새 소식 없음</span>")
+    out.append(f"<span>마감 전 교원연수 공고 {len(bids)}건</span>" if bids else "<span>마감 전 교원연수 공고가 없습니다</span>")
+    out.extend(item(b) for b in rest[:max(0, 3 - len(new[:2]))])
+    return "<div class='wk-line'><b>오늘</b>" + "".join(out) + "</div>"
+
+
 def row(name, o, button, sub="read"):
     """면별 질문 한 줄: 이름(먼저 볼 것 표시) · 질문 크게 · 그 아래 사실과 읽는 법."""
     first = o.get("lv") == 1
@@ -101,10 +154,7 @@ def build(today=None):
     today = today or kst_today()
     W = load()
     C = W.get("cp") or {}
-    bids = open_bids(today)
-    live = ("<div class='wk-line'><b>오늘</b><span>" + (f"마감 전 교원연수 공고 {len(bids)}건</span>" + "".join(
-        f"<span>{escape(b['c'][5:10].replace('-', '/'))} {escape(b.get('r', ''))} {escape(b['t'][:30])}{'…' if len(b['t']) > 30 else ''}</span>" for b in bids[:3])
-        if bids else "마감 전 교원연수 공고가 없습니다</span>") + "</div>")
+    live = today_line(today)
     mast = f"<div class='wk-mast'><b>비바샘 연수 주간</b><span>0. 전체흐름 · 기준 {escape(str(W.get('as_of') or today))} · 매주 월요일 발행</span></div>"
     if not C.get("title"):
         return f'{NP_CSS}<div class="f0 wk">{mast}{live}<p>데이터 준비 중</p></div>'
