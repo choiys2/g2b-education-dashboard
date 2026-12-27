@@ -11,6 +11,8 @@ CHROME=/path/to/chrome node checks.js ../../dist/결과보고_자동화.html   #
 
 `node robust.js <html>`(지저분한 원본: 날짜·학점 표기, 제목·합계 줄, 생년월일, 지원 외 학점, 여러 기수 종료일), `node features.js <html>`(현황판·교육청 설정·명단 형식/옵션·9,000건·글자 대비·휴대폰)도 같은 방식으로 돌린다.
 
+`node security.js <html>`(스크립트·수식 주입, 시간대 날짜), `node letterparse.js <html>`(공문 붙여넣기 형식 변형)도 있다.
+
 시험 항목: ZIP 파일명 특수문자 · 만족도 예시값이 서류에 안 섞임 · 이전 건 입력값 잔존 경고/초기화 ·
 같은 내용 파일 중복 업로드 제외 · 이수 0명/공문 초과 칸 안내 · 안내 문구 접근성(role=status, 입력칸 라벨).
 

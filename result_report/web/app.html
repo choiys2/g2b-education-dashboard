@@ -364,8 +364,10 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.7.2 · 2026-12-27";
+const VERSION = "v1.7.4 · 2026-12-28";
 const CHANGELOG = [
+  "v1.7.4 (2026-12-28) 공문 붙여넣기 보완: 전각 콜론(：)·특수 공백, 발행일자 '2026. 10. 7'(공백 포함) 표기, 결재라인 탭 구분 인식",
+  "v1.7.3 (2026-12-28) 날짜 처리 보완: 청구일 기본값을 현지(한국) 오늘 날짜로(새벽에 어제 날짜가 들어가던 문제), 청구서 날짜 칸이 시간대에 따라 하루 밀리지 않게 수정",
   "v1.7.2 (2026-12-27) 지저분한 원본 대응: 제목 줄이 있는 파일의 머리글 자동 인식, 이름 없는 합계 줄 제외, 생년월일 '1985-01-02' 형식 자동 정리, 연수기간 점(.) 표기에서의 청구일 오경고 수정(여러 기수는 가장 늦은 종료일 기준), '0.5학점' 오해석 수정, 1·2학점 외 과정은 청구 0원이 되지 않게 경고",
   "v1.7.1 (2026-12-26) 종단 시험 보완: 엑셀 산출물의 시트 사용 범위를 실제 데이터에 맞춰 명단이 1행만 읽히는 문제 수정, 만족도 조사 인원은 이수 건수와 비교(여러 과정 수강 시 오경고 방지)",
   "v1.7 (2026-12-20) 자체 점검 개선: 만족도 예시값이 서류에 섞이지 않게 원본을 올리면 비움, 이전 건 입력값(문서번호·관할청 등) 잔존 경고와 [새 건 시작], 같은 내용 파일 중복 업로드 제외, ZIP 파일명 특수문자 정리, 이수 0명·청구 0원·과정 30개 초과·공문 초과 칸 안내, 화면낭독기 알림",
@@ -606,7 +608,10 @@ const manwon=v=>v%10000===0?`${v/10000}만원`:(v%1000===0?`${v/10000}만원`:`$
 function priceNote(inv){ const m=new Map(); inv.내역.forEach(l=>m.set(l.학점,l.단가)); const cs=[...m.keys()].sort();
   const vals=new Set(m.values()); return vals.size===1?`${cs.map(creditLabel).join(", ")} ${manwon([...vals][0])}`:cs.map(c=>`${creditLabel(c)} ${manwon(m.get(c))}`).join(", "); }
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const excelDate=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5);
+// 날짜 문자열('2026-12-28')은 시간대와 무관하게 그 날짜 그대로 엑셀 일련번호로(Date 로 바꾸면 미국 서부에서 하루 밀림)
+const excelDate=d=>{ const m=typeof d==="string"&&/^(\d{4})-(\d{2})-(\d{2})/.exec(d); const [y,mo,da]=m?[+m[1],+m[2]-1,+m[3]]:[d.getFullYear(),d.getMonth(),d.getDate()]; return Math.round((Date.UTC(y,mo,da)-Date.UTC(1899,11,30))/864e5); };
+// 오늘 날짜(현지 기준). toISOString() 은 UTC 라 한국 새벽 0~9시에 어제로 나온다
+const todayISO=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 
 async function buildInvoice(cfg, inv){
   const L=typeof INVOICE_LAYOUT!=="undefined"?INVOICE_LAYOUT:{FIRST:22,LINES:30,DON:52,TOTAL:53,NOTE:54,"사업명":"G7","수신처":"G9","수신 담당자":"G10","청구일자":"G11","공급자 담당자":"M15","공급자 이메일":"M18","공급자 전화":"G18"};
@@ -614,7 +619,7 @@ async function buildInvoice(cfg, inv){
   const b=await XBook.open(b64(TEMPLATES.invoice)); const sh=await b.sheet(b.firstSheetName());
   const put=(ref,v)=>{ if(ref&&v!==""&&v!=null) sh.set(ref,v); };
   put(L["사업명"],cfg.사업명); put(L["수신처"],cfg.수신처); put(L["수신 담당자"],cfg.수신담당자);
-  if(cfg.청구일자&&L["청구일자"]) sh.set(L["청구일자"],excelDate(new Date(cfg.청구일자)));
+  if(cfg.청구일자&&L["청구일자"]) sh.set(L["청구일자"],excelDate(cfg.청구일자));
   put(L["공급자 담당자"],cfg.공급자담당자); put(L["공급자 이메일"],cfg.공급자이메일); put(L["공급자 전화"],cfg.공급자전화);
   const lines=inv.내역; if(lines.length>LINES) throw new Error(`과정이 ${lines.length}개라 청구서 양식(${LINES}줄)을 넘습니다.`);
   sh.removeMerges(ref=>{ const [a,b2]=ref.split(":"); const [c1,r1]=splitRef(a); return (c1==="C"||c1==="L")&&r1>=FIRST&&r1<FIRST+LINES; });
@@ -1016,7 +1021,7 @@ function applyTplDefaults(){
   [["f_연수대상","대상"],["f_주제","주제"],["f_총평","총평"],["f_신청기간","신청기간"],["f_발급일","발급일"],["f_독려","독려"]].forEach(([id,k])=>{ const el=$(id); if(!el.value) el.placeholder=TPL_DEFAULTS[k]||""; if(!el.value&&(k==="총평"||k==="독려")) el.value=TPL_DEFAULTS[k]||""; });
 }
 function resetCase(){
-  [...FIELDS,...FIELDS2].forEach(([k,,,def])=>{ if(KEEP_ON_RESET.has(k)) return; $("f_"+k).value=k==="청구일자"?new Date().toISOString().slice(0,10):(def||""); });
+  [...FIELDS,...FIELDS2].forEach(([k,,,def])=>{ if(KEEP_ON_RESET.has(k)) return; $("f_"+k).value=k==="청구일자"?todayISO():(def||""); });
   clearSurvey(); $("reviewsRaw").value=""; REVIEWS=[]; renderReviews(); store.set("reviews","");
   $("summaryDraft").value=""; $("applySummary").disabled=true; $("letterPaste").value=""; $("parseMsg").textContent=""; $("profSel").value="";
   applyTplDefaults(); $("caseBanner").hidden=true;
@@ -1199,14 +1204,14 @@ async function repackHwpx(zip){
 }
 // 그룹웨어 공문 텍스트에서 값 뽑기
 function parseLetter(text){
-  const t=String(text||"").replace(/\r/g,""), one=re=>{ const m=re.exec(t); return m?m[1].trim():""; }, got={};
-  const map={문서번호:/문\s*서\s*번\s*호\s*:[ \t]*(\S+)/,발행일자:/발\s*행\s*일\s*자\s*:[ \t]*(\d{4}[-.]\d{1,2}[-.]\d{1,2})/,
+  const t=String(text||"").replace(/\r/g,"").replace(/[：﹕]/g,":").replace(/[\u00a0\u3000]/g," "), one=re=>{ const m=re.exec(t); return m?m[1].trim():""; }, got={};
+  const map={문서번호:/문\s*서\s*번\s*호\s*:[ \t]*(\S+)/,발행일자:/발\s*행\s*일\s*자\s*:[ \t]*(\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2})/,
     수신처:/^[ \t]*수\s*신\s*:[ \t]*(.+)$/m,참조:/^[ \t]*참\s*조\s*:[ \t]*(.*)$/m,공문제목:/^[ \t]*제\s*목\s*:[ \t]*(.+)$/m,
     사업명:/사\s*업\s*명\s*:[ \t]*(.+)$/m,기간표기:/연수기간\s*:[ \t]*(.+)$/m,연수대상:/연수대상\s*:[ \t]*(.+)$/m,
     공급자담당자:/담당자\s*:[ \t]*(\S+)/,공급자이메일:/E-?mail\s*:[ \t]*(\S+)/i,공급자전화:/Tel\s*:[ \t]*([\d-]+)/i,결재라인:/결재라인\s*:[ \t]*(.+)$/m};
   for(const [k,re] of Object.entries(map)){ let v=one(re); if(!v) continue;
-    if(k==="발행일자") v=v.replace(/\./g,"-").replace(/-(\d)(?!\d)/g,"-0$1");
-    if(k==="결재라인") v=v.replace(/\s{2,}/g,"    ");
+    if(k==="발행일자"){ const m=/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(v); v=m?`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`:v; }
+    if(k==="결재라인") v=v.replace(/\t+|\s{2,}/g,"    ");
     got[k]=v; }
   const dept=/주관부서\s*:\s*([^\n]*?)(?:\s{2,}|담당자|$)/.exec(t); if(dept){ let d=dept[1].trim(); const tail=/\n\s*(획\S*\s*\S*Cell)/.exec(t); if(tail&&/기$/.test(d)) d+=tail[1].replace(/\s+/," "); got.주관부서=d.replace(/(기)(획)/,"$1$2"); }
   return got;
@@ -1513,7 +1518,7 @@ async function init(){
   LOADED_CFG=!!store.get("cfg"); renderForm(); renderSurvey(); renderListFmt();
   try{ TPL_DEFAULTS=await readTemplateDefaults(); }catch(e){ console.error(e); TPL_DEFAULTS={org:"",course:"",대상:"",주제:"",총평:"",신청기간:"",발급일:"",독려:""}; }
   applyTplDefaults();
-  if(!$("f_청구일자").value) $("f_청구일자").value=new Date().toISOString().slice(0,10);
+  if(!$("f_청구일자").value) $("f_청구일자").value=todayISO();
   const ta=$("reviewsRaw"); ta.value=store.get("reviews")||"";
   ta.addEventListener("input",()=>{ REVIEWS=classifyReviews(ta.value); renderReviews(); store.set("reviews",ta.value); updateSteps(); });
   REVIEWS=classifyReviews(ta.value); renderReviews();
