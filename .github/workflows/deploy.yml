@@ -568,7 +568,7 @@ jobs:
           if python "$GITHUB_WORKSPACE/bot_commit.py" "$MSG"; then echo "푸시 완료(서명 커밋)"; exit 0; else
           git commit -q -m "$MSG"
           B=$(git rev-parse --abbrev-ref HEAD)
-          for i in 1 2 3; do git push -q origin "$B" 2>/dev/null && { echo "푸시 완료"; exit 0; }; sleep $((i*3)); git pull -q --rebase origin "$B" 2>/dev/null || true; done
+          for i in 1 2 3; do git push -q origin "$B" 2>/dev/null && { echo "푸시 완료"; exit 0; }; sleep $((i*3)); git pull -q --rebase -X theirs origin "$B" 2>/dev/null || git rebase --abort 2>/dev/null || true; done
           fi
           echo "비공개 저장소 푸시 실패(토큰 Contents 쓰기 권한 확인)"
       - name: 주간 보고(최근 7일) 생성
@@ -598,7 +598,9 @@ jobs:
           git diff --cached --quiet || git commit -m "chore: 일일 지표 누적 $(TZ=Asia/Seoul date +%F)"
           # 2026-09-27: 카탈로그 크롤링 커밋과 겹쳐 push가 거부돼 그날 지표가 유실됐다.
           # 서로 다른 파일만 건드리므로 rebase 후 올리면 충돌 없이 합쳐진다.
-          git pull --rebase --autostash origin main && git push || true   # 2026-11-28: 커밋 안 한 다른 파일 때문에 pull 이 막히던 문제
+          # 앞 배포가 같은 파일을 올렸으면 이번에 새로 모은 내용을 남긴다. 충돌 상태가 남으면 뒤 단계 저장이 모두 실패한다(2026-12-27)
+          git pull --rebase --autostash -X theirs origin main && git push || git rebase --abort 2>/dev/null || true
+          for f in $(git diff --name-only --diff-filter=U); do git checkout -q --theirs -- "$f"; git reset -q -- "$f"; done
 
       - name: prepare pages artifact
         env:
@@ -678,7 +680,7 @@ jobs:
             git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
             for f in history/pipeline_watch.jsonl history/edu_office_signals.jsonl history/ai_status.json; do [ -e "$f" ] && git add "$f"; done; true  # 없는 파일이 있어도 나머지는 저장(2026-12-11)
             git diff --cached --quiet || git commit -q -m "chore: 수집 감시·교육청 신호 $(TZ=Asia/Seoul date +%F)"
-            for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 5; done || true
+            for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort 2>/dev/null; sleep 5; done || true
           fi
 
       # 수집 장애 알림(효율-2, 2026-11-28): 지연·중단 자료와 핵심 단계 실패를 비공개 저장소에 적으면 그쪽 워크플로가 알림 글(메일)을 연다
@@ -696,7 +698,7 @@ jobs:
           if python "$GITHUB_WORKSPACE/bot_commit.py" "$MSG"; then echo "푸시 완료(서명 커밋)"; exit 0; else
           git commit -q -m "$MSG"
           B=$(git rev-parse --abbrev-ref HEAD)
-          for i in 1 2 3; do git push -q origin "$B" 2>/dev/null && { echo "푸시 완료"; exit 0; }; sleep $((i*3)); git pull -q --rebase origin "$B" 2>/dev/null || true; done
+          for i in 1 2 3; do git push -q origin "$B" 2>/dev/null && { echo "푸시 완료"; exit 0; }; sleep $((i*3)); git pull -q --rebase -X theirs origin "$B" 2>/dev/null || git rebase --abort 2>/dev/null || true; done
           fi
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
