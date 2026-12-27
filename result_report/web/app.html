@@ -364,8 +364,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.7.1 · 2026-12-26";
+const VERSION = "v1.7.2 · 2026-12-27";
 const CHANGELOG = [
+  "v1.7.2 (2026-12-27) 지저분한 원본 대응: 제목 줄이 있는 파일의 머리글 자동 인식, 이름 없는 합계 줄 제외, 생년월일 '1985-01-02' 형식 자동 정리, 연수기간 점(.) 표기에서의 청구일 오경고 수정(여러 기수는 가장 늦은 종료일 기준), '0.5학점' 오해석 수정, 1·2학점 외 과정은 청구 0원이 되지 않게 경고",
   "v1.7.1 (2026-12-26) 종단 시험 보완: 엑셀 산출물의 시트 사용 범위를 실제 데이터에 맞춰 명단이 1행만 읽히는 문제 수정, 만족도 조사 인원은 이수 건수와 비교(여러 과정 수강 시 오경고 방지)",
   "v1.7 (2026-12-20) 자체 점검 개선: 만족도 예시값이 서류에 섞이지 않게 원본을 올리면 비움, 이전 건 입력값(문서번호·관할청 등) 잔존 경고와 [새 건 시작], 같은 내용 파일 중복 업로드 제외, ZIP 파일명 특수문자 정리, 이수 0명·청구 0원·과정 30개 초과·공문 초과 칸 안내, 화면낭독기 알림",
   "v1.6 (2026-12-12) 총평 초안 만들기: 원본·만족도·분류한 후기의 실제 수치로 결과보고서 총평 8줄 초안을 만들고(누를 때마다 표현만 바뀜), 확인 후 총평에 적용",
@@ -413,12 +414,17 @@ function readRaw(buf){
   const wb = XLSX.read(buf,{type:"array",raw:false});
   const ws = wb.Sheets[wb.SheetNames[0]];
   const aoa = XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});
-  const head = (aoa[0]||[]).map(S);
+  // 제목 줄이 있는 파일: 앞 20줄 중 필수 열 이름이 가장 많이 든 줄을 머리글로 본다
+  let hi=0, best=-1;
+  for(let i=0;i<Math.min(aoa.length,20);i++){ const hd=(aoa[i]||[]).map(S); const k=REQUIRED.filter(c=>(ALIASES[c]||[c]).some(a=>hd.includes(a))).length; if(k>best){ best=k; hi=i; } }
+  const head = (aoa[hi]||[]).map(S);
   const idx = Object.fromEntries(COLUMNS.map(c=>[c,(ALIASES[c]||[c]).map(a=>head.indexOf(a)).find(i=>i>=0)??-1]));
   const miss = REQUIRED.filter(c=>idx[c]<0);
   if(miss.length) throw new Error(`필수 열이 없습니다: ${miss.join(", ")} — RMS '3.결과보고 자료' 원본이나 수강자 명단인지 확인하세요.`);
-  const rows = aoa.slice(1).filter(r=>r.some(v=>S(v)!=="")).map(r=>Object.fromEntries(COLUMNS.map(c=>[c,idx[c]<0?"":r[idx[c]]])));
-  rows.missing = COLUMNS.filter(c=>idx[c]<0);
+  let rows = aoa.slice(hi+1).map((r,i)=>[r,hi+2+i]).filter(([r])=>r.some(v=>S(v)!=="")).map(([r,no])=>({...Object.fromEntries(COLUMNS.map(c=>[c,idx[c]<0?"":r[idx[c]]])),_row:no}));
+  const skipped = rows.filter(r=>!S(r["성명"])).length;   // 이름 없는 줄(합계·메모 등)은 참여자가 아니므로 제외
+  rows = rows.filter(r=>S(r["성명"]));
+  rows.missing = COLUMNS.filter(c=>idx[c]<0); rows.skipped = skipped; rows.headerRow = hi+1;
   return rows;
 }
 
@@ -427,7 +433,8 @@ function clean(raw, office){
   raw.forEach((src,i)=>{
     const r = Object.fromEntries(COLUMNS.map(c=>[c,S(src[c])]));
     r["과정명"] = src["과정명"]==null ? "" : String(src["과정명"]);   // 시스템 과정명 그대로(끝 공백 포함)
-    r._row = i+2;
+    r._row = src._row||i+2;
+    { const m=/^((?:19|20)\d{2})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})\.?$/.exec(r["생년월일"]); if(m){ const v=m[1]+m[2].padStart(2,"0")+m[3].padStart(2,"0"); log.push([r._row,r["성명"],"생년월일",r["생년월일"],v]); r["생년월일"]=v; } }
     if(office && r["관할교육청"]!==office){ log.push([r._row,r["성명"],"관할교육청",r["관할교육청"],office]); r["관할교육청"]=office; }
     const [pos,why] = noPos&&r["구분"]==="교육청" ? ["장학사","직위 열 없음·교육청 소속→장학사"] : normPosition(r["직위"]);
     if(why){ if(!noPos) log.push([r._row,r["성명"],"직위",r["직위"],pos]); r["직위"]=pos; }
@@ -456,7 +463,8 @@ function checks(rows, missing=[]){
   return issues;
 }
 
-const creditOf = h => { let m=/(\d+)\s*학점/.exec(h||""); if(m) return +m[1]; m=/(\d+)\s*시간/.exec(h||""); return m && +m[1]>=30 ? 2 : 1; };
+// 학점 해석: '0.5학점'은 1학점 미만(0), 학점 없이 시간만 있으면 15시간 미만 0·15~29시간 1·30시간 이상 2, 분만 있으면 0
+const creditOf = h => { const t=h||""; let m=/(\d+(?:\.\d+)?)\s*학점/.exec(t); if(m) return +m[1]<1?0:Math.floor(+m[1]); m=/(\d+)\s*시간/.exec(t); if(m) return +m[1]>=30?2:(+m[1]>=15?1:0); return /\d+\s*분/.test(t)?0:1; };
 const hoursOf = h => { let m=/(\d+)\s*시간/.exec(h||""); if(m) return +m[1]; m=/(\d+)\s*분/.exec(h||""); return m ? Math.round(+m[1]/60) : creditOf(h)*15; };
 const creditLabel = c => c===0?"1학점 미만":`${c}학점`;
 function cnt(rs){ const d=rs.filter(r=>r["점수"]==="이수").length; return {참여:rs.length,이수:d,미이수:rs.length-d,이수율:rs.length?d/rs.length:0}; }
@@ -1090,6 +1098,7 @@ function recompute(){
   const offs=[...new Set(ST.raw.map(r=>S(r["관할교육청"])).filter(Boolean))];
   if(c.관할청&&offs.length&&!offs.includes(c.관할청)) addLine(ch,"warn","관할청",`입력한 관할청 '${c.관할청}'이(가) 원본의 '${offs.slice(0,2).join("·")}'과 달라 명단의 관할교육청이 모두 바뀝니다 — 새 건이면 [새 건 시작]으로 비우세요`);
   if(!tot0.이수) addLine(ch,"bad","이수자","이수자가 0명입니다 — 청구 금액이 0원이 됩니다");
+  { const odd=s.과정.filter(x=>![0,1,2].includes(x.학점)); if(odd.length) addLine(ch,"bad","학점",`${odd.map(x=>`'${x.과정명.trim()}'(${x.학점}학점)`).join(", ")} — 청구서 양식은 1학점 미만·1·2학점만 지원해 단가가 0원으로 계산됩니다. 연수시간 표기를 확인하세요`); }
   must.forEach(([,r,w])=>addLine(ch,"bad","필수",`${r["성명"]} — ${w}`));
   chk.slice(0,6).forEach(([,r,w])=>addLine(ch,"warn","확인",`${r["성명"]} — ${w}`)); if(chk.length>6) addLine(ch,"warn","확인",`외 ${chk.length-6}건(데이터점검 파일)`);
 
@@ -1217,11 +1226,13 @@ async function runVerify(){
     if(svyIsDemo()) add("입력","bad","만족도가 화면 예시 값 그대로입니다 — 실제 RMS 통계로 바꿔 주세요");
     if(!tot.이수) add("금액","bad","이수자가 0명입니다 — 청구 금액이 0원이 됩니다");
     else if(!inv.청구금액) add("금액","warn","청구 금액이 0원입니다 — 단가·예산 입력을 확인하세요");
+    { const odd=s.과정.filter(x=>![0,1,2].includes(x.학점)); if(odd.length) add("금액","bad",`${odd.length}개 과정이 1학점 미만·1·2학점이 아니어서 청구 단가가 0원입니다: ${odd.map(x=>x.과정명.trim()).slice(0,3).join(", ")}`); }
     if(inv.내역.length>30) add("금액","bad",`과정이 ${inv.내역.length}개라 청구서 양식(30줄)을 넘습니다 — 과정을 나눠 두 건으로 만드세요`);
     { const offs=[...new Set(st.raw.map(r=>S(r["관할교육청"])).filter(Boolean))]; if(c.관할청&&offs.length&&!offs.includes(c.관할청)) add("데이터","warn",`관할청 통일값 '${c.관할청}'이 원본의 '${offs.slice(0,2).join("·")}'과 달라 명단의 관할교육청이 모두 바뀝니다`); }
     if(sin.resp>tot.이수) add("입력","warn",`만족도 조사 인원(${fmt(sin.resp)}명)이 이수 건수(${fmt(tot.이수)}건)보다 많습니다 — RMS 통계와 대조하세요`);
     SURVEY_ITEMS.forEach(([n],i)=>{ const sum=sin.c[i].reduce((a,b)=>a+b,0); if(sin.resp&&sum!==sin.resp) add("입력","warn",`만족도 '${n}' 응답 합계 ${sum}명 ≠ 조사 인원 ${sin.resp}명`); });
-    const end=(s.연수기간[0]||"").split("~").pop().trim(); if(c.청구일자&&end&&c.청구일자<end) add("입력","warn",`청구일자(${c.청구일자})가 연수 종료일(${end})보다 앞섭니다`);
+    const isoDay=t=>{ const m=/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(t||"")); return m?`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`:""; };
+    const end=s.연수기간.map(x=>isoDay(String(x).split("~").pop())).filter(Boolean).sort().pop()||""; if(c.청구일자&&end&&c.청구일자<end) add("입력","warn",`청구일자(${c.청구일자})가 연수 종료일(${end})보다 앞섭니다`);
     if(!c.문서번호) add("입력","warn","공문 문서번호가 비어 있어 '결재 시 자동생성'으로 들어갑니다");
     // 데이터
     const people=neisPeople(st); people.length?add("데이터","warn",`이수자 나이스번호 누락 ${people.length}명 — 문자 요청 필요`):add("데이터","ok","이수자 나이스번호 모두 있음");
@@ -1465,11 +1476,13 @@ function sampleRaw(){
 let RAW_FILES=[];
 async function loadFiles(files,append){
   files=[...files]; if(!files.length) return;
-  const parts=append&&!SAMPLE?RAW_FILES.slice():[], errs=[];
+  const parts=append&&!SAMPLE?RAW_FILES.slice():[], errs=[], notes=[];
   for(const f of files){
     if(parts.some(p=>p.name===f.name&&p.size===f.size)){ errs.push(`${f.name}: 이미 올린 파일`); continue; }
     try{
       let rows=readRaw(new Uint8Array(await f.arrayBuffer()));
+      if(rows.headerRow>1) notes.push(`${f.name}: ${rows.headerRow}번째 줄을 머리글로 읽음`);
+      if(rows.skipped) notes.push(`${f.name}: 이름 없는 줄 ${rows.skipped}개 제외(합계·빈 줄)`);
       const keyOf=r=>[r["기수"],r["성명"],r["생년월일"],r["과정명"]].map(S).join("|"), seen=new Set(parts.flatMap(p=>p.rows.map(keyOf)));
       const dup=rows.filter(r=>seen.has(keyOf(r))).length;   // 같은 기수·사람·과정이 앞 파일에 이미 있으면 이중 집계가 되므로 제외
       if(dup&&dup===rows.length){ errs.push(`${f.name}: 이미 올린 파일과 내용이 같아 제외`); continue; }
@@ -1482,7 +1495,7 @@ async function loadFiles(files,append){
   const raw=parts.flatMap(p=>p.rows); raw.missing=[...new Set(parts.flatMap(p=>p.rows.missing||[]))];
   ST={raw}; SAMPLE=false; $("sampleBanner").hidden=true; $("rawAddLbl").hidden=false;
   $("fileName").textContent=parts.length>1?`파일 ${parts.length}개 합침 — ${parts.map(p=>p.name).join(", ")}`:parts[0].name;
-  $("fileInfo").textContent=`${fmt(raw.length)}건 읽음`+(errs.length?` · 제외: ${errs.join(" / ")}`:"");
+  $("fileInfo").textContent=`${fmt(raw.length)}건 읽음`+(errs.length?` · 제외: ${errs.join(" / ")}`:"")+(notes.length?` · 참고: ${notes.join(" / ")}`:"");
   if(svyIsDemo()) clearSurvey();
   recompute(); checkStaleCase();
 }
