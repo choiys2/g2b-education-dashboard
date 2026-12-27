@@ -124,7 +124,9 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   ok('테마 바꾸기(visang24)', await pg.evaluate(() => S.p.theme === 'visang24'));
   await pg.$eval('[data-dc="primary"]', e => { e.value = '#aa3300'; e.dispatchEvent(new Event('change')) }); await pg.waitForTimeout(600);
   ok('문서 색 직접 고르기', await pg.evaluate(() => themeOf('visang24').vars.primary === '#aa3300'));
-  await C('#exHtml'); await pg.waitForTimeout(800);
+  await C('#exHtml'); await pg.waitForTimeout(500);
+  if (await pg.$('[data-dl]')) { ok('미작성 상태 내려받기는 먼저 알림', (await pg.textContent('.modal')).includes('쓰지 않은 절')); await C('[data-dl]'); }
+  await pg.waitForTimeout(800);
   const dl1 = await pg.evaluate(() => window.__dl.slice(-1)[0]);
   ok('HTML 내려받기', dl1 && dl1.size > 10000, dl1 && `${dl1.name} ${dl1.size}자`);
   const sp = await pg.$('#doSplit'); if (sp) { await sp.click(); await pg.waitForFunction(() => !S.busy, null, { timeout: 15000 }).catch(() => {}); ok('넘친 쪽 자동 나누기 실행', !(await pg.evaluate(() => S.err)), await pg.evaluate(() => S.err)); }
@@ -246,13 +248,34 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   ok('전체 진행: 그림 구조에서 멈춤', await pg.evaluate(() => AUTO.steps.find(x => x.name === '그림 구조')?.st === 'wait' && S.sections.length === 0));
   await C('#figOk'); await pg.waitForTimeout(400); await C('#autoAgain');
   await pg.waitForFunction(() => !AUTO.on, null, { timeout: 120000 }).catch(() => {});
-  ok('전체 진행: 이어서 진행', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok')));
+  ok('전체 진행: 이어서 진행', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok' || x.st === 'skip')));
   // 단추만 두 번 눌러 끝까지 가는지(승인·그림 확정을 따로 하지 않음)
   await C('#autoClose'); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '단추만 누르는 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
   await C('#btnAuto'); await pg.waitForTimeout(300); await C('.modal [data-ok]');
-  for (let k = 0; k < 3; k++) { await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 120000 }).catch(() => {}); if (await pg.evaluate(() => AUTO.steps.every(x => x.st === 'ok'))) break; await C('#autoAgain'); await pg.waitForTimeout(600); }
-  ok('전체 진행: 단추만 눌러 끝까지', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok')), await pg.evaluate(() => AUTO.steps.map(x => x.name + ':' + x.st).join(' ') + ' | ' + AUTO.note));
+  for (let k = 0; k < 3; k++) { await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 120000 }).catch(() => {}); if (await pg.evaluate(() => AUTO.steps.every(x => x.st === 'ok' || x.st === 'skip'))) break; await C('#autoAgain'); await pg.waitForTimeout(600); }
+  ok('전체 진행: 단추만 눌러 끝까지', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok' || x.st === 'skip')), await pg.evaluate(() => AUTO.steps.map(x => x.name + ':' + x.st).join(' ') + ' | ' + AUTO.note));
+  ok('전체 진행: 끝나면 완료 표시, 다시 받기 단추 없음', await pg.evaluate(() => document.querySelector('#autoPanel h3').textContent.includes('완료') && document.querySelector('#autoAgain').hidden));
+  ok('전체 진행: 안 켠 다듬기 단계는 안 함', await pg.evaluate(() => AUTO.steps.find(x => x.name === '문제 절 고치기').msg === '안 함(선택)'));
+  // 승인한 절은 두 번 눌러야 다시 쓰고, 이전본으로 되돌릴 수 있다
+  const und = await pg.evaluate(async () => {
+    AUTO.steps = []; autoPanel(); await go('write'); const id = S.sections[0].id;
+    await save(P('sections', id), { pages: S.sections[0].pages.map((p, i) => i ? p : { ...p, heading: '손으로 고친 제목' }), status: '승인' }, true); await new Promise(r => setTimeout(r, 500)); paint();
+    document.querySelector(`[data-draft="${id}"]`).click(); await new Promise(r => setTimeout(r, 300));
+    const first = S.sections[0].pages[0].heading;
+    document.querySelector(`[data-draft="${id}"]`).click(); await new Promise(r => setTimeout(r, 800));
+    for (let i = 0; i < 200 && (S.busy || JOBS); i++) await new Promise(r => setTimeout(r, 100));
+    paint(); const u = document.querySelector(`[data-undo="${id}"]`); if (u) u.click(); await new Promise(r => setTimeout(r, 600));
+    return { first, undo: !!u, after: S.sections[0].pages[0].heading, st: S.sections[0].status };
+  });
+  ok('덮어쓰기 확인·이전본 되돌리기', und.first === '손으로 고친 제목' && und.undo && und.after === '손으로 고친 제목' && und.st === '승인', JSON.stringify(und));
+  // 작업 중에는 다른 화면으로 바로 옮기지 않는다
+  const lv = await pg.evaluate(async () => { const pid = S.pid; S.busy = '시험'; goHome(); const r = { same: S.pid === pid, ask: !!document.querySelector('[data-leave]') }; document.querySelector('.modal-bg [data-x]')?.click(); S.busy = ''; return r; });
+  ok('작업 중 이동은 먼저 묻기', lv.same && lv.ask, JSON.stringify(lv));
+  // Claude 가 바쁘면 자동으로 다시 시도한다
+  const rt = await pg.evaluate(async () => { const real = C.sample.json; let n = 0; C.sample.json = async (...a) => { if (n++ < 2) throw { code: 'rate_limited' }; return { ok: 1 }; }; AUTO.on = true; AUTO.stop = false; AUTO.backoff = [1, 1, 1];
+    try { const r = await ask('시험', 'x'); return { n, ok: r.ok }; } catch (e) { return { n, err: e.code }; } finally { AUTO.on = false; delete AUTO.backoff; C.sample.json = real; paint(); } });
+  ok('요청 과다는 자동 재시도', rt.ok === 1 && rt.n === 3, JSON.stringify(rt));
   // 다듬기 단계는 건너뛸 수 있고 결과물까지 간다
   await C('#autoClose'); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '건너뛰기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
