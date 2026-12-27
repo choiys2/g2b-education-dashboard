@@ -813,7 +813,7 @@ function bindStd(){bindLearn();if($("#isoQ")){["isoQ","isoP"].forEach(i=>$("#"+i
 
 /* 작업 중에 다른 프로젝트로 옮기면 AI 결과가 엉뚱한 곳에 저장된다 — 멈춘 뒤에만 옮긴다(2026-12-27 비판 검수) */
 let JOBS=0,leaving=false;const working=()=>AUTO.on||!!S.busy||JOBS>0;
-async function job(fn){JOBS++;try{return await fn()}finally{JOBS--}}
+async function job(fn){if(!JOBS&&!AUTO.on)AUTO.stop=false;JOBS++;try{return await fn()}finally{if(!--JOBS&&!AUTO.on)paint()}}
 function leaveGuard(next){if(leaving||!working()||!S.pid)return false;const back="p-"+S.pid;if(location.hash!=="#"+back)location.hash=back;
   if(document.querySelector("[data-leave]"))return true;
   modal(`<h3>작업 중입니다</h3><div class="sub">지금 이 프로젝트를 쓰고 있습니다. 옮기면 작업을 멈춥니다. 이미 저장한 쪽은 남고, 돌아와 '전체 진행'을 누르면 남은 쪽부터 씁니다.</div><div class="acts"><button class="btn pri" data-x>계속 작업</button><button class="btn" data-leave>멈추고 이동</button></div>`,(m,c)=>{
@@ -823,11 +823,12 @@ function leaveGuard(next){if(leaving||!working()||!S.pid)return false;const back
 function openProject(pid){
   if(pid!==S.pid&&leaveGuard(()=>openProject(pid)))return;
   if(!S.stdKeep)S.std=false;S.stdKeep=false;
+  if(pid!==S.pid)S.paste="";
   stopSubs();Object.assign(S,{pid,p:null,rfp:null,spec:null,plan:null,sections:[],lib:null,qa:null,exec:null,goldfish:null,intel:null,strategy:null,review:null,submit:null,pitch:null,outcome:null,err:"",msg:""});
   S.unsub.push(C.db.doc(`projects/${pid}`).onSnapshot(s=>{S.p=s.exists?s.data():null;if(S.p?.deletedAt&&S.pid===pid){goHome();return}loadLib();paint()},e=>{S.err="프로젝트를 읽지 못했습니다.";paint()}));
   for(const k of ["rfp","spec","plan","qa","intel","strategy","review","submit","pitch","outcome","exec","goldfish"])S.unsub.push(C.db.doc(P("data",k)).onSnapshot(s=>{S[k]=s.exists?(k==="rfp"?s.data():s.data()[k]||s.data()):null;paint()},()=>{}));
   S.unsub.push(C.db.collection(P("sections")).onSnapshot(q=>{S.sections=q.docs.map(d=>d.data()).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));paint()},()=>{}));
-  try{localStorage.setItem("ps:last",pid)}catch(e){}
+  try{localStorage.setItem("ps:last",pid)}catch(e){}autoPanel();
   location.hash="p-"+pid;
 }
 let libKey=null;
@@ -861,7 +862,7 @@ function paint(){
   $("#stepTitle").textContent=S.pid?(STEPS.find(s=>s[0]===S.step)||["",""])[1]:"입찰 레이더";
   $("#crumb").innerHTML=S.pid?`<span class="crumbs"><button data-home="1">🏠 홈</button><span class="sep">›</span><button data-crumb="write" title="${h(S.p?.title||"")}">${h((S.p?.title||"프로젝트").slice(0,28))}${(S.p?.title||"").length>28?"…":""}</button><span class="sep">›</span><span>${h((STEPS.find(s=>s[0]===S.step)||["",""])[1])}</span>${[S.p?.client,S.spec?.rfp?.due?`마감 ${S.spec.rfp.due}`:""].filter(Boolean).map(x=>`<span class="sep">·</span><span>${h(x)}</span>`).join("")}</span>`:`공고 ${(INTEL.bids||[]).length}건 · 기준일 ${h(INTEL.asof||"-")} · 공고를 고르면 RFP 분석부터 제출까지 한 흐름으로 이어집니다`;
   document.querySelectorAll("#crumb [data-home]").forEach(b=>b.onclick=goHome);document.querySelectorAll("#crumb [data-crumb]").forEach(b=>b.onclick=()=>{S.std=false;S.step="rfp";paint();scrollTo(0,0)});
-  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"전"}</span>${dday()==="마감 -"?"":`<span class="chip acc">${h(dday())}</span>`}`:"")+(S.pid?`<button class="btn run" id="btnAuto" ${AUTO.on?"disabled":""} title="남은 단계를 순서대로 하나씩 자동 처리">${AUTO.on?"진행 중…":"▶ 전체 진행"}</button><button class="btn" data-copy="${h(S.pid)}" title="이 프로젝트를 복제해 새 제안서 시작" aria-label="프로젝트 복제">📄<span class="lbl"> 복제</span></button>${PROTECT(S.p)?`<span class="chip" title="기본 프로젝트">🔒 기본</span>`:`<button class="btn danger" data-del="${h(S.pid)}" title="휴지통으로">🗑</button>`}`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨<span class="lbl"> 화면 색</span></button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);bindMgr($("#topTools"));const ba=$("#btnAuto");if(ba)ba.onclick=autoAsk;$("#btnPal").onclick=palOpen;
+  $("#topTools").innerHTML=(S.pid?`<span class="chip ${S.qa?(S.qa.count.H?"bad":"ok"):""}">점검 ${S.qa?S.qa.score+"점":"전"}</span>${dday()==="마감 -"?"":`<span class="chip acc">${h(dday())}</span>`}`:"")+(S.pid?`<button class="btn run" id="btnAuto" ${working()?"disabled":""} title="남은 단계를 순서대로 하나씩 자동 처리">${AUTO.on?"진행 중…":"▶ 전체 진행"}</button><button class="btn" data-copy="${h(S.pid)}" title="이 프로젝트를 복제해 새 제안서 시작" aria-label="프로젝트 복제">📄<span class="lbl"> 복제</span></button>${PROTECT(S.p)?`<span class="chip" title="기본 프로젝트">🔒 기본</span>`:`<button class="btn danger" data-del="${h(S.pid)}" title="휴지통으로">🗑</button>`}`:"")+`<button class="btn" id="btnPal" aria-label="화면 색 바꾸기">🎨<span class="lbl"> 화면 색</span></button>`;document.querySelectorAll("#topTools [data-home]").forEach(b=>b.onclick=goHome);bindMgr($("#topTools"));const ba=$("#btnAuto");if(ba)ba.onclick=autoAsk;$("#btnPal").onclick=palOpen;
   document.querySelectorAll("#nav [data-np]").forEach(b=>b.onclick=()=>openProject(b.dataset.np));
   document.querySelectorAll("#nav [data-stage]").forEach(b=>b.onclick=()=>{const ks=STAGES[+b.dataset.stage][1];S.std=false;S.step=ks.find(k=>stepState(k)[0]!=="ok")||ks[0];S.err="";paint();scrollTo(0,0)});
   $("#btnStd").toggleAttribute("aria-current",!!S.std);
@@ -885,7 +886,7 @@ function paint(){
   app.querySelectorAll("[data-flow]").forEach(b=>b.onclick=()=>{S.step=b.dataset.flow;S.err="";paint();scrollTo(0,0)});
   app.querySelectorAll("[data-home]").forEach(b=>b.onclick=goHome);
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.step=b.dataset.go;paint();scrollTo(0,0)});
-  const st=$("#btnStop");if(st)st.onclick=()=>ctl?.abort();
+  const st=$("#btnStop");if(st)st.onclick=()=>{AUTO.stop=true;ctl?.abort();if(AUTO.on){AUTO.note="멈춥니다. 저장한 쪽은 남습니다.";autoPanel()}};
   (BIND[S.step]||(()=>{}))();
 }
 function dday(){const d=S.spec?.rfp?.due||S.p?.deadline||intelFor()?.close;if(!d)return "마감 -";const m=String(d).match(/(\d{4})[.\-/년\s]+(\d{1,2})[.\-/월\s]+(\d{1,2})/);if(!m)return "마감 -";
@@ -908,7 +909,7 @@ function modal(html,bind){const bg=document.createElement("div");bg.className="m
   const close=()=>{bg.remove();removeEventListener("keydown",esc)};const esc=e=>{if(e.key==="Escape")close()};addEventListener("keydown",esc);
   bg.onclick=e=>{if(e.target===bg)close()};document.body.appendChild(bg);bind(bg,close);bg.querySelector("input,button.pri,button")?.focus();return close}
 async function projSize(pid){let n=0,pg=0;try{const q=await C.db.collection(`projects/${pid}/sections`).get();n=q.docs.length;pg=q.docs.reduce((a,d)=>a+((d.data()||{}).pages||[]).length,0)}catch(e){}return [n,pg]}
-async function trashProject(pid){const p=[...S.projects,...(S.trash||[])].find(x=>x.id===pid)||(S.pid===pid?S.p:null);if(!p)return;
+async function trashProject(pid){if(pid===S.pid&&leaveGuard(()=>trashProject(pid)))return;const p=[...S.projects,...(S.trash||[])].find(x=>x.id===pid)||(S.pid===pid?S.p:null);if(!p)return;
   if(PROTECT(p)){modal(`<h3>🔒 기본 프로젝트는 지울 수 없습니다</h3><div class="sub">「${h(p.title)}」은(는) 기본(표준) 프로젝트로 지정되어 있어 삭제 기능을 막아 두었습니다. 새 사업은 '복제'로 시작하세요.</div><div class="acts"><button class="btn pri" data-x>확인</button></div>`,(m,c)=>m.querySelector("[data-x]").onclick=c);return}
   const [n,pg]=await projSize(pid);
   modal(`<h3>🗑 프로젝트를 휴지통으로 옮길까요?</h3><div class="sub"><b>${h(p.title)}</b></div>
@@ -1138,7 +1139,7 @@ submit(){const sb=S.submit||{},pt=S.pitch,oc=S.outcome||{},due=S.spec?.rfp?.due|
   const fmt=d=>`${d.getMonth()+1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]})`;
   return `<div class="card"><h2>제출 서류 점검표</h2><div class="sub">RFP에서 제출 서류·서식·형식 규정을 뽑아 하나씩 확인합니다. 한글 파일(본문·별지 서식)은 채팅에서 "한글로 내보내 줘"라고 하면 Claude가 만들어 드립니다.</div>
     <div class="row"><button class="btn ${sb.docs?"":"pri"}" id="doSubmit" ${!S.rfp?.text||S.busy?"disabled":""}>${sb.docs?"다시 뽑기":"제출 목록 뽑기"}</button>${sb.deadline?`<span class="chip acc">마감 ${h(sb.deadline)}</span>`:""}${sb.how?`<span class="chip">${h(sb.how)}</span>`:""}</div>
-    ${sb.docs?`<div style="margin-top:8px">${sb.docs.map((d,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${sb.checked?.[i]?"checked":""}><span><b>${h(d.name)}</b>${d.form?` <span class="chip">${h(d.form)}</span>`:""}${d.sign?` <span class="chip warn">날인</span>`:""}<div class="note">${h([d.copies,d.note].filter(Boolean).join(" · "))}</div></span><span></span></label>`).join("")}</div>
+    ${sb.lost?.length?`<div class="warnbox">전에 체크한 서류 중 새 목록에 없는 것: ${h(sb.lost.join(", "))}. 다시 확인하세요.</div>`:""}${sb.docs?`<div style="margin-top:8px">${sb.docs.map((d,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${sb.checked?.[i]?"checked":""}><span><b>${h(d.name)}</b>${d.form?` <span class="chip">${h(d.form)}</span>`:""}${d.sign?` <span class="chip warn">날인</span>`:""}<div class="note">${h([d.copies,d.note].filter(Boolean).join(" · "))}</div></span><span></span></label>`).join("")}</div>
     ${(sb.format||[]).length?`<h3 style="font-size:13px;margin:12px 0 4px">형식 규정</h3><ul style="margin:0;padding-left:18px">${sb.format.map(f=>`<li>${h(f)}</li>`).join("")}</ul>`:""}`:""}</div>
   <div class="grid2"><div class="card"><h2>마감 역산 일정</h2><div class="sub">${D?`제출 마감 ${h(due)} 기준`:"RFP 분석에 마감일이 있으면 자동으로 계산됩니다."}</div>${D?`<div class="tbl"><table class="t">${ms.map(([n,l])=>{const d=new Date(D);d.setDate(d.getDate()-n);const past=d<new Date(new Date().toDateString());return `<tr><td class="num">D-${n}</td><td class="num">${fmt(d)}</td><td>${past?`<span class="chip bad">지남</span> `:""}${h(l)}</td></tr>`}).join("")}</table></div>`:""}</div>
   <div class="card"><h2>결과 기록</h2><div class="sub">살릴 점과 고칠 점은 배움 노트에 쌓여 다음 제안의 기획과 집필에 쓰입니다.</div>
@@ -1153,7 +1154,7 @@ submit(){const sb=S.submit||{},pt=S.pitch,oc=S.outcome||{},due=S.spec?.rfp?.due|
 rfp(){const r=S.rfp,d=r?.text?detect(r.text):null,it=intelFor();
   return `${it?`<div class="card flat"><h2>연결된 공고 <span class="tag">${h(it.go?.verdict||"")} ${it.go?.total??""}점</span></h2><div class="sub" style="margin:0">${h(it.title)} · ${h(it.orgctx?.short||"")} · ${won(it.budget)}${okUrl(it.u)?` · <a href="${h(it.u)}" target="_blank" rel="noopener noreferrer">공고 원문에서 RFP 내려받기</a>`:""}</div></div>`:""}<div class="card"><h2>제안요청서 올리기</h2><div class="sub">공고문·제안요청서·과업지시서를 함께 올리거나 본문을 붙여 넣으세요. HWPX·PDF·TXT를 읽습니다(구형 .hwp는 HWPX나 PDF로 저장해서 올려 주세요).</div>
   <div class="drop" id="drop">${MASCOT?`<img class="mascot-s" src="${MASCOT}" alt="">`:""}<b>파일을 여기에 끌어 놓거나 복사해 붙여 넣기(Ctrl+V)</b><div class="note">또는</div><input type="file" id="file" accept=".hwpx,.pdf,.txt,.md" multiple><div class="note">공고문·제안요청서·과업지시서를 함께 골라도 됩니다(최대 8개). 한 본문으로 합쳐 분석합니다.</div>${S.rfp?.docs?.length?`<label class="note" style="display:block;margin-top:6px"><input type="checkbox" id="rfpAdd" checked> 이미 올린 문서에 더하기(같은 이름은 새 파일로 바꿈)</label>`:""}</div>
-  <details style="margin-top:10px"${S.err?" open":""}><summary>본문 붙여 넣기 (파일이 안 올라갈 때: PDF 글을 복사해 넣기)</summary><textarea id="paste" placeholder="RFP 본문"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="pasteGo">이 본문으로 저장</button><span class="note" id="pasteMsg" role="alert"></span></div></details></div>
+  <details style="margin-top:10px"${S.err||S.paste?" open":""}><summary>본문 붙여 넣기 (파일이 안 올라갈 때: PDF 글을 복사해 넣기)</summary><textarea id="paste" placeholder="RFP 본문">${h(S.paste||"")}</textarea><div class="row" style="margin-top:6px"><button class="btn" id="pasteGo">이 본문으로 저장</button><span class="note" id="pasteMsg" role="alert"></span></div></details></div>
   ${r?.text?`<div class="card"><h2>${h(r.name||"RFP")}</h2><div class="sub">${r.text.length.toLocaleString()}자 · 저장됨 ${h((r.at||"").slice(0,16).replace("T"," "))}</div>${r.docs?.length?`<div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0">${r.docs.map((d,i)=>`<span class="chip">${h(d.kind)} · ${h(d.name)} · ${d.text.length.toLocaleString()}자 <button class="btn" style="padding:0 6px;margin-left:4px" data-rfpdel="${i}" title="이 문서 빼기">×</button></span>`).join("")}</div>`:""}
   <div class="kpis"><div class="kpi"><div class="v">${d.page_limit??"-"}</div><div class="l">쪽수 한도</div></div><div class="kpi"><div class="v">${h(d.joint)}</div><div class="l">공동수급</div></div><div class="kpi"><div class="v">${d.sub?"금지":"-"}</div><div class="l">하도급</div></div><div class="kpi"><div class="v">${d.qualify?d.qualify+"%":"-"}</div><div class="l">협상적격선</div></div></div>
   <details style="margin-top:10px"><summary>본문 보기</summary><pre style="white-space:pre-wrap;max-height:320px;overflow:auto;font-size:12px">${h(r.text.slice(0,20000))}</pre></details>
@@ -1185,7 +1186,7 @@ plan(){const pl=S.plan;
   <div class="row" style="margin-top:6px"><button class="btn" id="libSave">자료 저장</button><span class="note">key 는 영문·숫자(예: visang)</span></div></details></div>`},
 write(){const se=S.sections;
   return `<div class="card"><h2>골격·집필</h2><div class="sub">배점에 비례해 쪽을 나누고 표준 절 패턴으로 골격을 깝니다. Claude가 절을 쓰면 읽어 본 뒤 승인하세요. 긴 절은 3쪽씩 나눠 씁니다.</div>
-  ${S.plan?.stale&&se.length?`<div class="warnbox">기획을 다시 했습니다. 아래 본문은 <b>이전 기획</b> 기준입니다. 반영하려면 골격을 다시 만들거나 절마다 'Claude 쓰기'를 누르세요.</div>`:""}
+  ${isStale()?`<div class="warnbox">기획을 다시 했습니다. 아래 본문은 <b>이전 기획</b> 기준입니다. 반영하려면 골격을 다시 만들거나 절마다 'Claude 쓰기'를 누르세요.</div>`:""}
   <div class="row"><button class="btn ${se.length?"":"pri"}" id="doScaffold" ${!S.spec||S.busy||!figReady()?"disabled":""}>${se.length?"골격 다시 만들기(기존 내용 삭제)":"골격 만들기"}</button>${!figReady()?`<span class="note">${S.plan?.approved?"1차 기획 화면에서 그림 구조를 먼저 확정하세요.":"1차 기획을 승인하고 그림 구조를 확정하면 골격을 만들 수 있습니다."}</span><button class="btn" data-go="plan">그림 구조 잡으러 가기</button>`:""}${se.some(s=>!s.status||s.status==="골격")?`<button class="btn run" id="draftAll" ${S.busy?"disabled":""}>남은 ${se.filter(s=>!s.status||s.status==="골격").length}개 절 Claude가 모두 쓰기</button>`:""}</div></div>
   ${se.length?`<div class="card"><h2>절 목록</h2><div class="sub">쪽 ${se.reduce((a,s)=>a+s.pages.length,0)} · 승인 ${se.filter(s=>s.status==="승인").length}/${se.length}</div>
   ${se.map(s=>`<div class="secrow"><span class="id">${h(s.id)}</span><div style="min-width:0"><b>${h(s.title)}</b><div class="note">${s.pages.length}쪽${s.fill?.length?` · 채움 ${Math.round(s.fill.reduce((a,v)=>a+v,0)/s.fill.length*100)}%`:""} · 패턴 ${h(s.pattern||"-")}${s.updated?` · ${h(s.updated.slice(5,16).replace("T"," "))}`:""}</div></div>
@@ -1228,7 +1229,7 @@ execute(){
   document.querySelectorAll("[data-br]").forEach(e=>e.onchange=async()=>{const v=rowsOf(ex());const r=v.budget.rows[+e.dataset.br];r[e.dataset.k]=["price","q1","q2"].includes(e.dataset.k)?+e.value:e.value;await put(v)});
   document.querySelectorAll("[data-bdel]").forEach(e=>e.onclick=async()=>{const v=rowsOf(ex());v.budget.rows.splice(+e.dataset.bdel,1);await put(v)});
   const ba=$("#bAdd");if(ba)ba.onclick=async()=>{const v=rowsOf(ex());v.budget.rows.push({cat:"",item:"",price:0,q1:1,q2:1,to:"지분"});await put(v)};
-  const bai=$("#bAI");if(bai)bai.onclick=async()=>{try{const r=await ask("예산 비목",BUDGET_PROMPT());if(!r||!r.rows)throw {code:"invalid_json"};const v=ex();v.budget=Object.assign({},v.budget,{rows:r.rows,ind:r.ind??v.budget?.ind,basis:r.basis||""});await put(v)}catch(e){S.err=errText(e)}paint()};
+  const bai=$("#bAI");if(bai)bai.onclick=async()=>{if(S.exec?.budget?.rows?.length&&!bai.dataset.sure){bai.dataset.sure="1";bai.textContent="한 번 더 누르면 지금 비목표를 바꿉니다";return}try{const r=await ask("예산 비목",BUDGET_PROMPT());if(!r||!r.rows)throw {code:"invalid_json"};const v=ex();v.budget=Object.assign({},v.budget,{rows:r.rows,ind:r.ind??v.budget?.ind,basis:r.basis||""});await put(v)}catch(e){S.err=errText(e)}paint()};
   const bc=$("#bCsv");if(bc)bc.onclick=async()=>{if(!C.dl)return;const mem=(S.strategy?.credit?.members?.length?S.strategy.credit.members:[{name:S.lib?.name||"(주)비상교육",share:100}]);const rows=S.exec?.budget?.rows?.length?S.exec.budget.rows:BUDGET_DEFAULT;
     const tot=mem.reduce((a,m)=>a+(+m.share||0),0)||100,q=x=>`"${String(x??"").replace(/"/g,'""')}"`;
     const lines=[["대분류","세목·세세목","단가","기준1","단위1","기준2","단위2","예산","배분",...mem.map(m=>`${m.name}(${m.share}%)`)].map(q).join(",")];
@@ -1257,8 +1258,8 @@ strategy(){
     await save(P("data","review"),{review:{items,top_fixes:r.top_fixes||[],total,max,pct:Math.round(total/max*1000)/10,at:new Date().toISOString()}})}catch(e){S.err=errText(e)}paint()}},
 submit(){
   const sub=()=>clone(S.submit||{});
-  const ds=$("#doSubmit");if(ds)ds.onclick=async()=>{try{const r=await ask("제출 목록",SUBMIT_PROMPT());if(!r||!r.docs)throw {code:"invalid_json"};const old=S.submit||{},had=new Set((old.docs||[]).filter((d,i)=>old.checked?.[i]).map(d=>d.name));const v=Object.assign({},r,{checked:{}});
-    v.docs.push({name:"제안서 본문·별지 한글 파일(HWPX)",form:"",copies:"",sign:false,note:"채팅에서 '한글로 내보내 줘'"});v.docs.forEach((d,i)=>{if(had.has(d.name))v.checked[i]=true});await save(P("data","submit"),{submit:v})}catch(e){S.err=errText(e)}paint()};
+  const ds=$("#doSubmit");if(ds)ds.onclick=async()=>{try{const r=await ask("제출 목록",SUBMIT_PROMPT());if(!r||!r.docs)throw {code:"invalid_json"};const old=S.submit||{},nm=n=>String(n||"").replace(/[^가-힣A-Za-z0-9]/g,""),had=new Set((old.docs||[]).filter((d,i)=>old.checked?.[i]).map(d=>nm(d.name)));const v=Object.assign({},r,{checked:{}});
+    v.docs.push({name:"제안서 본문·별지 한글 파일(HWPX)",form:"",copies:"",sign:false,note:"채팅에서 '한글로 내보내 줘'"});v.docs.forEach((d,i)=>{if(had.delete(nm(d.name)))v.checked[i]=true});v.lost=(old.docs||[]).filter(d=>had.has(nm(d.name))).map(d=>d.name);await save(P("data","submit"),{submit:v})}catch(e){S.err=errText(e)}paint()};
   document.querySelectorAll("[data-chk]").forEach(c=>c.onchange=async()=>{const v=sub();v.checked=Object.assign({},v.checked,{[c.dataset.chk]:c.checked});await save(P("data","submit"),{submit:v})});
   const dp=$("#doPitch");if(dp)dp.onclick=async()=>{try{const r=await ask("발표 세트",PITCH_PROMPT());if(!r||!r.slides)throw {code:"invalid_json"};await save(P("data","pitch"),{pitch:r})}catch(e){S.err=errText(e)}paint()};
   const tg=$("#tmrGo");if(tg)tg.onclick=()=>{if(S.tmr){clearInterval(S.tmr);S.tmr=null;paint();return}const m=String(S.spec?.presentation||"20").match(/\d+/);let left=S.tmrLeft??(m?+m[0]:20)*60;
@@ -1279,17 +1280,18 @@ rfp(){const go=document.querySelector("[data-go]");if(go)go.onclick=()=>{S.step=
   // 파일을 복사해 붙여 넣어도(Ctrl+V) 올리기와 같게 처리
   const pfile=e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();take(f);return true}return false};
   document.onpaste=e=>{if(!$("#drop"))return;pfile(e)};
+  $("#paste").oninput=e=>{S.paste=e.target.value};
   $("#paste").onpaste=e=>{if(pfile(e))e.stopPropagation()};
   document.querySelectorAll("[data-rfpdel]").forEach(x=>x.onclick=async()=>{const docs=S.rfp.docs.filter((_,i)=>i!==+x.dataset.rfpdel);
     if(!docs.length){S.err="마지막 문서는 뺄 수 없습니다. 새 파일을 올리면 바뀝니다.";return paint()}await save(P("data","rfp"),{...S.rfp,name:docs.length>1?`${docs.length}개 문서`:docs[0].name,docs,text:joinDocs(docs),at:new Date().toISOString()});paint()});
-  $("#pasteGo").onclick=async()=>{const t=$("#paste").value;if(t.trim().length<200){const m=$("#pasteMsg");if(m)m.textContent=`본문이 너무 짧습니다(${t.trim().length}자). 200자 이상 넣어 주세요.`;return}await save(P("data","rfp"),{name:"붙여 넣은 본문",text:t.slice(0,80000),at:new Date().toISOString()});touch({stage:"분석"})}},
+  $("#pasteGo").onclick=async()=>{const t=$("#paste").value;if(t.trim().length<200){const m=$("#pasteMsg");if(m)m.textContent=`본문이 너무 짧습니다(${t.trim().length}자). 200자 이상 넣어 주세요.`;return}await save(P("data","rfp"),{name:"붙여 넣은 본문",text:t.slice(0,80000),at:new Date().toISOString()});S.paste="";touch({stage:"분석"})}},
 spec(){const go=document.querySelector("[data-go]");if(go)go.onclick=()=>{S.step=go.dataset.go;paint()};
   const b=$("#doSpec");if(b)b.onclick=async()=>{try{const sp=await ask("RFP 분석",SPEC_PROMPT(S.rfp.text));if(!sp||!Array.isArray(sp.toc))throw {code:"invalid_json"};await save(P("data","spec"),{spec:sp,at:new Date().toISOString()});
       await touch({stage:"기획",client:sp.rfp?.client||"",title:S.p.title||sp.rfp?.title})}catch(e){S.err=errText(e)}paint()};
   const sv=$("#specSave");if(sv)sv.onclick=async()=>{try{await save(P("data","spec"),{spec:JSON.parse($("#specJson").value),at:new Date().toISOString()})}catch(e){S.err="JSON 형식이 맞지 않습니다: "+(e.message||"")}paint()}},
 plan(){$("#bidder").onchange=async e=>{const k=e.target.value;const l=S.libs.find(x=>x.key===k);libKey=null;await touch({bidderKey:k,bidder:l?.name||""})};
   $("#sdate").onchange=e=>touch({submitDate:e.target.value});
-  const b=$("#doPlan");if(b)b.onclick=async()=>{try{const pl=await ask("1차 기획",PLAN_PROMPT(S.spec,S.rfp?.text||"",S.lib));if(!pl||!pl.win_themes)throw {code:"invalid_json"};pl.approved=false;if(S.sections.length)pl.stale=true;if(S.plan?.figs)pl.figs={...S.plan.figs,ok:false};await save(P("data","plan"),{plan:pl,at:new Date().toISOString()});await touch({stage:"기획 검토"})}catch(e){S.err=errText(e)}paint()};
+  const b=$("#doPlan");if(b)b.onclick=async()=>{try{const pl=await ask("1차 기획",PLAN_PROMPT(S.spec,S.rfp?.text||"",S.lib));if(!pl||!pl.win_themes)throw {code:"invalid_json"};pl.approved=false;if(S.sections.length)pl.staleAt=new Date().toISOString();if(S.plan?.figs)pl.figs={...S.plan.figs,ok:false};await save(P("data","plan"),{plan:pl,at:new Date().toISOString()});await touch({stage:"기획 검토"})}catch(e){S.err=errText(e)}paint()};
   bindFig();const ap=$("#approve");if(ap)ap.onclick=async()=>{const pl=clone(S.plan);pl.approved=!pl.approved;await save(P("data","plan"),{plan:pl,at:new Date().toISOString()});touch({stage:pl.approved?"집필":"기획 검토"})};
   document.querySelectorAll("[data-idea]").forEach(g=>g.querySelectorAll("button").forEach(bt=>bt.onclick=async()=>{const pl=clone(S.plan);pl.ideas[+g.dataset.idea].status=bt.dataset.s;await save(P("data","plan"),{plan:pl,at:new Date().toISOString()})}));
   const ps=$("#planSave");if(ps)ps.onclick=async()=>{try{await save(P("data","plan"),{plan:JSON.parse($("#planJson").value),at:new Date().toISOString()})}catch(e){S.err="JSON 형식이 맞지 않습니다."}paint()};
@@ -1302,15 +1304,15 @@ write(){
   const sc=$("#doScaffold");if(sc)sc.onclick=async()=>{if(S.sections.length&&!sc.dataset.sure){sc.dataset.sure="1";sc.textContent="한 번 더 누르면 기존 절 내용이 지워집니다";return}
     const r=scaffold(S.spec,S.lib||{},S.plan||{});for(const s of S.sections)await C.db.doc(P("sections",s.id)).delete().catch(()=>{});
     for(const s of r.sections)await save(P("sections",s.id),Object.assign(s,{updated:new Date().toISOString()}));
-    const chm=(S.spec.chapters||[]);if(S.plan?.stale)await save(P("data","plan"),{plan:{...clone(S.plan),stale:false},at:new Date().toISOString()});
+    const chm=(S.spec.chapters||[]);if(S.plan?.staleAt)await save(P("data","plan"),{plan:{...clone(S.plan),staleAt:""},at:new Date().toISOString()});
     await touch({chapters:r.chapters.map(c=>({no:c.no,title:c.title,sections:c.sections})),alloc:r.alloc,stage:"집필"});void chm};
   document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{const s=S.sections.find(x=>x.id===b.dataset.ok);await save(P("sections",s.id),{status:s.status==="승인"?"초안":"승인",updated:new Date().toISOString()},true)});
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>viewSection(b.dataset.view));
-  document.querySelectorAll("[data-draft]").forEach(b=>b.onclick=async()=>{const s=S.sections.find(x=>x.id===b.dataset.draft);
+  document.querySelectorAll("[data-draft]").forEach(b=>b.onclick=async()=>{if(working())return;const s=S.sections.find(x=>x.id===b.dataset.draft);
     if(s&&!unwritten(s)){if(!b.dataset.sure){b.dataset.sure="1";b.textContent="한 번 더 누르면 덮어씁니다";return}
-      await save(P("backup",s.id),{pages:s.pages,status:s.status,at:new Date().toISOString()});await save(P("sections",s.id),{prev:true},true)}
+      b.disabled=true;await job(()=>backup(s.id))}
     draftSection(b.dataset.draft)});
-  document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=async()=>{const id=b.dataset.undo;const d=await C.db.doc(P("backup",id)).get();if(!d.exists)return;const v=d.data();
+  document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=async()=>{if(working())return;const id=b.dataset.undo;const d=await C.db.doc(P("backup",id)).get();if(!d.exists)return;const v=d.data();
     await save(P("sections",id),{pages:v.pages,status:v.status||"초안",prev:false,updated:new Date().toISOString()},true)});
   bindChecks();
   const da=$("#draftAll");if(da)da.onclick=draftAll;
@@ -1403,10 +1405,10 @@ async function checkOne(id){const s=clone(S.sections.find(x=>x.id===id));if(!s||
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
   try{const r=await ask(`${id} 검수`,CHECK_PROMPT(s,ctx));if(!r||typeof r!=="object")throw {code:"invalid_json"};
     const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
-    await save(P("sections",id),{pages,status:"초안",review:{score:+r.score||null,fixes:(r.fixes||[]).slice(0,12).map(String),changed:n,at:new Date().toISOString()},updated:new Date().toISOString()},true);await touch({stage:"집필"})}
+    await backup(id);await save(P("sections",id),{pages,status:"초안",review:{score:+r.score||null,fixes:(r.fixes||[]).slice(0,12).map(String),changed:n,at:new Date().toISOString()},updated:new Date().toISOString()},true);await touch({stage:"집필"})}
   catch(e){S.err=errText(e)}paint()}
 
-function bindChecks(){  document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>checkSection(b.dataset.check))}
+function bindChecks(){  document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{if(!working())checkSection(b.dataset.check)})}
 
 /* ───────── ▶ 전체 진행: 분석 → 기획 → (승인) → 골격 → 절 초안(하나씩) → 넘친 쪽 → 수치 → 점검 → 제출 목록 ─────────
    각 단계는 기존 단추를 그대로 눌러 하나씩 처리한다. 이미 끝난 단계는 건너뛰고, 멈추면 다음에 이어서 한다. */
@@ -1422,7 +1424,7 @@ function autoPlan(){const sp=S.spec,se=S.sections,todo=se.filter(unwritten);
   return {calls,sections:se.length?todo.length:null}}
 function autoLive(){const el=$("#autoLive");if(!el)return;const sec=Math.round((Date.now()-(AUTO.t0||Date.now()))/1000),av=AUTO.times.length?AUTO.times.reduce((a,b)=>a+b,0)/AUTO.times.length:0;
   el.textContent=[S.busy,S.msg,`${Math.floor(sec/60)}분 ${sec%60}초 지남`,AUTO.left&&av?`초안 남은 시간 약 ${Math.max(1,Math.round(av*AUTO.left/60000))}분`:""].filter(Boolean).join(" · ")}
-function autoPanel(){let el=$("#autoPanel");if(!AUTO.steps.length){el?.remove();return}if(!el){el=document.createElement("div");el.id="autoPanel";el.className="auto";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
+function autoPanel(){let el=$("#autoPanel");if(!AUTO.steps.length||S.pid!==AUTO.pid){el?.remove();return}if(!el){el=document.createElement("div");el.id="autoPanel";el.className="auto";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}
   const icon={ok:"✓",run:"…",err:"!",wait:"Ⅱ",skip:"–"};
   el.innerHTML=`<h3>▶ 전체 진행 <button class="btn ghost" id="autoMin" aria-expanded="${!AUTO.min}">${AUTO.min?"펼치기":"접기"}</button><span class="chip ${AUTO.on?"acc":""}">${AUTO.on?(AUTO.stop?"멈추는 중":"진행 중"):AUTO.done?"완료":AUTO.steps.some(x=>x.msg==="검토 대기"||x.msg==="확인 필요")?"내 확인 대기":"멈춤"}</span></h3>
   <ol>${AUTO.steps.map(x=>`<li class="${x.st||""}"><span class="m">${icon[x.st]||""}</span><span>${h(x.name)}</span><small>${h(x.msg||"")}</small></li>`).join("")}</ol>
@@ -1443,7 +1445,7 @@ function autoAsk(){const e=autoPlan();
   <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:4px"><input type="checkbox" id="aoFix" style="width:auto"> 점검 뒤 처음 읽는 위원 검토 + 문제 절 고치기(선택 · 오래 걸립니다)</label>
   <div class="acts"><button class="btn" data-x>취소</button><button class="btn run" data-ok>시작</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
     m.querySelector("[data-ok]").onclick=()=>{const o={approve:m.querySelector("#aoApprove").checked,check:true,fix:m.querySelector("#aoFix").checked,fine:m.querySelector("#aoFine").checked};c();runAll(o)}})}
-async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;AUTO.stop=false;AUTO.note="";AUTO.fast=!opt.fine;AUTO.done=false;AUTO.fails=[];AUTO.times=[];AUTO.left=0;AUTO.t0=Date.now();clearInterval(AUTO.iv);AUTO.iv=setInterval(()=>{if(!AUTO.on)clearInterval(AUTO.iv);else autoLive()},1000);const pid=S.pid;
+async function runAll(opt){if(working()||!S.pid)return;AUTO.pid=S.pid;AUTO.opt=opt;AUTO.on=true;AUTO.stop=false;AUTO.note="";AUTO.fast=!opt.fine;AUTO.done=false;AUTO.fails=[];AUTO.times=[];AUTO.left=0;AUTO.t0=Date.now();clearInterval(AUTO.iv);AUTO.iv=setInterval(()=>{if(!AUTO.on)clearInterval(AUTO.iv);else autoLive()},1000);const pid=S.pid;
   const steps=[
     {name:"RFP",done:()=>!!S.rfp?.text,run:async()=>{await go("rfp");return "RFP를 먼저 올려 주세요"}},
     {name:"RFP 분석",done:()=>!!S.spec?.toc?.length,run:async()=>{await go("spec");await press("doSpec");await until(()=>(!S.busy&&S.spec?.toc?.length)||S.err)}},
@@ -1464,7 +1466,7 @@ async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;A
     {name:"처음 읽는 위원 검토",done:()=>!opt.fix||!!S.goldfish,run:async()=>{await go("qa");await runGoldfish()}},
     {name:"문제 절 고치기",done:()=>!opt.fix||!!S.qa?.fixed||(S.qa&&S.qa.score>=90&&!S.qa.count.H),run:async(st)=>{await go("qa");const q=await fixLoop(2,m=>{st.msg=m;autoPanel()});st.msg=`${q.score}점`}},
     {name:"제출 서류 목록",done:()=>!!S.submit?.docs,run:async()=>{await go("submit");await press("doSubmit");await until(()=>(!S.busy&&S.submit?.docs)||S.err)}},
-    {name:"완성본 내려받기",done:()=>false,run:async(st)=>{await go("design");const r=await exportFinal();if(r){st.msg="저장 안 됨";AUTO.note=r}else st.msg="본문·요약서 HTML"}}];
+    {name:"완성본 내려받기",done:()=>false,run:async(st)=>{await go("design");const r=await exportFinal();if(r)S.err=r;else st.msg="본문·요약서 HTML"}}];
   AUTO.steps=steps.map(x=>({name:x.name,st:""}));autoPanel();
   for(let i=0;i<steps.length;i++){const st=AUTO.steps[i];
     if(AUTO.stop||S.pid!==pid){AUTO.note="멈췄습니다. '이어서 진행'으로 다시 시작합니다.";break}
@@ -1475,12 +1477,15 @@ async function runAll(opt){if(AUTO.on||!S.pid)return;AUTO.opt=opt;AUTO.on=true;A
     if(r==="FIG"){st.st="wait";st.msg="확인 필요";AUTO.note="고장이 아닙니다. 추천 그림대로 가려면 아래 단추를 누르세요. 바꾸려면 1차 기획 화면의 '그림 구조'에서 고치고 확정한 뒤 이어서 진행하세요.";break}
     if(r==="WAIT"){st.st="wait";st.msg="검토 대기";AUTO.note="고장이 아닙니다. 1차 기획을 읽어 본 뒤 '승인하고 이어서 진행'을 누르세요.";break}
     if(typeof r==="string"&&r!=="멈춤"){st.st="err";st.msg="필요";AUTO.note=r;break}
+    if(AUTO.stop){st.st="wait";st.msg="멈춤";S.err="";AUTO.note="멈췄습니다. '이어서 진행'으로 다시 시작합니다.";break}
     if(S.err){st.st="err";st.msg="오류";AUTO.note=S.err+" '이어서 진행'을 누르면 이 단계부터 다시 합니다.";break}
     if(r==="멈춤"||AUTO.stop){st.st="wait";st.msg="멈춤";AUTO.note="멈췄습니다. '이어서 진행'으로 다시 시작합니다.";break}
     st.st="ok";st.msg=st.msg||"완료";autoPanel()}
   AUTO.on=false;if(AUTO.steps.every(x=>x.st==="ok"||x.st==="skip")){AUTO.done=true;const td=humanTodo(),sc=S.qa?.score,hi=S.qa?.count?.H,pass=sc>=90&&!hi;
-    AUTO.note=(pass?`끝났습니다. 점검 ${sc}점 · 높음 0건(제출 기준 통과).`:`끝났지만 아직 제출할 수 없습니다. 점검 ${sc??"-"}점 · 높음 ${hi??"-"}건(기준 90점 이상·높음 0건).`)+` 본문·요약서 HTML을 내려받았습니다(브라우저로 열고 인쇄 → PDF).`+(S.plan?.stale?" 기획이 바뀌었지만 본문은 이전 기획 기준입니다.":"")+(AUTO.fails.length?` 실패: ${AUTO.fails.join(" / ")}`:"")+(td.length?` 사람이 할 일 ${td.length}건(점검 화면): ${td.slice(0,4).join(" / ")}`:"")}autoPanel();paint()}
-async function draftAll(){const todo=S.sections.filter(s=>!s.status||s.status==="골격");for(const s of todo){if(S.err)break;await draftSection(s.id)}}
+    AUTO.note=(pass?`끝났습니다. 점검 ${sc}점 · 높음 0건(제출 기준 통과).`:`끝났지만 아직 제출할 수 없습니다. 점검 ${sc??"-"}점 · 높음 ${hi??"-"}건(기준 90점 이상·높음 0건).`)+` 본문·요약서 HTML을 내려받았습니다(브라우저로 열고 인쇄 → PDF).`+(isStale()?" 기획이 바뀌었지만 본문은 이전 기획 기준입니다.":"")+(AUTO.fails.length?` 실패: ${AUTO.fails.join(" / ")}`:"")+(td.length?` 사람이 할 일 ${td.length}건(점검 화면): ${td.slice(0,4).join(" / ")}`:"")}autoPanel();paint()}
+const draftAll=()=>working()?null:job(async()=>{const todo=S.sections.filter(s=>!s.status||s.status==="골격");for(const s of todo){if(S.err||AUTO.stop)break;await draftSection(s.id)}});
+/* AI 가 덮어쓰기 전에는 항상 지금 내용을 남긴다('이전본') */
+async function backup(id){const s=S.sections.find(x=>x.id===id);if(!s)return;await save(P("backup",id),{pages:s.pages,status:s.status||"초안",at:new Date().toISOString()});await save(P("sections",id),{prev:true},true)}
 
 /* ───────── 사진 넣기: 자사 사진 올리기 + 공개 라이선스 사진 묶음(출처 자동 표기) ─────────
    운영 실적·증빙 칸에 웹 사진을 넣으면 허위 기재가 될 수 있어, 그런 칸은 한 번 더 확인받는다. */
@@ -1537,22 +1542,23 @@ JSON 하나로: {"pages":[정확히 ${target}쪽]}
 function contentPages(){return S.sections.reduce((a,s)=>a+(s.pages||[]).filter(p=>!p.evidence).length,0)}
 const compressToLimit=onStep=>job(()=>compressRun(onStep));
 async function compressRun(onStep){const lim=+S.spec?.page_limit;if(!lim)return 0;let cur=contentPages();if(cur<=lim)return 0;
-  const secs=S.sections.map(s=>({s,n:(s.pages||[]).filter(p=>!p.evidence).length})).filter(x=>x.n>0);let budget=lim;
+  const all=S.sections.map(s=>({s,n:(s.pages||[]).filter(p=>!p.evidence).length})).filter(x=>x.n>0);
+  const fixed=all.filter(x=>x.s.status==="승인").reduce((a,x)=>a+x.n,0),secs=all.filter(x=>x.s.status!=="승인");let budget=lim-fixed;cur-=fixed; /* 승인한 절은 건드리지 않는다 */
   const tgt={};secs.forEach(x=>tgt[x.s.id]=1);budget-=secs.length;  // 절마다 최소 1쪽
-  if(budget<0){S.err=`한도 ${lim}쪽보다 절 수(${secs.length})가 많습니다. 목차를 합치거나 한도(표지 포함 여부)를 RFP에서 확인하세요.`;return 0}
+  if(budget<0){S.err=`한도 ${lim}쪽 안에 맞출 수 없습니다(승인한 절 ${fixed}쪽, 나머지 절 ${secs.length}개). 목차를 합치거나 한도(표지 포함 여부)를 RFP에서 확인하세요.`;return 0}
   secs.slice().sort((a,b)=>b.n-a.n).forEach(x=>{const extra=Math.min(x.n-1,Math.floor(budget*(x.n-1)/Math.max(1,cur-secs.length)));tgt[x.s.id]+=extra});
   let left=lim-Object.values(tgt).reduce((a,b)=>a+b,0);secs.slice().sort((a,b)=>b.n-a.n).forEach(x=>{if(left>0&&tgt[x.s.id]<x.n){tgt[x.s.id]++;left--}});
   let k=0;for(const x of secs){if(AUTO.stop||S.err)break;const t=tgt[x.s.id];if(t>=x.n)continue;k++;onStep&&onStep(`${x.s.id} ${x.n}→${t}쪽`);
     const s=clone(x.s),ev=(s.pages||[]).filter(p=>p.evidence),ctx={evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(s.id)).map(e=>`${e.item}(${e.points}점)`).join("; ")};
     s.pages=s.pages.filter(p=>!p.evidence);
     try{const r=await ask(`${s.id} 쪽수 줄이기`,COMPRESS_PROMPT(s,t,ctx));const pg=(r?.pages||[]).filter(p=>p&&Array.isArray(p.blocks)).slice(0,t);if(!pg.length)throw {code:"invalid_json"};
-      const e0=s.pages[0]?.eval;pg.forEach(p=>{if(e0&&!p.eval)p.eval=e0});await save(P("sections",s.id),{pages:[...pg,...ev],updated:new Date().toISOString()},true)}catch(e){S.err=errText(e)}}
+      const e0=s.pages[0]?.eval;pg.forEach(p=>{if(e0&&!p.eval)p.eval=e0});await backup(s.id);await save(P("sections",s.id),{pages:[...pg,...ev],updated:new Date().toISOString()},true)}catch(e){S.err=errText(e)}}
   return k}
 
 /* ───────── 완성본 내려받기(전체 진행의 마지막 단계) ───────── */
 async function exportFinal(){if(!C.dl)return "이 화면에서는 파일 저장을 쓸 수 없습니다.";const t=S.p.theme||"brand",base=(S.p.title||"제안서").replace(/[\\/:*?"<>|「」]/g,"").slice(0,40);
   try{await C.dl.save({filename:`${base}_본문_${t}.html`,data:exportHtml(assemble(),"body",t)})}catch(e){return "저장을 취소했거나 실패했습니다."}
-  try{await C.dl.save({filename:`${base}_제안요약서_${t}.html`,data:exportHtml(assemble(),"summary",t)})}catch(e){}
+  try{await C.dl.save({filename:`${base}_제안요약서_${t}.html`,data:exportHtml(assemble(),"summary",t)})}catch(e){return "제안요약서를 저장하지 못했습니다(본문은 저장)."}
   return ""}
 function humanTodo(){const q=S.qa,out=[];const cf=confirmSlots();if(cf.length)out.push(`'[확인]' 값 ${cf.length}개 채우기(점검 › 사람이 채울 값)`);
   (q?.issues||[]).filter(i=>i.sev==="H"&&!/빈칸/.test(i.cat)).slice(0,5).forEach(i=>out.push(`${i.where?i.where+" ":""}${i.msg}`));return out}
@@ -1565,7 +1571,7 @@ async function fixSection(id,probs){const s=clone(S.sections.find(x=>x.id===id))
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
   try{const r=await ask(`${id} 고치기`,FIX_PROMPT(s,ctx,probs.slice(0,12)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
     const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
-    await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
+    await backup(id);await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
   catch(e){S.err=errText(e);return 0}}
 function fixTargets(q){const by={};(q?.issues||[]).forEach(i=>{if(!i.where||!S.sections.find(x=>x.id===i.where)||/빈칸|규격/.test(i.cat))return;if(i.sev==="H"||(i.sev==="M"&&/문체|레이아웃|표현|계량화/.test(i.cat)))(by[i.where]=by[i.where]||[]).push(i)});
   if(!S.goldfish?.applied)(S.goldfish?.reviewers||[]).forEach(r=>(r.issues||[]).forEach(x=>{if(x.sid&&S.sections.find(s=>s.id===x.sid)&&x.sev!=="L")(by[x.sid]=by[x.sid]||[]).push({cat:"처음 읽는 위원",msg:`${x.problem} → ${x.fix}`})}));return by}
@@ -1663,7 +1669,7 @@ async function fillUp(s,ctx,pages){
   const cut=p=>{const bs=p.blocks.slice(),l=bs[bs.length-1];if(l.type==="table"&&(l.rows||[]).length>2)bs[bs.length-1]={...l,rows:l.rows.slice(0,-1),note:undefined};else bs.pop();return {...p,blocks:bs}};
   for(let k=0;k<20;k++){const over=f.map((v,i)=>v>.99&&pages[i].blocks.length>2?i:-1).filter(i=>i>=0);if(!over.length)break;over.forEach(i=>pages[i]=cut(pages[i]));f=await measureFill(s.id,pages).catch(()=>f)}
   const low=f.map((v,i)=>v<min&&!pages[i].evidence?i:-1).filter(i=>i>=0);
-  for(let a=0;a<low.length;a+=3){const g=low.slice(a,a+3);
+  for(let a=0;a<low.length;a+=3){if(AUTO.stop)break;const g=low.slice(a,a+3);
     const r=await ask(`${s.id} 빈 쪽 채우기 (${g.length}쪽)`,`너는 공공 제안서 집필가다. 아래 쪽은 본문 아래가 비어 있다. 같은 주장 안에서 증거를 더해 쪽을 끝까지 채워 다시 써라: 수량 계산, 일정표, 점검표·채점표, 서식, 사례 가운데 그 주장에 맞는 것. 같은 말을 늘려 쓰지 않는다. 사실·실적은 지어내지 말고, RFP에 없는 값은 "(제안)"을 붙인다.
 {"pages":{"번호":쪽}} JSON 하나로 답하라.
 ${BLOCK_DOC}
@@ -1677,6 +1683,7 @@ RFP 관련 원문: """${ctx.excerpt}"""`);
   await save(P("sections",s.id),{pages,fill:f},true);
 }
 /* 아직 쓰지 않은 골격 쪽 */
+const isStale=()=>!!S.plan?.staleAt&&S.sections.some(s=>(s.written||"")<S.plan.staleAt);
 const BLANK=p=>!p.done&&(p.blocks||[]).length<=3&&/\[작성\]/.test(JSON.stringify(p.blocks||[]));
 const unwritten=s=>!s.status||s.status==="골격"||(s.pages||[]).some(BLANK);
 const draftSection=id=>job(()=>draftOne(id));
@@ -1690,7 +1697,7 @@ async function draftOne(id){
     for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");
       const r=await ask(`${id} 초안 (${a+1}~${b}/${n}쪽)`,SECTION_PROMPT(s,[a,b],ctx));const got=(r&&r.pages)||[];if(!got.length)throw {code:"invalid_json"};
       const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});p.done=true;pages[a+i]=p});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
-      await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString()},true)}
+      await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString(),written:new Date().toISOString()},true)}
     if(!(AUTO.on&&AUTO.fast)&&!resume&&!AUTO.stop)await fillUp(s,ctx,pages).catch(()=>{}); /* 채움 손질이 실패해도 초안은 남긴다 */
     await touch({stage:"집필"})}
   catch(e){S.err=errText(e)}paint();
@@ -1699,7 +1706,7 @@ async function loadLibs(){try{const q=await C.db.collection("library").get();S.l
 
 (()=>{const lg=$("#logos");if(LOGOS.length)lg.innerHTML=LOGOS.map(l=>`<img src="${l}" alt="">`).join("");else lg.hidden=true;if(MASCOT){const m=$("#mascot");m.src=MASCOT;m.hidden=false}})();
 uiApply(uiGet());matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>uiApply(uiGet()));
-function goHome(){if(leaveGuard(goHome))return;S.std=false;$("#pal")?.remove();if(AUTO.on){AUTO.stop=true}stopSubs();S.pid=null;S.err="";if(location.hash!=="#home")location.hash="home";paint();scrollTo(0,0)}
+function goHome(){if(leaveGuard(goHome))return;S.std=false;$("#pal")?.remove();if(AUTO.on){AUTO.stop=true}stopSubs();S.pid=null;S.err="";if(location.hash!=="#home")location.hash="home";paint();autoPanel();scrollTo(0,0)}
 $("#btnHome").onclick=()=>{S.std=false;goHome()};$("#btnStd").onclick=openStd;$("#logos").onclick=goHome;$("#logos").title="홈(입찰 레이더)";
 $(".side .prod").style.cursor="pointer";$(".side .prod").onclick=goHome;
 addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#pal")){$("#pal").remove();return}}});

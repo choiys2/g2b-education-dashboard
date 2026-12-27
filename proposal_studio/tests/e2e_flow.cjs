@@ -272,6 +272,18 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   // 작업 중에는 다른 화면으로 바로 옮기지 않는다
   const lv = await pg.evaluate(async () => { const pid = S.pid; S.busy = '시험'; goHome(); const r = { same: S.pid === pid, ask: !!document.querySelector('[data-leave]') }; document.querySelector('.modal-bg [data-x]')?.click(); S.busy = ''; return r; });
   ok('작업 중 이동은 먼저 묻기', lv.same && lv.ask, JSON.stringify(lv));
+  // 한 번 멈춘 뒤에도 다음 작업은 돌고, 진행 창은 그 프로젝트에만 보인다
+  const st2 = await pg.evaluate(async () => { AUTO.stop = true; let seen; await job(async () => { seen = AUTO.stop; }); AUTO.pid = 'other'; AUTO.steps = [{ name: 'x', st: 'ok' }]; autoPanel(); const hidden = !document.querySelector('#autoPanel'); AUTO.steps = []; return { seen, hidden }; });
+  ok('멈춘 뒤 새 작업은 다시 돎·다른 프로젝트에 진행 창 없음', st2.seen === false && st2.hidden, JSON.stringify(st2));
+  // 승인한 절은 쪽수 줄이기에서 빠진다
+  const cp = await pg.evaluate(async () => { const s = S.sections[0], lim = S.spec.page_limit, n = s.pages.length; const real = C.sample.json; C.sample.json = async () => ({ pages: [{ heading: '줄임', blocks: [] }] });
+    await save(P('sections', s.id), { status: '승인' }, true); await new Promise(r => setTimeout(r, 400)); S.spec.page_limit = S.sections.length + 3; await compressToLimit(); await new Promise(r => setTimeout(r, 500));
+    const r = { same: S.sections[0].pages.length === n, err: S.err }; S.spec.page_limit = lim; S.err = ''; C.sample.json = real; return r; });
+  ok('승인한 절은 줄이지 않음', cp.same, JSON.stringify(cp));
+  // 수동 작업이 끝나면 전체 진행 단추가 다시 눌리고, 작업 중에는 전체 진행이 겹쳐 돌지 않는다
+  const bt = await pg.evaluate(async () => { AUTO.steps = []; await draftSection(S.sections[1].id); await new Promise(r => setTimeout(r, 500)); const free = !document.querySelector('#btnAuto').disabled;
+    S.busy = '시험'; await runAll({}); const blocked = !AUTO.on && !AUTO.steps.length; S.busy = ''; paint(); return { free, blocked }; });
+  ok('작업 뒤 단추 복귀·겹쳐 실행 안 함', bt.free && bt.blocked, JSON.stringify(bt));
   // Claude 가 바쁘면 자동으로 다시 시도한다
   const rt = await pg.evaluate(async () => { const real = C.sample.json; let n = 0; C.sample.json = async (...a) => { if (n++ < 2) throw { code: 'rate_limited' }; return { ok: 1 }; }; AUTO.on = true; AUTO.stop = false; AUTO.backoff = [1, 1, 1];
     try { const r = await ask('시험', 'x'); return { n, ok: r.ok }; } catch (e) { return { n, err: e.code }; } finally { AUTO.on = false; delete AUTO.backoff; C.sample.json = real; paint(); } });
