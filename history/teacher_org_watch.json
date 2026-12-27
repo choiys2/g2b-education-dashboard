@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-26 22:30",
- "since": "2026-06-29",
+ "generated": "2026-12-27 22:41",
+ "since": "2026-06-30",
  "weeks": [
   "2026-06-29",
   "2026-07-06",
@@ -1163,7 +1163,7 @@
   {
    "name": "교사노조연맹",
    "cat": "union",
-   "n": 60,
+   "n": 62,
    "weekly": [
     0,
     0,
@@ -1190,19 +1190,28 @@
     2,
     24,
     23,
-    11
+    13
    ],
    "tags": {
-    "리더십": 19,
+    "리더십": 21,
     "평가·입시": 3,
     "성명·입장": 23,
     "교권·처우": 6,
     "협약·제휴": 1
    },
-   "r4": 60,
+   "r4": 62,
    "p4avg": 0.0,
-   "last": "2026-12-25",
+   "last": "2026-12-27",
    "all": [
+    {
+     "t": "경북교사노조 제5대 위원장에 ○○○ 위원장 재선",
+     "d": "2026-12-27",
+     "src": "kbsm.net",
+     "u": "https://www.kbsm.net/news/view.php?idx=547533",
+     "tg": [
+      "리더십"
+     ]
+    },
     {
      "t": "경북교사노조 제5대 지도부 출범 앞둬…이미희·○○○ 당선",
      "d": "2026-12-25",
@@ -1225,6 +1234,15 @@
      "src": "ekn.kr",
      "u": "https://www.ekn.kr/web/view.php?key=20261225022358149",
      "tg": []
+    },
+    {
+     "t": "경북교사노조 제5대 지도부 출범 앞둬…○○○·○○○ 당선",
+     "d": "2026-12-25",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261225024278180",
+     "tg": [
+      "리더십"
+     ]
     },
     {
      "t": "세종교사노조 \"학교안전 대책, 장비 설치로 끝나선 안 돼\"",
@@ -1701,24 +1719,6 @@
      "tg": [
       "성명·입장"
      ]
-    },
-    {
-     "t": "제주교사노조, 첨단 '학교안전시스템' 예산 복원 촉구",
-     "d": "2026-12-03",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9YWklHLTVQNkRHWVRPR2JjOWhpWFZIb3ZLc09CbDR5N1B3T0JvX2hHRHJVZ0M4SzBES0tvS0lXQjFDeGNjMXlhNkJWME9SX0tYNEVXeUVLSk53XzDSAWBBVV95cUxNbmVlcUhOZmNEUG43NVNINEZvd3dSNVpzRzlBWXRJOEllNXVTUzdDVWotaXV4WERSUVlKQ082ejdJWVdpNkgyMWVPd1hFUWFyLWFVblkzVVVpeXZDN2hkcDk?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "○○교사노조위원장, ○○운동·교육감 명예훼손 혐의 기소",
-     "d": "2026-12-03",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBfd1U3blhad3dKU1phc0w0VnYxN1hKU25qblM3ZE9wYTQ2NzNETnBVVmpRQnplQ0QzbTJHb1FMWmlvQVlUZGdUR1dBaVpGc3IydkJJQlFKSjl2b1nSAWBBVV95cUxNOGxWd1lyU09iNWEzUWE1dU0yUER1cnhUblVHaEVaY2gxNjcyS01yaEd5dUtrRk5jelBXT1p4SmlYSDRydXgzYlBjeklYNFFVcjVhOWNpQi0ySXFSTzk1LW4?oc=5",
-     "tg": [
-      "리더십"
-     ]
     }
    ]
   },
@@ -1885,7 +1885,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 66,
+   "n": 63,
    "weekly": [
     0,
     0,
@@ -1910,7 +1910,7 @@
     0,
     0,
     0,
-    25,
+    22,
     21,
     20
    ],
@@ -1920,7 +1920,7 @@
     "협약·제휴": 3,
     "연수·행사": 5
    },
-   "r4": 66,
+   "r4": 63,
    "p4avg": 0.0,
    "last": "2026-12-24",
    "all": [
@@ -3186,9 +3186,9 @@
   {
    "name": "미래엔 엠티처",
    "cat": "pub",
-   "n": 39,
+   "n": 38,
    "weekly": [
-    1,
+    0,
     2,
     0,
     0,
@@ -3220,8 +3220,7 @@
     "평가·입시": 2,
     "연수·행사": 3,
     "리더십": 1,
-    "협약·제휴": 5,
-    "교권·처우": 1
+    "협약·제휴": 4
    },
    "r4": 18,
    "p4avg": 2.5,
@@ -3527,16 +3526,6 @@
      "u": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE81eGFmX3NKQnB0Q2pFcVRkX2pyQXhveWYzNldrNE9lRDAxbEpFM1hYdDdYZUdZMTZkZjhleTROSkhXUVNkZWFFUVBiT25lWHFXeXhWWEd3dmlLNXhFUHYw?oc=5",
      "tg": [
       "AI·디지털"
-     ]
-    },
-    {
-     "t": "대구교총-미래엔 업무협약 체결",
-     "d": "2026-06-29",
-     "src": "한국교육신문",
-     "u": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9fT29fUHdZNTVUd3FlRUk4bGFubUdVZUtqR0JYTkZJNEQwa2lmZmN4c1drUEFncl9PN1NxX0lvcVZRRTZZblhHVW96R1ppRDZ0UlhmRVhUYTJLanI0cFF3?oc=5",
-     "tg": [
-      "협약·제휴",
-      "교권·처우"
      ]
     }
    ]
@@ -4802,7 +4791,29 @@
  ],
  "leadership": [
   {
+   "t": "경북교사노조 제5대 위원장에 ○○○ 위원장 재선",
+   "d": "2026-12-27",
+   "src": "kbsm.net",
+   "u": "https://www.kbsm.net/news/view.php?idx=547533",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
    "t": "경북교사노조 제5대 지도부 출범 앞둬…이미희·○○○ 당선",
+   "d": "2026-12-25",
+   "src": "ekn.kr",
+   "u": "https://www.ekn.kr/web/view.php?key=20261225024278180",
+   "tg": [
+    "리더십"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
+   "t": "경북교사노조 제5대 지도부 출범 앞둬…○○○·○○○ 당선",
    "d": "2026-12-25",
    "src": "ekn.kr",
    "u": "https://www.ekn.kr/web/view.php?key=20261225024278180",
@@ -4994,28 +5005,6 @@
    "d": "2026-12-17",
    "src": "news1.kr",
    "u": "https://www.news1.kr/local/kangwon/6389653",
-   "tg": [
-    "리더십"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "강원교사노조 제6대 위원장에 이선아",
-   "d": "2026-12-16",
-   "src": "kwnews.co.kr",
-   "u": "https://www.kwnews.co.kr/article/20261216501944",
-   "tg": [
-    "리더십"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "강원교사노조 제6대 위원장에 이선아 교사 당선",
-   "d": "2026-12-16",
-   "src": "kado.net",
-   "u": "https://www.kado.net/news/articleView.html?idxno=2091970",
    "tg": [
     "리더십"
    ],
