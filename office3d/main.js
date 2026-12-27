@@ -40,6 +40,11 @@ function css() {
 .o3-ui{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
 .o3-lab[hidden],.o3-bar>*[hidden]{display:none!important;}
 .o3-lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;appearance:none;border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:#0f172a;background:rgba(255,255,255,.92);padding:6px 11px;border-radius:999px;box-shadow:0 2px 10px rgba(15,23,42,.22);white-space:nowrap;min-height:32px;display:flex;gap:6px;align-items:center;will-change:transform;}
+.o3-col{position:absolute;left:10px;top:54px;bottom:10px;width:220px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;pointer-events:none;scrollbar-width:thin;}
+.o3-col>button{position:static;transform:none;flex:0 0 auto;display:flex;align-items:center;gap:6px;justify-content:flex-start;text-align:left;width:100%;max-width:none;min-height:34px;pointer-events:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.o3-col>button[hidden]{display:none!important;}
+.o3-col>button i{flex:0 0 auto;}
+@media (max-width:640px){.o3-col{top:auto;left:8px;right:58px;bottom:8px;width:auto;max-height:44%;flex-direction:row;flex-wrap:wrap;align-content:flex-end;}.o3-col>button{width:calc(50% - 3px);}}
 .o3-lab i{width:9px;height:9px;border-radius:50%;display:inline-block;}
 .o3-lab:hover,.o3-lab:focus-visible{background:#fff;outline:2px solid var(--accent,#2563eb);}
 .o3-lab small{font-weight:600;opacity:.7;}
@@ -208,13 +213,11 @@ function appCard(g, w, h, G) {
   g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(120 + i * 110, 60 + (i % 3) * 140, 70 + (i % 4) * 20, 0, 7); g.fill(); }
   if (G.apps && G.apps.length > 1) {
     g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center';
-    const N = Math.min(G.apps.length, 5), cw = w / N, big = N < 3, sm = N > 3;
-    G.apps.slice(0, N).forEach((a, k) => { const cx = cw * (k + .5);
-      g.font = (big ? 150 : sm ? 96 : 120) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(a.icon || '🎮', cx, h / 2 - (big ? 80 : 70));
-      g.font = '800 ' + (big ? 42 : sm ? 28 : 34) + 'px system-ui,"Malgun Gothic",sans-serif'; g.fillText(String(a.name).slice(0, big ? 14 : sm ? 8 : 11), cx, h / 2 + 40);
-      const bw = big ? 300 : sm ? 200 : 250; g.beginPath(); g.roundRect(cx - bw / 2, h / 2 + 90, bw, 72, 36); g.fill();
-      g.save(); g.fillStyle = '#' + c2.getHexString(); g.font = '800 ' + (big ? 34 : sm ? 22 : 29) + 'px system-ui,"Malgun Gothic",sans-serif'; g.fillText('▶ 눌러서 열기', cx, h / 2 + 127); g.restore(); g.fillStyle = '#fff'; });
-    g.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 1; k < N; k++) g.fillRect(cw * k - 2, 60, 4, h - 120); return;
+    const L = G.apps.slice(0, 6), cols = L.length > 3 ? 3 : L.length, rows = Math.ceil(L.length / cols), cw = w / cols, ch = h / rows, two = rows > 1;
+    L.forEach((a, k) => { const cx = cw * (k % cols + .5), y = ch * Math.floor(k / cols);
+      g.font = (two ? 96 : 130) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(a.icon || '🎮', cx, y + ch * (two ? .34 : .36));
+      g.font = '800 ' + (two ? 34 : 40) + 'px system-ui,"Malgun Gothic",sans-serif'; g.fillText(String(a.name).slice(0, 12), cx, y + ch * (two ? .72 : .62)); });
+    g.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 1; k < cols; k++) g.fillRect(cw * k - 2, 40, 4, h - 80); if (two) g.fillRect(40, h / 2 - 2, w - 80, 4); return;
   }
   g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
   g.font = '200px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText((A && A.icon) || '🛋️', 70, h / 2 - 10);
@@ -340,7 +343,7 @@ function office3d(host, o) {
   const slots = []; const WOOD = woodTex(), TILE = tileTex(); const SKY = skyTex({ cond: COND, hour, day, night, wx: o.wx || {} });
   const AP = o.apps || {};
   const groups = o.noSpecial ? o.groups.slice(0, 7) : o.groups.slice(0, 5).concat([
-    { name: '휴게실', color: (AP.game && AP.game.color) || (AP.car && AP.car.color) || (AP.samurai && AP.samurai.color) || '#15803d', tabs: [], special: 'lounge', app: AP.game || AP.car || AP.samurai, apps: [AP.game, AP.car, AP.samurai, AP.game2, AP.game3].filter(Boolean) },
+    { name: '휴게실', color: (AP.game && AP.game.color) || (AP.car && AP.car.color) || (AP.samurai && AP.samurai.color) || '#15803d', tabs: [], special: 'lounge', app: AP.game || AP.car || AP.samurai, apps: [AP.game, AP.car, AP.samurai, AP.game2, AP.game3, AP.game4].filter(Boolean) },
     { name: '회의실', color: (AP.meeting && AP.meeting.color) || '#4338ca', tabs: [], special: 'meeting', app: AP.meeting }]);
   groups.forEach((G, i) => {
     const gx = (i - (groups.length - 1) / 2) * RW, col = new THREE.Color(G.color);
@@ -379,8 +382,8 @@ function office3d(host, o) {
       const pp = person(col); pp.position.set(0, 0, -.7); pp.scale.setScalar(.95); pp.visible = (t.state === '정상' || t.state === '지연'); d.add(pp); slots.push({ g: pp, k: 'sit', i: slots.length, st: t.state });
       labels.push({ pos: new THREE.Vector3(gx + cx, 1.5 + ((k * 7) % 5) * .17, cz), t });
     });
-    if (G.special) { const AL = (G.apps && G.apps.length > 1) ? G.apps.slice(0, 5) : [G.app];
-      AL.forEach((ap, k) => labels.push({ pos: new THREE.Vector3(gx + .35 + (AL.length > 1 ? (k - (AL.length - 1) / 2) * (AL.length > 4 ? 0.85 : AL.length > 3 ? 1.0 : AL.length > 2 ? 1.3 : 2.0) : 0), 3.35, -RD / 2 + .4), t: { id: '__app', name: ap ? G.name + ' · ' + ap.name + ' 열기' : G.name + ' · 준비 중', icon: (ap && ap.icon) || '🛋️', state: ap ? '정상' : '없음' }, app: ap })); }
+    if (G.special) { const AL = (G.apps && G.apps.length > 1) ? G.apps.slice(0, 6) : [G.app];
+      AL.forEach((ap, k) => labels.push({ pos: new THREE.Vector3(gx + .35 + (AL.length > 1 ? (k - (AL.length - 1) / 2) * (AL.length > 4 ? 0.85 : AL.length > 3 ? 1.0 : AL.length > 2 ? 1.3 : 2.0) : 0), 3.35, -RD / 2 + .4), t: { id: '__app', name: ap ? ap.name : G.name + ' · 준비 중', icon: (ap && ap.icon) || '🛋️', state: ap ? '정상' : '없음' }, app: ap })); }
     // 오피스 가구 세트: 방마다 쓰임에 맞는 구성(앞쪽 공간)
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshStandardMaterial({ map: rugTex('#' + col.clone().lerp(new THREE.Color('#ffffff'), .35).getHexString()), roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .125, 3.0); rug.receiveShadow = true; r.add(rug);
     const kit = G.special === 'lounge' ? 5 : G.special === 'meeting' ? 6 : i % 5;
@@ -541,11 +544,13 @@ function office3d(host, o) {
   const alertLabs = (o.alerts || []).slice(0, 4).map(A => { const b = document.createElement('button'); b.type = 'button'; b.className = 'o3-bl'; b.textContent = '🔔 ' + String(A.text || '').slice(0, 18); b.hidden = true; b.addEventListener('click', () => o.go && o.go(A.tab)); ui.appendChild(b); return { b, i: Math.max(0, Math.min(rooms.length - 1, A.room | 0)) }; });
   const deskLabs = [];
   rooms.forEach(r => r.labels.forEach(L => { const b = mk('o3-lab', '', () => { if (L.app) { o.open && o.open(L.app.url); } else if (!L.t.id.startsWith('__')) o.go(L.t.id); }); b.hidden = true; const dot = document.createElement('i'); dot.style.background = stColor(L.t.state); b.appendChild(dot); b.appendChild(document.createTextNode((L.t.icon || '') + ' ' + L.t.name)); deskLabs.push({ b, L, r }); }));
+  const colEl = document.createElement('div'); colEl.className = 'o3-col'; ui.appendChild(colEl);
+  roomLabs.concat(npcLabs.map(x => x.b), spotLabs.map(x => x.b), deskLabs.map(x => x.b), alertLabs.map(x => x.b)).forEach(b => colEl.appendChild(b));
   // 1. 책상 위 미니 대시: 말풍선에 마우스를 올리면 대표 숫자·신선도 카드
   { const tip = document.createElement('div'); tip.className = 'o3-tip'; tip.hidden = true; ui.appendChild(tip);
     const ST = { 정상: '🟢 최신', 지연: '🟠 갱신 지연', 중단: '🔴 수집 중단', 없음: '⚪ 자료 없음' };
     deskLabs.forEach(({ b, L }) => { if (!L.t || L.app) return; const show = () => { const t = L.t; tip.textContent = ''; const a = document.createElement('div'); a.textContent = (t.icon || '') + ' ' + t.name; const k = document.createElement('b'); k.textContent = t.k || '—'; const s = document.createElement('div'); s.textContent = (t.sub || '') + (t.sub ? ' · ' : '') + (ST[t.state] || t.state || ''); tip.append(a, k, s);
-        const rb = b.getBoundingClientRect(), rw = wrap.getBoundingClientRect(); tip.hidden = false; tip.style.left = Math.max(6, Math.min(rw.width - tip.offsetWidth - 6, rb.left - rw.left + rb.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = Math.max(6, rb.top - rw.top - tip.offsetHeight - 8) + 'px'; };
+        const rb = b.getBoundingClientRect(), rw = wrap.getBoundingClientRect(); tip.hidden = false; tip.style.left = Math.max(6, Math.min(rw.width - tip.offsetWidth - 6, rb.right - rw.left + 8)) + 'px'; tip.style.top = Math.max(6, Math.min(rw.height - tip.offsetHeight - 6, rb.top - rw.top)) + 'px'; };
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); }); b.addEventListener('pointerleave', () => { tip.hidden = true; }); b.addEventListener('focus', show); b.addEventListener('blur', () => { tip.hidden = true; }); }); }
   // 📸 스냅샷 버튼
   { const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'o3-snp'; sb.textContent = '📸 오늘의 사무실'; sb.setAttribute('aria-label', '오늘의 사무실 이미지 저장'); sb.addEventListener('click', () => { wantSnap = true; }); ui.appendChild(sb); }
@@ -630,25 +635,6 @@ function office3d(host, o) {
   let raf = 0, visible = true, dead = false, last = performance.now();
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => { visible = es[0].isIntersecting; }) : null; io && io.observe(wrap);
   const v3 = new THREE.Vector3();
-  /* 말풍선 겹침 방지: 위치를 모았다가 아래쪽부터 확정하고, 겹치면 위로 밀어 올린다 */
-  let placed = [], labTick = 0;
-  const place = (el, p) => { v3.copy(p).project(camera); if (v3.z > 1) { el.style.display = 'none'; return; } el.style.display = ''; const w = wrap.clientWidth, h = wrap.clientHeight; placed.push({ el, x: (v3.x * .5 + .5) * w, y: (-v3.y * .5 + .5) * h }); };
-  const flushLabels = () => {
-    labTick++; const GAP = 4, W = wrap.clientWidth, H = wrap.clientHeight, top = mode === 'ov' ? 4 : 50, done = [];
-    /* 방 이름표(점이 있는 것)를 먼저 확정하고 나머지는 아래쪽부터. 겹치면 위·아래·옆으로 후보를 옮겨 빈 자리를 찾고, 없으면 잠시 숨긴다 */
-    const list = placed.sort((a, b) => ((b.el.firstChild && b.el.firstChild.tagName === 'I') - (a.el.firstChild && a.el.firstChild.tagName === 'I')) || (b.y - a.y));
-    list.forEach(L => { if (!L.el._w || labTick % 12 === 0) { L.el._w = L.el.offsetWidth || 90; L.el._h = L.el.offsetHeight || 30; }
-      const hw = L.el._w, hh = L.el._h, room = !!(L.el.firstChild && L.el.firstChild.tagName === 'I');
-      const clampX = x => Math.min(W - hw / 2 - 4, Math.max(hw / 2 + 4, x));
-      const hit = (x, y) => done.some(D => Math.abs(D.x - x) < (D.w + hw) / 2 + 2 && y - hh < D.y + GAP && y > D.y - D.h - GAP);
-      const sx = clampX(L.x), step = hh + GAP; let best = null;
-      const cands = []; [0, -1, 1, -2, 2, -3, 3].forEach(k => [0, -1, 1].forEach(m => cands.push([sx + m * (hw / 2 + 6), L.y + k * step])));
-      for (const [cx, cy] of cands) { const x = clampX(cx), y = Math.min(H - 4, Math.max(top + hh, cy)); if (!hit(x, y)) { best = [x, y]; break; } }
-      if (!best) { if (room) best = [sx, Math.max(top + hh, L.y)]; else { L.el.style.opacity = '0'; L.el.style.pointerEvents = 'none'; return; } }
-      L.el.style.opacity = ''; L.el.style.pointerEvents = '';
-      done.push({ x: best[0], y: best[1], w: hw, h: hh }); L.el.style.transform = `translate(${best[0].toFixed(1)}px,${best[1].toFixed(1)}px) translate(-50%,-100%)`; });
-    placed = [];
-  };
   /* 가볍게: 초당 24~30장(느린 기기 8장), 마우스가 3D 밖(탭·버튼)에 있으면 6장. 한 장이 오래 걸리면 그만큼 쉬어 클릭이 밀리지 않게 한다 */
   const STEP = (soft || weak) ? 125 : (coarse ? 41 : 33);
   let next = 0, away = false;
@@ -672,12 +658,11 @@ function office3d(host, o) {
     rooms.forEach(r => { const target = (r.hot || (mode === 'room' && cur === r.i)) ? .35 : 0; r.floorMat.emissiveIntensity += (target - r.floorMat.emissiveIntensity) * Math.min(1, dt * 8); });
     // 라벨 위치
     const inRoom = mode === 'room' || mode === 'spot';
-    roomLabs.forEach((b, i) => { b.hidden = inRoom; if (!inRoom) place(b, v3.set(rooms[i].x, RH + .5 + (i % 2) * .95, RD / 2 + .3).clone()); });
-    npcLabs.forEach(({ b, n }) => { b.hidden = inRoom; if (!inRoom) place(b, n.pos); });
-    deskLabs.forEach(({ b, L, r }) => { const on = mode === 'room' && cur === r.i; b.hidden = !on; if (on) place(b, L.pos); });
-    spotLabs.forEach(s => { const on = mode === 'spot'; s.b.hidden = !on; if (on) place(s.b, s.pos); });
-    alertLabs.forEach(({ b, i }, n) => { b.hidden = inRoom; if (!inRoom) { v3.set(rooms[i].x, RH + 1.9, 0).project(camera); const w = wrap.clientWidth, h = wrap.clientHeight, bw = b.offsetWidth || 90; b.style.transform = `translate(${Math.min(w - bw - 4, Math.max(4, (v3.x * .5 + .5) * w - bw / 2)).toFixed(1)}px,${Math.max(4, (-v3.y * .5 + .5) * h - 40 - n * 30).toFixed(1)}px)`; } });
-    flushLabels();
+    roomLabs.forEach(b => { b.hidden = inRoom; });
+    npcLabs.forEach(({ b }) => { b.hidden = inRoom; });
+    deskLabs.forEach(({ b, r }) => { b.hidden = !(mode === 'room' && cur === r.i); });
+    spotLabs.forEach(s => { s.b.hidden = mode !== 'spot'; });
+    alertLabs.forEach(({ b }) => { b.hidden = inRoom; });
     if (tilt) { const goal = mode === 'ov' ? 1 : 0; tilt.uniforms.amt.value += (goal - tilt.uniforms.amt.value) * Math.min(1, dt * 5); tilt.enabled = tilt.uniforms.amt.value > .03; }
     // 느린 기기 자동 대응: 평균 프레임이 길면 후처리 → 해상도 → 그림자 순으로 낮춘다
     if (!tw && ++fcount > 30) { slow = slow * .96 + Math.max(0, Math.min(.1, real) - gap / 1000) * .04; if (fcount > 90 && slow > .014 && lvl < 3) { lvl++; fcount = 45; slow = 0; degrade(); } }
