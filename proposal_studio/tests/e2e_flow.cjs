@@ -277,7 +277,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
     try { const r = await ask('시험', 'x'); return { n, ok: r.ok }; } catch (e) { return { n, err: e.code }; } finally { AUTO.on = false; delete AUTO.backoff; C.sample.json = real; paint(); } });
   ok('요청 과다는 자동 재시도', rt.ok === 1 && rt.n === 3, JSON.stringify(rt));
   // 다듬기 단계는 건너뛸 수 있고 결과물까지 간다
-  await C('#autoClose'); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '건너뛰기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => { AUTO.steps = []; autoPanel(); }); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '건너뛰기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
   await C('#btnAuto'); await pg.waitForTimeout(300);
   ok('전체 진행: 위원 검토·고치기는 기본 꺼짐', await pg.evaluate(() => !document.querySelector('#aoFix').checked));
