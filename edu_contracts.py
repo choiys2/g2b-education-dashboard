@@ -14,6 +14,8 @@ S2B(학교장터)는 robots.txt가 자동 접근을 금지해 직접 수집하�
 법인 표지(주식회사·(주)·재단·협회 등)가 있으면 '기타 법인', 그 외는 '기타'로만 남긴다.
   python edu_contracts.py [out_json]
 """
+import ssl
+import socket
 import json
 import re
 import sys
@@ -22,7 +24,7 @@ import urllib.robotparser
 from datetime import date
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 HERE = Path(__file__).parent
@@ -126,6 +128,26 @@ def vendor_label(v):
 def is_training(title):
     t = re.sub(r"연수원", "", title or "")  # '교육연수원 ○○ 작업' 같은 기관명 속 '연수'는 제외
     return bool(TRAIN_RE.search(t)) and not NOT_RE.search(t)
+
+
+def probe(url, timeout=15):
+    """실패 원인 진단: 어느 단계에서 끊기는지만 남긴다(주소 값·본문은 저장하지 않음)."""
+    u = urlsplit(url)
+    step, t0 = "주소 조회", time.time()
+    try:
+        socket.getaddrinfo(u.hostname, 443, type=socket.SOCK_STREAM)
+        step = "접속"
+        with socket.create_connection((u.hostname, 443), timeout=timeout) as raw:
+            step = "보안 연결"
+            with ssl.create_default_context().wrap_socket(raw, server_hostname=u.hostname) as s:
+                step = "응답"
+                s.sendall(f"GET {u.path or '/'} HTTP/1.1\r\nHost: {u.hostname}\r\nUser-Agent: {UA}\r\nConnection: close\r\n\r\n".encode())
+                head = s.recv(64).split(b"\r\n")[0].decode("ascii", "replace")
+        if not head:
+            return {"failed_at": step, "why": "응답 없이 끊김", "sec": round(time.time() - t0, 1)}
+        return {"failed_at": None, "status_line": head[:40], "sec": round(time.time() - t0, 1)}
+    except Exception as e:
+        return {"failed_at": step, "why": f"{type(e).__name__}: {e}"[:120], "sec": round(time.time() - t0, 1)}
 
 
 def jbe(status, years, max_pages=10):
@@ -272,6 +294,8 @@ def main():
             # 2026-12-16: 실패하면 상태를 통째로 덮어써 '언제부터 멈췄는지'가 사라졌다(전북 12/5~). 마지막 성공일·실패 시작일을 남긴다.
             status[name] = {"error": str(e)[:200], "last_ok": prev.get("last_ok"),
                             "fail_since": prev.get("fail_since") or today.isoformat()}
+            if name == "jbe":  # 2026-12-28: 12/16 부터 실패 — 첫 화면(검색 조건 없음)으로 단계별 확인 1회
+                status[name]["diag"] = probe("https://www.jbe.go.kr/open/edufine/eduCntrlist1.jbe")
     old = [json.loads(l) for l in HIST.read_text(encoding="utf-8").splitlines() if l.strip()] if HIST.exists() else []
     old = [r for r in old if is_training(r["title"])]  # 필터 규칙이 바뀌면 누적분에도 다시 적용
     seen = {(r["sido"], r["org"], r["title"], r["date"], r["amount"]) for r in old}
