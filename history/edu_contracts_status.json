@@ -1,9 +1,14 @@
 {
  "date": "2026-12-28",
  "jbe": {
-  "error": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+  "error": "Remote end closed connection without response",
   "last_ok": null,
-  "fail_since": "2026-12-16"
+  "fail_since": "2026-12-16",
+  "diag": {
+   "failed_at": "응답",
+   "why": "응답 없이 끊김",
+   "sec": 3.3
+  }
  },
  "gne": {
   "skipped": "robots"
