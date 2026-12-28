@@ -48,6 +48,7 @@
 - 작업하다가 더 잘할 수 있는 **무료** AI 기능·도구·고급 스킬(디자인, GPT 계열 무료 경로 포함)이 보이면 Claude 가 먼저 제안한다. 제안할 때 무료 한도·노출 위치·위험을 한 줄씩 적는다.
 - 스킬은 코드 검토 후 설치까지 Claude 가 진행한다(스킬 문서만, 실행 스크립트·외부 연결은 검토·승인 후). 유료 전환이 필요하면 실행 전에 비용을 묻는다(위 '비용' 규칙).
 - 내부 자료(매출·회원·영업·경영계획·주간보고)는 외부 AI 에 보내지 않는다(2026-11-28 결정 유지). 공개 자료만 외부 AI 사용.
+- (2026-12-28 사용자 승인) **새 스킬·플러그인은 설치 전에 SkillSpector(NVIDIA/SkillSpector, Apache-2.0)로 먼저 검사**한다. 저장소 밖 임시 환경에서 `skillspector scan <폴더> --no-llm`(AI 분석 끔·외부 AI 키 넘기지 않음·비용 0)으로 설치할 내용 그대로를 돌리고, 높음·심각 항목은 원문을 읽어 판정한 뒤 결과(못 본 범위 포함)를 보고한다. 점수가 낮아도 코드 검토는 생략하지 않는다. 취약점 DB(OSV.dev)가 막히면 내장 목록만 확인된 것으로 적는다.
 - (2026-12-13) `.claude/skills/find-skills`(vercel-labs, MIT — 검색·추천 자유, 설치는 승인 후 문서만·`-y` 금지)·`.claude/skills/content-research-writer`(ComposioHQ, Apache-2.0 — 공개 근거·출처만) 설치. 제안서 단계별 스킬 표는 proposal-studio SKILL.md. 이 환경은 skills.sh 가 막혀 검색은 공개 저장소를 직접 받아 찾는다.
 - (2026-12-13 추가) `korean-grammar-checker`·`korean-style-guide`·`korean-humanizer`(DaleSeo/korean-skills, MIT — 제안서 최종 교정), `accessibility-engineering`·`security-and-hardening`·`performance-optimization`·`browser-testing-with-devtools`(addyosmani/agent-skills, MIT — 대시보드·스튜디오 고도화 점검 기준, scripts 미설치). 모두 문서만.
 - (2026-12-15 추가) `observability-and-instrumentation`·`ci-cd-and-automation`(addyosmani/agent-skills, MIT, 문서만) — 수집 35종·정기 작업의 '성공 표시 뒤 실패' 감시, 시간 제한·재시도·결과 파일 확인 표준화 기준.
