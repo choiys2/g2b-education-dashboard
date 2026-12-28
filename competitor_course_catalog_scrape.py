@@ -487,6 +487,18 @@ def append_new_courses(company, new_items, first_seen, log_path=NEW_LOG_PATH):
     return len(rows)
 
 
+def keep_previous(old, url, prev_date):
+    """접속 실패 때 0건으로 덮지 않고 이전 목록을 남긴다(2026-12-28 티처빌 744 -> 0건 사고).
+
+    kept_from = 목록을 실제로 모은 날. 여러 주 이어서 실패해도 처음 날짜를 유지한다."""
+    courses = (old or {}).get("courses") or []
+    return {
+        "url": url, "count": len(courses), "note": "접속 실패 - 이전 목록 유지" if courses else "접속 실패",
+        "courses": courses, "diff": {"new": [], "removed": []}, "diff_since": prev_date,
+        "kept_from": (old or {}).get("kept_from") or prev_date,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-items", type=int, default=MAX_ITEMS_DEFAULT)
@@ -553,10 +565,7 @@ def main():
                 print(f"  수집 {len(items)}건 / 목표 {args.max_items}건 - {note} (신규 {new_n}·종료 {removed_n})")
             except Exception as e:
                 print(f"  [오류] {name} 수집 실패: {e}", file=sys.stderr)
-                result["companies"][name] = {
-                    "url": cfg["url"], "count": 0, "note": f"오류: {e}", "courses": [],
-                    "diff": {"new": [], "removed": []}, "diff_since": prev.get("captured_date"),
-                }
+                result["companies"][name] = keep_previous(prev_companies.get(name), cfg["url"], prev.get("captured_date"))
             finally:
                 page.close()
         browser.close()

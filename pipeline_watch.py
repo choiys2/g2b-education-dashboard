@@ -94,6 +94,12 @@ def checks():
             age = (td - datetime.fromisoformat(m.group(1)).date()).days if m else 99
             if age > cad + 1:
                 late.append(f"{n} {age}일")
+        # 접속 실패로 이전 목록을 유지 중인 회사는 파일 날짜가 새것이라 실제로 모은 날로 따로 본다(2026-12-28)
+        for n, v in ((_j("history/competitor_course_catalog.json", {}) or {}).get("companies") or {}).items():
+            m = _fr.DT.search(str(v.get("kept_from") or ""))
+            age = (td - datetime.fromisoformat(m.group(1)).date()).days if m else 0
+            if age > 8:
+                late.append(f"{n} 과정 목록 {age}일")
         out.append(("주간 수집 결과 날짜", not late, ", ".join(late) or "정상", False))
     except Exception as e:  # noqa: BLE001
         out.append(("주간 수집 결과 날짜", False, f"점검 실패({type(e).__name__})", False))
