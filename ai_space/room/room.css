@@ -1,0 +1,21 @@
+.go-room{border-color:var(--ink)}.go-room b{color:var(--ink)}
+.ava{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:14px;color:#fff;font-weight:800;font-size:15px}
+.r-lead{background:#111a3c}.r-market{background:#2C4DD6}.r-sales{background:#0b7285}.r-teacher{background:#8A4CE6}.r-plan{background:#9a4a00}.r-review{background:#b3263e}
+:root[data-theme=dark] .r-lead{background:#4a5790}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .r-lead{background:#4a5790}}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
+.people button{display:flex;gap:12px;text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:16px;padding:14px;color:var(--ink)}
+.people button:hover{border-color:var(--blue)}
+.people b{display:block;font-size:15.5px;font-weight:800}.people small{display:block;font-size:13px;color:var(--mut)}.people em{display:block;font-style:normal;font-size:14px;color:var(--blue);margin-top:6px}
+.msg{display:flex;gap:10px;margin:14px 0}.mb{flex:1;max-width:680px}
+.mh{display:flex;gap:8px;align-items:baseline;font-size:14px;margin-bottom:4px}.mh time{font-size:12px;color:var(--mut)}
+.a.bub{display:inline-block;max-width:100%;border-radius:4px 16px 16px 16px;padding:12px 16px;font-size:15px;box-shadow:none}
+.a.bub>p:first-child{font-size:15.5px;border:0;padding:0;line-height:1.55}
+.a.bub>p.wait{font-size:14.5px}
+.msg .steps{margin:6px 0 0}
+.roles{display:flex;gap:6px;overflow-x:auto;max-width:820px;margin:0 auto 4px;scrollbar-width:none;padding:2px}
+.roles[hidden],.rwhy[hidden]{display:none}
+.roles button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--card);border-radius:999px;min-height:40px;padding:0 12px 0 6px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.roles .ava{width:26px;height:26px;border-radius:9px;font-size:12px}
+.roles button.to{border-color:var(--blue);color:var(--blue)}.roles button[aria-pressed=true]{background:var(--lav);border-color:var(--blue);color:var(--ink)}
+.rwhy{max-width:820px;margin:0 auto 6px;font-size:12.5px;color:var(--mut);padding:0 4px}
+@media(max-width:860px){.msg .ava{width:32px;height:32px;border-radius:11px;font-size:13px}.msg{gap:8px}}
