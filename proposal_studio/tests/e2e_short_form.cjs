@@ -24,6 +24,7 @@ const log = [], fail = []; const ok = (n, c, x) => (c ? log : fail).push((c ? '�
       return {} } };
     window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : n === 'downloads' ? { save: async x => { window.__dl.push(x.filename) } } : null };
   }, store);
+  await pg.addInitScript(() => { try { localStorage.setItem('ps:simple', '0') } catch (e) { } });
   await pg.goto('file://' + HTML + '#p-sp'); await pg.waitForTimeout(1500);
   // 점검 먼저: 쪽수·문체 오탐 확인
   await pg.click('#nav [data-stage="2"]'); await pg.click('.flow [data-flow="qa"]'); await pg.waitForTimeout(400); await pg.click('#doQA'); await pg.waitForTimeout(1500);

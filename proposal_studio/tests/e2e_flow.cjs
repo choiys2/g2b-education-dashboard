@@ -41,6 +41,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
     const dl = { save: async x => { window.__dl.push({ name: x.filename, size: (x.data || '').length || (x.data?.size || 0) }) } };
     window.claude = { use: async n => n === 'db' ? db : n === 'sample' ? sample : n === 'downloads' ? dl : n === 'user' ? { me: async () => ({ name: '시험' }) } : null };
   }, [spec, plan, lib]);
+  await pg.addInitScript(() => { try { localStorage.setItem('ps:simple', '0') } catch (e) { } });
   await pg.goto('file://' + HTML + '#home'); await pg.waitForTimeout(1500);
   const C = (sel, o) => pg.click(sel, Object.assign({ timeout: 5000 }, o || {})).catch(e => fail.push('❌ 클릭 실패 ' + sel + ' @' + (new Error().stack.split('\n')[2] || '').trim().slice(-12)));
   const shot = async n => pg.screenshot({ path: `${OUT}/e2e_${n}.png`, fullPage: false });
@@ -252,7 +253,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   // 단추만 두 번 눌러 끝까지 가는지(승인·그림 확정을 따로 하지 않음)
   await C('#autoClose'); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '단추만 누르는 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
-  await C('#btnAuto'); await pg.waitForTimeout(300); await C('.modal [data-ok]');
+  await C('#btnAuto'); await pg.waitForTimeout(300); await C('.modal #aoFix'); await C('.modal [data-ok]');
   for (let k = 0; k < 3; k++) { await pg.waitForFunction(() => !AUTO.on && AUTO.steps.length, null, { timeout: 120000 }).catch(() => {}); if (await pg.evaluate(() => AUTO.steps.every(x => x.st === 'ok' || x.st === 'skip'))) break; await C('#autoAgain'); await pg.waitForTimeout(600); }
   ok('전체 진행: 단추만 눌러 끝까지', await pg.evaluate(() => S.sections.length > 0 && AUTO.steps.every(x => x.st === 'ok' || x.st === 'skip')), await pg.evaluate(() => AUTO.steps.map(x => x.name + ':' + x.st).join(' ') + ' | ' + AUTO.note));
   ok('전체 진행: 끝나면 완료 표시, 다시 받기 단추 없음', await pg.evaluate(() => document.querySelector('#autoPanel h3').textContent.includes('완료') && document.querySelector('#autoAgain').hidden));
@@ -292,9 +293,9 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   await pg.evaluate(() => { AUTO.steps = []; autoPanel(); }); await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '건너뛰기 시험'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(800);
   await C('summary:has-text("본문 붙여 넣기")'); await pg.fill('#paste', rfpText); await C('#pasteGo'); await pg.waitForTimeout(500);
   await C('#btnAuto'); await pg.waitForTimeout(300);
-  ok('전체 진행: 위원 검토·고치기는 기본 꺼짐', await pg.evaluate(() => !document.querySelector('#aoFix').checked));
+  ok('전체 진행: 위원 검토·고치기는 기본 켜짐', await pg.evaluate(() => document.querySelector('#aoFix').checked));
   await pg.evaluate(() => { window.__gf = runGoldfish; runGoldfish = async () => { await new Promise(r => setTimeout(r, 2500)); S.err = '시험 실패'; }; });
-  await C('.modal #aoFix'); await C('.modal [data-ok]');
+  await C('.modal [data-ok]');
   for (let k = 0; k < 3; k++) { await pg.waitForFunction(() => (!AUTO.on && AUTO.steps.length) || document.querySelector('#autoSkip'), null, { timeout: 120000 }).catch(() => {}); if (await pg.$('#autoSkip')) break; await C('#autoAgain'); await pg.waitForTimeout(600); }
   await C('#autoSkip').catch(() => {});
   await pg.waitForFunction(() => !AUTO.on, null, { timeout: 120000 }).catch(() => {});

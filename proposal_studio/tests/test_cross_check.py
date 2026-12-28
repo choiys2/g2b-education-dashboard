@@ -32,3 +32,13 @@ class CrossCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_calc_and_same_pages():
+    bad = "강사료 200,000원×10명 2,000,000\n교재 7,000원×800부 12,000,000\n소계 14,000,000\n일반관리비 576,000,000원×6% 34,560,000\n합계 48,000,000"
+    r = [f"{a} {b}" for _, a, b in C.calc([(1, bad)])]
+    assert len(r) == 3 and "5,600,000" in r[0] and "기준 금액" in r[1] and "48,560,000" in r[2]
+    ok = "식비 9,000원×20명 180,000\n버스 300,000원×2대=600,000원\n합계 780,000"
+    assert C.calc([(1, ok)]) == []
+    t = "".join(f"학교 {i}곳을 찾아가 수업을 함께 짜고 결과를 나눔 " for i in range(20))
+    assert [x[:2] for x in C.same_pages([(1, t), (2, t + "끝"), (3, "다른 글 " * 80)])] == [(1, 2)]

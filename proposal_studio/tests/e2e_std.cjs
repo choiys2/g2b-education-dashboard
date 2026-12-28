@@ -11,6 +11,7 @@ const ok = (n, c, x) => { if (!c) bad++; log.push((c ? '✅ ' : '❌ ') + n + (x
     const db = { collection: c => ({ onSnapshot: cb => sub(() => cb({ docs: kids(c).map(mk) })), get: async () => ({ docs: kids(c).map(mk) }) }), doc: p => ({ onSnapshot: cb => sub(() => cb(mk(p))), get: async () => mk(p), set: async d => { st[p] = JSON.parse(JSON.stringify(d)); fire() }, update: async d => { Object.assign(st[p], JSON.parse(JSON.stringify(d))); fire() }, delete: async () => { delete st[p] } }) };
     window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? { save: async x => window.__dl.push([x.filename, x.data.length || x.data.size]) } : n === 'user' ? { me: async () => ({ name: '시험' }) } : null };
   });
+  await pg.addInitScript(() => { try { localStorage.setItem('ps:simple', '0') } catch (e) { } });
   await pg.goto('file://' + HTML + '#home', { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
   await pg.click('[data-tile="std"]'); await pg.waitForTimeout(200); ok('홈 타일로 열기', await pg.locator('.stdpick button').count() === 20);
   await pg.screenshot({ path: OUT + '/std_fig.png', fullPage: true });
