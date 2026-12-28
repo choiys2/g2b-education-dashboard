@@ -67,4 +67,6 @@ r("  if(e.target.closest('[data-goroom]'))","""  const rf=e.target.closest('[dat
 r("$('#t').value='';$('#t').style.height='';","$('#t').value='';$('#t').style.height='';if(matchMedia('(max-width:860px)').matches){openComposer(false);$('#t').blur()}")
 r("const PH=$('#t').placeholder;","const SM=matchMedia('(max-width:860px)').matches;const PH=SM?'무엇이든 물어보세요':$('#t').placeholder;$('#t').placeholder=PH;")
 r("'예: @영업 이번 주 접촉할 곳은?'","(SM?'예: @영업 접촉할 곳은?':'예: @영업 이번 주 접촉할 곳은?')")
+r("load().catch(e=>{$('#info').textContent='자료를 불러오지 못했습니다: '+e.message});","function boot(){LOADERR='';load().catch(()=>{LOADERR='1';$('#info').textContent='자료를 불러오지 못했습니다';if(!cur&&!view)render(true)})}\nboot();")
+r("  const rf=e.target.closest('[data-ref]')","  if(e.target.closest('[data-reload]')){LOADERR='';$('#info').textContent='자료를 불러오는 중';render(true);boot();return}\n  const rf=e.target.closest('[data-ref]')")
 open(dst,'w',encoding='utf-8').write(s)

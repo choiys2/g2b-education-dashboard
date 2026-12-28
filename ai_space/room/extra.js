@@ -12,7 +12,7 @@ const refsHtml=(m,k)=>m.refs&&m.refs.length?`<div class="refs">${m.refs.map((r,i
 const srcText=m=>m.refs&&m.refs.length?'\n\n출처: '+m.refs.map((r,i)=>`[${i+1}] ${r.l} · ${r.t} (${r.d})`).join(', '):'';
 const KO={name:'이름',title:'제목',progress:'공정률(%)',status:'상태',next_milestone:'다음 할 일',next_date:'다음 날짜',cell:'담당 셀',date:'날짜',start:'시작',end:'끝',location:'장소',attendees:'참석',organizer:'만든 사람',description:'설명',source:'출처',content:'내용',level:'정도',url:'주소',link:'주소',amount:'금액',region:'지역',org:'기관',owner:'담당',summary:'요약',note:'메모',all_day:'종일',calendar:'달력'};const VAL={on_track:'정상',at_risk:'주의',delayed:'지연',high:'높음',medium:'보통',low:'낮음',True:'예',False:'아니오'};
 const koLine=x=>{const m=x.match(/^([a-z_]+): ([\s\S]*)$/);return m&&KO[m[1]]?`${KO[m[1]]}: ${VAL[m[2].trim()]||m[2]}`:x};
-function openRaw(r){const d=D.find(x=>x.file===r.f&&x.title===r.t&&x.text.startsWith(r.x.slice(0,120)));const t=d?d.text:r.x;const u=(t.match(/https:\/\/[^\s;|"')]+/)||[])[0];
+function openRaw(r){const d=D.find(x=>x.file===r.f&&x.title===r.t&&x.text.startsWith(r.x.slice(0,120)));const t=(d?d.text:r.x).replace(/<?[\w.+-]+@[\w-]+(?:\.[\w-]+)+>?/g,'(메일 주소 가림)');const u=(t.match(/https:\/\/[^\s;|"')]+/)||[])[0];
   $('#rawT').textContent=r.t.replace(/^.*› /,'');$('#rawB').innerHTML=`<p class="rm">${esc(r.l)} · 자료 날짜 ${esc(r.d||'없음')}${d?'':' · 지금 자료 묶음에는 없어 저장해 둔 앞부분만 보입니다'}</p><ul class="raw">${t.split(/;\s|\s\|\s|\s-\s(?=\*\*)/).filter(x=>x.trim()&&!/^[a-z_]+:\s*$/.test(x)).map(x=>`<li>${esc(koLine(x.trim()).replace(/\*\*/g,''))}</li>`).join('')}</ul>${u?`<p><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">원문 페이지 열기</a></p>`:''}`;$('#raw').showModal()}
 // ── 검색: 일일 경영 팩은 최신본만, 같은 내용은 한 번만, 최근 자료를 조금 앞에
 const OLDPACK=/^exec_pack\/\d{4}/;const NOW=Date.now();
@@ -30,8 +30,8 @@ function changes([a,b]){const o=[];for(const [n,p] of b.p){const q=a.p.get(n);co
   for(const [n,q] of a.p)if(!b.p.has(n))o.push([4,q,'이번 보고에 없음',q.c]);
   return o.sort((x,y)=>x[0]-y[0]||Math.abs(y[1].pr)-Math.abs(x[1].pr))}
 function nextMeet(){const n=new Date();const E=D.filter(d=>d.file==='my_schedule/latest.json'&&d.text.startsWith('start: ')&&kv(d.text,'all_day')==='False').map(d=>({s:new Date(kv(d.text,'start')),t:kv(d.text,'title').replace(/^전달:\s*/,''),p:kv(d.text,'location'),d})).filter(e=>e.s>n).sort((a,b)=>a.s-b.s);return E[0]}
-let LISTS=[];
-function nowLists(){if(!D.length)return '<div class="now"><div class="pan"><h3>달라진 것과 다음 회의</h3><p class="empty-s">자료를 불러오는 중입니다…</p></div></div>';LISTS=[];
+let LISTS=[],LOADERR='';
+function nowLists(){if(LOADERR)return '<div class="now"><div class="pan"><h3>자료를 불러오지 못했습니다</h3><p class="empty-s">인터넷 연결을 확인하고 다시 시도해 주세요. 지난 대화는 왼쪽 목록에 그대로 있습니다.</p><button type="button" class="ghost" data-reload>다시 불러오기</button></div></div>';if(!D.length)return '<div class="now"><div class="pan"><h3>달라진 것과 다음 회의</h3><p class="empty-s">자료를 불러오는 중입니다…</p></div></div>';LISTS=[];
   const row=([,p,tag,sub,past])=>{LISTS.push(p.d);return `<li><button type="button" data-li="${LISTS.length-1}"><b>${esc(p.n)}</b><i class="${tag==='날짜 지남'?'w':''}">${esc(tag)}</i><span>${esc(sub)}</span></button></li>`};
   const w=weeks();let h='<div class="now">';
   if(w.length===2){const c=changes(w);const L=c.map(row);h+=`<div class="pan"><h3>지난주와 달라진 것 <small>${esc(w[0].label)} → ${esc(w[1].label)}</small></h3>${c.length?`<ul class="chg">${L.slice(0,4).join('')}</ul>${c.length>4?`<details><summary>나머지 ${c.length-4}건 보기</summary><ul class="chg">${L.slice(4).join('')}</ul></details>`:''}`:'<p class="empty-s">바뀐 항목이 없습니다.</p>'}</div>`}

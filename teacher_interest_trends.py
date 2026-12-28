@@ -145,6 +145,7 @@ def naver_buzz():
 
 def kakao_buzz():
     out, key = {}, os.environ["KAKAO_REST_KEY"]
+    miss = 0   # 연속 실패. 상대 서버가 응답하지 않는 날 건마다 30초씩 기다리다 작업 전체가 시간 초과로 취소돼, 앞서 받은 자료까지 못 저장했다(2026-12-28)
     for t, kws in TOPIC_KEYWORDS.items():
         q = urllib.parse.quote(kws[0] + " 교사")
         row = {}
@@ -152,8 +153,13 @@ def kakao_buzz():
             try:
                 d = http(f"https://dapi.kakao.com/v2/search/{kind}?query={q}&size=1", headers={"Authorization": "KakaoAK " + key})
                 row[kind] = d.get("meta", {}).get("total_count", 0)
+                miss = 0
             except Exception as e:
+                miss += 1
                 print(f"  [카카오 검색 실패] {t}/{kind}: {e}", file=sys.stderr)
+                if miss >= 3:
+                    print("  카카오 연속 3회 실패 - 오늘은 건너뜀", file=sys.stderr)
+                    return {k: v for k, v in out.items() if v}
         out[t] = row
     return out
 

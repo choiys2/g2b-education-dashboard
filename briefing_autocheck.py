@@ -31,6 +31,18 @@ def _j(p, d=None):
         return d
 
 
+def _fix_plural(o):
+    """무료 AI 가 '들'을 중국어 글자로 쓰는 버릇 정정(2026-12-28: 하루 9곳). 고친 곳 수를 돌려준다."""
+    n = 0
+    for k, v in (list(o.items()) if isinstance(o, dict) else list(enumerate(o)) if isinstance(o, list) else []):
+        if isinstance(v, str):
+            n += v.count("们")
+            o[k] = v.replace("们", "들")
+        else:
+            n += _fix_plural(v)
+    return n
+
+
 def check(day):
     p = HERE / "briefings" / f"{day}.json"
     b = _j(p)
@@ -67,6 +79,9 @@ def check(day):
         if LEAK.search(v):
             L[k] = " ".join(x for x in re.split(r"(?<=[.!?다])\s+", v) if not LEAK.search(x)).strip()
             fixed.append(f"{k} 방법 노출 문장 삭제")
+    n_cjk = _fix_plural(b)
+    if n_cjk:
+        fixed.append(f"한자 오타 정정(들): {n_cjk}곳")
     dr["auto_check"] = {"ok": not fixed, "fixed": fixed, "at": datetime.now(KST).strftime("%Y-%m-%d %H:%M")}
     p.write_text(json.dumps(b, ensure_ascii=False, indent=1), encoding="utf-8")
     st_p = HERE / "history" / "ai_status.json"
