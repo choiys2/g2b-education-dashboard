@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28 06:01",
+ "at": "2026-12-28 10:16",
  "places": 344,
  "by_region": {
   "서울": 24,
@@ -20,9 +20,5 @@
   "경남": 32,
   "제주": 34
  },
- "errors": [
-  "부산 수련원: Remote end closed connection without response",
-  "전남 연수원: <urlopen error timed out>",
-  "전남 교육원: <urlopen error timed out>"
- ]
+ "errors": []
 }
