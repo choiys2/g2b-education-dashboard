@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 from datetime import date
 from pathlib import Path
 
@@ -29,7 +30,7 @@ DESC = {
     "data_pack": "주제별 데이터 팩(시장·발주·경쟁사·교사트렌드·영업·샘몰·매출)",
     "my_weekly": "사업총괄 주간 초안", "reports": "보고서(가상 이사회·품질 점검 등)", "proposals": "제안서 초안",
     "decisions": "결정 기록", "content_pl": "콘텐츠 손익", "branch": "총판", "textbook": "교과서", "guides": "가이드",
-    "archive": "보관 자료", "alerts": "알림", "my_schedule": "일정",
+    "archive": "보관 자료", "alerts": "알림", "my_schedule": "일정", "design": "디자인 용어·스타일 정리",
 }
 
 
@@ -47,6 +48,42 @@ def _date(o, fallback=""):
             if o.get(k):
                 return str(o[k])[:10]
     return fallback
+
+
+_GIT = {}
+
+
+def _file_date(p, rel, o=None):
+    """파일 자료일: 파일 이름의 날짜 → 안에 적힌 생성일 → 마지막 커밋일 → 파일 시각.
+    새로 받은 저장소는 파일 시각이 모두 '오늘'이라, 옛 자료가 최신으로 보이지 않게 뒤로 미룬다."""
+    m = re.search(r"20\d\d-\d\d-\d\d", rel)
+    if m:
+        return m.group(0)
+    for x in ((o, o.get("meta")) if isinstance(o, dict) else ()):
+        if isinstance(x, dict):
+            for k in ("generated", "generated_at", "collected_at", "built", "date_start"):
+                if re.match(r"20\d\d-\d\d-\d\d", str(x.get(k) or "")):
+                    return str(x[k])[:10]
+    return _git_dates(p).get(str(p)) or date.fromtimestamp(p.stat().st_mtime).isoformat()
+
+
+def _git_dates(p):
+    top = next((q for q in p.parents if (q / ".git").exists()), None)
+    if top is None:
+        return {}
+    if top not in _GIT:
+        _GIT[top], day = {}, ""
+        try:
+            log = subprocess.run(["git", "-C", str(top), "-c", "core.quotepath=off", "log", "--format=@%cs", "--name-only"],
+                                 capture_output=True, text=True, timeout=300).stdout
+        except (OSError, subprocess.SubprocessError):
+            log = ""
+        for ln in log.splitlines():
+            if ln.startswith("@"):
+                day = ln[1:]
+            elif ln:
+                _GIT[top].setdefault(str(top / ln), day)
+    return _GIT[top]
 
 
 def _title(o, fallback):
@@ -70,9 +107,9 @@ def _emit(out, src, file, title, d, text):
 
 
 def _json_file(out, src, p, rel):
-    fd = date.fromtimestamp(p.stat().st_mtime).isoformat()
     try:
         if p.suffix == ".jsonl":
+            fd = _file_date(p, rel)
             recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
             for r in recs[-1500:]:
                 _emit(out, src, rel, _title(r, p.stem), _date(r, fd), _flat(r))
@@ -80,7 +117,7 @@ def _json_file(out, src, p, rel):
         o = json.loads(p.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return
-    top = _date(o, fd)
+    top = _date(o) or _file_date(p, rel, o)
     if isinstance(o, list):
         for r in o[:1500]:
             _emit(out, src, rel, _title(r, p.stem), _date(r, top), _flat(r))
@@ -99,9 +136,7 @@ def _text_file(out, src, p, rel):
     t = p.read_text(encoding="utf-8", errors="ignore")
     if p.suffix == ".html":
         t = html.unescape(re.sub(r"<(script|style)[\s\S]*?</\1>|<[^>]+>", " ", t))
-    fd = date.fromtimestamp(p.stat().st_mtime).isoformat()
-    m = re.search(r"20\d\d-\d\d-\d\d", p.name)
-    d = m.group(0) if m else fd
+    d = _file_date(p, rel)
     parts = re.split(r"\n(?=#{1,3} )", t) if p.suffix == ".md" else [t]
     for s in parts:
         head = s.strip().split("\n", 1)[0].lstrip("# ").strip()[:80] if p.suffix == ".md" else p.stem
