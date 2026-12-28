@@ -131,6 +131,24 @@ def checks():
         except ValueError:
             aage = 99
         out.append(("AI 공간 자료", aage < 2, f"기준 {asj.get('built') or '기록 없음'}" + (f" · {aage}일 밀림" if aage >= 2 else ""), False))
+    # 2026-12-28 화면 숫자 대조: 두 곳에서 따로 보이는 값이 같은지
+    try:
+        import admin_flow
+        import edu_contracts
+        import flow_view
+        diff = []
+        a, b = admin_flow._public()[0], len(flow_view.open_bids(flow_view.kst_today()))
+        if a != b:
+            diff.append(f"마감 전 공고 관리 {a} · 일반 {b}")
+        e = edu_contracts.build()
+        if e.get("available"):
+            n = sum(v["n"] for v in e["by_sido"].values())
+            lines = sum(bool(x.strip()) for x in edu_contracts.HIST.read_text(encoding="utf-8").splitlines())
+            if not e["total"] == n == lines:
+                diff.append(f"수의계약 총 {e['total']} · 지역 합 {n} · 누적 {lines}")
+        out.append(("화면 숫자 대조", not diff, ", ".join(diff) or "일치", False))
+    except Exception as ex:  # noqa: BLE001
+        out.append(("화면 숫자 대조", False, f"점검 실패({type(ex).__name__})", False))
     return out
 
 

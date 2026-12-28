@@ -61,12 +61,39 @@ def _chain(steps):
 
 
 def _public():
-    """일반 화면 '0. 전체흐름'과 같은 조건으로 센다(두 화면 숫자가 어긋나지 않게)."""
-    today = date.today().isoformat()
-    bids = sum(str(b.get("c") or "") >= today and bool(re.search("교원|교사|교직|연수원", b.get("t", "")))
-               and "현장체험" not in b.get("t", "") for b in flow_view._lines("training_bids.jsonl"))
+    """일반 화면과 같은 조건으로 센다(마감 전 공고는 같은 함수를 쓴다 — 2026-12-28 관리 2건·일반 0건으로 어긋남)."""
+    bids = len(flow_view.open_bids(flow_view.kst_today()))
     plans = sum(bool(re.search("(교원|교사|교직원).*연수|직무연수", p.get("t", ""))) for p in flow_view._lines("order_plans.jsonl"))
     return bids, plans
+
+
+def _health():
+    """수집 상태 한 줄 + 비어 있는 범위. 감시 기록은 배포 끝에 남으므로 직전 배포 기준이다."""
+    last = {}
+    try:
+        for line in (HERE / "history" / "pipeline_watch.jsonl").read_text(encoding="utf-8").splitlines():
+            r = json.loads(line) if line.strip() else {}
+            if r and not r.get("quick"):
+                last = r
+    except (OSError, ValueError):
+        pass
+    bad = [f"{c['n']}: {c['m']}" for c in last.get("checks", []) if not c.get("ok")]
+    gaps = []
+    ec = _json(HERE / "history" / "edu_contracts_status.json")
+    for key, name in (("jbe", "전북"), ("gne", "경남"), ("sen", "서울"), ("pen", "부산")):
+        st = ec.get(key) or {}
+        if st.get("error"):
+            gaps.append(f"{name} {st.get('fail_since') or '?'}부터 멈춤")
+        elif st.get("skipped"):
+            gaps.append(f"{name} 수집 제외")
+    head = "데이터 준비 중" if not last else "이상 없음" if not bad else f"<b class='af-warn'>확인 필요 {len(bad)}건</b>"
+    out = f"<div class='af-health'><p><b>수집 상태</b> {head} · 기준 {h(str(last.get('at') or '-'))}</p>"
+    if bad:
+        out += "<ul>" + "".join(f"<li>{h(b[:120])}</li>" for b in bad) + "</ul>"
+    if gaps:
+        out += (f"<p><b class='af-warn'>교육청 수의계약의 빠진 범위</b>: {h(' · '.join(gaps))}. "
+                "이 자료의 지역 비교·점유율은 빠진 지역을 빼고 읽습니다.</p>")
+    return out + "</div>"
 
 
 def _ask(m, who=""):
@@ -103,7 +130,7 @@ def _weekly():
     W = flow_view.load()
     A = W.get("admin") or {}
     if not A.get("title"):
-        return "<p>이번 주 판단: 데이터 준비 중</p>"
+        return _health() + "<p>이번 주 판단: 데이터 준비 중</p>"
     r, today = flow_view.rich, flow_view.kst_today()
 
     def go(k, t):
@@ -121,6 +148,7 @@ def _weekly():
     done = [c for c in A.get("checks") or [] if c.get("result")]
     hit = sum(str(c["result"]).startswith("맞음") for c in done)
     return (f"<div class='wk'><div class='wk-mast'><b>총괄 주간</b><span>관리 · 0. 전체흐름 · 기준 {h(str(W.get('as_of')))}</span></div>{warn}<h2>{r(A['title'])}</h2><p class='wk-deck'>{r(A.get('lead'))}</p>"
+            + _health()
             + _team(A.get("team") or {})
             + _sec("사설 · 바깥과 안을 겹쳐 보면") + f"<div class='wk-cols'>{js}</div>"
             + _sec("면마다 하나씩, 제가 답해야 할 질문") + f"<ul class='wk-list'>{gs}</ul>"
