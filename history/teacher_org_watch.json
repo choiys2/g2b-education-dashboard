@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29 02:08",
+ "generated": "2026-12-29 23:58",
  "since": "2026-07-02",
  "weeks": [
   "2026-07-06",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 62,
+   "n": 76,
    "weekly": [
     0,
     0,
@@ -73,22 +73,38 @@
     0,
     0,
     0,
-    40,
+    38,
     20,
-    2
+    18
    ],
    "tags": {
-    "성명·입장": 30,
-    "협약·제휴": 3,
-    "교권·처우": 17,
+    "성명·입장": 33,
+    "협약·제휴": 4,
+    "교권·처우": 22,
     "평가·입시": 1,
     "리더십": 7,
     "AI·디지털": 4
    },
-   "r4": 62,
+   "r4": 76,
    "p4avg": 0.0,
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "all": [
+    {
+     "t": "제주교총 \"제주형 체육고 설립 추진 환영\"",
+     "d": "2026-12-30",
+     "src": "jejumbc.com",
+     "u": "https://jejumbc.com/NewsArticle/881694",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "전북교육청·전북교총, 교섭·협의 15개 안건 최종 합의… 조인식 개최",
+     "d": "2026-12-30",
+     "src": "ibabynews.com",
+     "u": "https://www.ibabynews.com/news/articleView.html?idxno=159237",
+     "tg": []
+    },
     {
      "t": "제주교총, 제주형 체육고 설립 환영…\"학생선수 꿈 펼칠 기반 마련해야...",
      "d": "2026-12-29",
@@ -97,6 +113,120 @@
      "tg": [
       "성명·입장"
      ]
+    },
+    {
+     "t": "교총, 교육부 교육공동체협력과 신설에 \"교권 보호 인력 보강해야\"",
+     "d": "2026-12-29",
+     "src": "newscj.com",
+     "u": "https://www.newscj.com/news/articleView.html?idxno=3461640",
+     "tg": [
+      "성명·입장",
+      "협약·제휴",
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "국교위 10년 교육 청사진 '반쪽'…제주교총 대책 촉구",
+     "d": "2026-12-29",
+     "src": "jemin.com",
+     "u": "https://www.jemin.com/news/articleView.html?idxno=856076",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "전북교육청·전북교총, 교육활동 보호 등 15개 안건 합의",
+     "d": "2026-12-29",
+     "src": "domin.co.kr",
+     "u": "https://www.domin.co.kr/news/articleView.html?idxno=1580308",
+     "tg": []
+    },
+    {
+     "t": "전북교육청-전북교총, '교섭·협의 합의서' 체결…15개 안건 합의",
+     "d": "2026-12-29",
+     "src": "news1.kr",
+     "u": "https://www.news1.kr/local/jeonbuk/6402155",
+     "tg": []
+    },
+    {
+     "t": "대전시교육청·교총, 교원 권익·교육환경 개선 45개 항목 합의",
+     "d": "2026-12-29",
+     "src": "breaknews.com",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "대전교육청-대전교총 2026년 교섭·협의 합의서 체결",
+     "d": "2026-12-29",
+     "src": "gocj.net",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "대전시교육청·대전교총, 교권 보호와 교육환경 개선에 뜻 모아",
+     "d": "2026-12-29",
+     "src": "newsfreezone.co.kr",
+     "u": "https://www.newsfreezone.co.kr/news/articleView.html?idxno=726470",
+     "tg": [
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "대전교육청·대전교총, 교권 보호·근무 여건 등 45건 합의",
+     "d": "2026-12-29",
+     "src": "newspim.com",
+     "u": "https://www.newspim.com/news/view/20261229001106",
+     "tg": [
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "대전시교육청, 대전교총과 2026년 교섭·협의 합의서 조인식 개최",
+     "d": "2026-12-29",
+     "src": "newsworker.co.kr",
+     "u": "https://www.newsworker.co.kr/news/articleView.html?idxno=522325",
+     "tg": []
+    },
+    {
+     "t": "대전교육청-교총, 교원 행정업무 경감·복지 향상 등 합의",
+     "d": "2026-12-29",
+     "src": "ccnnews.co.kr",
+     "u": "",
+     "tg": [
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "대전시교육청·교총, 교권 보호 등 교원 근무여건 개선 45건 합의",
+     "d": "2026-12-29",
+     "src": "ccdn.co.kr",
+     "u": "https://www.ccdn.co.kr/news/articleView.html?idxno=1120503",
+     "tg": [
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "대전교육청-대전교총, 교섭·협의 합의서 체결",
+     "d": "2026-12-29",
+     "src": "ggilbo.com",
+     "u": "https://www.ggilbo.com/news/articleView.html?idxno=1202344",
+     "tg": []
+    },
+    {
+     "t": "제주교총 \"제주체육고 설립 환영…2032년 개교에 힘 보탤 것\"",
+     "d": "2026-12-29",
+     "src": "newsjeju.net",
+     "u": "https://www.newsjeju.net/news/articleView.html?idxno=430458",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "전북교육청 - 전북교총 2025-2026 교섭·협의 합의서 조인식 개최",
+     "d": "2026-12-29",
+     "src": "글로벌뉴스통신GNA",
+     "u": "https://www.globalnewsagency.kr/news/articleView.html?idxno=513979",
+     "tg": []
     },
     {
      "t": "경기교총-어썸스쿨 업무협약 맺어",
@@ -473,147 +603,6 @@
      "d": "2026-12-17",
      "src": "jejusori.net",
      "u": "https://www.jejusori.net/news/articleView.html?idxno=509404",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "제주교총 \"도교육청 종합청렴도 하락 우려...행정시스템 전반 점검해야...",
-     "d": "2026-12-17",
-     "src": "headlinejeju.co.kr",
-     "u": "https://www.headlinejeju.co.kr/news/articleView.html?idxno=604024",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "제주교총 \"도교육청 청렴도 4등급 하락 깊은 우려\"",
-     "d": "2026-12-17",
-     "src": "jibs.co.kr",
-     "u": "https://www.jibs.co.kr/news/articles/articlesDetail/68788?feed=na",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총 “AI 활용 발달 단계별 기준 마련해야”",
-     "d": "2026-12-16",
-     "src": "hangyo.com",
-     "u": "https://www.hangyo.com/news/article.html?no=110446",
-     "tg": [
-      "성명·입장",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "교총, 교육부 AI 윤리원칙에 \"영유아·초등생 직접 사용 최소화해야\"",
-     "d": "2026-12-16",
-     "src": "newspim.com",
-     "u": "https://www.newspim.com/news/view/20261216001005",
-     "tg": [
-      "성명·입장",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "교총, AI 윤리원칙 개정에 \"교원 보호 대책 마련해야\"",
-     "d": "2026-12-16",
-     "src": "news.tf.co.kr",
-     "u": "https://news.tf.co.kr/read/life/2402020.htm",
-     "tg": [
-      "성명·입장",
-      "AI·디지털"
-     ]
-    },
-    {
-     "t": "교총, '조희대 탄핵소추'에 \"사법부 독립 약화 우려…헌재는 신속히 결...",
-     "d": "2026-12-14",
-     "src": "sisajournal.com",
-     "u": "https://www.sisajournal.com/news/articleView.html?idxno=397489",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총, 대법원장 탄핵에 우려… “학생들에게 삼권분립 어떻게 설명해야...",
-     "d": "2026-12-14",
-     "src": "biz.chosun.com",
-     "u": "https://biz.chosun.com/topics/topics_social/2026/12/14/GI676IWDOJG5ZCYG5ZZL2SGC3A/?utm_source=naver&utm_medium=original&utm_campaign=biz",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "\"이제 학생들에게 민주주의 어떻게 설명하나\"...교총 \"조희대 탄핵소추...",
-     "d": "2026-12-14",
-     "src": "news.jtbc.co.kr",
-     "u": "https://news.jtbc.co.kr/article/NB12332915?influxDiv=NAVER",
-     "tg": []
-    },
-    {
-     "t": "교총 \"대법원장 탄핵 소추, 사법부 독립 약화 가능성 우려\"",
-     "d": "2026-12-14",
-     "src": "ytn.co.kr",
-     "u": "https://www.ytn.co.kr/_ln/0103_202612141642541875",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총, 조희대 탄핵소추 사법부 독립 우려…교실은 정쟁서 지켜야",
-     "d": "2026-12-14",
-     "src": "dynews.co.kr",
-     "u": "https://www.dynews.co.kr/news/articleView.html?idxno=878447",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총, 조희대 탄핵소추안 가결에 \"사법부 독립 약화 가능성 우려\"",
-     "d": "2026-12-14",
-     "src": "nocutnews.co.kr",
-     "u": "https://www.nocutnews.co.kr/news/6621425?utm_source=naver&utm_medium=article&utm_campaign=20261214160602",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총, ‘조 탄핵소추 가결’에 “헌법 가치·민주주의 원칙 어떻게 가르...",
-     "d": "2026-12-14",
-     "src": "dt.co.kr",
-     "u": "https://www.dt.co.kr/article/12100520?ref=naver",
-     "tg": []
-    },
-    {
-     "t": "교사들도 목소리 냈다…교총 \"학생들에게 삼권분립 어떻게 설명하나\"",
-     "d": "2026-12-14",
-     "src": "news.tvchosun.com",
-     "u": "https://news.tvchosun.com/site/data/html_dir/2026/12/14/2026121490191.html",
-     "tg": []
-    },
-    {
-     "t": "교총, 조희대 탄핵소추 가결에 \"사법부 독립 약화 가능성 우려\"",
-     "d": "2026-12-14",
-     "src": "yna.co.kr",
-     "u": "https://www.yna.co.kr/view/AKR20261214124700530?input=1195m",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총 \"대법원장 탄핵, 삼권분립·사법부 독립 약화 우려\"",
-     "d": "2026-12-14",
-     "src": "newsis.com",
-     "u": "https://www.newsis.com/view/NISX20261214_0003908158",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "교총 “대법원장 탄핵소추, 사법부 독립 훼손 우려…교실은 정쟁서 지켜...",
-     "d": "2026-12-14",
-     "src": "biz.heraldcorp.com",
-     "u": "https://biz.heraldcorp.com/article/10968943?ref=naver",
      "tg": [
       "성명·입장"
      ]
@@ -1888,7 +1877,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 67,
+   "n": 65,
    "weekly": [
     0,
     0,
@@ -1912,18 +1901,18 @@
     0,
     0,
     0,
-    22,
+    18,
     21,
-    20,
-    4
+    21,
+    5
    ],
    "tags": {
-    "협약·제휴": 4,
+    "협약·제휴": 5,
     "AI·디지털": 13,
     "평가·입시": 3,
     "연수·행사": 5
    },
-   "r4": 67,
+   "r4": 65,
    "p4avg": 0.0,
    "last": "2026-12-28",
    "all": [
@@ -1956,6 +1945,15 @@
      "src": "IB토마토",
      "u": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5zcDdzU29SY0haRHhfVGtfamQ1TDY4QTZ4cmdCamY4XzF2X25RcGI4aXFjQVhrY0gxWTB1SWZzVy1XNkJ6bGdtM2p5LS0yRXhEY3g4OFFwSjZLU2dMYnprSUM0TUE5WVE3N0E?oc=5",
      "tg": []
+    },
+    {
+     "t": "아이스크림에듀, 굿네이버스와 협력해 아동 교육격차 해소 나서",
+     "d": "2026-12-28",
+     "src": "비욘드포스트",
+     "u": "https://www.beyondpost.co.kr/view.php?ud=20261228161444348946a9e4dd7f_30",
+     "tg": [
+      "협약·제휴"
+     ]
     },
     {
      "t": "아이스크림미디어, 전국 15개 학교·유치원에 간식차 운영",
@@ -2052,6 +2050,13 @@
      "d": "2026-12-23",
      "src": "뉴스1",
      "u": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE00M0hmbmRhMWg1UnIxcFY5Tkt6V2dJOERHOWlLNWxsejE1WGZha3ZZUXYycE02WWtNX0RvZExDYXNjSm5LQWhJSFJfY0FMMVUtM3g1NnVSN0NEZw?oc=5",
+     "tg": []
+    },
+    {
+     "t": "[IB토마토]아이스크림미디어, 개인정보 유출에도 끄떡없는 '공교육 독주'",
+     "d": "2026-12-23",
+     "src": "뉴스토마토",
+     "u": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9xZjd1SkRHYXlpZGRLQTZma1Rab3dtNmxjQzZ5WG5ONkFUX0stdDlZNUFJa05EN0MtN2ZkMHJPSVZON1pQdThWYVNTRHpGT1RiOVkwdjJqLThXUjJmOUJDbw?oc=5",
      "tg": []
     },
     {
@@ -2370,27 +2375,13 @@
      "src": "파이낸셜뉴스",
      "u": "https://www.fnnews.com/news/202612101246516647",
      "tg": []
-    },
-    {
-     "t": "개인정보위, ‘개인정보 45만건 유출’ 아이스크림미디어에 과징금 17억원 철퇴",
-     "d": "2026-12-10",
-     "src": "세계일보",
-     "u": "https://m.segye.com/view/20261210508452",
-     "tg": []
-    },
-    {
-     "t": "초등교사 등 개인정보 45만건 유출…아이스크림미디어 과징금 17억",
-     "d": "2026-12-10",
-     "src": "연합뉴스",
-     "u": "https://www.yna.co.kr/view/AKR20261210046500530",
-     "tg": []
     }
    ]
   },
   {
    "name": "티처빌 연수원",
    "cat": "pub",
-   "n": 25,
+   "n": 27,
    "weekly": [
     0,
     0,
@@ -2417,23 +2408,43 @@
     3,
     3,
     1,
-    1
+    3
    ],
    "tags": {
-    "연수·행사": 9,
-    "AI·디지털": 11,
+    "연수·행사": 11,
+    "AI·디지털": 13,
     "리더십": 1,
     "교권·처우": 3
    },
-   "r4": 8,
+   "r4": 10,
    "p4avg": 7.5,
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "all": [
+    {
+     "t": "테크빌교육, 올해 티처빌·쌤동네 데이터 분석…디지털 활용 연수 비중...",
+     "d": "2026-12-30",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=733739",
+     "tg": [
+      "연수·행사",
+      "AI·디지털"
+     ]
+    },
     {
      "t": "\"AI 이해 넘어 수업 적용 고심\"… 테크빌교육, 교사 연수 트렌드 분석",
      "d": "2026-12-29",
      "src": "m-i.kr",
      "u": "https://www.m-i.kr/news/articleView.html?idxno=2036166",
+     "tg": [
+      "연수·행사",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "테크빌교육, 교사 연수 트렌드 분석… AI 실전 활용 관심 증가",
+     "d": "2026-12-29",
+     "src": "hansbiz.co.kr",
+     "u": "",
      "tg": [
       "연수·행사",
       "AI·디지털"
@@ -3201,7 +3212,7 @@
   {
    "name": "미래엔 엠티처",
    "cat": "pub",
-   "n": 43,
+   "n": 48,
    "weekly": [
     2,
     0,
@@ -3228,7 +3239,7 @@
     9,
     4,
     2,
-    5
+    10
    ],
    "tags": {
     "평가·입시": 6,
@@ -3237,7 +3248,7 @@
     "리더십": 1,
     "협약·제휴": 4
    },
-   "r4": 20,
+   "r4": 25,
    "p4avg": 4.0,
    "last": "2026-12-29",
    "all": [
@@ -3249,6 +3260,41 @@
      "tg": [
       "평가·입시"
      ]
+    },
+    {
+     "t": "미래엔 아이세움, 부산 웃소·흔한남매 팬 미팅 4회 마무리",
+     "d": "2026-12-29",
+     "src": "한스경제",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "[똑똑한소비] 재능교육, 미래엔, 위버스브레인, EBS, 에누마, YBM, 올마이투어, 바운스, 키녹, 노랑풍선, 하나투어, 봉래헌, 에버랜드",
+     "d": "2026-12-29",
+     "src": "에너지경제신문",
+     "u": "https://m.ekn.kr/view.php?key=20261229022179215",
+     "tg": []
+    },
+    {
+     "t": "미래엔 아이세움, 웃소·흔한남매와 부산 어린이 독자 만남 진행",
+     "d": "2026-12-29",
+     "src": "컨슈머타임스",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=733666",
+     "tg": []
+    },
+    {
+     "t": "웃소·흔한남매 부산에 떴다…미래엔 아이세움 팬 미팅 성료",
+     "d": "2026-12-29",
+     "src": "헤럴드경제",
+     "u": "https://biz.heraldcorp.com/article/10982722",
+     "tg": []
+    },
+    {
+     "t": "미래엔 아이세움, 부산 웃소·흔한남매 팬미팅 성료",
+     "d": "2026-12-29",
+     "src": "세계문화신문",
+     "u": "https://www.worldculture.news/news/articleView.html?idxno=15243",
+     "tg": []
     },
     {
      "t": "[똑똑한교육] 미래엔, 아이스크림에듀, 위버스마인드, 금성출판사, 리딩앤, EBS 중학프리미엄, 웅진, 윤선생, 밀리의서재",
@@ -5093,10 +5139,56 @@
  ],
  "stance": [
   {
+   "t": "제주교총 \"제주형 체육고 설립 추진 환영\"",
+   "d": "2026-12-30",
+   "src": "jejumbc.com",
+   "u": "https://jejumbc.com/NewsArticle/881694",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
    "t": "제주교총, 제주형 체육고 설립 환영…\"학생선수 꿈 펼칠 기반 마련해야...",
    "d": "2026-12-29",
    "src": "news.bbsi.co.kr",
    "u": "https://news.bbsi.co.kr/news/articleView.html?idxno=4127592",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총, 교육부 교육공동체협력과 신설에 \"교권 보호 인력 보강해야\"",
+   "d": "2026-12-29",
+   "src": "newscj.com",
+   "u": "https://www.newscj.com/news/articleView.html?idxno=3461640",
+   "tg": [
+    "성명·입장",
+    "협약·제휴",
+    "교권·처우"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "국교위 10년 교육 청사진 '반쪽'…제주교총 대책 촉구",
+   "d": "2026-12-29",
+   "src": "jemin.com",
+   "u": "https://www.jemin.com/news/articleView.html?idxno=856076",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "제주교총 \"제주체육고 설립 환영…2032년 개교에 힘 보탤 것\"",
+   "d": "2026-12-29",
+   "src": "newsjeju.net",
+   "u": "https://www.newsjeju.net/news/articleView.html?idxno=430458",
    "tg": [
     "성명·입장"
    ],
@@ -5212,54 +5304,6 @@
     "성명·입장"
    ],
    "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "세종교사노조, 내신시험 부정행위 대응 지침 개정 요구",
-   "d": "2026-12-22",
-   "src": "newstnt.com",
-   "u": "https://www.newstnt.com/news/articleView.html?idxno=735375",
-   "tg": [
-    "성명·입장",
-    "평가·입시"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "\"내신 부정행위 대응은 교사 몫\"…교사노조연맹, 교사 보호 촉구",
-   "d": "2026-12-22",
-   "src": "kpinews.kr",
-   "u": "https://www.kpinews.kr/newsView/1065586874948308",
-   "tg": [
-    "성명·입장",
-    "평가·입시"
-   ],
-   "org": "교사노조연맹",
-   "cat": "union"
-  },
-  {
-   "t": "교권 보호 전담부서 3월 출범… 제주교총, 추경으로 인력 보강 촉구",
-   "d": "2026-12-21",
-   "src": "fnnews.com",
-   "u": "https://www.fnnews.com/news/202612211600363823",
-   "tg": [
-    "성명·입장",
-    "교권·처우"
-   ],
-   "org": "한국교총",
-   "cat": "union"
-  },
-  {
-   "t": "제주교총 \"교권보호 전담조직 실효성 확보해야\"",
-   "d": "2026-12-21",
-   "src": "samdailbo.com",
-   "u": "https://www.samdailbo.com/news/articleView.html?idxno=300196",
-   "tg": [
-    "성명·입장",
-    "교권·처우"
-   ],
-   "org": "한국교총",
    "cat": "union"
   }
  ]
