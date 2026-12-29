@@ -3,7 +3,7 @@
 // 상한: LIVE_MAX_CALLS(기본 140), LIVE_MAX_USD(기본 45, 사용량 환산값)
 const { chromium } = require('playwright'), fs = require('fs'), { spawn } = require('child_process'), path = require('path');
 const [HTML, DIR] = process.argv.slice(2), F = f => path.join(DIR, f), has = f => fs.existsSync(F(f)), J = f => JSON.parse(fs.readFileSync(F(f), 'utf8'));
-const MAXC = +(process.env.LIVE_MAX_CALLS || 140), MAXU = +(process.env.LIVE_MAX_USD || 45), MODEL = process.env.LIVE_MODEL || 'claude-opus-5-6';
+const MAXC = +(process.env.LIVE_MAX_CALLS || 140), MAXU = +(process.env.LIVE_MAX_USD || 45), MODEL = process.env.LIVE_MODEL || 'opus';
 const rfp = has('rfp.txt') ? fs.readFileSync(F('rfp.txt'), 'utf8') : J('rfp.json').text; fs.mkdirSync(F('calls'), { recursive: true }); fs.mkdirSync(F('cwd'), { recursive: true }); fs.mkdirSync(F('out'), { recursive: true });
 const say = m => { const l = new Date().toISOString().slice(11, 19) + ' ' + m; console.log(l); fs.appendFileSync(F('run.log'), l + '\n') };
 const use = has('usage.json') ? J('usage.json') : { n: 0, usd: 0, out: 0, rows: [] }, live = new Map();
@@ -36,6 +36,8 @@ const use = has('usage.json') ? J('usage.json') : { n: 0, usd: 0, out: 0, rows: 
   await pg.goto('file://' + HTML + '#p-live'); await pg.waitForTimeout(1500);
   const shot = n => pg.screenshot({ path: F(`out/${n}.png`), fullPage: true });
   const idle = async tag => { let prev = ''; for (; ;) { await pg.waitForTimeout(4000); const r = await pg.evaluate(() => ({ on: AUTO.on, busy: !!S.busy, line: AUTO.steps.map(x => x.name + ':' + (x.st || '-') + (x.msg ? '(' + x.msg + ')' : '')).join(' '), note: AUTO.note, err: S.err, low: AUTO.low })); if (r.line !== prev) { prev = r.line; say(tag + ' ' + r.line) } if (!r.on && !r.busy) { say(`${tag} 끝 | ${r.note} | 오류 ${r.err || '없음'} | 낮은 등급 ${r.low || 0}`); return r } } };
+  // LIVE_EVAL: 화면 안에서 돌릴 코드 한 덩어리(고친 단계만 짧게 확인할 때)
+  if (process.env.LIVE_EVAL) { say('단계 확인: ' + JSON.stringify(await pg.evaluate(c => (0, eval)(`(async()=>{${c}})()`), process.env.LIVE_EVAL))); await pg.waitForTimeout(1500); say(`호출 ${use.n}회 · 환산 $${use.usd.toFixed(2)} · 페이지 오류 ${errs.length}`); return b.close() }
   if (!st0['projects/live/data/rfp']) { await pg.setInputFiles('#file', [{ name: '제안요청서.txt', mimeType: 'text/plain', buffer: Buffer.from(rfp) }]); await pg.waitForTimeout(1000) }
   if (!st0['projects/live/data/plan']?.plan?.figs) { await pg.click('#smStart'); await idle('준비'); await shot('1_확인') }
   if (await pg.$('#smGo')) { await pg.click('#smGo'); await pg.waitForTimeout(500) } else if (await pg.$('#smGoOn')) { await pg.click('#smGoOn'); await pg.waitForTimeout(500) }

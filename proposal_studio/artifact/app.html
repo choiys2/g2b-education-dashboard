@@ -738,7 +738,7 @@ ${BLOCK_DOC}
 절: ${sec.id} ${sec.title} (평가: ${ctx.evals||"-"}) / 반드시 다룰 것: ${ctx.must||"-"}
 이 절의 다른 쪽 제목: ${ctx.others||"-"}
 다른 절이 이미 다룬 쪽(되풀이하지 말고 필요하면 '2.1 참고'처럼 짧게 가리킴): ${ctx.scope||"-"}
-${ctx.facts?`이미 정한 계산과 기준값(같은 일을 다시 계산하지 말고 이 값을 그대로 쓸 것. 인원·시간·건수·기한이 이 값과 어긋나면 안 됨):\n${ctx.facts}\n`:""}${range[0]===0?figPrompt(sec.id):""}${ctx.figLeft||""}골격(이 범위, 그대로 따르지 않아도 됨): ${JSON.stringify(sec.pages.slice(range[0],range[1])).slice(0,12000)}
+${rulesText()}${ctx.facts?`이미 정한 계산과 기준값(같은 일을 다시 계산하지 말고 이 값을 그대로 쓸 것. 인원·시간·건수·기한이 이 값과 어긋나면 안 됨):\n${ctx.facts}\n`:""}${range[0]===0?figPrompt(sec.id):""}${ctx.figLeft||""}골격(이 범위, 그대로 따르지 않아도 됨): ${JSON.stringify(sec.pages.slice(range[0],range[1])).slice(0,12000)}
 기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,answers:ctx.plan.answers,ideas:(ctx.plan.ideas||[]).filter(i=>i.status!=="보류"),areas:ctx.plan.areas,area_topics:ctx.plan.area_topics}).slice(0,12000)}
 ${kickPrompt()}${learnPrompt()}RFP 명세: ${JSON.stringify({rfp:ctx.spec.rfp,numbers:ctx.spec.numbers,forbid:ctx.spec.forbid,joint_bid:ctx.spec.joint_bid}).slice(0,4000)}
 제안사 정보: ${JSON.stringify(ctx.lib||{}).slice(0,6000)}
@@ -1288,7 +1288,7 @@ design(){const t=S.p.theme||"brand";
 qa(){const q=S.qa;
   return `<div class="card"><h2>점검</h2><div class="sub">RFP 목차·필수 요구·쪽수·빈칸·모호표현·수치·계량화·배점 대비 분량을 봅니다. 제출 기준: 90점 이상 + 높음 0건.</div>
   <div class="row"><button class="btn pri" id="doQA" ${!S.sections.length?"disabled":""}>점검하기</button></div></div>
-  ${confirmCard()}${fixCard()}${goldfishCard()}${deviceCard()}
+  ${confirmCard()}${rulesCard()}${fixCard()}${goldfishCard()}${deviceCard()}
   ${q?`<div class="card"><div class="kpis"><div class="kpi"><div class="v">${q.score}</div><div class="l">준비도 점수</div></div><div class="kpi"><div class="v">${q.progress}%</div><div class="l">작성 진행률(${q.done}/${q.total}쪽)</div></div><div class="kpi"><div class="v" style="color:var(--bad)">${q.count.H}</div><div class="l">높음 · 제출 전 필수</div></div><div class="kpi"><div class="v" style="color:var(--warn)">${q.count.M}</div><div class="l">중간 · 감점 위험</div></div><div class="kpi"><div class="v">${q.pages}/${q.page_limit??"-"}</div><div class="l">본문 쪽/한도</div></div></div></div>
   <div class="card"><h2>배점 대비 분량</h2><div class="tbl"><table class="t"><tr><th>평가항목</th><th>배점</th><th>현재 쪽</th><th>권장 쪽</th></tr>${q.alloc.map(a=>`<tr><td>${h(a[0])}</td><td class="num">${a[1]}</td><td class="num">${(+a[2]).toFixed(1)}</td><td class="num">${(+a[3]).toFixed(1)}</td></tr>`).join("")}</table></div></div>
   <div class="card"><h2>발견 사항 ${q.issues.length}건</h2>${issueList(q.issues.filter(i=>i.sev==="H"))||'<div class="note">높음 항목이 없습니다.</div>'}${q.issues.some(i=>i.sev!=="H")?`<details><summary>중간·낮음 ${q.issues.filter(i=>i.sev!=="H").length}건 보기</summary>${issueList(q.issues.filter(i=>i.sev!=="H"))}</details>`:""}</div>`:""}`},
@@ -1361,7 +1361,7 @@ function smGet(){if(smRunning())return `<div class="card" id="smRun">${smRunBox(
   const pass=q.score>=90&&!q.count.H&&!cf.length;
   return `${busy}<div class="card smdone ${pass?"ok":""}"><h2>${pass?"제출 기준을 통과했습니다":"초안이 완성됐습니다. 제출 전에 확인할 것이 있습니다"}</h2><div class="sub">본문 ${contentPages()}쪽${S.spec?.page_limit?` / 한도 ${S.spec.page_limit}쪽`:""} · 점검 ${q.score}점 · 꼭 고칠 것 ${q.count.H}건${cf.length?` · 채울 값 ${cf.length}개`:""}${AUTO.pid===S.pid&&AUTO.low?` · ${AUTO.low}번은 기본 등급 모델로 씀`:""}${isStale()?" · 기획이 바뀌었지만 본문은 이전 기획 기준":""}</div>
   <div class="row"><button class="btn pri" data-smdl="body">본문 받기</button><button class="btn" data-smdl="summary">요약서 받기</button><button class="btn" data-smdl="slides">발표 자료 받기</button></div>${isBlind()?`<div class="row" style="margin-top:8px"><button class="btn" data-smdl="body" data-blind="1">본문 식별정보 삭제본</button><button class="btn" data-smdl="summary" data-blind="1">요약서 식별정보 삭제본</button><span class="note">블라인드 평가라 회사명과 로고를 뺀 파일도 내야 합니다.</span></div>`:""}<div class="note" id="dlNote" role="status" style="margin-top:8px">받은 파일을 브라우저로 열고 인쇄에서 'PDF로 저장'을 고르세요.</div></div>
-  ${confirmCard()}
+  ${confirmCard()}${rulesCard()}
   ${top.length?`<div class="card"><h2>먼저 고칠 ${top.length}건</h2><div class="sub">배점이 큰 절부터 골랐습니다. 계산과 쪽수는 사람이 확인해야 합니다.</div><ol class="smfix">${top.map(i=>`<li><span class="chip ${i.sev==="H"?"bad":"warn"}">${i.sev==="H"?"꼭":"권장"}</span><div>${i.where?`<b>${h(i.where)} ${h(S.sections.find(x=>x.id===i.where)?.title||"")}</b>`:""}<div>${h(i.msg)}</div></div></li>`).join("")}</ol></div>`:""}
   <div class="row" style="margin-bottom:16px">${auto?`<button class="btn run" id="smFix" ${working()?"disabled":""}>Claude로 ${auto}개 절 고치기</button>`:""}<button class="btn" id="smQA" ${working()?"disabled":""}>${old?"바뀐 내용으로 다시 점검":"다시 점검"}</button><span class="note" id="fixNote" role="status"></span></div>
   ${smPreview()}`}
@@ -1396,6 +1396,18 @@ async function runApprove(on){const pl=clone(S.plan);pl.approved=on;await save(P
 async function runLock(){let n=0;for(const sec of S.sections){let j=JSON.stringify(sec.pages),o=j;
     for(const x of S.spec.numbers||[]){try{const re=new RegExp(x.pattern,"g");j=j.replace(re,(m,...a)=>{const g=a[0],at=a[a.length-2];return g&&g.replace(/,/g,"")!==String(x.value)&&!numAside(j,at,m.length,x.label)?m.replace(g,Number(x.value).toLocaleString()):m})}catch(e){}}
     if(j!==o){await save(P("sections",sec.id),{pages:JSON.parse(j),updated:nowIso()},true);n++}}return n}
+/* 운영 기준표: 본문을 쓰기 전에 한 번 정하고 모든 절·검수가 같은 값을 쓴다. 실패해도 집필은 한다 */
+const RULES_PROMPT=()=>`너는 공공 제안서의 사업관리자다. 본문을 여러 사람이 나눠 쓰기 전에, 절마다 다르게 쓰면 안 되는 운영 기준을 한 번에 정해 {"rules":[{"k":"항목(12자 안팎)","v":"값 하나와 산식(60자 안팎)","src":"RFP|제안"}],"terms":[["쓸 말","쓰지 말 말"]]} JSON 하나로 답하라.
+rules 는 20~30개. RFP 에 있는 값은 원문 그대로 src "RFP", 없는 값은 현실적인 값 하나를 정하고 src "제안". 범위나 "협의"로 두지 말 것. 이 사업에 있는 일에 대해서만: 착수일과 주요 일정, 대상별 인원과 1인당 담당 수, 회차·시간, 선발 절차와 배점·합격선·소요 시간, 정상·주의·미달을 가르는 기준, 점검 주기와 표본 수, 문의 유형별 첫 답변·처리 기한, 지급일, 설문 문항 수와 목표 점수, 투입 인원과 직책 이름, 보고 시점. 서로 곱하거나 더해 맞아떨어지게 할 것.
+terms 는 같은 뜻을 두 가지로 부르기 쉬운 말 3~6쌍. 회사 실적·인력 이름은 넣지 말 것.
+RFP 명세: ${JSON.stringify({rfp:S.spec.rfp,numbers:S.spec.numbers,must:(S.spec.must||[]).map(m=>m.text),toc:S.spec.toc}).slice(0,12000)}
+기획: ${JSON.stringify({win_themes:S.plan.win_themes,answers:S.plan.answers,ideas:S.plan.ideas}).slice(0,6000)}
+RFP 원문: """${rfpForPrompt(S.rfp?.text||"").slice(0,45000)}"""`;
+async function runRules(){if(!C.sample||S.plan?.rules?.length||!S.spec?.toc?.length)return;
+  try{const r=await ask("운영 기준 정하기",RULES_PROMPT()),L=((r&&r.rules)||[]).filter(x=>x&&x.k&&x.v).slice(0,32).map(x=>({k:String(x.k).slice(0,40),v:String(x.v).slice(0,140),src:/RFP/i.test(x.src||"")?"RFP":"제안"}));if(!L.length)return;
+    const pl=clone(S.plan);pl.rules=L;pl.terms=((r.terms)||[]).filter(x=>Array.isArray(x)&&x.length>1).slice(0,8).map(x=>x.slice(0,2).map(v=>String(v).slice(0,40)));S.plan=pl;await save(P("data","plan"),{plan:pl,at:nowIso()})}
+  catch(e){if(["cancelled","sampling_disabled","declined","not_granted"].includes(e?.code))throw e}}
+const rulesText=()=>S.plan?.rules?.length?`운영 기준표(모든 절이 똑같이 씀. 이 표의 값과 다르게 쓰거나 다시 정하지 말 것. 제안 값에는 "(제안)"을 붙임):\n${S.plan.rules.map(x=>`- ${x.k}: ${x.v}${x.src==="제안"?" (제안)":""}`).join("\n")}\n${(S.plan.terms||[]).length?`용어: ${S.plan.terms.map(x=>`'${x[0]}'로 통일('${x[1]}' 쓰지 않음)`).join(", ")}\n`:""}`:"";
 async function runScaffold(){const r=scaffold(S.spec,S.lib||{},S.plan||{});for(const s of S.sections)await C.db.doc(P("sections",s.id)).delete().catch(()=>{});
   for(const s of r.sections)await save(P("sections",s.id),Object.assign(s,{updated:nowIso()}));
   if(S.plan?.staleAt)await save(P("data","plan"),{plan:{...clone(S.plan),staleAt:""},at:nowIso()});
@@ -1573,7 +1585,7 @@ const CHECK_PROMPT=(s,ctx)=>`너는 공공 제안서 검수 책임자다. 아래
 ${BLOCK_DOC}
 JSON 하나로: {"score":0~100(고치기 전 초벌 점수),"fixes":["고친 점 한 줄씩"],"pages":{"쪽 번호(0부터)":쪽}} — 고칠 필요 없는 쪽은 pages 에 넣지 않는다.
 절: ${s.id} ${s.title} (평가: ${ctx.evals||"-"}) / 반드시 다룰 것: ${ctx.must||"-"}
-초벌: ${JSON.stringify(s.pages).slice(0,20000)}
+초벌: ${ctx.pick?`(고칠 쪽만 {"쪽 번호":쪽} 으로 보냄. 답의 쪽 번호도 이 번호를 그대로 씀) ${JSON.stringify(ctx.pick)}`:JSON.stringify(s.pages).slice(0,60000)}
 기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,answers:ctx.plan.answers}).slice(0,5000)}
 RFP 명세: ${JSON.stringify({rfp:ctx.spec.rfp,numbers:ctx.spec.numbers,forbid:ctx.spec.forbid}).slice(0,3000)}
 제안사 정보: ${JSON.stringify(ctx.lib||{}).slice(0,5000)}`;
@@ -1629,7 +1641,7 @@ async function runAll(opt){if(working()||!S.pid)return;AUTO.pid=S.pid;AUTO.opt=o
       const old=S.plan;await runPlan(opt.wish);opt.wish="";await until(()=>(S.plan?.win_themes&&S.plan!==old)||S.err);if(opt.prep&&!S.err&&!S.plan.figs)await figSave(await figDraft())}},
     {name:"기획 승인",done:()=>!opt.prep&&(!!S.plan?.approved||S.sections.length>0),run:async()=>{await go("plan");if(opt.prep||!opt.approve)return "WAIT";await runApprove(true);await until(()=>S.plan?.approved||S.err,10000)}},
     {name:"그림 구조",done:()=>S.sections.length>0||figReady(),run:async()=>{await go("plan");if(!S.plan.figs)await figSave(await figDraft());if(opt.approve){await figAccept();if(S.plan.figs?.ok)return}return "FIG"}},
-    {name:"골격",done:()=>S.sections.length>0,run:async()=>{await go("write");await runScaffold();await until(()=>S.sections.length>0||S.err,30000)}},
+    {name:"골격",done:()=>S.sections.length>0,run:async()=>{await go("write");try{await runRules()}catch(e){S.err=errText(e);return}await runScaffold();await until(()=>S.sections.length>0||S.err,30000)}},
     {name:"절 초안",done:()=>S.sections.length>0&&!S.sections.some(s=>unwritten(s)||(opt.check&&s.status==="초벌")),run:async(st)=>{await go("write");
       const todo=S.sections.filter(s=>unwritten(s)||(opt.check&&s.status==="초벌"));let i=0;
       AUTO.total=AUTO.left=todo.reduce((a,s)=>a+Math.ceil((s.status&&s.status!=="골격"?(s.pages||[]).filter(BLANK).length:(s.pages||[]).length)/3),0);
@@ -1640,7 +1652,7 @@ async function runAll(opt){if(working()||!S.pid)return;AUTO.pid=S.pid;AUTO.opt=o
     {name:"수치 맞추기",done:()=>!(S.spec?.numbers||[]).length,run:async()=>{await go("write");await runLock();await sleep(300)}},
     {name:"점검",done:()=>!!S.qa?.at&&S.sections.every(x=>!x.updated||x.updated<=S.qa.at),run:async()=>{await go("qa");await runQAOnce();await sleep(300)}},
     {name:"처음 읽는 위원 검토",done:()=>!opt.fix||!!S.goldfish,run:async()=>{await go("qa");await runGoldfish()}},
-    {name:"문제 절 고치기",done:()=>!opt.fix||!!S.qa?.fixed||(S.qa&&S.qa.score>=90&&!S.qa.count.H),run:async(st)=>{await go("qa");const q=await fixLoop(2,m=>{st.msg=m;autoPanel()});st.msg=`${q.score}점`}},
+    {name:"문제 절 고치기",done:()=>!opt.fix||!!S.qa?.fixed||(S.qa&&S.qa.score>=90&&!S.qa.count.H&&!gfOpen()),run:async(st)=>{await go("qa");const q=await fixLoop(2,m=>{st.msg=m;autoPanel()});st.msg=`${q.score}점`}},
     {name:"제출 서류 목록",done:()=>!!S.submit?.docs,run:async()=>{await go("submit");await runSubmit();await until(()=>S.submit?.docs||S.err)}},
     {name:"완성본 내려받기",done:()=>!!opt.simple,run:async(st)=>{await go("design");const r=await exportFinal();if(r)S.err=r;else st.msg="본문·요약서 HTML"}}];
   AUTO.steps=steps.map(x=>({name:x.name,st:""}));autoPanel();
@@ -1699,6 +1711,10 @@ function bindPhotos(){const sl=photoSlots();
 function confirmSlots(){const m={};S.sections.forEach(s=>texts(s.pages).forEach(t=>{for(const x of String(t).matchAll(/\[확인\]\s*([^,，()\[\]\n。.;]{0,40})/g)){const k=(x[1]||"").trim().replace(/[)\]]+$/,"")||"(이름 없음)";(m[k]=m[k]||new Set()).add(s.id)}}));
   return Object.entries(m).map(([k,v])=>({label:k,secs:[...v]})).sort((a,b)=>b.secs.length-a.secs.length)}
 function replaceDeep(x,from,to){if(typeof x==="string")return x.split(from).join(to);if(Array.isArray(x))return x.map(v=>replaceDeep(v,from,to));if(x&&typeof x==="object"){const o={};for(const [k,v] of Object.entries(x))o[k]=["src","type"].includes(k)?v:replaceDeep(v,from,to);return o}return x}
+/* AI가 정한 운영 기준은 회사가 지킬 약속이라 사람이 한눈에 보게 한다 */
+function rulesCard(){const L=S.plan?.rules||[];if(!L.length)return "";const mine=L.filter(x=>x.src!=="RFP");
+  return `<details class="card" id="ruCard"><summary><b>운영 기준표</b> <span class="tag">제안 ${mine.length}개 · RFP ${L.length-mine.length}개</span></summary><div class="sub">모든 절이 이 값으로 쓰였습니다. '제안' 값은 RFP에 없어 AI가 정한 것이니, 회사가 지킬 수 있는 약속인지 확인하세요.</div>
+  <div class="tbl-wrap"><table><thead><tr><th>항목</th><th>값</th><th>근거</th></tr></thead><tbody>${L.map(x=>`<tr><td>${h(x.k)}</td><td>${h(x.v)}</td><td>${h(x.src)}</td></tr>`).join("")}</tbody></table></div></details>`}
 function confirmCard(){const L=confirmSlots();if(!L.length)return "";
   return `<div class="card" id="cfCard"><h2>사람이 채울 값 <span class="tag">${L.length}개</span></h2><div class="sub">RFP·회사 자료에 없어 AI가 지어내지 않고 '[확인]'으로 남긴 값입니다. AI 고치기로는 풀리지 않으니 여기서 한 번에 채우세요(쓴 값이 모든 절에 같이 들어감).</div>
   <div class="tbl"><table class="t"><tr><th>채울 값</th><th>나오는 절</th><th>값</th></tr>${L.slice(0,40).map((x,i)=>`<tr><td><b>${h(x.label)}</b></td><td>${h(x.secs.join(", "))}</td><td><input type="text" data-cf="${i}" placeholder="비우면 그대로 둠"></td></tr>`).join("")}</table></div>
@@ -1740,22 +1756,34 @@ function humanTodo(){const q=S.qa,out=[];const cf=confirmSlots();if(cf.length)ou
   (q?.issues||[]).filter(i=>i.sev==="H"&&!/빈칸/.test(i.cat)).slice(0,5).forEach(i=>out.push(`${i.where?i.where+" ":""}${i.msg}`));return out}
 /* ───────── ③ 점검 결과로 문제 절만 고치기 ───────── */
 const FIX_PROMPT=(s,ctx,probs)=>CHECK_PROMPT(s,ctx)+`
+${rulesText()}다른 절과 값이 어긋난다는 지적은 운영 기준표의 값으로 맞춘다. 표에 없으면 앞 절의 값을 따른다.
 반드시 고칠 문제(점검·검토 결과 — 해당 쪽만 고치고 나머지 쪽은 건드리지 마라):
 ${probs.map((x,i)=>`${i+1}. [${x.cat}] ${x.msg}`).join("\n")}`;
-async function fixSection(id,probs){const s=clone(S.sections.find(x=>x.id===id));if(!s||!S.spec||!probs.length)return 0;
+/* 지적 하나가 어느 쪽 이야기인지 찾는다: 번호 → 제목·문장 → 낱말이 가장 많이 겹치는 쪽 */
+function pageOf(T,pages,x){const m=/번호 (\d+)/.exec(x.msg||"");if(m&&pages[+m[1]])return +m[1];const z=t=>String(t||"").replace(/[^가-힣A-Za-z0-9]/g,""),w=z(x.at);
+  if(w.length>5){let i=pages.findIndex(p=>{const g=z(p.heading);return g.length>4&&(w.includes(g)||g.includes(w))});if(i<0)i=T.findIndex(t=>t.includes(w.slice(0,14)));if(i>=0)return i}
+  const ws=[...new Set((`${x.at||""} ${x.msg||""}`.match(/[가-힣A-Za-z0-9,.%]{2,}/g)||[]).map(v=>z(v).slice(0,5)).filter(v=>v.length>1))];let b=0,bi=0;T.forEach((t,i)=>{const n=ws.filter(v=>t.includes(v)).length;if(n>b){b=n;bi=i}});return bi}
+/* 고칠 쪽만 묶어(한 번에 5쪽까지) 보낸다. 긴 절도 뒤쪽까지 고칠 수 있다 */
+async function fixSection(id,probs){const s0=S.sections.find(x=>x.id===id);if(!s0||!S.spec||!probs.length)return 0;const T=s0.pages.map(p=>texts([p.heading,p.blocks]).join("").replace(/[^가-힣A-Za-z0-9]/g,"")),by={};
+  probs.slice(0,24).forEach(x=>{const i=pageOf(T,s0.pages,x);(by[i]=by[i]||[]).push(x)});const ix=Object.keys(by).map(Number).sort((a,b)=>a-b);let n=0;await backup(id);
+  for(let a=0;a<ix.length;a+=5){if(AUTO.stop||AUTO.skip||S.err)break;const g=ix.slice(a,a+5);n+=await fixPart(id,g.flatMap(i=>by[i].map(x=>({...x,msg:/^번호 /.test(x.msg)?x.msg:`번호 ${i}: ${x.msg}`}))),g)}return n}
+async function fixPart(id,probs,ix){const s=clone(S.sections.find(x=>x.id===id));
   const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
-  try{const r=await ask(`${id} 고치기`,FIX_PROMPT(s,ctx,probs.slice(0,18)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
-    const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
-    await backup(id);await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
+  ctx.pick=Object.fromEntries(ix.map(i=>[i,s.pages[i]]));
+  try{const r=await ask(`${id} 고치기 (${ix.length}쪽)`,FIX_PROMPT(s,ctx,probs.slice(0,18)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
+    const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(ix.includes(i)&&v&&Array.isArray(v.blocks)&&v.blocks.length){pages[i]={...v,eval:v.eval||pages[i].eval,req:pages[i].req||reqCode(v.req),heading:v.heading||pages[i].heading,done:true};n++}}
+    await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
   catch(e){S.err=errText(e);return 0}}
 function fixTargets(q){const by={};(q?.issues||[]).forEach(i=>{if(!i.where||!S.sections.find(x=>x.id===i.where)||/빈칸|규격|계산/.test(i.cat))return;if(i.sev==="H"||(i.sev==="M"&&/문체|레이아웃|표현|계량화|맞대 보기|겹치는 쪽|남은 문구/.test(i.cat)))(by[i.where]=by[i.where]||[]).push(i)});
   S.sections.forEach(s=>(s.pages||[]).forEach((p,i)=>{if(p.cut)(by[s.id]=by[s.id]||[]).push({cat:"덜어 낸 쪽",msg:`번호 ${i} '${p.heading}': 칸에 맞추느라 뒤쪽 줄이나 덩어리를 덜었다. 설명글에 적은 개수·항목이 남은 표·도식과 맞게 고칠 것. 덩어리를 새로 더하지 말 것`})}));
-  if(!S.goldfish?.applied)(S.goldfish?.reviewers||[]).forEach(r=>(r.issues||[]).forEach(x=>{if(x.sid&&S.sections.find(s=>s.id===x.sid)&&x.sev!=="L")(by[x.sid]=by[x.sid]||[]).push({cat:"처음 읽는 위원",msg:`${x.problem} → ${x.fix}`})}));return by}
+  if(!S.goldfish?.applied)(S.goldfish?.reviewers||[]).forEach(r=>(r.issues||[]).forEach(x=>{if(x.sid&&S.sections.find(s=>s.id===x.sid)&&x.sev!=="L")(by[x.sid]=by[x.sid]||[]).push({cat:"처음 읽는 위원",msg:`${x.problem} → ${x.fix}`,at:x.where||""})}));return by}
 async function runQAOnce(extra){const ov=await measureOverflow().catch(()=>[]);const q=Object.assign(runQA(assemble(),S.spec||{},ov),extra||{},{at:new Date().toISOString()});await save(P("data","qa"),{qa:q});await touch({qaScore:q.score,qaProgress:q.progress});await until(()=>S.qa&&S.qa.score===q.score,8000);return q}
+/* 위원이 높음으로 지적한 것이 남아 있으면 점수가 높아도 한 번은 고친다 */
+const gfOpen=()=>!!S.goldfish&&!S.goldfish.applied&&(S.goldfish.reviewers||[]).some(r=>(r.issues||[]).some(x=>x.sev==="H"));
 const fixLoop=(rounds,onStep)=>job(()=>fixRun(rounds,onStep));
 async function fixRun(rounds=2,onStep){let q=S.qa||await runQAOnce();
-  for(let r=0;r<rounds;r++){if(q.score>=90&&!q.count.H)break;const tg=fixTargets(q);const ids=Object.keys(tg);if(!ids.length)break;const before=q.score;
+  for(let r=0;r<rounds;r++){if(q.score>=90&&!q.count.H&&!gfOpen())break;const tg=fixTargets(q);const ids=Object.keys(tg);if(!ids.length)break;const before=q.score;
     let k=0;for(const id of ids){if(AUTO.stop||AUTO.skip||S.err)return q;k++;onStep&&onStep(`${r+1}회차 ${k}/${ids.length} · ${id}`);await fixSection(id,tg[id]);await sleep(200)}
     if(!AUTO.stop)await fitAll(); /* 고치면서 늘어난 쪽을 다시 맞춘다 */
     if(S.goldfish&&!S.goldfish.applied)await save(P("data","goldfish"),{goldfish:Object.assign({},S.goldfish,{applied:true})});
@@ -1844,7 +1872,7 @@ heading=그 쪽에서만 다루는 구체적인 명사형 제목("세부 방안"
 ${otherScope(s.id)||"-"}
 위와 같은 주제가 이 절의 '반드시 다룰 것'에도 있으면, 이 절의 제목(${s.title})이 묻는 관점만 다룬다. 계획 절은 누가·언제·얼마나 하는지, 품질 절은 기준값·검사 방법·미달 때 조치, 인력 절은 사람과 자격을 맡는 식으로 나눈다. 남는 쪽은 배점이 큰 내용의 서식·점검표·사례·계산으로 깊게 쓴다.
 form 에는 한 절 안에서 같은 도식을 두 번 넘게 적지 않는다.
-기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,ideas:ctx.plan.ideas}).slice(0,4000)}
+${rulesText()}기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,ideas:ctx.plan.ideas}).slice(0,4000)}
 RFP 관련 원문: """${ctx.excerpt}"""`);
     const got=((r&&r.pages)||[]).filter(x=>x&&x.heading&&!HOLE(x));if(!got.length)return;
     got.slice(0,idx.length).forEach((x,k)=>Object.assign(pages[idx[k]],{heading:String(x.heading).slice(0,80),point:String(x.point||"").slice(0,300),proof:String(x.proof||"").slice(0,300),form:String(x.form||"").slice(0,60),req:String(x.req||"").slice(0,40)}));

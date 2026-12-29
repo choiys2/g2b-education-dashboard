@@ -17,6 +17,7 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
       if (window.__hang && window.__hang-- > 0) return new Promise(() => { });
       if (q.includes('원문만 근거로')) return spec;
       if (q.includes('1차 기획(plan)')) { window.__planQ = q; return JSON.parse(JSON.stringify(plan)) }
+      if (q.includes('운영 기준을 한 번에')) return { rules: [{ k: '저조 기준', v: '60% 미만', src: '제안' }], terms: [['모둠', '조']] };
       if (q.includes('쪽 목록을 만들어라')) return { pages: Array.from({ length: +q.match(/정확히 (\d+)개/)[1] }, () => ({ heading: '계획한 쪽 ' + ++seq })) };
       if (q.includes('본문 아래가 비어 있다')) return { pages: {} };
       if (q.includes('공공 제안서 집필가')) { window.__secQ = q; return { pages: Array.from({ length: +(q.match(/정확히 (\d+)쪽/) || [0, 1])[1] }, () => page('쪽')) } }
@@ -82,6 +83,12 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
   const bl = await pg.evaluate(() => { const f = S.spec.forbid; S.spec.forbid = [{ pattern: 'x', why: '블라인드 평가: 회사명 기재 불가' }]; const y = isBlind(), h1 = blindHtml('body').html.replace(/<style[\s\S]*?<\/style>/g, ''); S.spec.forbid = []; const n = isBlind(); S.spec.forbid = f; return { y, n, left: (h1.match(/비상교육|비바샘|visang/gi) || []).length, img: h1.includes('class="lgs"') } });
   ok('식별정보 삭제본: 회사명·로고 없음', bl.y && !bl.left && !bl.img, JSON.stringify(bl));
   ok('빈칸 밑줄은 그대로, 강조는 강조로', await pg.evaluate(() => md('__월 __일') === '__월 __일' && md('__꼭 확인__').includes('<strong>') && reqCode('관련 요구사항: PTM-004([확인] 명칭)') === 'PTM-004'));
+  const po = await pg.evaluate(() => { const pages = [{ heading: '모집 계획', blocks: [{ type: 'lead', text: '모집 공고를 냅니다' }] }, { heading: '민원 처리 기한', blocks: [{ type: 'lead', text: '첫 답변은 1영업일 안에 합니다' }] }, { heading: '수당 지급', blocks: [{ type: 'lead', text: '매월 15일에 지급합니다' }] }], T = pages.map(p => texts([p.heading, p.blocks]).join('').replace(/[^가-힣A-Za-z0-9]/g, '')); return [pageOf(T, pages, { at: '민원 처리 기한', msg: '' }), pageOf(T, pages, { at: '매월 15일에 지급', msg: '' }), pageOf(T, pages, { msg: '번호 2 확인' }), pageOf(T, pages, { msg: '공고 모집 시기' })].join() });
+  ok('지적된 쪽 찾기', po === '1,2,2,0', po);
+  ok('운영 기준표가 지시문에 들어감', await pg.evaluate(() => { const o = S.plan.rules; S.plan.rules = [{ k: '저조 기준', v: '60% 미만', src: '제안' }]; const t = rulesText(); S.plan.rules = o; return t.includes('저조 기준: 60% 미만 (제안)') && t.includes('다시 정하지 말 것') }));
+  const rc = await pg.evaluate(() => { const o = S.plan.rules; S.plan.rules = [{ k: '지급일<b>', v: '매월 15일', src: '제안' }, { k: '회차', v: '10회', src: 'RFP' }]; const x = rulesCard(), q = S.goldfish; S.plan.rules = o; S.goldfish = { reviewers: [{ issues: [{ sev: 'H' }] }] }; const g = gfOpen(); S.goldfish = { ...S.goldfish, applied: true }; const g2 = gfOpen(); S.goldfish = q; return { x, g, g2 } });
+  ok('운영 기준표를 사람이 볼 수 있음', /제안 1개 · RFP 1개/.test(rc.x) && rc.x.includes('지급일&lt;b&gt;'), rc.x);
+  ok('위원 높음 지적이 남으면 점수가 높아도 고침', rc.g === true && rc.g2 === false);
   ok('이미 쓴 도식은 다시 고르지 않게', await pg.evaluate(() => figLeft('zz', [{ done: true, blocks: [{ type: 'pyramid' }] }, {}, {}]).includes('[pyramid]')));
   // 어두운 화면·글자 크기
   const small = await pg.evaluate(() => [...document.querySelectorAll('#sm *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('#pv') && parseFloat(getComputedStyle(e).fontSize) < 12).length); ok('12px 미만 글자 없음', small === 0, String(small));
