@@ -1,5 +1,5 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "jbe": {
   "error": "Remote end closed connection without response",
   "last_ok": null,
@@ -7,7 +7,7 @@
   "diag": {
    "failed_at": "응답",
    "why": "응답 없이 끊김",
-   "sec": 2.6
+   "sec": 5.5
   }
  },
  "gne": {
@@ -23,15 +23,13 @@
    "계약금액",
    "진행상태"
   ],
-  "last_ok": "2026-12-28"
+  "last_ok": "2026-12-29"
  },
  "pen": {
   "pages": 16,
-  "rows": 4,
+  "rows": 7,
   "months": 2,
-  "diag": {
-   "first_text": "('data-nm'); var paramUrl = $(this).attr('data-url'); $(\"#paramVal\").val(paramVal); $(\"#paramNm\").val(paramNm); setTrimMenuId(); $(\"#mainMenuForm\").attr('action', paramUrl).submit(); }); }); //파라미터 페이지 이동 function goParamPage( setVal, setNm, setUrl ) { $(\"#paramNm\").val(setNm); $(\"#paramVal\").val(setVal); setTrimMenuId(); $(\"#mainMenuForm\").attr('action', setUrl).submit(); }; //메뉴 아이디 공백제거 function setTrimMenuId(){ var nowMenuId = $.trim($(\"#nowMenuId\").val()); $(\"nowMenuId\").val(nowMenuId); }; "
-  },
+  "diag": {},
   "head": [
    "번호",
    "회계년도",
@@ -42,10 +40,10 @@
    "계약금액",
    "계약대상자"
   ],
-  "last_ok": "2026-12-28"
+  "last_ok": "2026-12-29"
  },
- "fetched": 104,
- "training": 62,
- "new": 0,
- "total": 973
+ "fetched": 107,
+ "training": 67,
+ "new": 13,
+ "total": 986
 }
