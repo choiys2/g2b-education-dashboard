@@ -361,7 +361,7 @@ RFP: """${(S.rfp?.text||"").slice(0,70000)}"""`;
 
 const $ = (s, el = document) => el.querySelector(s);
 const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const md = s => h(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(.+?)__/g, "<u><strong>$1</strong></u>").replace(/!!(.+?)!!/g, '<span class="hl">$1</span>').replace(/\n/g, "<br>");
+const md = s => h(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(?=[^\s_])(.+?[^\s_]|[^\s_])__/g, "<u><strong>$1</strong></u>").replace(/!!(.+?)!!/g, '<span class="hl">$1</span>').replace(/\n/g, "<br>");
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9가-힣]+/g, "-").replace(/[가-힣]/g, "") || "p").slice(0, 24).replace(/^-|-$/g, "") || "p";
 
@@ -487,12 +487,12 @@ function isDark(hex){const x=hex.replace("#","");const [r,g,b]=[0,2,4].map(i=>pa
 function renderDoc(doc,mode,tid){
   const t=themeOf(tid),m=doc.meta||{},deco=decoSvg(t),dark=isDark(t.vars["cover-bg"]||"#ffffff"),showEval=mode==="body";
   const label=mode==="summary"?"제안요약서":(m.cover_label||"제안서");
-  const v24=(t.style==="v24"||t.style==="std")&&mode!=="slides",lg=t.logos==="visang"&&LOGOS.length?LOGOS:[];
+  const v24=(t.style==="v24"||t.style==="std")&&mode!=="slides",lg=t.logos==="visang"&&LOGOS.length&&!m.blind?LOGOS:[];
   const ft=p=>v24?`<div class="ft v24"><span class="cl">${h(m.client)}</span><span class="pn">${h(p.plabel||p.pno)}</span><span class="lg">${lg.length?`<img src="${lg[0]}" alt="">`:h(m.bidder)}</span></div>`:`<div class="ft"><span>${h(m.short||m.title)}</span><span>${p.pno}</span></div>`;
   const html=pagesFor(doc,mode,t.style==="std"?"v24":t.style).map(p=>{
     if(p.kind==="cover"&&v24)return `<section class="pg cover v24"><div class="top"><span class="cl">${h(m.client)}</span>${lg.length?`<span class="lgs">${lg.map(l=>`<img src="${l}" alt="">`).join("")}</span>`:""}</div><div class="card"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}<div class="date">${mode==="summary"?"제안요약서":"제/안/서"} &nbsp;${h(m.date)}</div><div class="who">${h(m.bidder)}</div></div><div class="art">${deco}</div></section>`;
     if(p.kind==="content"&&v24&&p.chno)return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd v24"><span class="hex">${h(p.chno)}</span><h1>${h(p.chtitle)}</h1><span class="pill">${h(m.short||m.title)}</span></div><div class="body"><div class="sect">${p.snum}. ${h(p.stitle)}</div>${p.heading?`<div class="ph v24">${p.snum}.${p.spi} ${md(p.heading)}${p.req&&t.style==="std"?`<span class="reqtag">대응 요구사항 <b>${h(p.req)}</b></span>`:p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div>${ft(p)}</section>`;
-    if(p.kind==="cover")return `<section class="pg cover ${dark?"dark":""}"><div class="top"><span>${h(m.client)}</span><span>${h(label)}</span></div><div class="title"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}</div><div class="date">${h(m.date)}</div><div class="who">${h(m.bidder)}</div>${t.logos==="visang"&&LOGOS.length?`<div class="logos">${LOGOS.map(l=>`<img src="${l}" alt="">`).join("")}</div>`:""}<div class="art">${deco}</div></section>`;
+    if(p.kind==="cover")return `<section class="pg cover ${dark?"dark":""}"><div class="top"><span>${h(m.client)}</span><span>${h(label)}</span></div><div class="title"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}</div><div class="date">${h(m.date)}</div><div class="who">${h(m.bidder)}</div>${t.logos==="visang"&&LOGOS.length&&!m.blind?`<div class="logos">${LOGOS.map(l=>`<img src="${l}" alt="">`).join("")}</div>`:""}<div class="art">${deco}</div></section>`;
     if(p.kind==="toc")return `<section class="pg toc"><div class="tocband"><h1>목차</h1><p>${h(String(m.title||"").replace(/\n/g," "))}</p></div><div class="body" style="padding-top:8mm">${p.chapters.map(ch=>`<div><div class="chp">${h(ch.no)}. ${h(ch.title)}</div>${ch.sections.map(s=>`<div class="row"><span>${h(s.no)}. ${h(s.title)}</span><span class="dots"></span><span>${s.page||""}</span></div>`).join("")}</div>`).join("")}</div></section>`;
     if(p.kind==="divider")return `<section class="pg divider ${v24?"v24":""}"><div class="deco">${deco}</div><div class="no">${h(p.no)}</div><h2>${h(p.title)}</h2><ol>${p.sections.map((s,i)=>`<li><span>${i+1}</span>${h(s.title)}</li>`).join("")}</ol></section>`;
     return `<section class="pg" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd"><h1><b>${h(p.sno)}</b>${h(p.stitle)}</h1><span class="ch">${h(p.chlabel)}</span></div><div class="hd-line"></div><div class="body">${p.heading?`<div class="ph"><i>${h(p.icon||"■")}</i>${md(p.heading)}${p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div>${ft(p)}</section>`;
@@ -727,7 +727,8 @@ const SECTION_PROMPT=(sec,range,ctx)=>`너는 공공 제안서 집필가다. 아
 ${BLOCK_DOC}
 절: ${sec.id} ${sec.title} (평가: ${ctx.evals||"-"}) / 반드시 다룰 것: ${ctx.must||"-"}
 이 절의 다른 쪽 제목: ${ctx.others||"-"}
-${figPrompt(sec.id)}골격(이 범위, 그대로 따르지 않아도 됨): ${JSON.stringify(sec.pages.slice(range[0],range[1])).slice(0,12000)}
+다른 절이 이미 다룬 쪽(되풀이하지 말고 필요하면 '2.1 참고'처럼 짧게 가리킴): ${ctx.scope||"-"}
+${range[0]===0?figPrompt(sec.id):""}${ctx.figLeft||""}골격(이 범위, 그대로 따르지 않아도 됨): ${JSON.stringify(sec.pages.slice(range[0],range[1])).slice(0,12000)}
 기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,answers:ctx.plan.answers,ideas:(ctx.plan.ideas||[]).filter(i=>i.status!=="보류"),areas:ctx.plan.areas,area_topics:ctx.plan.area_topics}).slice(0,12000)}
 ${kickPrompt()}${learnPrompt()}RFP 명세: ${JSON.stringify({rfp:ctx.spec.rfp,numbers:ctx.spec.numbers,forbid:ctx.spec.forbid,joint_bid:ctx.spec.joint_bid}).slice(0,4000)}
 제안사 정보: ${JSON.stringify(ctx.lib||{}).slice(0,6000)}
@@ -1320,8 +1321,8 @@ function smCheck(){const pl=S.plan,sp=S.spec,ed=smEd(),al=allocate(sp),by=Object
   const warn=[...(!sp.page_limit?["RFP에서 쪽수 한도를 찾지 못했습니다. 아래에 직접 넣어 주세요."]:[]),...(!S.lib?["회사 자료가 없습니다. 실적과 인력은 '[확인]' 칸으로 남습니다."]:[]),...(sp.risks||[])];
   return `<div class="card"><h2>이대로 써도 될까요?</h2><p class="smone">${md(pl.one_liner)}</p>
   <div class="smform"><label class="f">쪽수 한도<input type="number" min="1" data-sme="limit" value="${h(lim)}" ${dis}></label><label class="f">표지에 넣을 제출일<input type="text" data-sme="date" value="${h(ed.date??S.p.submitDate??"")}" placeholder="2027. 1. 15." ${dis}></label>${smBox()}</div></div>
-  <div class="card"><h2>평가위원에게 남길 주장 3개</h2><div class="sub">고치면 본문 전체가 이 말에 맞춰집니다.</div><div class="smthemes">${(pl.win_themes||[]).map((w,i)=>`<div><small>${h(w.tag||"")}</small><input type="text" data-smw="${i}" data-k="title" aria-label="주장 ${i+1} 제목" value="${h(ed.w?.[i]?.title??w.title)}" ${dis}><textarea data-smw="${i}" data-k="body" aria-label="주장 ${i+1} 근거" ${dis}>${h(ed.w?.[i]?.body??w.body)}</textarea></div>`).join("")}</div></div>
-  <div class="card"><h2>목차와 그림 <span class="tag">본문 ${tot}쪽</span></h2><div class="sub">배점이 큰 절에 쪽을 더 줬습니다. 그림이 맞지 않으면 바꾸세요.</div><div class="tbl"><table class="t"><tr><th>절</th><th>배점</th><th>쪽</th><th>주로 보여 줄 것</th></tr>${rows.map(({t,r})=>{const v=smFigVal(r,ed),alt=[...new Set([r.fig,...(r.alt||[]),v.startsWith("도식:")?v.slice(3):""])].filter(k=>by[k]).slice(0,5);return `<tr><td>${h(t.id)} ${h(t.title)}</td><td class="num">${pt[t.id]?Math.round(pt[t.id]*10)/10:"-"}</td><td class="num">${al[t.id]}</td><td><select data-smf="${h(t.id)}" aria-label="${h(t.id)} 그림" ${dis}>${alt.map(k=>`<option value="도식:${k}" ${v==="도식:"+k?"selected":""}>${h(by[k].name)}</option>`).join("")}${["표","사진","서식","화면"].map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("")}</select></td></tr>`}).join("")}</table></div></div>
+  <div class="card"><h2>평가위원에게 남길 주장 3개</h2><div class="sub">고치면 본문 전체가 이 말에 맞춰집니다.</div><div class="smthemes">${(pl.win_themes||[]).map((w,i)=>`<div><small>${h(w.tag||"")}</small><input type="text" data-smw="${i}" data-k="title" aria-label="주장 ${i+1} 제목" value="${h(ed.w?.[i]?.title??w.title)}" ${dis}><textarea data-smw="${i}" data-k="body" aria-label="주장 ${i+1} 근거" rows="6" ${dis}>${h(ed.w?.[i]?.body??w.body)}</textarea></div>`).join("")}</div></div>
+  <div class="card"><h2>목차와 그림 <span class="tag">본문 ${tot}쪽</span></h2><div class="sub">배점이 큰 절에 쪽을 더 줬습니다. 절마다 첫머리에 무엇을 그림으로 보여 줄지 고릅니다.</div><div class="tbl"><table class="t"><tr><th>절</th><th>배점</th><th>쪽</th><th>주로 보여 줄 것</th></tr>${rows.map(({t,r})=>{const v=smFigVal(r,ed),alt=[...new Set([r.fig,...(r.alt||[]),v.startsWith("도식:")?v.slice(3):""])].filter(k=>by[k]).sort((a,b)=>(v==="도식:"+b)-(v==="도식:"+a)).filter((k,i,a)=>a.findIndex(x=>by[x].g===by[k].g)===i).slice(0,5);return `<tr><td>${h(t.id)} ${h(t.title)}</td><td class="num">${pt[t.id]?Math.round(pt[t.id]*10)/10:"-"}</td><td class="num">${al[t.id]}</td><td><select data-smf="${h(t.id)}" aria-label="${h(t.id)} 그림" ${dis}>${alt.map(k=>`<option value="도식:${k}" ${v==="도식:"+k?"selected":""}>${h(by[k].g)} 그림</option>`).join("")}${["표","사진","서식","화면"].map(x=>`<option ${v===x?"selected":""}>${x}</option>`).join("")}</select></td></tr>`}).join("")}</table></div></div>
   ${warn.length?`<div class="card"><h2>제출 전에 알아 둘 것</h2><ul class="smlist">${warn.slice(0,7).map(x=>`<li>${h(x)}</li>`).join("")}</ul></div>`:""}
   ${done?`<div class="smact"><button class="btn pri" data-sm="2">받기 화면으로</button><span class="note">본문을 이미 썼습니다. 기획을 바꿔 다시 쓰려면 위의 '복제'나 '자세히 보기'를 쓰세요.</span></div>`:`<details class="card"><summary>기획이 마음에 들지 않으면</summary><label class="f" style="margin-top:8px">바꾸고 싶은 방향<textarea id="smWish" data-sme="wish" style="min-height:70px;font-family:var(--sans)" placeholder="예: 현장 방문보다 소규모 온라인 상담을 앞세우고 싶다">${h(ed.wish||"")}</textarea></label><div class="row" style="margin-top:8px"><button class="btn" id="smRe">이 방향으로 다시 기획</button></div></details>
   <div class="smact stick"><button class="btn pri" id="smGo">승인하고 끝까지 쓰기</button><span class="note">쓰기, 쪽수 맞추기, 점검, 고치기까지 이어서 합니다. AI 작업 약 ${autoPlan().calls}회(추정).</span></div>`}`}
@@ -1349,7 +1350,7 @@ function smGet(){if(smRunning())return `<div class="card" id="smRun">${smRunBox(
   if(stuck)return `${busy}<div class="card"><h2>${S.sections.length?`아직 ${left?`${left}개 절이 남았습니다`:"점검이 남았습니다"}`:"본문을 쓸 차례입니다"}</h2><div class="sub">${S.sections.length?"쓴 쪽은 모두 저장되어 있습니다. 남은 곳부터 이어서 합니다.":"승인한 기획으로 끝까지 씁니다."}${AUTO.pid===S.pid&&AUTO.note?` ${h(AUTO.note)}`:""}</div></div><div class="smact"><button class="btn pri" id="smGoOn" ${working()?"disabled":""}>이어서 진행</button><span class="note">AI 작업 약 ${autoPlan().calls}회(추정)</span></div>${left&&S.sections.length>left?smPreview():""}`;
   const pass=q.score>=90&&!q.count.H&&!cf.length;
   return `${busy}<div class="card smdone ${pass?"ok":""}"><h2>${pass?"제출 기준을 통과했습니다":"초안이 완성됐습니다. 제출 전에 확인할 것이 있습니다"}</h2><div class="sub">본문 ${contentPages()}쪽${S.spec?.page_limit?` / 한도 ${S.spec.page_limit}쪽`:""} · 점검 ${q.score}점 · 꼭 고칠 것 ${q.count.H}건${cf.length?` · 채울 값 ${cf.length}개`:""}${AUTO.pid===S.pid&&AUTO.low?` · ${AUTO.low}번은 기본 등급 모델로 씀`:""}${isStale()?" · 기획이 바뀌었지만 본문은 이전 기획 기준":""}</div>
-  <div class="row"><button class="btn pri" data-smdl="body">본문 받기</button><button class="btn" data-smdl="summary">요약서 받기</button><button class="btn" data-smdl="slides">발표 자료 받기</button></div><div class="note" id="dlNote" role="status" style="margin-top:8px">받은 파일을 브라우저로 열고 인쇄에서 'PDF로 저장'을 고르세요.</div></div>
+  <div class="row"><button class="btn pri" data-smdl="body">본문 받기</button><button class="btn" data-smdl="summary">요약서 받기</button><button class="btn" data-smdl="slides">발표 자료 받기</button></div>${isBlind()?`<div class="row" style="margin-top:8px"><button class="btn" data-smdl="body" data-blind="1">본문 식별정보 삭제본</button><button class="btn" data-smdl="summary" data-blind="1">요약서 식별정보 삭제본</button><span class="note">블라인드 평가라 회사명과 로고를 뺀 파일도 내야 합니다.</span></div>`:""}<div class="note" id="dlNote" role="status" style="margin-top:8px">받은 파일을 브라우저로 열고 인쇄에서 'PDF로 저장'을 고르세요.</div></div>
   ${confirmCard()}
   ${top.length?`<div class="card"><h2>먼저 고칠 ${top.length}건</h2><div class="sub">배점이 큰 절부터 골랐습니다. 계산과 쪽수는 사람이 확인해야 합니다.</div><ol class="smfix">${top.map(i=>`<li><span class="chip ${i.sev==="H"?"bad":"warn"}">${i.sev==="H"?"꼭":"권장"}</span><div>${i.where?`<b>${h(i.where)} ${h(S.sections.find(x=>x.id===i.where)?.title||"")}</b>`:""}<div>${h(i.msg)}</div></div></li>`).join("")}</ol></div>`:""}
   <div class="row" style="margin-bottom:16px">${auto?`<button class="btn run" id="smFix" ${working()?"disabled":""}>Claude로 ${auto}개 절 고치기</button>`:""}<button class="btn" id="smQA" ${working()?"disabled":""}>${old?"바뀐 내용으로 다시 점검":"다시 점검"}</button><span class="note" id="fixNote" role="status"></span></div>
@@ -1369,7 +1370,7 @@ function smBind(){const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
   on("#smRe",()=>{const w=String($("#smWish").value).trim();if(!w){$("#smWish").focus();return}smStart({prep:true,wish:w})});
   on("#smGo",async()=>{if(working())return;$("#smGo").disabled=true;try{await smApprove(smEd());smStart({})}catch(e){paint()}});
   on("#smGoOn",()=>smStart({}));
-  document.querySelectorAll("[data-smdl]").forEach(b=>b.onclick=()=>runExport(b.dataset.smdl,t=>{const n=$("#dlNote");if(n)n.textContent=t}));
+  document.querySelectorAll("[data-smdl]").forEach(b=>b.onclick=()=>runExport(b.dataset.smdl,t=>{const n=$("#dlNote");if(n)n.textContent=t},!!b.dataset.blind));
   bindConfirm();on("#smQA",async()=>{await job(()=>runQAOnce());paint()});
   on("#smFix",async()=>{const say=t=>{const n=$("#fixNote");if(n)n.textContent=t},b=S.qa.score;$("#smFix").disabled=true;const q=await fixLoop(1,say);paint();say(S.err?"":`점검 ${b}점 → ${q.score}점`)});
   const th=$("#smTheme");if(th)th.onchange=()=>touch({theme:th.value});drawPreview()}
@@ -1402,11 +1403,17 @@ async function runSplit(){S.busy="넘친 쪽 나누기";S.msg="측정 중";paint
   return moved}
 async function runSubmit(){try{const r=await ask("제출 목록",SUBMIT_PROMPT());if(!r||!r.docs)throw {code:"invalid_json"};const old=S.submit||{},nm=n=>String(n||"").replace(/[^가-힣A-Za-z0-9]/g,""),had=new Set((old.docs||[]).filter((d,i)=>old.checked?.[i]).map(d=>nm(d.name)));const v=Object.assign({},r,{checked:{}});
     v.docs.push({name:"제안서 본문·별지 한글 파일(HWPX)",form:"",copies:"",sign:false,note:"채팅에서 '한글로 내보내 줘'"});v.docs.forEach((d,i)=>{if(had.delete(nm(d.name)))v.checked[i]=true});v.lost=(old.docs||[]).filter(d=>had.has(nm(d.name))).map(d=>d.name);await save(P("data","submit"),{submit:v})}catch(e){S.err=errText(e)}paint()}
-async function runExport(mode,note){if(!C.dl)return note("이 화면에서는 파일 저장을 쓸 수 없습니다.");
+/* 블라인드 평가: 회사명·대표자·참여 인력 이름·로고를 뺀 '식별정보 삭제본' */
+const isBlind=()=>/블라인드|식별\s*정보|(회사명|업체명|제안사명)[^"]{0,24}(불가|금지|삭제|노출)/.test(JSON.stringify([S.spec?.forbid,S.spec?.risks,S.spec?.must]||[]));
+function blindWords(){const l=S.lib||{},nm=String(l.name||S.p?.bidder||""),core=nm.replace(/\(주\)|㈜|주식회사|\s/g,""),st=(l.staff_rows||[]).map(r=>Array.isArray(r)?r[0]:r?.name).filter(x=>/^[가-힣]{2,4}$/.test(x||""));
+  return [...new Set([nm,`㈜${core}`,`(주)${core}`,`주식회사 ${core}`,core,...(core==="비상교육"?["비바샘","VIVASAM","Vivasam","vivasam","VISANG","Visang","visang"]:[]),l.ceo,...st])].filter(x=>x&&x.length>1).sort((a,b)=>b.length-a.length)}
+function blindHtml(mode){const d=clone(assemble());let n=0;const ws=blindWords(),fix=v=>typeof v==="string"?(/^data:/.test(v)?v:ws.reduce((s,w)=>{const k=s.split(w);n+=k.length-1;return k.join("○○○")},v)):Array.isArray(v)?v.map(fix):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
+  d.meta.bidder="○○○";const o=fix(d);o.meta.blind=true;return{html:exportHtml(o,mode,S.p.theme||"brand"),n}}
+async function runExport(mode,note,blind){if(!C.dl)return note("이 화면에서는 파일 저장을 쓸 수 없습니다.");
     const blank=S.sections.filter(unwritten).length,cf=confirmSlots().length;
     if(blank&&!(await new Promise(res=>{modal(`<h3>아직 다 쓰지 않았습니다</h3><div class="sub">쓰지 않은 절 <b>${blank}개</b>${cf?` · '[확인]' 값 <b>${cf}개</b>`:""}가 그대로 파일에 들어갑니다. 제출용이 아니라 검토용으로만 받으세요.</div><div class="acts"><button class="btn pri" data-x>취소</button><button class="btn" data-dl>그래도 내려받기</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=()=>{c();res(false)};m.querySelector("[data-dl]").onclick=()=>{c();res(true)}})})))return;
     const name={body:"본문",summary:"제안요약서",slides:"발표"}[mode];
-    try{await C.dl.save({filename:`${(S.p.title||"제안서").slice(0,40)}_${name}_${S.p.theme||"brand"}.html`,data:exportHtml(assemble(),mode,S.p.theme||"brand")});note("저장했습니다. 브라우저로 열고 인쇄 → 'PDF로 저장'을 고르세요(배경 그래픽 켜기)."+(cf?` '[확인]' 값 ${cf}개는 제출 전에 채워야 합니다.`:""))}catch(e){note(e.code==="declined"?"저장을 취소했습니다.":"저장하지 못했습니다.")}}
+    try{await C.dl.save({filename:`${(S.p.title||"제안서").slice(0,40)}_${name}_${blind?"식별정보삭제본":S.p.theme||"brand"}.html`,data:blind?blindHtml(mode).html:exportHtml(assemble(),mode,S.p.theme||"brand")});note((blind?"회사명·이름·로고를 뺐습니다. 과거 사업명처럼 회사를 짐작하게 하는 말과 사진은 직접 확인하세요. ":"")+"저장했습니다. 브라우저로 열고 인쇄 → 'PDF로 저장'을 고르세요(배경 그래픽 켜기)."+(cf?` '[확인]' 값 ${cf}개는 제출 전에 채워야 합니다.`:""))}catch(e){note(e.code==="declined"?"저장을 취소했습니다.":"저장하지 못했습니다.")}}
 const BIND={
 execute(){
   const ex=()=>clone(S.exec||{}),put=async v=>{await save(P("data","exec"),{exec:v})};
@@ -1807,6 +1814,14 @@ function bindLib(){const f=$("#lbFiles");if(f)f.onchange=async()=>{const files=[
   document.querySelectorAll("[data-phlib]").forEach(b=>b.onclick=()=>{const x=photoSlots()[+b.dataset.phlib],L=(S.photolib||[]).slice().sort((a,c)=>libScore(c,(x.it.caption||"")+(x.it.placeholder||"")+x.title)-libScore(a,(x.it.caption||"")+(x.it.placeholder||"")+x.title));
     modal(`<h3>우리 사진 보관함에서 고르기</h3><div class="sub">${h(x.it.caption||x.it.placeholder||"")} · 캡션과 맞는 사진이 앞에 옵니다.</div><div class="phpick">${L.map((p,i)=>`<button data-i="${i}"><img src="${h(p.data)}" alt=""><span>${h(p.biz||"")} ${h(p.year||"")} · ${h(p.scene||"")}${p.consent?"":" · 동의 미확인"}</span></button>`).join("")}</div><div class="acts"><button class="btn" data-x>닫기</button></div>`,(m,c)=>{m.querySelector("[data-x]").onclick=c;
       m.querySelectorAll("[data-i]").forEach(bt=>bt.onclick=()=>{const p=L[+bt.dataset.i];c();setPhoto(x,{src:p.data,src_kind:"자사",credit:null,lib_id:p.id})})})})}
+/* 다른 절이 맡은 내용: 같은 평가항목을 두 절이 답할 때 같은 이야기를 두 번 쓰지 않게 한다 */
+function otherScope(id){return (S.spec?.toc||[]).filter(t=>t.id!==id).map(t=>{const s=S.sections.find(x=>x.id===t.id),hs=(s?.pages||[]).filter(p=>!HOLE(p)&&(p.point||p.done)).map(p=>p.heading);return `${t.id} ${t.title}: ${hs.length?hs.join(" / "):"(아직 안 씀) "+[...(t.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(t.id)&&!(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")}`}).join("\n").slice(0,7000)}
+const FIGN={pyramid:"층 피라미드",hub:"가운데 원",cycle:"순환 고리",org:"조직도",gantt:"일정 막대",steps:"단계 카드",process:"화살표 단계",chevrons:"화살표 줄",seq:"주고받기",line:"추이선",board:"판 도식",roof:"지붕"};
+const NOFIG=new Set(["lead","headbar","pill","bullets","table","kv","callout","note","summary","images","photo","lesson","kpis","stats","cards","html"]);
+function figUse(pages){const c={};(pages||[]).forEach(p=>(p.blocks||[]).forEach(b=>{if(!b||NOFIG.has(b.type))return;const k=b.type==="fig"?"fig:"+b.fig:b.type;c[k]=(c[k]||0)+1}));return c}
+const figName=k=>k.startsWith("fig:")?((STDFIGS.list||[]).find(x=>x.id===k.slice(4))?.name||k.slice(4)):FIGN[k]||k;
+/* 이 절에 이미 쓴 도식과 책 전체에서 많이 쓴 도식은 다시 고르지 않게 한다 */
+function figLeft(id,pages){const here=figUse(pages.filter(p=>p.done)),all=figUse(S.sections.flatMap(s=>s.id===id?pages.filter(p=>p.done):s.pages||[])),n=Math.max(1,Math.ceil(pages.length/12)),no=Object.keys(all).filter(k=>(here[k]||0)>=n||all[k]>=4);return no.length?`이미 충분히 쓴 도식(다시 쓰지 말 것): ${no.map(k=>`${figName(k)}[${k}]`).join(", ")}. 이 묶음 안에서도 같은 도식은 한 번만 쓰고, 관계가 맞는 다른 도식이 없으면 표로 보여 줄 것.\n`:"이 묶음 안에서 같은 도식은 한 번만 쓸 것.\n"}
 const HOLE=p=>/\[작성\]|세부 방안/.test(p.heading||"");
 /* 쓰기 전에 빈 제목 쪽의 주장·증거·그림을 정한다 */
 async function planPages(s,ctx,pages){
@@ -1816,6 +1831,10 @@ heading=그 쪽에서만 다루는 구체적인 명사형 제목("세부 방안"
 반드시 다룰 것을 모두 배정하고 배점이 큰 내용에 쪽을 더 준다. 흐름은 현황 → 방법 → 실행(누가·언제·얼마나) → 확인. 이미 있는 제목과 겹치지 않는다.
 절: ${s.id} ${s.title} (평가: ${ctx.evals||"-"}) / 반드시 다룰 것: ${ctx.must||"-"}
 이미 있는 제목: ${pages.filter(p=>!HOLE(p)).map(p=>p.heading).join(" / ")||"-"}
+다른 절이 맡은 내용(겹치게 쓰지 말 것):
+${otherScope(s.id)||"-"}
+위와 같은 주제가 이 절의 '반드시 다룰 것'에도 있으면, 이 절의 제목(${s.title})이 묻는 관점만 다룬다. 계획 절은 누가·언제·얼마나 하는지, 품질 절은 기준값·검사 방법·미달 때 조치, 인력 절은 사람과 자격을 맡는 식으로 나눈다. 남는 쪽은 배점이 큰 내용의 서식·점검표·사례·계산으로 깊게 쓴다.
+form 에는 한 절 안에서 같은 도식을 두 번 넘게 적지 않는다.
 기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,ideas:ctx.plan.ideas}).slice(0,4000)}
 RFP 관련 원문: """${ctx.excerpt}"""`);
     const got=((r&&r.pages)||[]).filter(x=>x&&x.heading&&!HOLE(x));if(!got.length)return;
@@ -1863,7 +1882,7 @@ async function draftOne(id){
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
   const n=s.pages.length,pages=s.pages.slice(),resume=!!s.status&&s.status!=="골격"&&pages.some(BLANK);
   try{await planPages(s,ctx,pages).catch(e=>{if(["cancelled","sampling_disabled","declined","rate_limited","not_granted"].includes(e?.code))throw e}); /* 쪽 목록이 실패해도 초안은 쓴다 */
-    for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");
+    for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");ctx.scope=otherScope(id).slice(0,3500);ctx.figLeft=figLeft(id,pages);
       const r=await ask(`${id} 초안 (${a+1}~${b}/${n}쪽)`,SECTION_PROMPT(s,[a,b],ctx));const got=(r&&r.pages)||[];if(!got.length)throw {code:"invalid_json"};
       const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});p.done=true;pages[a+i]=p});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
       await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString(),written:new Date().toISOString()},true)}

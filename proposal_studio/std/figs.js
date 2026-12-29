@@ -6,6 +6,11 @@
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function f(x) { return Math.round(x * 10) / 10; }
   function T(x, y, t, s, b, c, a) { return '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + (a || "middle") + '" font-size="' + (s || 12.5) + '"' + (b ? ' font-weight="700"' : "") + ' fill="' + (c || "#222") + '">' + e(t) + "</text>"; }
+  /* 글자가 칸보다 길면 줄이고, 그래도 길면 두 줄로 나눈다 */
+  function wid(t, s) { var n = 0; String(t == null ? "" : t).split("").forEach(function (c) { n += /[\u1100-\uffff]/.test(c) ? .93 : /[A-Z0-9%]/.test(c) ? .62 : .42; }); return n * s; }
+  function sz(t, s, w, lo) { var k = wid(t, s); return k <= w ? s : Math.max(lo || 9, Math.floor(s * w / k * 10) / 10); }
+  function TF(x, y, t, s, b, c, a, w, lo) { return T(x, y, t, sz(t, s, w, lo), b, c, a); }
+  function wrap(t, s, w) { t = String(t == null ? "" : t); if (!t || wid(t, s) <= w) return t ? [t] : []; var best = 0, i; for (i = 1; i < t.length; i++) if (t[i] === " " && wid(t.slice(0, i), s) <= w) best = i; if (!best) for (i = 1; i < t.length; i++) if (wid(t.slice(0, i), s) <= w) best = i; return [t.slice(0, best).trim()].concat(wrap(t.slice(best).trim(), s, w)); }
   function box(x, y, w, h, fill, st, rx) { return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(Math.max(0, w)) + '" height="' + f(h) + '"' + (rx ? ' rx="' + rx + '"' : "") + ' fill="' + fill + '"' + (st ? ' stroke="' + st + '"' : "") + "/>"; }
   function P(d, fill, st, w, ex) { return '<path d="' + d + '" fill="' + (fill || "none") + '"' + (st ? ' stroke="' + st + '" stroke-width="' + (w || 1) + '"' : "") + (ex || "") + "/>"; }
   function C(x, y, r, fill, st, w) { return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + r + '" fill="' + fill + '"' + (st ? ' stroke="' + st + '" stroke-width="' + w + '"' : "") + "/>"; }
@@ -21,15 +26,15 @@
   var D = {};
   D.funnel = function (q) {
     var r = q.r; need(r, 3, 5); var n = r.length, W = function (i) { return 430 - 280 / n * i; }, A = ["#bcd4ec", "#7fb3d6", MID, "#1c3f74", NAVY], K = A.slice(5 - n), o = "";
-    r.forEach(function (x, i) { var y = i * 53, a = W(i), b = W(i + 1); o += P("M" + f(226 - a / 2) + " " + (y + 2) + "H" + f(226 + a / 2) + "L" + f(226 + b / 2) + " " + (y + 50) + "H" + f(226 - b / 2) + "z", K[i]) + T(226, y + 32, x[0], 13.5, 1, i + 5 - n < 2 ? "#1c2f4a" : "#fff") + P("M" + f(226 + (a + b) / 4 + 6) + " " + (y + 27) + "H470", 0, "#aaa", 1, ' stroke-dasharray="3 3"') + T(478, y + 24, x[1], 17, 1, "#1c3f74", "start") + T(478, y + 42, x[2], 12, 0, "#555", "start"); });
+    r.forEach(function (x, i) { var y = i * 53, a = W(i), b = W(i + 1); o += P("M" + f(226 - a / 2) + " " + (y + 2) + "H" + f(226 + a / 2) + "L" + f(226 + b / 2) + " " + (y + 50) + "H" + f(226 - b / 2) + "z", K[i]) + TF(226, y + 32, x[0], 13.5, 1, i + 5 - n < 2 ? "#1c2f4a" : "#fff", 0, (a + b) / 2 - 14) + P("M" + f(226 + (a + b) / 4 + 6) + " " + (y + 27) + "H470", 0, "#aaa", 1, ' stroke-dasharray="3 3"') + TF(478, y + 24, x[1], 17, 1, "#1c3f74", "start", 234) + (wid(x[2], 10) > 234 ? wrap(x[2], 10, 234).slice(0, 2).map(function (t, j) { return T(478, y + 38 + j * 12, t, 10, 0, "#555", "start"); }).join("") : TF(478, y + 42, x[2], 12, 0, "#555", "start", 234, 10)); });
     return svg(n * 53 + 2, o);
   };
   D.donut = function (q) {
     var r = q.r; need(r, 2, 5); var v = r.map(function (x) { return num(x[1], x[0]); }), s = v.reduce(function (a, b) { return a + b; }, 0), K = [NAVY, MID, SKY, "#c7d3de", "#e3e9ef"], L = 2 * Math.PI * 68, o = "", t = "", u = 0;
     if (!(s > 0)) throw new Error("값의 합이 0보다 커야 합니다");
     v.forEach(function (x, i) { var k = x / s; o += '<circle r="68" stroke="' + K[i] + '" stroke-dasharray="' + f(Math.max(0, L * k - .5)) + " " + f(L * (1 - k) + .5) + '" stroke-dashoffset="' + f(-L * u) + '"/>'; var g = 2 * Math.PI * (u + k / 2) - Math.PI / 2; if (k > .04) t += T(145 + 68 * Math.cos(g), 105 + 68 * Math.sin(g), r[i][1], 15, 1, i < 2 ? "#fff" : "#222"); u += k; });
-    var y0 = 105 - (r.length - 1) * 17;
-    r.forEach(function (x, i) { var y = y0 + i * 34; t += box(300, y - 9, 15, 15, K[i]) + T(325, y + 4, x[0], 13.5, 1, "#222", "start") + T(420, y + 4, x[2], 12.5, 0, "#555", "start"); });
+    var y0 = 105 - (r.length - 1) * 17, lx = Math.max(420, 337 + Math.max.apply(0, r.map(function (x) { return wid(x[0], 13.5); })));
+    r.forEach(function (x, i) { var y = y0 + i * 34; t += box(300, y - 9, 15, 15, K[i]) + T(325, y + 4, x[0], 13.5, 1, "#222", "start") + TF(lx, y + 4, x[2], 12.5, 0, "#555", "start", 712 - lx); });
     return svg(205, '<g transform="translate(145 105) rotate(-90)" fill="none" stroke-width="42">' + o + "</g>" + t + T(145, 110, q.leg[0], 14, 1, "#1c3f74"));
   };
   D.dumbbell = function (q) {
@@ -42,14 +47,14 @@
   };
   D.stairs = function (q) {
     var r = q.r; need(r, 3, 5); var n = r.length, w = 688 / n, K = n < 5 ? ["#cfe0ef", SKY, MID, NAVY] : ["#cfe0ef", SKY, "#5d9bd5", MID, NAVY], h = n * 42 + 44, o = "";
-    r.forEach(function (x, i) { var t = h - 44 - i * 42, m = 14 + i * w + w / 2 - 3; o += P("M" + f(14 + i * w) + " " + t + "h" + f(w - 6) + "v" + (h - t) + "h-" + f(w - 6) + "z", K[i]) + T(m, t + 24, x[0], 15.5, 1, i < 2 ? "#1c2f4a" : "#fff") + T(m, t - 10, x[1], 12, 0, "#333") + T(m, t - 27, x[2], 13.5, 1, RED); });
+    r.forEach(function (x, i) { var t = h - 44 - i * 42, m = 14 + i * w + w / 2 - 3; o += P("M" + f(14 + i * w) + " " + t + "h" + f(w - 6) + "v" + (h - t) + "h-" + f(w - 6) + "z", K[i]) + TF(m, t + 24, x[0], 15.5, 1, i < 2 ? "#1c2f4a" : "#fff", 0, w - 14) + TF(m, t - 10, x[1], 12, 0, "#333", 0, w - 8) + TF(m, t - 27, x[2], 13.5, 1, RED, 0, w - 8); });
     return svg(h, o);
   };
   D.serpent = function (q) {
     var r = q.r; need(r, 5, 12); var n = r.length, R = Math.ceil(n / 4), K = [BLUE, "#1c3f74", TEAL], X = [34, 206, 378, 550], d = "M34 42", o = "", i;
     for (i = 0; i < R; i++) { var y = 42 + i * 70, k = Math.min(4, n - i * 4), rt = i % 2 === 0; d += "H" + (i === R - 1 ? (rt ? X[k - 1] + 118 : X[4 - k] + 20) : rt ? 670 : 40); if (i < R - 1) d += "Q" + (rt ? 700 : 10) + " " + y + " " + (rt ? 700 : 10) + " " + (y + 35) + "T" + (rt ? 670 : 40) + " " + (y + 70); }
     o += P(d, 0, "#b7c6d4", 16);
-    r.forEach(function (x, i) { var rr = Math.floor(i / 4), c = rr % 2 ? 3 - i % 4 : i % 4, a = X[c], y = 42 + rr * 70, g = K[Math.min(2, Math.max(0, (parseInt(x[2], 10) || 1) - 1))]; o += C(a, y, 17, g) + T(a, y + 5, i + 1, 14, 1, "#fff") + box(a + 20, y - 20, 106, 40, "#fff", g, 5) + T(a + 73, y - 3, x[0], 12.5, 1) + T(a + 73, y + 13, x[1], 10.8, 0, "#666"); });
+    r.forEach(function (x, i) { var rr = Math.floor(i / 4), c = rr % 2 ? 3 - i % 4 : i % 4, a = X[c], y = 42 + rr * 70, g = K[Math.min(2, Math.max(0, (parseInt(x[2], 10) || 1) - 1))]; o += C(a, y, 17, g) + T(a, y + 5, i + 1, 14, 1, "#fff") + box(a + 20, y - 20, 106, 40, "#fff", g, 5) + TF(a + 73, y - 3, x[0], 12.5, 1, 0, 0, 100, 8.5) + TF(a + 73, y + 13, x[1], 10.8, 0, "#666", 0, 100, 8.5); });
     var H = 42 + (R - 1) * 70 + 34; q.leg.slice(0, 3).forEach(function (t, i) { o += box(430 + i * 92, H, 11, 11, K[i]) + T(446 + i * 92, H + 10, t, 12, 0, "#222", "start"); });
     return svg(H + (q.leg.length ? 20 : 0), o, "#f6f8fa");
   };
@@ -62,7 +67,7 @@
       if (a.r === b.r) { d = "M" + (a.x + w) + " " + (a.y + 19) + "H" + (b.x - 6); h = "M" + (b.x - 7) + " " + (a.y + 15) + "v8l7-4z"; }
       else { var m = b.x + w / 2, ye = up ? b.y + 45 : b.y - 7; d = a.c === b.c ? "M" + m + " " + (up ? a.y : a.y + 38) + "V" + ye : "M" + (a.x + w) + " " + (a.y + 19) + "H" + m + "V" + ye; h = "M" + (m - 4) + " " + ye + "h8l-4 " + (up ? -7 : 7) + "z"; }
       o += P(d, 0, "#66727f", 1.5) + P(h, "#66727f"); });
-    N.forEach(function (a) { o += '<rect x="' + a.x + '" y="' + a.y + '" width="' + w + '" height="38" rx="3" fill="' + (a.hi ? K[a.r] : "#fff") + '" stroke="' + K[a.r] + '" stroke-width="1.5"/>' + T(a.x + w / 2, a.y + 24, a.t, 12.3, 1, a.hi ? "#fff" : "#222"); });
+    N.forEach(function (a) { o += '<rect x="' + a.x + '" y="' + a.y + '" width="' + w + '" height="38" rx="3" fill="' + (a.hi ? K[a.r] : "#fff") + '" stroke="' + K[a.r] + '" stroke-width="1.5"/>' + TF(a.x + w / 2, a.y + 24, a.t, 12.3, 1, a.hi ? "#fff" : "#222", 0, w - 8, 8.5); });
     return svg(L.length * 64 + 4, o);
   };
   D.gantt = function (q) {
@@ -73,20 +78,21 @@
     var X = function (d) { return 182 + (d - s) / (z - s) * 526; }, H = 36 + tk.length * 30.5, o = box(0, 0, 716, 34, "#11213d"), K = [NAVY, BLUE, TEAL, MID];
     for (var m = new Date(s * 864e5); m / 864e5 < z;) { var nx = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1)), a = X(m / 864e5), b = X(nx / 864e5); o += (b - a > 24 ? T((a + b) / 2, 22, m.getUTCMonth() + 1 + "월", 12, 1, "#fff") : "") + P("M" + f(a) + " 0V" + f(H), 0, "#c3ccd5"); m = nx; }
     sh.forEach(function (x) { o += box(X(x[0]), 34, X(x[1]) - X(x[0]), H - 34, "#f7e3e1") + T((X(x[0]) + X(x[1])) / 2, H + 13, x[2], 11, 0, "#c0504d"); });
-    tk.forEach(function (t, i) { var y = 50 + i * 30.5, x, dm = function (x, c) { return P("M" + f(x) + " " + (y - 9) + "l9 9-9 9-9-9z", c); }; o += box(0, y - 15, 176, 29, "#ececec") + T(8, y + 4, t[0], 12.3, 1, "#222", "start") + P("M0 " + (y + 15.5) + "H716", 0, "#d9dee3"); if (t[2] == null) { x = X(t[1]); o += dm(x, ORG); } else { x = X(t[2]); o += box(X(t[1]), y - 7, Math.max(6, x - X(t[1])), 14, K[i % 4], 0, 7); if (t[3]) o += dm(x, RED); } if (t[3]) { var L = x + 14 + t[3].length * 9 > 712; o += T(L ? X(t[1]) - 12 : x + 14, y + 4, t[3], 11.3, 0, RED, L ? "end" : "start"); } });
+    tk.forEach(function (t, i) { var y = 50 + i * 30.5, x, dm = function (x, c) { return P("M" + f(x) + " " + (y - 9) + "l9 9-9 9-9-9z", c); }; o += box(0, y - 15, 176, 29, "#ececec") + TF(8, y + 4, t[0], 12.3, 1, "#222", "start", 164) + P("M0 " + (y + 15.5) + "H716", 0, "#d9dee3"); if (t[2] == null) { x = X(t[1]); o += dm(x, ORG); } else { x = X(t[2]); o += box(X(t[1]), y - 7, Math.max(6, x - X(t[1])), 14, K[i % 4], 0, 7); if (t[3]) o += dm(x, RED); } if (t[3]) { var L = x + 14 + t[3].length * 9 > 712; o += T(L ? X(t[1]) - 12 : x + 14, y + 4, t[3], 11.3, 0, RED, L ? "end" : "start"); } });
     if (due) o += P("M" + f(X(due[0])) + " 34V" + f(H), 0, RED, 1.5, ' stroke-dasharray="4 3"') + T(712, H + 13, due[1], 11, 0, RED, "end");
     return svg(H + 18, o);
   };
   D.timeline = function (q) {
-    var r = q.r; need(r, 3, 6); var n = r.length, st = 600 / (n - 1), w = Math.min(124, st * 1.7), o = P("M24 104H692", 0, "#9fb2c4", 6);
-    r.forEach(function (x, i) { var X = 58 + i * st, u = i % 2 === 0, c = u ? NAVY : MID, y = u ? 8 : 138, l = Math.max(2, Math.min(714 - w, X - w / 2)), m = l + w / 2; o += P("M" + f(X) + " " + (u ? 94 : 114) + "V" + (u ? 70 : 138), 0, c) + C(X, 104, 10, "#fff", c, 5) + box(l, y, w, 62, "#fff", c) + T(m, y + 20, x[0], 13, 1, c) + T(m, y + 37, x[2], 11) + T(m, y + 52, x[3], 11) + T(X, u ? 128 : 86, x[1], 11.5, 1, RED); });
-    return svg(206, o);
+    var r = q.r; need(r, 3, 6); var n = r.length, st = 600 / (n - 1), w = Math.min(150, st * 1.8), L = r.map(function (x) { return wrap(x[2], 11, w - 12).concat(wrap(x[3], 11, w - 12)); });
+    var tall = function (k) { return Math.max.apply(0, [62].concat(L.filter(function (_, i) { return i % 2 === k; }).map(function (l) { return 28 + l.length * 15; }))); }, U = tall(0), B = tall(1), M = U + 42, o = P("M24 " + M + "H692", 0, "#9fb2c4", 6);
+    r.forEach(function (x, i) { var X = 58 + i * st, u = i % 2 === 0, c = u ? NAVY : MID, h = 28 + Math.max(2, L[i].length) * 15 + 4, y = u ? 8 + U - h : M + 34, l = Math.max(2, Math.min(714 - w, X - w / 2)), m = l + w / 2; o += P("M" + f(X) + " " + (u ? M - 10 : M + 10) + "V" + (u ? y + h : y), 0, c) + C(X, M, 10, "#fff", c, 5) + box(l, y, w, h, "#fff", c) + TF(m, y + 20, x[0], 13, 1, c, 0, w - 10) + L[i].map(function (t, j) { return T(m, y + 37 + j * 15, t, 11); }).join("") + T(X, u ? M + 24 : M - 18, x[1], 11.5, 1, RED); });
+    return svg(M + 34 + B + 8, o);
   };
   D.loop4 = function (q) {
     var r = q.r; need(r, 4, 4); var S = [[124, 50], [592, 50], [592, 142], [124, 142]], K = [BLUE, MID, "#1c3f74", TEAL];
     var o = P("M212 50H488M592 84V93M504 142H228M124 108V99", 0, "#9fb2c4", 13) + P("M482 36l21 14-21 14zM578 91h28l-14 16zM234 128l-21 14 21 14zM110 101h28l-14-16z", "#9fb2c4");
-    r.forEach(function (x, i) { var a = S[i][0], b = S[i][1]; o += box(a - 88, b - 34, 176, 68, K[i], 0, 8) + T(a, b - 6, x[0], 14.5, 1, "#fff") + T(a, b + 15, x[1], 11.5, 0, "#fff"); });
-    return svg(182, o + T(358, 38, r[0][2], 12, 1) + T(648, 101, r[1][2], 11, 1) + T(358, 130, r[2][2], 12, 1) + T(70, 101, r[3][2], 11, 1));
+    r.forEach(function (x, i) { var a = S[i][0], b = S[i][1]; o += box(a - 88, b - 34, 176, 68, K[i], 0, 8) + TF(a, b - 6, x[0], 14.5, 1, "#fff", 0, 164) + TF(a, b + 15, x[1], 11.5, 0, "#fff", 0, 166); });
+    return svg(182, o + T(358, 38, r[0][2], 12, 1) + TF(612, 101, r[1][2], 11, 1, 0, "start", 102) + T(358, 130, r[2][2], 12, 1) + TF(104, 101, r[3][2], 11, 1, 0, "end", 102));
   };
   D.riskmap = function (q) {
     var r = q.r; need(r, 2, 8); var st = Math.min(33, 196 / r.length), rd = Math.min(12, st / 2 - .5), F = ["#e8f1e6", "#e8f1e6", "#fdf3d3", "#fbe2c8", "#f3c4bd", "#eaa79d"], o = "", i, j, seen = {}, cnt = {};
@@ -98,7 +104,7 @@
   };
   D.ratio = function (q) {
     var r = q.r; need(r, 2, 7); var u = q.leg[0] == null ? "분" : q.leg[0], v = r.map(function (x) { return num(x[1], x[0]); }), s = v.reduce(function (a, b) { return a + b; }, 0), K = ["#5d9bd5", MID, "#1c3f74", TEAL, GRAY, BLUE, NAVY], x = 3, o = ""; if (!(s > 0) || Math.min.apply(0, v) < 0) throw new Error("값은 0보다 커야 합니다");
-    v.forEach(function (a, i) { var w = a / s * 710; o += box(x, 8, w - 3, 40, K[i]) + T(x + w / 2 - 1, 33, r[i][0], 13, 1, "#fff") + T(x + w / 2 - 1, 66, a.toLocaleString("en-US") + u, 12); x += w; }); return svg(74, o);
+    v.forEach(function (a, i) { var w = a / s * 710; o += box(x, 8, w - 3, 40, K[i]) + TF(x + w / 2 - 1, 33, r[i][0], 13, 1, "#fff", 0, w - 8, 8.5) + T(x + w / 2 - 1, 66, a.toLocaleString("en-US") + u, 12); x += w; }); return svg(74, o);
   };
   function hm(s) { var m = String(s || "").match(/^\s*(\d{1,2})(?::(\d{2}))?\s*$/); if (!m || +m[1] > 24) throw new Error("시각은 9 또는 13:30 처럼 적어 주세요: " + (s || "빈칸")); return +m[1] + (+m[2] || 0) / 60; }
   var PAL = [NAVY, BLUE, MID, TEAL, GRAY, "#dfe5ea"];

@@ -143,7 +143,7 @@
   }
 
   /* ───── 2025~26 수주 제안서식 레이아웃 블록(HTML) ───── */
-  function m(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(.+?)__/g, "<u><strong>$1</strong></u>").replace(/\n/g, "<br>"); }
+  function m(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/__(?=[^\s_])(.+?[^\s_]|[^\s_])__/g, "<u><strong>$1</strong></u>").replace(/\n/g, "<br>"); }
   function ic(n, sz) { return n && ICONS[n] ? '<span class="xi">' + iconHtml(n, sz || 16) + "</span>" : ""; }
   function badge(b) { return b ? '<span class="xbadge">' + esc(b) + "</span>" : ""; }
   // 결론 띠(어두운 바탕, 도식 맨 아래) · 전제 띠(테두리, 도식 맨 위)

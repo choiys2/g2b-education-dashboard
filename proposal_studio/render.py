@@ -25,7 +25,7 @@ def md(s):
     s = escape(str(s or ""))
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"==(.+?)==", r"<mark>\1</mark>", s)
-    s = re.sub(r"__(.+?)__", r"<u><strong>\1</strong></u>", s)
+    s = re.sub(r"__(?=[^\s_])(.+?[^\s_]|[^\s_])__", r"<u><strong>\1</strong></u>", s)
     s = re.sub(r"!!(.+?)!!", r'<span class="hl">\1</span>', s)
     return Markup(s.replace("\n", "<br>"))
 
