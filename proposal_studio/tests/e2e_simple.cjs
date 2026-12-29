@@ -91,6 +91,10 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
   ok('위원 높음 지적이 남으면 점수가 높아도 고침', rc.g === true && rc.g2 === false);
   const wt = await pg.evaluate(async () => { const o = C.sample, on = AUTO.on, bo = AUTO.backoff; let n = 0; C.sample = { json: async () => { if (++n < 6) throw { code: 'rate_limited' }; return { ok: 1 } } }; AUTO.on = true; AUTO.backoff = [0, 0, 0, 0, 0, 0]; let r; try { r = await ask('한도 시험', 'x') } catch (e) { r = e } C.sample = o; AUTO.on = on; AUTO.backoff = bo; return { r, n, m: waitMsg(600, 590) } });
   ok('사용 한도에 걸려도 기다렸다 이어 감', wt.r?.ok === 1 && wt.n === 6 && /10분 뒤/.test(wt.m), JSON.stringify(wt));
+  const ot = await pg.evaluate(() => { const o = S.sections, mk = (h, x) => ({ heading: h, done: true, blocks: [{ type: 'note', items: [x] }] }); const t = JSON.stringify(oneTag({ heading: 'x', blocks: [{ type: 'lead', text: '8일(제안) 처리' }, { type: 'table', rows: [['5명 (제안)', '3건(제안)']] }] }));
+    S.sections = [{ id: '9.1', pages: [mk('매칭 일정 안내', '매칭 하루 400명 × 5일 = 2,000명'), mk('매칭 일정 계산', '매칭 하루 667명 × 3일 = 2,001명')] }]; const f = factsFor('9.1', [1]); S.sections = o; return { t, f } });
+  ok('(제안) 표시는 한 쪽에 한 번', (ot.t.match(/제안/g) || []).length === 1 && ot.t.includes('3건'), ot.t);
+  ok('고칠 때 다른 쪽의 값을 함께 보냄', ot.f.includes('400명') && !ot.f.includes('667명'), ot.f);
   ok('이미 쓴 도식은 다시 고르지 않게', await pg.evaluate(() => figLeft('zz', [{ done: true, blocks: [{ type: 'pyramid' }] }, {}, {}]).includes('[pyramid]')));
   // 어두운 화면·글자 크기
   const small = await pg.evaluate(() => [...document.querySelectorAll('#sm *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('#pv') && parseFloat(getComputedStyle(e).fontSize) < 12).length); ok('12px 미만 글자 없음', small === 0, String(small));

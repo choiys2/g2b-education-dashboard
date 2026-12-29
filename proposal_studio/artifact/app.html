@@ -1401,7 +1401,7 @@ async function runLock(){let n=0;for(const sec of S.sections){let j=JSON.stringi
     if(j!==o){await save(P("sections",sec.id),{pages:JSON.parse(j),updated:nowIso()},true);n++}}return n}
 /* 운영 기준표: 본문을 쓰기 전에 한 번 정하고 모든 절·검수가 같은 값을 쓴다. 실패해도 집필은 한다 */
 const RULES_PROMPT=()=>`너는 공공 제안서의 사업관리자다. 본문을 여러 사람이 나눠 쓰기 전에, 절마다 다르게 쓰면 안 되는 운영 기준을 한 번에 정해 {"rules":[{"k":"항목(12자 안팎)","v":"값 하나와 산식(60자 안팎)","src":"RFP|제안"}],"terms":[["쓸 말","쓰지 말 말"]]} JSON 하나로 답하라.
-rules 는 20~30개. RFP 에 있는 값은 원문 그대로 src "RFP", 없는 값은 현실적인 값 하나를 정하고 src "제안". 범위나 "협의"로 두지 말 것. 이 사업에 있는 일에 대해서만: 착수일과 주요 일정, 대상별 인원과 1인당 담당 수, 회차·시간, 선발 절차와 배점·합격선·소요 시간, 정상·주의·미달을 가르는 기준, 점검 주기와 표본 수, 문의 유형별 첫 답변·처리 기한, 지급일, 설문 문항 수와 목표 점수, 투입 인원과 직책 이름, 보고 시점. 서로 곱하거나 더해 맞아떨어지게 할 것.
+rules 는 28~38개. RFP 에 있는 값은 원문 그대로 src "RFP", 없는 값은 현실적인 값 하나를 정하고 src "제안". 범위나 "협의"로 두지 말 것. 이 사업에 있는 일에 대해서만: 착수일과 주요 일정, 대상별 인원과 1인당 담당 수, 회차·시간, 선발 절차와 배점·합격선·소요 시간, 정상·주의·미달을 가르는 기준, 점검 주기와 표본 수, 문의 유형별 첫 답변·처리 기한, 지급일, 설문 문항 수와 목표 점수, 투입 인원과 직책 이름, 보고 시점, 참여자에게 생기는 변화를 재는 지표와 방법·목표(만족도 말고), 시험·연휴로 쉬는 주와 보강 주, 상담 운영시간, 행사·공모전 접수 기간과 날짜, 여러 회차 수업의 회차별 활동, 직무별 담당 물량(1인당 몇 건), 모든 대상(사업이 둘이면 둘 다)의 모집·선발·안전 확인 방법, 목표값을 그렇게 정한 근거. 서로 곱하거나 더해 맞아떨어지게 할 것.
 terms 는 같은 뜻을 두 가지로 부르기 쉬운 말 3~6쌍. 회사 실적·인력 이름은 넣지 말 것.
 RFP 명세: ${JSON.stringify({rfp:S.spec.rfp,numbers:S.spec.numbers,must:(S.spec.must||[]).map(m=>m.text),toc:S.spec.toc}).slice(0,12000)}
 기획: ${JSON.stringify({win_themes:S.plan.win_themes,answers:S.plan.answers,ideas:S.plan.ideas}).slice(0,6000)}
@@ -1410,7 +1410,7 @@ async function runRules(){if(!C.sample||S.plan?.rules?.length||!S.spec?.toc?.len
   try{const r=await ask("운영 기준 정하기",RULES_PROMPT()),L=((r&&r.rules)||[]).filter(x=>x&&x.k&&x.v).slice(0,32).map(x=>({k:String(x.k).slice(0,40),v:String(x.v).slice(0,140),src:/RFP/i.test(x.src||"")?"RFP":"제안"}));if(!L.length)return;
     const pl=clone(S.plan);pl.rules=L;pl.terms=((r.terms)||[]).filter(x=>Array.isArray(x)&&x.length>1).slice(0,8).map(x=>x.slice(0,2).map(v=>String(v).slice(0,40)));S.plan=pl;await save(P("data","plan"),{plan:pl,at:nowIso()})}
   catch(e){if(["cancelled","sampling_disabled","declined","not_granted"].includes(e?.code))throw e}}
-const rulesText=()=>S.plan?.rules?.length?`운영 기준표(모든 절이 똑같이 씀. 이 표의 값과 다르게 쓰거나 다시 정하지 말 것. 제안 값에는 "(제안)"을 붙임):\n${S.plan.rules.map(x=>`- ${x.k}: ${x.v}${x.src==="제안"?" (제안)":""}`).join("\n")}\n${(S.plan.terms||[]).length?`용어: ${S.plan.terms.map(x=>`'${x[0]}'로 통일('${x[1]}' 쓰지 않음)`).join(", ")}\n`:""}`:"";
+const rulesText=()=>S.plan?.rules?.length?`운영 기준표(모든 절이 똑같이 씀. 이 표의 값과 다르게 쓰거나 다시 정하지 말 것. 제안 값의 "(제안)" 표시는 한 쪽에 한 번만):\n${S.plan.rules.map(x=>`- ${x.k}: ${x.v}${x.src==="제안"?" (제안)":""}`).join("\n")}\n${(S.plan.terms||[]).length?`용어: ${S.plan.terms.map(x=>`'${x[0]}'로 통일('${x[1]}' 쓰지 않음)`).join(", ")}\n`:""}`:"";
 async function runScaffold(){const r=scaffold(S.spec,S.lib||{},S.plan||{});for(const s of S.sections)await C.db.doc(P("sections",s.id)).delete().catch(()=>{});
   for(const s of r.sections)await save(P("sections",s.id),Object.assign(s,{updated:nowIso()}));
   if(S.plan?.staleAt)await save(P("data","plan"),{plan:{...clone(S.plan),staleAt:""},at:nowIso()});
@@ -1760,6 +1760,10 @@ function humanTodo(){const q=S.qa,out=[];const cf=confirmSlots();if(cf.length)ou
 /* ───────── ③ 점검 결과로 문제 절만 고치기 ───────── */
 const FIX_PROMPT=(s,ctx,probs)=>CHECK_PROMPT(s,ctx)+`
 ${rulesText()}다른 절과 값이 어긋난다는 지적은 운영 기준표의 값으로 맞춘다. 표에 없으면 앞 절의 값을 따른다.
+날짜·인원·하루 처리량·회차·기한은 다른 쪽도 쓰는 값이다. 지적을 풀려고 이 값을 새로 바꾸지 말고, 설명·근거·예외 처리를 보태서 푼다.${ctx.facts?`
+다른 쪽에 이미 적힌 값(어긋나면 안 됨):
+${ctx.facts}
+`:""}
 반드시 고칠 문제(점검·검토 결과 — 해당 쪽만 고치고 나머지 쪽은 건드리지 마라):
 ${probs.map((x,i)=>`${i+1}. [${x.cat}] ${x.msg}`).join("\n")}`;
 /* 지적 하나가 어느 쪽 이야기인지 찾는다: 번호 → 제목·문장 → 낱말이 가장 많이 겹치는 쪽 */
@@ -1773,9 +1777,9 @@ async function fixSection(id,probs){const s0=S.sections.find(x=>x.id===id);if(!s
 async function fixPart(id,probs,ix){const s=clone(S.sections.find(x=>x.id===id));
   const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
-  ctx.pick=Object.fromEntries(ix.map(i=>[i,s.pages[i]]));
+  ctx.pick=Object.fromEntries(ix.map(i=>[i,s.pages[i]]));ctx.facts=factsFor(id,ix);
   try{const r=await ask(`${id} 고치기 (${ix.length}쪽)`,FIX_PROMPT(s,ctx,probs.slice(0,18)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
-    const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(ix.includes(i)&&v&&Array.isArray(v.blocks)&&v.blocks.length){pages[i]={...v,eval:v.eval||pages[i].eval,req:pages[i].req||reqCode(v.req),heading:v.heading||pages[i].heading,done:true};n++}}
+    const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(ix.includes(i)&&v&&Array.isArray(v.blocks)&&v.blocks.length){pages[i]={...v,eval:v.eval||pages[i].eval,req:pages[i].req||reqCode(v.req),heading:v.heading||pages[i].heading,done:true};pages[i]=oneTag(pages[i]);n++}}
     await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
   catch(e){S.err=errText(e);return 0}}
 function fixTargets(q){const by={};(q?.issues||[]).forEach(i=>{if(!i.where||!S.sections.find(x=>x.id===i.where)||/빈칸|규격|계산/.test(i.cat))return;if(i.sev==="H"||(i.sev==="M"&&/문체|레이아웃|표현|계량화|맞대 보기|겹치는 쪽|남은 문구/.test(i.cat)))(by[i.where]=by[i.where]||[]).push(i)});
@@ -1856,6 +1860,10 @@ function otherFacts(id,pages,range){const plain=t=>String(t).replace(/\*\*|__|==
     const add=t=>{t=plain(t);if(t.length<8||t.length>170||!/\d/.test(t)||!/[=×÷]|\d\s*(명|시간|분|일|영업일|주|건|회|점|%|원)/.test(t))return;let n=near;W(t).forEach(w=>{if(want.has(w))n++});if(/[=×÷]/.test(t))n+=1;if(n>2)out.push([n,`${s.id} ${t}`])};
     (p.blocks||[]).forEach(b=>{["note","text"].forEach(k=>typeof b[k]==="string"&&b[k].split(/(?<=[.。])\s|\n/).forEach(add));if(b.type==="table")(b.rows||[]).forEach(r=>Array.isArray(r)&&r.some(c=>/[=×÷]/.test(String(c)))&&add(r.join(" | ")));if(b.type==="note")(b.items||[]).forEach(x=>typeof x==="string"&&add(x))})}));
   const seen=new Set();let n=0;return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(t=>!seen.has(t)&&seen.add(t)&&(n+=t.length)<3200).join("\n")}
+/* 고칠 쪽과 가까운 다른 쪽의 값. 고칠 쪽 자신의 값은 뺀다 */
+function factsFor(id,ix){const s=S.sections.find(x=>x.id===id);if(!s)return "";const rest=s.pages.filter((p,i)=>!ix.includes(i)),want=ix.map(i=>s.pages[i]).filter(Boolean);return otherFacts(id,[...rest,...want],[rest.length,rest.length+want.length])}
+/* "(제안)" 표시는 한 쪽에 처음 한 번만 남긴다 */
+function oneTag(p){let n=0;const go=x=>typeof x==="string"?x.replace(/\s?\(제안\)/g,m=>n++?"":m):Array.isArray(x)?x.map(go):x&&typeof x==="object"?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,["src","type"].includes(k)?v:go(v)])):x;return {...p,blocks:go(p.blocks||[])}}
 const FIGN={pyramid:"층 피라미드",hub:"가운데 원",cycle:"순환 고리",org:"조직도",gantt:"일정 막대",steps:"단계 카드",process:"화살표 단계",chevrons:"화살표 줄",seq:"주고받기",line:"추이선",board:"판 도식",roof:"지붕"};
 const NOFIG=new Set(["lead","headbar","pill","bullets","table","kv","callout","note","summary","images","photo","lesson","kpis","stats","cards","html"]);
 function figUse(pages){const c={};(pages||[]).forEach(p=>(p.blocks||[]).forEach(b=>{if(!b||NOFIG.has(b.type))return;const k=b.type==="fig"?"fig:"+b.fig:b.type;c[k]=(c[k]||0)+1}));return c}
@@ -1948,7 +1956,7 @@ async function draftOne(id){
   try{await planPages(s,ctx,pages).catch(e=>{if(["cancelled","sampling_disabled","declined","rate_limited","not_granted"].includes(e?.code))throw e}); /* 쪽 목록이 실패해도 초안은 쓴다 */
     for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");ctx.scope=otherScope(id).slice(0,3500);ctx.figLeft=figLeft(id,pages);ctx.facts=otherFacts(id,pages,[a,b]);
       const r=await ask(`${id} 초안 (${a+1}~${b}/${n}쪽)`,SECTION_PROMPT(s,[a,b],ctx));const got=(r&&r.pages)||[];if(!got.length)throw {code:"invalid_json"};
-      const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});if(p.req)p.req=reqCode(p.req);p.done=true;pages[a+i]=p;fresh.add(a+i)});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
+      const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});if(p.req)p.req=reqCode(p.req);p.done=true;pages[a+i]=oneTag(p);fresh.add(a+i)});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
       await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString(),written:new Date().toISOString()},true)}
     if(!AUTO.stop)await fillUp(s,ctx,pages,resume?fresh:null).catch(()=>{}); /* 채움 손질이 실패해도 초안은 남긴다 */
     await touch({stage:"집필"})}
