@@ -89,6 +89,8 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
   const rc = await pg.evaluate(() => { const o = S.plan.rules; S.plan.rules = [{ k: '지급일<b>', v: '매월 15일', src: '제안' }, { k: '회차', v: '10회', src: 'RFP' }]; const x = rulesCard(), q = S.goldfish; S.plan.rules = o; S.goldfish = { reviewers: [{ issues: [{ sev: 'H' }] }] }; const g = gfOpen(); S.goldfish = { ...S.goldfish, applied: true }; const g2 = gfOpen(); S.goldfish = q; return { x, g, g2 } });
   ok('운영 기준표를 사람이 볼 수 있음', /제안 1개 · RFP 1개/.test(rc.x) && rc.x.includes('지급일&lt;b&gt;'), rc.x);
   ok('위원 높음 지적이 남으면 점수가 높아도 고침', rc.g === true && rc.g2 === false);
+  const wt = await pg.evaluate(async () => { const o = C.sample, on = AUTO.on, bo = AUTO.backoff; let n = 0; C.sample = { json: async () => { if (++n < 6) throw { code: 'rate_limited' }; return { ok: 1 } } }; AUTO.on = true; AUTO.backoff = [0, 0, 0, 0, 0, 0]; let r; try { r = await ask('한도 시험', 'x') } catch (e) { r = e } C.sample = o; AUTO.on = on; AUTO.backoff = bo; return { r, n, m: waitMsg(600, 590) } });
+  ok('사용 한도에 걸려도 기다렸다 이어 감', wt.r?.ok === 1 && wt.n === 6 && /10분 뒤/.test(wt.m), JSON.stringify(wt));
   ok('이미 쓴 도식은 다시 고르지 않게', await pg.evaluate(() => figLeft('zz', [{ done: true, blocks: [{ type: 'pyramid' }] }, {}, {}]).includes('[pyramid]')));
   // 어두운 화면·글자 크기
   const small = await pg.evaluate(() => [...document.querySelectorAll('#sm *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('#pv') && parseFloat(getComputedStyle(e).fontSize) < 12).length); ok('12px 미만 글자 없음', small === 0, String(small));
