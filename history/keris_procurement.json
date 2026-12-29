@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-29",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -10801,6 +10801,24 @@
    "method": "수의계약",
    "award": "수의시담-수의시담",
    "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01922507&bidPbancOrd=000"
+  },
+  "R26BK01926476-000": {
+   "no": "R26BK01926476",
+   "ord": "000",
+   "t": "교육기관 정보시스템 보안 취약점 점검 컨설팅 용역(재공고)",
+   "kind": "용역",
+   "cat": "연구·컨설팅",
+   "rel": false,
+   "ntce": "한국교육학술정보원",
+   "dmnd": "한국교육학술정보원",
+   "d": "2026-12-28",
+   "close": "2027-01-08 10:00",
+   "open": "2027-01-08 11:00",
+   "budget": 251000000,
+   "est": 228181818,
+   "method": "제한경쟁",
+   "award": "협상에의한계약-협상에 의한 낙찰자 결정(SW사업)",
+   "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01926476&bidPbancOrd=000"
   }
  },
  "opening": {
@@ -17783,6 +17801,16 @@
    "first": "주식회사 퓨전소프트",
    "first_amt": 90000000,
    "first_rate": "99.438"
+  },
+  "R26BK01904134-000": {
+   "t": "교육기관 정보시스템 보안 취약점 점검 컨설팅 용역",
+   "kind": "용역",
+   "d": "2026-12-28",
+   "n": 0,
+   "status": "유찰",
+   "first": "",
+   "first_amt": null,
+   "first_rate": ""
   }
  },
  "awards": {
@@ -26654,9 +26682,7 @@
  "status": {
   "covered_days": 1095,
   "target_days": 1095,
-  "diag": [
-   "getScsbidListSttusThngPPSSrch/ntceInsttCd 2026-11: 네트워크 오류: <urlopen error _ssl.c:994: The handshake operation timed out> url=https://apis.data.go.kr/1230000/as/ScsbidInfo"
-  ],
+  "diag": [],
   "fields": {
    "bid": [
     "VAT",
