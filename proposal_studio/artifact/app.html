@@ -331,7 +331,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 const THEMES = /*@THEMES*/[];
 const PATTERNS = /*@PATTERNS*/[];
 const DOC_CSS = /*@DOC_CSS*/"";
-const TIGHT_CSS=".pg.tight .body>*{zoom:.93}"; /* 조금 넘친 쪽은 글을 덜기 전에 7%만 줄인다 */
+const TIGHT_CSS=".pg.tight .body>*{zoom:.93}.pg.t2 .body>*{zoom:.88}"; /* 조금 넘친 쪽은 글을 덜기 전에 7%만 줄인다 */
 const PLAYBOOK = /*@PLAYBOOK*/"";
 const RULES = /*@RULES*/"";  /* 제안서 표준 스킬에서 빌드할 때 가져옴: 스킬을 고치면 다시 빌드 */
 const BAR = /*@BAR*/{};      /* 잘 만든 원본에서 잰 기준(숫자만): quality_bar.py */
@@ -492,7 +492,7 @@ function renderDoc(doc,mode,tid){
   const ft=p=>v24?`<div class="ft v24"><span class="cl">${h(m.client)}</span><span class="pn">${h(p.plabel||p.pno)}</span><span class="lg">${lg.length?`<img src="${lg[0]}" alt="">`:h(m.bidder)}</span></div>`:`<div class="ft"><span>${h(m.short||m.title)}</span><span>${p.pno}</span></div>`;
   const html=pagesFor(doc,mode,t.style==="std"?"v24":t.style).map(p=>{
     if(p.kind==="cover"&&v24)return `<section class="pg cover v24"><div class="top"><span class="cl">${h(m.client)}</span>${lg.length?`<span class="lgs">${lg.map(l=>`<img src="${l}" alt="">`).join("")}</span>`:""}</div><div class="card"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}<div class="date">${mode==="summary"?"제안요약서":"제/안/서"} &nbsp;${h(m.date)}</div><div class="who">${h(m.bidder)}</div></div><div class="art">${deco}</div></section>`;
-    if(p.kind==="content"&&v24&&p.chno)return `<section class="pg${p.tight?" tight":""}" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd v24"><span class="hex">${h(p.chno)}</span><h1>${h(p.chtitle)}</h1><span class="pill">${h(m.short||m.title)}</span></div><div class="body"><div class="sect">${p.snum}. ${h(p.stitle)}</div>${p.heading?`<div class="ph v24">${p.snum}.${p.spi} ${md(p.heading)}${reqCode(p.req)&&t.style==="std"?`<span class="reqtag">대응 요구사항 <b>${h(reqCode(p.req))}</b></span>`:p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div>${ft(p)}</section>`;
+    if(p.kind==="content"&&v24&&p.chno)return `<section class="pg${p.tight?" tight t"+p.tight:""}" data-sid="${h(p.sid)}" data-pno="${p.pno}"><div class="hd v24"><span class="hex">${h(p.chno)}</span><h1>${h(p.chtitle)}</h1><span class="pill">${h(m.short||m.title)}</span></div><div class="body"><div class="sect">${p.snum}. ${h(p.stitle)}</div>${p.heading?`<div class="ph v24">${p.snum}.${p.spi} ${md(p.heading)}${reqCode(p.req)&&t.style==="std"?`<span class="reqtag">대응 요구사항 <b>${h(reqCode(p.req))}</b></span>`:p.eval&&showEval?`<span class="evtag">평가항목: ${h(p.eval)}</span>`:""}</div>`:""}${(p.blocks||[]).map(block).join("")}</div>${ft(p)}</section>`;
     if(p.kind==="cover")return `<section class="pg cover ${dark?"dark":""}"><div class="top"><span>${h(m.client)}</span><span>${h(label)}</span></div><div class="title"><h1>${h(m.title).replace(/\n/g,"<br>")}</h1>${m.subtitle?`<div class="sub">${h(m.subtitle)}</div>`:""}</div><div class="date">${h(m.date)}</div><div class="who">${h(m.bidder)}</div>${t.logos==="visang"&&LOGOS.length&&!m.blind?`<div class="logos">${LOGOS.map(l=>`<img src="${l}" alt="">`).join("")}</div>`:""}<div class="art">${deco}</div></section>`;
     if(p.kind==="toc")return `<section class="pg toc"><div class="tocband"><h1>목차</h1><p>${h(String(m.title||"").replace(/\n/g," "))}</p></div><div class="body" style="padding-top:8mm">${p.chapters.map(ch=>`<div><div class="chp">${h(ch.no)}. ${h(ch.title)}</div>${ch.sections.map(s=>`<div class="row"><span>${h(s.no)}. ${h(s.title)}</span><span class="dots"></span><span>${s.page||""}</span></div>`).join("")}</div>`).join("")}</div></section>`;
     if(p.kind==="divider")return `<section class="pg divider ${v24?"v24":""}"><div class="deco">${deco}</div><div class="no">${h(p.no)}</div><h2>${h(p.title)}</h2><ol>${p.sections.map((s,i)=>`<li><span>${i+1}</span>${h(s.title)}</li>`).join("")}</ol></section>`;
@@ -576,7 +576,8 @@ function chains(t){const N="(\\d[\\d,]*(?:\\.\\d+)?)\\s?(%|[가-힣]{0,5})",out=
     const v=(n,u)=>numOf(n)*(u==="%"?.01:WON[u]||1),parts=[...m[3].matchAll(new RegExp(N,"g"))];
     out.push({text:m[0].trim(),base:numOf(m[1]),pct:parts.some(p=>p[2]==="%"),value:parts.reduce((a,p)=>a*v(p[1],p[2]),v(m[1],m[2]))/(min||1),said:m[6]==null?null:v(m[6],m[7])})}return out}
 /* 기수별·1인당·예시·"이상"처럼 총량이 아닌 숫자는 RFP 기준값과 견주지 않는다 */
-const numAside=(t,i,n)=>/^\s*(이상|이하|이내|미만|초과|씩|중\s|당\s|÷|×|\()/.test(t.slice(i+n,i+n+6))||/(기수별|기수당|1기|2기|인당|예시|가상|÷|×)\s*[^\d]{0,6}$/.test(t.slice(Math.max(0,i-10),i));
+const numAside=(t,i,n,label)=>{if(label){const w=(String(label).replace(/\([^)]*\)/g,"").match(/[가-힣]{2,}/g)||[]),x=t.slice(Math.max(0,i-30),i+n+30).replace(/\s/g,"");if(w.length>1&&w.filter(k=>x.includes(k)).length<Math.min(3,w.length))return true}return numAside0(t,i,n)};
+const numAside0=(t,i,n)=>/^\s*(이상|이하|이내|미만|초과|씩|중\s|당\s|÷|×|\()/.test(t.slice(i+n,i+n+6))||/(기수별|기수당|1기|2기|인당|예시|가상|÷|×)\s*[^\d]{0,6}$/.test(t.slice(Math.max(0,i-10),i));
 const won0=n=>Math.round(n).toLocaleString();
 function calcIssues(secs,doc){const o=[],all=secs.map(s=>s.text).join("\n");
   for(const s of secs)for(const c of chains(s.text)){if(c.said!=null&&Math.abs(c.value-c.said)>Math.max(1,c.value*.01))o.push(["H",s.id,`계산이 틀림: ${c.text} → 다시 곱하면 ${won0(c.value)}`]);
@@ -602,7 +603,7 @@ function otherBiz(secs){const cur=[S.p?.title,S.spec?.rfp?.title,S.rfp?.text,JSO
   secs.forEach(s=>{const t=s.text.replace(/\s/g,"");names.forEach(n=>{if(t.includes(n))o.push(["H",s.id,`다른 프로젝트 이름 '${n.slice(0,30)}'이 남아 있음`])});
     for(const m of s.text.matchAll(/[「『]([^」』\n]{6,50}(?:사업|용역|위탁))[」』]/g))if(!cur.includes(m[1].replace(/\s/g,"")))o.push(["M",s.id,`'${m[1]}'은 이 RFP와 회사 자료에 없는 사업 이름 — 맞는지 확인`])});return o}
 const QTY=/\d[\d,.]*\s*(%|명|개교|개|회|건|억|만|천|원|점|시간|차시|분|일|주|개월|배|단계|권역|종)/g;
-function texts(x,out=[]){if(typeof x==="string")out.push(x);else if(Array.isArray(x))x.forEach(v=>texts(v,out));else if(x&&typeof x==="object")Object.entries(x).forEach(([k,v])=>{if(!["type","src","icon","cols","widths","center","ratio","height","on","alt","eval","credit","src_kind","src_url","lib_id","fixes","review"].includes(k))texts(v,out)});return out}
+function texts(x,out=[]){if(typeof x==="string")out.push(x);else if(Array.isArray(x))x.forEach(v=>texts(v,out));else if(x&&typeof x==="object")Object.entries(x).forEach(([k,v])=>{if(!["type","src","icon","cols","widths","center","ratio","height","on","alt","eval","credit","src_kind","src_url","lib_id","fixes","review","fig","color","tone"].includes(k))texts(v,out)});return out}
 const has=(kw,t)=>{try{if(new RegExp(kw).test(t)||new RegExp(kw.replace(/ /g,"")).test(t.replace(/\s+/g,"")))return true}catch(e){if(t.includes(kw))return true}
   const ws=String(kw).split(/[\s·,()\/]+/).map(w=>w.replace(/(하기|하는|해서|으로|에서|[을를이가은는의과와])$/,"")).filter(w=>w.length>1);return ws.length>1&&ws.every(w=>t.includes(w))};
 /* AI 티 문체(한국어 윤문 규칙 중 제안서 개조식에 맞는 것, 규칙 기반·비용 0). qa.py STYLE 과 같은 목록 */
@@ -620,11 +621,12 @@ function runQA(doc,spec,overflow){
   const nch=doc.chapters.length,total=2+(doc.crossref?.length?1:0)+nch+secs.reduce((a,s)=>a+s.pages+s.ev,0),counted=total-secs.reduce((a,s)=>a+s.ev,0);
   const content=secs.reduce((a,s)=>a+s.pages,0);if(spec.page_limit&&content>spec.page_limit)add("H","규격",`본문 ${content}쪽 > 한도 ${spec.page_limit}쪽(표지·목차·간지 제외 기준, 포함하면 ${counted}쪽), 쪽수 맞추기로 줄임`);
   (overflow||[]).forEach(o=>add("H","디자인",`${o.pno}쪽 내용이 페이지 밖으로 넘침`,o.sid));
-  secs.forEach(s=>{new Set((isBlind()?s.text.replace(/○{2,}/g,""):s.text).match(PH)||[]).forEach(m=>add("H","빈칸",`자리표시 '${m}' 남아 있음`,s.id));
+  const fill=[];secs.forEach(s=>{new Set((isBlind()?s.text.replace(/○{2,}/g,""):s.text).match(PH)||[]).forEach(m=>m==="[확인]"&&fill.push(s.id));new Set(((isBlind()?s.text.replace(/○{2,}/g,""):s.text).match(PH)||[]).filter(m=>m!=="[확인]")).forEach(m=>add("H","빈칸",`자리표시 '${m}' 남아 있음`,s.id));
     {const hits=STYLE_RX.map(([k,rx])=>[k,(s.text.match(rx)||[]).length]).filter(x=>x[1]);const tot=hits.reduce((x,y)=>x+y[1],0);
       if(tot)add(tot>=5?"M":"L","문체",`AI 티 표현 ${tot}건(${hits.map(x=>x[0]+" "+x[1]).join(", ")}) — 'Claude 검수'로 고침`,s.id)}
     if(spec.vague_banned!==false)new Set(s.text.match(VAGUE)||[]).forEach(m=>add("M","표현",`모호한 표현 '${m}'`,s.id));
     const q=(s.text.match(QTY)||[]).length;if(s.pages&&q<3*Math.min(s.pages,3)&&!PH1.test(s.text))add("M","계량화",`근거 수치가 적음(${q}개)`,s.id)});
+  if(fill.length)add("H","빈칸",`사람이 채울 '[확인]' 값이 남아 있음(${[...new Set(fill)].join(", ")} 절)`);
   secs.forEach(s=>{new Set(s.text.match(ALIEN)||[]).forEach(m=>add("M","맞대 보기",`다른 용역의 말 '${m}' — 이 사업에 맞는 말로 바꾸기`,s.id));badPct(s.text).forEach(m=>add("H","맞대 보기",`증감률이 틀림: ${m}`,s.id))});
   calcIssues(secs,doc).forEach(([v,id,m])=>add(v,"계산",m,id));otherBiz(secs).slice(0,8).forEach(([v,id,m])=>add(v,"남은 문구",m,id));
   secs.forEach(s=>new Set(s.text.match(MEMO_RX)||[]).forEach(m=>add("H","남은 문구",`작업 메모 '${m}'이 남아 있음`,s.id)));
@@ -636,7 +638,7 @@ function runQA(doc,spec,overflow){
       if(sig&&sig===prev){run++;if(run===2)add("M","레이아웃",`같은 블록 구성(${ty.slice(0,4).join("·")}…)이 3쪽 넘게 이어짐 — 표·사진·도식 쪽을 섞기`,sec.id)}else{run=0}prev=sig;
       if(ty.length&&!ty.some(t=>EVB.has(t)))(bare[sec.id]=bare[sec.id]||[]).push(pg.heading||"")})));
     Object.entries(bare).forEach(([sid,hs])=>add("L","근거",`표·수치·도식·사진 없는 쪽 ${hs.length}개(${hs.slice(0,3).join(", ")}${hs.length>3?"…":""})`,sid))}
-  (spec.numbers||[]).forEach(n=>{const vals={};secs.forEach(s=>{try{for(const m of s.text.matchAll(new RegExp(n.pattern,"g"))){if(numAside(s.text,m.index,m[0].length))continue;const v=(m[1]||"").replace(/,/g,"");(vals[v]=vals[v]||[]).push(s.id)}}catch(e){}});
+  (spec.numbers||[]).forEach(n=>{const vals={};secs.forEach(s=>{try{for(const m of s.text.matchAll(new RegExp(n.pattern,"g"))){if(numAside(s.text,m.index,m[0].length,n.label))continue;const v=(m[1]||"").replace(/,/g,"");(vals[v]=vals[v]||[]).push(s.id)}}catch(e){}});
     const bad=Object.entries(vals).filter(([v])=>v&&v!==String(n.value));if(bad.length)add("H","수치",`${n.label}: RFP 기준 ${n.value}${n.unit||""} — 다른 값 ${bad.map(([v,w])=>`${v}(${[...new Set(w)].join(",")})`).join("; ")}`)});
   const evs=(spec.eval||[]).filter(e=>(e.sections||[]).length),sp={};evs.forEach(e=>e.sections.forEach(i=>sp[i]=(sp[i]||0)+e.points/e.sections.length));
   const tp=evs.reduce((a,e)=>a+e.points,0)||1,cp=Object.keys(sp).reduce((a,i)=>a+(by[i]?.pages||0),0)||1,alloc=[];
@@ -731,12 +733,12 @@ RFP 앞부분: """${rfpForPrompt(rfp).slice(0,25000)}"""`;
 const BLOCK_DOC=`쪽 = {"heading":"쪽 제목","icon":"비움","eval":"평가항목(배점) — 그대로 유지","blocks":[...]}. 블록 type: lead{text}·headbar{text}·pill{text}·bullets{title?,items:[문자열|{text,sub}]}·table{title?,head:[],rows:[[]],widths?,center?:[열번호],note?}·kv{rows:[[키,값,키,값]]}·cards{cols,items:[{icon,tag,title,body}]}·kpis{items:[{value,unit,label,note}]}·process{steps:[{title,body}]}·gantt{cols:[],rows:[{label,on:[열번호1부터],alt?}],note?}·lesson{meta:[[키,값,키,값]],sessions:[{title,goal,rows:[[단계,시간,활동,키워드]]}]}·callout{title,text}·org{root,root_sub,teams:[{title,body}]}·images{cols,height,items:[{caption}]}·note{items:[문자열]}(※ 기준·출처·한계)·stats{items:[{title,body}]}·summary{text}(표 아래 명사형 한 줄)·원본 양식 도식(순서·일정·추이는 먼저 고려): seq{actors:[2~5명],msgs:[{from,to,text}] 번호는 0부터, 같으면 스스로 하는 일}(기관·사람 사이 절차) · chevrons{rows:[{when,title,body}]}(때→하는 일) · line{labels:[],values:[],unit}(계획 추이·누적) · headbar{text}(덩어리마다 파란 제목 띠: lead → headbar → 도식 → 표 순서) · 표준안 도식(먼저 고려): fig{fig:"funnel|donut|ratio|bars|dumbbell|stairs|serpent|loop4|riskmap|timeline|gantt",text:"한 줄에 하나, 칸은 |"} · 그 밖의 도식: cycle{center,items:[{title,body,icon}]}(PDCA·환류) · hub{center,items:[{title,body}]}(추진체계) · roadmap{now?,items:[{when,title,body,key?}]}(일정 흐름) · pyramid{items:[{title,body}]}(위계, 첫 항목이 꼭대기) · venn{center,items:[{title,body}] 2~3개}(결합 효과) · funnel{items:[{title,value,body}]}(모집·선정 규모) · bars{title,unit,items:[{label,value,hi?}]}(실적·수치 비교, 실제 값만) · donut{center,items:[{label,value}]}(구성비) · 수주작 레이아웃: steps{title,premise?,items:[{title,en?,icon,sub?,checks:[],hi?,badge?}],result}(단계 카드열) · vflow{title,items:[{step,title,owner,chips?,body,icon,hi?,badge?}],result}(수직 개발·검토 흐름) · numcards{title,items:[{title,body,icon,hi?,badge?}]}(차별성 4~6개) · tracks{head,items:[{title,steps:[{role,when,title}]}],result}(병렬 추진 트랙) · members{items:[{name,lead?,summary,points:[]}]}(컨소시엄) · versus{left_title,left:[],right_title,right:[],result?}(기존 대비) · band{text,tone?}(결론 띠) · arch{top,mid_left?,mid,mid_right?,pillars:[{title,body,icon}],base}(지붕형: 사업 이해·목표 체계) · pair{left,center,right,rows:[[{title,items:[]},{title,items:[]}]]}(발주기관↔제안사 협업 약속). 도식 제목은 핵심어만 ==강조==, 도식 아래 결론 띠 1줄, 강조 카드(hi)는 도식당 1개, 본문 핵심 구는 __밑줄 굵게__. 도식은 한 쪽에 1~2개, 큰 도식(cycle·hub·venn)은 전폭. 카드·도식 icon 은 아이콘 이름만: ${ICON_NAMES}. 이모지 금지. 글자 안 **굵게**, ==형광펜== 가능. A4 한 쪽 = 블록 4~6개, 표 행 12개 이하.`;
 const SECTION_PROMPT=(sec,range,ctx)=>`너는 공공 제안서 집필가다. 아래 절의 ${range[0]+1}~${range[1]}번째 쪽을 완성해 {"pages":[쪽...]} JSON 하나로 답하라(정확히 ${range[1]-range[0]}쪽).
 집필 원칙: ${PLAYBOOK}
-표준 규칙(스킬):\n${RULES}\n쪽 채움 기준: 한 쪽에 글자 ${BAR.chars_mid||800}자 안팎, 수치 ${BAR.nums||20}개 이상, 아래 여백 없이. 인원·회차·기간은 RFP 값에서 계산해 보여 줌(예: 대상 ÷ 조 = 횟수). RFP·제안사 정보에 없는 값은 "(제안)"을 붙임.\n골격의 point·proof·form 이 있으면 그대로 그 쪽의 주장·증거·그림으로 씀.\n추가 규칙: 모든 쪽은 heading + 첫 블록 lead(이 쪽의 설명글) + 근거 블록(표·수치·도식) 1개 이상. lead 는 이 쪽에서 다루는 것 → 운영 방법 → 그렇게 정한 이유를 잇는 자연스러운 2~3문장(~합니다)으로 쓰고, 뚝뚝 끊은 문장·격언·비유·"우리는"·굵은 마무리는 금지. 그 밖의 블록은 개조식(~함/~임). 모호표현 금지. 숫자는 RFP 기준값과 일치. 회사 실적·인력·강사 실명은 제안사 정보에 있는 것만, 없으면 '[확인] 항목명'으로 남긴다. 절마다 callout(title "Key Point") 1개(이 묶음에 아직 없으면). 이미 쓴 쪽 제목과 겹치지 말 것. 돈이 드는 약속은 담당·시기·수량을 함께 적고, 예산에 없으면 '자체 부담'으로 표시. 다른 용역의 품질·재난 양식(성능 시험, 시스템 복구 등)을 옮겨 쓰지 말 것. 앞 쪽의 머리 문장을 되풀이하지 말 것.
+표준 규칙(스킬):\n${RULES}\n쪽 크기: lead 1개 + 도식 1개 + 표 2개(두 표를 합쳐 12줄)까지가 한 쪽에 들어감. 더 쓰면 뒤가 잘려 나가므로 넘기지 말 것.\n쪽 채움 기준: 한 쪽에 글자 ${BAR.chars_mid||800}자 안팎, 수치 ${BAR.nums||20}개 이상, 아래 여백 없이. 인원·회차·기간은 RFP 값에서 계산해 보여 줌(예: 대상 ÷ 조 = 횟수). RFP·제안사 정보에 없는 값은 "(제안)"을 붙임.\n골격의 point·proof·form 이 있으면 그대로 그 쪽의 주장·증거·그림으로 씀.\n추가 규칙: 모든 쪽은 heading + 첫 블록 lead(이 쪽의 설명글) + 근거 블록(표·수치·도식) 1개 이상. lead 는 이 쪽에서 다루는 것 → 운영 방법 → 그렇게 정한 이유를 잇는 자연스러운 2~3문장(~합니다)으로 쓰고, 뚝뚝 끊은 문장·격언·비유·"우리는"·굵은 마무리는 금지. 그 밖의 블록은 개조식(~함/~임). 모호표현 금지. 숫자는 RFP 기준값과 일치. 회사 실적·인력·강사 실명은 제안사 정보에 있는 것만, 없으면 '[확인] 항목명'으로 남긴다. 절마다 callout(title "Key Point") 1개(이 묶음에 아직 없으면). 이미 쓴 쪽 제목과 겹치지 말 것. 돈이 드는 약속은 담당·시기·수량을 함께 적고, 예산에 없으면 '자체 부담'으로 표시. 다른 용역의 품질·재난 양식(성능 시험, 시스템 복구 등)을 옮겨 쓰지 말 것. 앞 쪽의 머리 문장을 되풀이하지 말 것.
 ${BLOCK_DOC}
 절: ${sec.id} ${sec.title} (평가: ${ctx.evals||"-"}) / 반드시 다룰 것: ${ctx.must||"-"}
 이 절의 다른 쪽 제목: ${ctx.others||"-"}
 다른 절이 이미 다룬 쪽(되풀이하지 말고 필요하면 '2.1 참고'처럼 짧게 가리킴): ${ctx.scope||"-"}
-${range[0]===0?figPrompt(sec.id):""}${ctx.figLeft||""}골격(이 범위, 그대로 따르지 않아도 됨): ${JSON.stringify(sec.pages.slice(range[0],range[1])).slice(0,12000)}
+${ctx.facts?`이미 정한 계산과 기준값(같은 일을 다시 계산하지 말고 이 값을 그대로 쓸 것. 인원·시간·건수·기한이 이 값과 어긋나면 안 됨):\n${ctx.facts}\n`:""}${range[0]===0?figPrompt(sec.id):""}${ctx.figLeft||""}골격(이 범위, 그대로 따르지 않아도 됨): ${JSON.stringify(sec.pages.slice(range[0],range[1])).slice(0,12000)}
 기획: ${JSON.stringify({one_liner:ctx.plan.one_liner,win_themes:ctx.plan.win_themes,answers:ctx.plan.answers,ideas:(ctx.plan.ideas||[]).filter(i=>i.status!=="보류"),areas:ctx.plan.areas,area_topics:ctx.plan.area_topics}).slice(0,12000)}
 ${kickPrompt()}${learnPrompt()}RFP 명세: ${JSON.stringify({rfp:ctx.spec.rfp,numbers:ctx.spec.numbers,forbid:ctx.spec.forbid,joint_bid:ctx.spec.joint_bid}).slice(0,4000)}
 제안사 정보: ${JSON.stringify(ctx.lib||{}).slice(0,6000)}
@@ -1108,7 +1110,7 @@ function effortRows(){const sp=S.spec||{},by=Object.fromEntries(S.sections.map(s
   const ev=(sp.eval||[]).filter(e=>(e.sections||[]).length),tp=ev.reduce((a,e)=>a+e.points,0)||1,tot=S.sections.reduce((a,s)=>a+(s.pages||[]).length,0)||Math.floor((sp.page_limit||100)*.85);
   return ev.map(e=>{const pg=e.sections.reduce((a,i)=>a+(by[i]?.pages?.length||0)/Math.max(1,ev.filter(x=>x.sections.includes(i)).length),0),d=e.sections.reduce((a,i)=>a+dg(by[i]),0);
     const wp=tot*e.points/tp,wd=Math.max(1,Math.ceil(e.points/5));return {item:e.item,points:e.points,pages:pg,want:wp,diag:d,wantD:wd,warn:pg<wp*.6||d<wd}})}
-function docDigest(max=48000){const out=[];for(const s of S.sections){const t=texts(s.pages).join(" ").replace(/\s+/g," ");out.push(`[${s.id} ${s.title}] ${t.slice(0,Math.max(600,Math.floor(max/Math.max(1,S.sections.length))))}`)}return out.join("\n").slice(0,max)}
+function docDigest(max=48000){const out=[],T=S.sections.map(s=>(s.pages||[]).map(p=>texts(p).join(" ").replace(/\*\*|__|==|!!/g,"").replace(/\s+/g," "))),all=T.flat().reduce((a,t)=>a+t.length,0),k=Math.min(1,max*.97/Math.max(1,all));S.sections.forEach((s,i)=>{const t=T[i].map(x=>k<1?x.slice(0,Math.max(150,Math.floor(x.length*k))):x).join(" / ");out.push(`[${s.id} ${s.title}] ${t}`)});return out.join("\n").slice(0,max)}
 const REVIEW_PROMPT=()=>`너는 공공 입찰 제안서 평가위원 3명이다: ① 교육학 교수(이론·타당성) ② 현장 교사(실행 가능성·학교 맥락) ③ 발주기관 실무자(요구사항 충족·관리 가능성).
 아래 평가표의 각 항목을 심사기준 문장 그대로 적용해 각 위원이 배점 안에서 점수를 매겨라. 근거 없는 칭찬 금지, 빈칸·[작성]·[확인]이 남은 항목은 낮게.
 JSON 하나로: {"items":[{"item":"평가항목","points":배점,"scores":[교수,교사,실무자],"why":"감점 이유 한 줄","fix":"점수를 올릴 구체 수정 한 줄(어느 절에 무엇을)"}],"top_fixes":["가장 효과 큰 수정 3개"]}
@@ -1392,7 +1394,7 @@ async function runPlan(wish=""){try{const w=String(wish||"").trim().slice(0,500)
   pl.approved=false;if(S.sections.length)pl.staleAt=nowIso();if(S.plan?.figs)pl.figs={...S.plan.figs,ok:false};await save(P("data","plan"),{plan:pl,at:nowIso()});await touch({stage:"기획 검토"})}catch(e){S.err=errText(e)}paint()}
 async function runApprove(on){const pl=clone(S.plan);pl.approved=on;await save(P("data","plan"),{plan:pl,at:nowIso()});await touch({stage:on?"집필":"기획 검토"})}
 async function runLock(){let n=0;for(const sec of S.sections){let j=JSON.stringify(sec.pages),o=j;
-    for(const x of S.spec.numbers||[]){try{const re=new RegExp(x.pattern,"g");j=j.replace(re,(m,...a)=>{const g=a[0],at=a[a.length-2];return g&&g.replace(/,/g,"")!==String(x.value)&&!numAside(j,at,m.length)?m.replace(g,Number(x.value).toLocaleString()):m})}catch(e){}}
+    for(const x of S.spec.numbers||[]){try{const re=new RegExp(x.pattern,"g");j=j.replace(re,(m,...a)=>{const g=a[0],at=a[a.length-2];return g&&g.replace(/,/g,"")!==String(x.value)&&!numAside(j,at,m.length,x.label)?m.replace(g,Number(x.value).toLocaleString()):m})}catch(e){}}
     if(j!==o){await save(P("sections",sec.id),{pages:JSON.parse(j),updated:nowIso()},true);n++}}return n}
 async function runScaffold(){const r=scaffold(S.spec,S.lib||{},S.plan||{});for(const s of S.sections)await C.db.doc(P("sections",s.id)).delete().catch(()=>{});
   for(const s of r.sections)await save(P("sections",s.id),Object.assign(s,{updated:nowIso()}));
@@ -1743,11 +1745,12 @@ ${probs.map((x,i)=>`${i+1}. [${x.cat}] ${x.msg}`).join("\n")}`;
 async function fixSection(id,probs){const s=clone(S.sections.find(x=>x.id===id));if(!s||!S.spec||!probs.length)return 0;
   const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
-  try{const r=await ask(`${id} 고치기`,FIX_PROMPT(s,ctx,probs.slice(0,12)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
+  try{const r=await ask(`${id} 고치기`,FIX_PROMPT(s,ctx,probs.slice(0,18)));if(!r||typeof r!=="object")throw {code:"invalid_json"};
     const pages=s.pages.slice();let n=0;for(const [k,v] of Object.entries(r.pages||{})){const i=+k;if(Number.isInteger(i)&&i>=0&&i<pages.length&&v&&Array.isArray(v.blocks)){if(pages[i]?.eval&&!v.eval)v.eval=pages[i].eval;pages[i]=v;n++}}
     await backup(id);await save(P("sections",id),{pages,status:s.status==="승인"?"초안":(s.status||"초안"),fixes:{at:new Date().toISOString(),n,items:(r.fixes||[]).slice(0,12).map(String)},updated:new Date().toISOString()},true);return n}
   catch(e){S.err=errText(e);return 0}}
 function fixTargets(q){const by={};(q?.issues||[]).forEach(i=>{if(!i.where||!S.sections.find(x=>x.id===i.where)||/빈칸|규격|계산/.test(i.cat))return;if(i.sev==="H"||(i.sev==="M"&&/문체|레이아웃|표현|계량화|맞대 보기|겹치는 쪽|남은 문구/.test(i.cat)))(by[i.where]=by[i.where]||[]).push(i)});
+  S.sections.forEach(s=>(s.pages||[]).forEach((p,i)=>{if(p.cut)(by[s.id]=by[s.id]||[]).push({cat:"덜어 낸 쪽",msg:`번호 ${i} '${p.heading}': 칸에 맞추느라 뒤쪽 줄이나 덩어리를 덜었다. 설명글에 적은 개수·항목이 남은 표·도식과 맞게 고칠 것. 덩어리를 새로 더하지 말 것`})}));
   if(!S.goldfish?.applied)(S.goldfish?.reviewers||[]).forEach(r=>(r.issues||[]).forEach(x=>{if(x.sid&&S.sections.find(s=>s.id===x.sid)&&x.sev!=="L")(by[x.sid]=by[x.sid]||[]).push({cat:"처음 읽는 위원",msg:`${x.problem} → ${x.fix}`})}));return by}
 async function runQAOnce(extra){const ov=await measureOverflow().catch(()=>[]);const q=Object.assign(runQA(assemble(),S.spec||{},ov),extra||{},{at:new Date().toISOString()});await save(P("data","qa"),{qa:q});await touch({qaScore:q.score,qaProgress:q.progress});await until(()=>S.qa&&S.qa.score===q.score,8000);return q}
 const fixLoop=(rounds,onStep)=>job(()=>fixRun(rounds,onStep));
@@ -1764,7 +1767,7 @@ const GOLDFISH_PROMPT=()=>`너희는 이 사업을 처음 보는 평가위원 3�
 각자 '처음 10분 동안' 읽으며 걸린 곳만 적어라: 무슨 말인지 모르겠는 문장, 근거 없이 큰 주장, 앞뒤가 안 맞는 숫자·용어, 갑자기 나오는 약어, 평가항목에 답하는지 안 보이는 절, AI가 쓴 듯한 상투 문장.
 칭찬·총평 금지. 같은 지적은 한 번만. 고칠 방법은 그 절에서 바로 할 수 있는 한 줄로.
 JSON 하나로: {"reviewers":[{"who":"교수|교사|공무원","summary":"10분 뒤 남은 인상 한 문장","issues":[{"sid":"절 번호","where":"쪽 제목이나 문장 앞부분","problem":"걸린 점","fix":"고칠 한 줄","sev":"H|M|L"}]}],"top":["가장 먼저 고칠 3가지"]}
-제안서 본문(절별): """${docDigest(60000)}"""`;
+제안서 본문(절별): """${docDigest(80000)}"""`;
 async function runGoldfish(){try{const r=await ask("처음 읽는 위원 검토",GOLDFISH_PROMPT());if(!r||!Array.isArray(r.reviewers))throw {code:"invalid_json"};r.at=new Date().toISOString();
   await save(P("data","goldfish"),{goldfish:r})}catch(e){S.err=errText(e)}paint()}
 
@@ -1815,6 +1818,13 @@ function bindLib(){const f=$("#lbFiles");if(f)f.onchange=async()=>{const files=[
       m.querySelectorAll("[data-i]").forEach(bt=>bt.onclick=()=>{const p=L[+bt.dataset.i];c();setPhoto(x,{src:p.data,src_kind:"자사",credit:null,lib_id:p.id})})})})}
 /* 다른 절이 맡은 내용: 같은 평가항목을 두 절이 답할 때 같은 이야기를 두 번 쓰지 않게 한다 */
 function otherScope(id){return (S.spec?.toc||[]).filter(t=>t.id!==id).map(t=>{const s=S.sections.find(x=>x.id===t.id),hs=(s?.pages||[]).filter(p=>!HOLE(p)&&(p.point||p.done)).map(p=>p.heading);return `${t.id} ${t.title}: ${hs.length?hs.join(" / "):"(아직 안 씀) "+[...(t.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(t.id)&&!(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")}`}).join("\n").slice(0,7000)}
+/* 다른 절에서 이미 정한 계산·기준값. 같은 일을 절마다 다르게 계산하지 않게 지금 쓸 쪽과 가까운 것부터 넘긴다 */
+function otherFacts(id,pages,range){const plain=t=>String(t).replace(/\*\*|__|==|!!/g,"").replace(/\s+/g," ").trim(),W=t=>new Set((String(t).match(/[가-힣A-Za-z]{2,}/g)||[]).map(w=>w.slice(0,3))),
+  want=W(pages.slice(range[0],range[1]).map(p=>[p.heading,p.point,p.proof].join(" ")).join(" ")),out=[];
+  S.sections.forEach(s=>(s.id===id?pages.slice(0,range[0]):s.pages||[]).forEach(p=>{if(!p.done)return;const hs=W(p.heading);let near=0;want.forEach(w=>{if(hs.has(w))near+=2});
+    const add=t=>{t=plain(t);if(t.length<8||t.length>170||!/\d/.test(t)||!/[=×÷]|\d\s*(명|시간|분|일|영업일|주|건|회|점|%|원)/.test(t))return;let n=near;W(t).forEach(w=>{if(want.has(w))n++});if(/[=×÷]/.test(t))n+=1;if(n>2)out.push([n,`${s.id} ${t}`])};
+    (p.blocks||[]).forEach(b=>{["note","text"].forEach(k=>typeof b[k]==="string"&&b[k].split(/(?<=[.。])\s|\n/).forEach(add));if(b.type==="table")(b.rows||[]).forEach(r=>Array.isArray(r)&&r.some(c=>/[=×÷]/.test(String(c)))&&add(r.join(" | ")));if(b.type==="note")(b.items||[]).forEach(x=>typeof x==="string"&&add(x))})}));
+  const seen=new Set();let n=0;return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(t=>!seen.has(t)&&seen.add(t)&&(n+=t.length)<3200).join("\n")}
 const FIGN={pyramid:"층 피라미드",hub:"가운데 원",cycle:"순환 고리",org:"조직도",gantt:"일정 막대",steps:"단계 카드",process:"화살표 단계",chevrons:"화살표 줄",seq:"주고받기",line:"추이선",board:"판 도식",roof:"지붕"};
 const NOFIG=new Set(["lead","headbar","pill","bullets","table","kv","callout","note","summary","images","photo","lesson","kpis","stats","cards","html"]);
 function figUse(pages){const c={};(pages||[]).forEach(p=>(p.blocks||[]).forEach(b=>{if(!b||NOFIG.has(b.type))return;const k=b.type==="fig"?"fig:"+b.fig:b.type;c[k]=(c[k]||0)+1}));return c}
@@ -1850,7 +1860,12 @@ async function measureFill(sid,pages){
   finally{host.remove()}
 }
 /* 뒤에서부터 표 줄·덩어리를 하나 덜어 낸다. 제목 띠만 남지 않게 한다 */
-const cutPage=p=>{const bs=p.blocks.slice(),l=bs[bs.length-1];if(l.type==="table"&&(l.rows||[]).length>2)bs[bs.length-1]={...l,rows:l.rows.slice(0,-1),note:undefined};else{bs.pop();while(bs.length>1&&["headbar","pill"].includes(bs[bs.length-1].type))bs.pop()}return {...p,blocks:bs}};
+const EXTRA=["note","callout","summary","kv","band","pill"];
+const cutPage=p=>{const bs=p.blocks.slice();const x=bs.map((b,i)=>i>0&&EXTRA.includes(b.type)?i:-1).filter(i=>i>0).pop();
+  if(x!=null&&bs.length>2){const b=bs[x];if(b.type==="note"&&(b.items||[]).length>1)bs[x]={...b,items:b.items.slice(0,-1)};else bs.splice(x,1);return {...p,blocks:bs}}
+  if((p.tight||0)<2)return {...p,tight:(p.tight||0)+1};
+  p={...p,cut:1};if(bs.filter(b=>!["lead","headbar","pill"].includes(b.type)).length>2){bs.pop();while(bs.length>1&&["headbar","pill"].includes(bs[bs.length-1].type))bs.pop();return {...p,blocks:bs}}
+  const l=bs[bs.length-1];if(l.type==="table"&&(l.rows||[]).length>2)bs[bs.length-1]={...l,rows:l.rows.slice(0,-1),note:undefined};else{bs.pop();while(bs.length>1&&["headbar","pill"].includes(bs[bs.length-1].type))bs.pop()}return {...p,blocks:bs}};
 /* 넘친 쪽 맞추기: ① 7% 촘촘하게 ② 많이 넘치고 쪽수 여유가 있으면 반으로 나눔 ③ 그래도 넘치면 뒤에서 덜어 냄. 쪽수 한도는 절대 넘기지 않는다 */
 async function fitPages(sid,pages,f,room=0){
   f=f||await measureFill(sid,pages);
@@ -1862,7 +1877,7 @@ async function fitPages(sid,pages,f,room=0){
   if(f.some((v,i)=>v>.99&&!pages[i].tight&&!pages[i].evidence)){f.forEach((v,i)=>{if(v>.99&&!pages[i].evidence)pages[i]={...pages[i],tight:1}});await again()}
   if(room>0){let n=0;for(let i=pages.length-1;i>=0;i--){const p=pages[i],bs=p.blocks||[];if(f[i]<1.35||bs.length<4||n>=room)continue;let k=Math.ceil(bs.length/2);while(k>2&&["headbar","pill"].includes(bs[k-1].type))k--;const {tight,...a}=p;
       pages.splice(i,1,{...a,blocks:bs.slice(0,k)},{heading:String(p.heading||"").replace(/\s*\(계속\)$/,"")+" (계속)",eval:p.eval,req:p.req,done:true,blocks:bs.slice(k)});n++}if(n)await again()}
-  for(let k=0;k<30;k++){const over=f.map((v,i)=>v>.99&&(pages[i].blocks||[]).length>2?i:-1).filter(i=>i>=0);if(!over.length)break;over.forEach(i=>pages[i]=cutPage(pages[i]));await again(over)}
+  for(let k=0;k<40;k++){const over=f.map((v,i)=>v>.99&&((pages[i].blocks||[]).length>2||(pages[i].tight||0)<2)?i:-1).filter(i=>i>=0);if(!over.length)break;over.forEach(i=>pages[i]=cutPage(pages[i]));await again(over)}
   return f}
 /* 책 전체에서 넘친 쪽을 맞춘다. 덜어 내기 전 내용은 '이전본'에 남는다 */
 async function fitAll(){S.busy="넘친 쪽 맞추기";S.msg="쪽마다 재는 중";paint();let n=0;
@@ -1900,7 +1915,7 @@ async function draftOne(id){
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
   const fresh=new Set(),n=s.pages.length,pages=s.pages.slice(),resume=!!s.status&&s.status!=="골격"&&pages.some(BLANK);
   try{await planPages(s,ctx,pages).catch(e=>{if(["cancelled","sampling_disabled","declined","rate_limited","not_granted"].includes(e?.code))throw e}); /* 쪽 목록이 실패해도 초안은 쓴다 */
-    for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");ctx.scope=otherScope(id).slice(0,3500);ctx.figLeft=figLeft(id,pages);
+    for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");ctx.scope=otherScope(id).slice(0,3500);ctx.figLeft=figLeft(id,pages);ctx.facts=otherFacts(id,pages,[a,b]);
       const r=await ask(`${id} 초안 (${a+1}~${b}/${n}쪽)`,SECTION_PROMPT(s,[a,b],ctx));const got=(r&&r.pages)||[];if(!got.length)throw {code:"invalid_json"};
       const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});if(p.req)p.req=reqCode(p.req);p.done=true;pages[a+i]=p;fresh.add(a+i)});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
       await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString(),written:new Date().toISOString()},true)}
