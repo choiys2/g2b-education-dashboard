@@ -71,6 +71,18 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
   const hit = x => q.filter(m => m.includes(x)).length;
   ok('점검: 산출 근거와 금액', hit('산출 근거와 금액이 다름') === 1 && hit('5,600,000') === 1, q.join(' / ')); ok('점검: 표 합계', hit('합계가 맞지 않음') === 1); ok('점검: 맞는 소계는 그냥 둠', hit('소계가') === 0);
   ok('점검: 다시 곱하기', hit('300,000원 × 4대') === 1 && hit('9,000원') === 0); ok('점검: 기준 금액', hit('576,000,000') === 1); ok('점검: 메모·다른 사업·겹친 쪽', hit('작업 메모') === 1 && hit('나루시') === 1 && hit('거의 같은 쪽') === 1);
+  // 실제 Claude 로 돌려 찾은 결함(2026-12-29): 옳은 계산을 틀렸다고 하지 않기 · 쪽수 한도 안에서 맞추기 · 식별정보 삭제본 · 도식 되풀이
+  const fp = await pg.evaluate(() => { const rows = [['가', '20건', '18건', '90.0%', '3.5명'], ['나', '30건', '24건', '80.0%', '2.5명'], ['합계', '50건', '42건', '84.0%', '3.0명']];
+    const doc = { chapters: [{ sections: [{ id: 'a', title: 'a', pages: [{ heading: '계산', blocks: [{ type: 'lead', text: '10조×30분=5.0시간, 60 ÷ 2,000 × 100 = 3.0%, 주 2회 × 4주 + 주 1회 × 6주 = 14회, 멘토 840명×주 1회×4주=3,360건' }, { type: 'table', head: ['산식', '금액'], rows: [['1,300,000,000 × 2/100', '26,000,000']] }, { type: 'table', head: ['채널', '접수', '응답', '응답률', '1만 회당 신청'], rows }] }] }] }] }; return runQA(doc, { toc: [] }, []).issues.filter(i => /계산/.test(i.cat) && !/기준 금액/.test(i.msg)).map(i => i.msg) });
+  ok('점검: 옳은 계산은 그냥 둠', !fp.length, fp.join(' / '));
+  const ft = await pg.evaluate(async () => { const row = i => ['항목 ' + i, '내용을 한 줄로 적은 칸입니다', i + '회'], big = n => ({ type: 'table', head: ['가', '나', '다'], rows: Array.from({ length: n }, (_, i) => row(i)) }), id = S.sections[0].id;
+    const pages = [{ heading: '넘침', blocks: [{ type: 'lead', text: '설명' }, big(14), big(14), big(14), { type: 'headbar', text: '띠' }, big(8)] }, { heading: '보통', blocks: [{ type: 'lead', text: '설명' }, big(5)] }, { heading: '보통 (계속)', blocks: [big(4), { type: 'headbar', text: '남은 띠' }] }], a = JSON.parse(JSON.stringify(pages)), b = JSON.parse(JSON.stringify(pages));
+    const fa = await fitPages(id, a, null, 0), fb = await fitPages(id, b, null, 5); return { a: a.length, b: b.length, fa, fb, tail: a.concat(b).some(p => p.blocks[p.blocks.length - 1].type === 'headbar') } });
+  ok('넘친 쪽: 여유가 없으면 쪽을 늘리지 않음', ft.a === 2 && ft.fa.every(v => v <= .99), JSON.stringify(ft)); ok('넘친 쪽: 여유가 있으면 나눔 · 빈 띠 없음', ft.b === 3 && ft.fb.every(v => v <= .99) && !ft.tail);
+  const bl = await pg.evaluate(() => { const f = S.spec.forbid; S.spec.forbid = [{ pattern: 'x', why: '블라인드 평가: 회사명 기재 불가' }]; const y = isBlind(), h1 = blindHtml('body').html.replace(/<style[\s\S]*?<\/style>/g, ''); S.spec.forbid = []; const n = isBlind(); S.spec.forbid = f; return { y, n, left: (h1.match(/비상교육|비바샘|visang/gi) || []).length, img: h1.includes('class="lgs"') } });
+  ok('식별정보 삭제본: 회사명·로고 없음', bl.y && !bl.left && !bl.img, JSON.stringify(bl));
+  ok('빈칸 밑줄은 그대로, 강조는 강조로', await pg.evaluate(() => md('__월 __일') === '__월 __일' && md('__꼭 확인__').includes('<strong>') && reqCode('관련 요구사항: PTM-004([확인] 명칭)') === 'PTM-004'));
+  ok('이미 쓴 도식은 다시 고르지 않게', await pg.evaluate(() => figLeft('zz', [{ done: true, blocks: [{ type: 'pyramid' }] }, {}, {}]).includes('[pyramid]')));
   // 어두운 화면·글자 크기
   const small = await pg.evaluate(() => [...document.querySelectorAll('#sm *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('#pv') && parseFloat(getComputedStyle(e).fontSize) < 12).length); ok('12px 미만 글자 없음', small === 0, String(small));
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 4).join(' | '));

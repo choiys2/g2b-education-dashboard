@@ -54,7 +54,7 @@
     var r = q.r; need(r, 5, 12); var n = r.length, R = Math.ceil(n / 4), K = [BLUE, "#1c3f74", TEAL], X = [34, 206, 378, 550], d = "M34 42", o = "", i;
     for (i = 0; i < R; i++) { var y = 42 + i * 70, k = Math.min(4, n - i * 4), rt = i % 2 === 0; d += "H" + (i === R - 1 ? (rt ? X[k - 1] + 118 : X[4 - k] + 20) : rt ? 670 : 40); if (i < R - 1) d += "Q" + (rt ? 700 : 10) + " " + y + " " + (rt ? 700 : 10) + " " + (y + 35) + "T" + (rt ? 670 : 40) + " " + (y + 70); }
     o += P(d, 0, "#b7c6d4", 16);
-    r.forEach(function (x, i) { var rr = Math.floor(i / 4), c = rr % 2 ? 3 - i % 4 : i % 4, a = X[c], y = 42 + rr * 70, g = K[Math.min(2, Math.max(0, (parseInt(x[2], 10) || 1) - 1))]; o += C(a, y, 17, g) + T(a, y + 5, i + 1, 14, 1, "#fff") + box(a + 20, y - 20, 106, 40, "#fff", g, 5) + TF(a + 73, y - 3, x[0], 12.5, 1, 0, 0, 100, 8.5) + TF(a + 73, y + 13, x[1], 10.8, 0, "#666", 0, 100, 8.5); });
+    r.forEach(function (x, i) { var rr = Math.floor(i / 4), c = rr % 2 ? 3 - i % 4 : i % 4, a = X[c], y = 42 + rr * 70, g = K[Math.min(2, Math.max(0, (parseInt(x[2], 10) || 1) - 1))]; o += C(a, y, 17, g) + T(a, y + 5, i + 1, 14, 1, "#fff") + box(a + 20, y - 20, 106, 40, "#fff", g, 5) + (wid(x[0], 10.5) > 100 ? wrap(x[0], 9.6, 101).slice(0, 2).map(function (t, j, l) { return T(a + 73, y - (l.length > 1 ? 9 : 4) + j * 11.5, t, 9.6, 1); }).join("") + TF(a + 73, y + 15, x[1], 9.6, 0, "#666", 0, 100, 8.5) : TF(a + 73, y - 3, x[0], 12.5, 1, 0, 0, 100) + TF(a + 73, y + 13, x[1], 10.8, 0, "#666", 0, 100, 8.5)); });
     var H = 42 + (R - 1) * 70 + 34; q.leg.slice(0, 3).forEach(function (t, i) { o += box(430 + i * 92, H, 11, 11, K[i]) + T(446 + i * 92, H + 10, t, 12, 0, "#222", "start"); });
     return svg(H + (q.leg.length ? 20 : 0), o, "#f6f8fa");
   };
@@ -143,7 +143,7 @@
       var a = x[1] - s, last = x[2] - s, first = true, ln = /2/.test(x[3] || "") ? 1 : 0, c = col(x[4], i);
       while (a <= last) {
         var b = Math.min(last, Math.floor(a / 7) * 7 + 6), X = a % 7 * w + 3, V = (b - a + 1) * w - 6, y = 44 + Math.floor(a / 7) * h + ln * 20;
-        o += box(X, y, V, 18, c, 0, 3) + (first || b - a > 1 ? T(X + V / 2, y + 13, x[0], 11, 1, c === "#dfe5ea" ? "#24384f" : "#fff") : "");
+        o += box(X, y, V, 18, c, 0, 3) + (!first && b - a <= 1 ? "" : wid(x[0], 9) <= V - 4 ? TF(X + V / 2, y + 13, x[0], 11, 1, c === "#dfe5ea" ? "#24384f" : "#fff", 0, V - 4) : X + V + 4 + wid(x[0], 10) < 714 ? T(X + V + 4, y + 13, x[0], 10, 1, "#24384f", "start") : T(X - 4, y + 13, x[0], 10, 1, "#24384f", "end"));
         first = false; a = b + 1;
       }
     });

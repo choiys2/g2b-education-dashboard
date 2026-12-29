@@ -42,3 +42,11 @@ def test_calc_and_same_pages():
     assert C.calc([(1, ok)]) == []
     t = "".join(f"학교 {i}곳을 찾아가 수업을 함께 짜고 결과를 나눔 " for i in range(20))
     assert [x[:2] for x in C.same_pages([(1, t), (2, t + "끝"), (3, "다른 글 " * 80)])] == [(1, 2)]
+
+
+def test_calc_leaves_right_sums_alone():
+    """실제 제안서에서 옳은 계산을 틀렸다고 하던 것(분→시간, 이어진 식의 뒷부분, 백분율)"""
+    from proposal_studio.std.cross_check import calc
+    t = "10조×30분=5.0시간\n60 ÷ 2,000 × 100 = 3.0%\n주 2회 × 4주 + 주 1회 × 6주 = 14회\n멘토 840명×주 1회×4주=3,360건\n1,300,000,000원 × 2/100 = 26,000,000원"
+    assert [x for x in calc([(1, t)]) if "기준 금액" not in x[2]] == []
+    assert calc([(1, "버스 300,000원 × 4대 = 1,500,000원")])

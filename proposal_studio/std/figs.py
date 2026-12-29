@@ -54,7 +54,7 @@ def serpent(steps,legend=()):
         if r<R-1: d+=f'Q{700 if right else 10} {y} {700 if right else 10} {y+35}T{670 if right else 40} {y+70}'
     o+=f'<path d="{d}" fill="none" stroke="#b7c6d4" stroke-width="16"/>'
     for i,(a,b,g) in enumerate(steps):
-        r=i//4; c=i%4 if r%2==0 else 3-i%4; x,y=X[c],42+r*70; o+=f'<circle cx="{x}" cy="{y}" r="17" fill="{C[g]}"/>'+T(x,y+5,i+1,14,1,'#fff')+f'<rect x="{x+20}" y="{y-20}" width="106" height="40" rx="5" fill="#fff" stroke="{C[g]}"/>'+TF(x+73,y-3,a,12.5,1,w=100,lo=8.5)+TF(x+73,y+13,b,10.8,0,'#666',w=100,lo=8.5)
+        r=i//4; c=i%4 if r%2==0 else 3-i%4; x,y=X[c],42+r*70; o+=f'<circle cx="{x}" cy="{y}" r="17" fill="{C[g]}"/>'+T(x,y+5,i+1,14,1,'#fff')+f'<rect x="{x+20}" y="{y-20}" width="106" height="40" rx="5" fill="#fff" stroke="{C[g]}"/>'+(''.join(T(x+73,y-(9 if len(wrap(a,9.6,101))>1 else 4)+j*11.5,q,9.6,1) for j,q in enumerate(wrap(a,9.6,101)[:2]))+TF(x+73,y+15,b,9.6,0,'#666',w=100,lo=8.5) if wid(a,10.5)>100 else TF(x+73,y-3,a,12.5,1,w=100)+TF(x+73,y+13,b,10.8,0,'#666',w=100,lo=8.5))
     H=42+(R-1)*70+34; o+=''.join(f'<rect x="{430+i*92}" y="{H}" width="11" height="11" fill="{C[i]}"/>'+T(446+i*92,H+10,t,12,a='start') for i,t in enumerate(legend))
     return svg(H+(20 if legend else 0),o,'#f6f8fa')
 def swim(lanes,nodes,links):
@@ -164,7 +164,7 @@ def calendar(start,weeks,marks,holidays=(),h=62):
     for a,b,t,c,ln in marks:
         k=(a-start).days; e=(b-start).days; first=1
         while k<=e:
-            z=min(e,k//7*7+6); x=k%7*w+3; W=(z-k+1)*w-6; y=24+k//7*h+20+ln*20; o+=f'<rect x="{x:.1f}" y="{y}" width="{W:.1f}" height="18" rx="3" fill="{c}"/>'+T(x+W/2,y+13,t if first or z-k>1 else '',11,1,'#fff'); first=0; k=z+1
+            z=min(e,k//7*7+6); x=k%7*w+3; W=(z-k+1)*w-6; y=24+k//7*h+20+ln*20; o+=f'<rect x="{x:.1f}" y="{y}" width="{W:.1f}" height="18" rx="3" fill="{c}"/>'+('' if not first and z-k<=1 else TF(x+W/2,y+13,t,11,1,'#fff',w=W-4) if wid(t,9)<=W-4 else T(x+W+4,y+13,t,10,1,'#24384f','start') if x+W+4+wid(t,10)<714 else T(x-4,y+13,t,10,1,'#24384f','end')); first=0; k=z+1
     return svg(24+weeks*h+1,o)
 def dayline(rows,lo,hi):
     """하루 동선. rows=[(줄 이름,[(시작 시,끝 시,글,색)])] 시는 소수(9.5=9시 30분)"""

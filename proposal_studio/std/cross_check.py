@@ -118,9 +118,13 @@ def calc(pages):
     for i, t in pages:
         items, block, subs = [], 0, 0
         for l in t.splitlines():
-            l = re.sub(r"\s+", " ", l).strip(); tail = re.search(r"(?<![\d,])(\d{1,3}(?:,\d{3})+)\s?원?$", l); amt = num(tail[1]) if tail else None
+            l = re.sub(r"(\d+(?:\.\d+)?)\s?/\s?100(?!\d)", r"\1%", re.sub(r"\s+", " ", l).strip()); tail = re.search(r"(?<![\d,])(\d{1,3}(?:,\d{3})+)\s?원?$", l); amt = num(tail[1]) if tail else None
             for m in CHAIN.finditer(l):
+                if re.search(r"[÷/+＋×xX*✕][^\d=]{0,4}$", l[max(0, m.start() - 8):m.start()]):
+                    continue  # 이어진 식의 뒷부분만 떼어 재지 않는다
                 parts = re.findall(N, m[3]); v = num(m[1]) * WON.get(m[2], 1)
+                if (m[7] or "").startswith("시간") and any(u.startswith("분") for u in [m[2]] + [u for _, u in parts]):
+                    v /= 60
                 for a, u in parts:
                     v *= num(a) * WON.get(u, 1)
                 said = num(m[6]) * WON.get(m[7], 1) if m[6] else (amt if amt and amt >= 10000 and v >= 10000 and m.end() <= tail.start() and len(CHAIN.findall(l)) == 1 else None)

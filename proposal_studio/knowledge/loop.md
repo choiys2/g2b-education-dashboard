@@ -7,6 +7,7 @@
 2. **싣기**: `python3 -m proposal_studio.build_artifact <out.html>`
    표준 스킬의 `writing.md`(쪽 짜임, 글쓰기, 설명글)와 `check.md`(점검 항목), 품질 기준이 지시문에 실린다.
 3. **확인**: `pytest proposal_studio/tests`, `tests/e2e_flow.cjs`
+   집필·쪽 맞춤·점검을 고쳤으면 `tests/live_run.cjs` 로 실제 Claude 를 한 번 돌린다(손으로만, 호출 상한 있음, 결과는 커밋하지 않음). 100쪽 사업에 1시간쯤 걸린다.
 4. **견주기**: 같은 RFP 한 절을 스튜디오에서 뽑아 원본의 같은 절과 나란히 그림으로 본다. 차이의 원인을 하나 골라 엔진이나 스킬을 고친다.
 5. **갱신**: 스튜디오 아티팩트를 갱신하고 `growth.md` 에 한 줄 잇는다.
 

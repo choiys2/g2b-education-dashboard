@@ -110,8 +110,8 @@
     out += '<circle cx="' + cx + '" cy="' + cy + '" r="62" style="fill:' + V("primary") + '"/>' + text(cx, cy, b.center || "", { fs: 15, bold: 1, w: 104, fill: "#fff", mid: 1, lines: 3 });
     it.forEach(function (s, i) {
       var a = -Math.PI / 2 + i * 2 * Math.PI / n, x = cx + 205 * Math.cos(a), y = cy + 118 * Math.sin(a);
-      out += '<rect x="' + (x - 78) + '" y="' + (y - 30) + '" width="156" height="60" rx="12" style="fill:' + V("soft") + ";stroke:" + fill(i) + ';stroke-width:2"/>';
-      out += text(x, y - (s.body ? 9 : 0), s.title, { fs: 13, bold: 1, w: 146, lines: 1, fill: V("primary-dark") }) + (s.body ? text(x, y + 12, s.body, { fs: 10.5, w: 146, lines: 1, fill: V("muted") }) : "");
+      out += '<rect x="' + (x - 84) + '" y="' + (y - 33) + '" width="168" height="66" rx="12" style="fill:' + V("soft") + ";stroke:" + fill(i) + ';stroke-width:2"/>';
+      out += text(x, y - (s.body ? 15 : 0), s.title, { fs: 13, bold: 1, w: 158, lines: 1, fill: V("primary-dark") }) + (s.body ? text(x, y + 11, s.body, { fs: 10.2, w: 158, lines: 2, fill: V("muted"), mid: 1 }) : "");
     });
     return svg(W, H, out, "추진체계");
   }
