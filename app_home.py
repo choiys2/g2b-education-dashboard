@@ -84,6 +84,7 @@ def personal_apps():
         raw = {}
     # 추가 허용 도메인은 비공개 목록에만 둔다(공개 저장소에 내부 주소를 남기지 않기 위해). 정확한 호스트명만 인정.
     extra = {h.strip().lower() for h in raw.get("allow_hosts") or [] if isinstance(h, str) and HOST_RX.match(h.strip().lower())}
+    order = [str(g)[:20] for g in raw.get("groups") or []]
     out = []
     for a in raw.get("apps") or []:
         if not isinstance(a, dict):
@@ -92,18 +93,30 @@ def personal_apps():
         if not url or not str(a.get("name") or "").strip():
             continue
         col = a.get("color") if isinstance(a.get("color"), str) and COLOR.match(a.get("color")) else "#0f6cbd"
-        out.append({"name": str(a["name"])[:30], "desc": str(a.get("desc") or "")[:40], "icon": str(a.get("icon") or "🔗")[:4], "color": col, "url": url})
+        out.append({"name": str(a["name"])[:30], "desc": str(a.get("desc") or "")[:40], "icon": str(a.get("icon") or "🔗")[:4], "color": col, "url": url,
+                    "group": str(a.get("group") or "")[:20]})
+    # 묶음 순서는 비공개 목록의 groups 를 따르고, 묶음이 없는 앱은 맨 뒤(2026-12-29)
+    out.sort(key=lambda a: order.index(a["group"]) if a["group"] in order else len(order))
     print(f"개인 앱: {len(out)}개")
     return out
 
 
 def _store_tiles(apps):
-    t = "".join(
-        f'<a class="ah-t ah-w" href="{E(a["url"])}" target="_blank" rel="noopener noreferrer" style="background:{a["color"]};" data-q="{E(a["name"] + " " + a["desc"])}">'
-        f'<span class="ic">{E(a["icon"])}</span><div><div class="nm">{E(a["name"])}</div><div class="lv">{E(a["desc"])} ↗</div></div></a>' for a in apps)
-    t += ('<div class="ah-t ah-w ah-add"><div><div style="font-size:22px;">＋</div><div class="nm">앱 추가</div>'
-          '<div class="lv">채팅으로 주소를 알려 주시면 연결합니다</div></div></div>')
-    return f'<div class="ah-tiles">{t}</div>'
+    by = {}
+    for a in apps:  # 이미 묶음 순서로 정렬돼 있다
+        by.setdefault(a.get("group") or "", []).append(a)
+    add = ('<div class="ah-t ah-w ah-add"><div><div style="font-size:22px;">＋</div><div class="nm">앱 추가</div>'
+           '<div class="lv">채팅으로 주소를 알려 주시면 연결합니다</div></div></div>')
+    out = []
+    for i, (g, rows) in enumerate(by.items() or [("", [])]):
+        t = "".join(
+            f'<a class="ah-t ah-w" href="{E(a["url"])}" target="_blank" rel="noopener noreferrer" style="background:{a["color"]};" data-q="{E(a["name"] + " " + a["desc"] + " " + g)}">'
+            f'<span class="ic">{E(a["icon"])}</span><div><div class="nm">{E(a["name"])}</div><div class="lv">{E(a["desc"])} ↗</div></div></a>' for a in rows)
+        if i == len(by) - 1 or not by:
+            t += add
+        head = f'<h5 style="margin:12px 0 6px;font-size:13px;">{E(g)} <span style="font-weight:400;opacity:.7;">{len(rows)}</span></h5>' if g else ""
+        out.append(f'{head}<div class="ah-tiles">{t}</div>')
+    return "".join(out)
 
 
 def store_section(apps, link=True):
