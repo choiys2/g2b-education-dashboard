@@ -1871,10 +1871,10 @@ async function fitAll(){S.busy="넘친 쪽 맞추기";S.msg="쪽마다 재는 �
       await backup(s.id);await save(P("sections",s.id),{pages,fill:g,updated:new Date().toISOString()},true);S.sections=S.sections.map(x=>x.id===s.id?{...x,pages,fill:g}:x);n+=over}}
   catch(e){S.err=String(e?.message||errText(e))}finally{S.busy="";S.msg="";paint()}return n}
 /* 기준에 못 미치는 쪽만 한 번 더 쓴다. 넘치게 나온 쪽은 받지 않는다 */
-async function fillUp(s,ctx,pages){
+async function fillUp(s,ctx,pages,only){ /* only: 이어 쓸 때는 새로 쓴 쪽만 손댄다. 넘침은 fitAll 이 이전본을 남기고 맞춘다 */
   const min=(BAR.fill||.9)-.07;let f=await measureFill(s.id,pages).catch(()=>[]);if(f.length!==pages.length)return;
-  f=await fitPages(s.id,pages,f);const cut=cutPage;
-  const low=f.map((v,i)=>v<min&&!pages[i].evidence?i:-1).filter(i=>i>=0).sort((a,b)=>f[a]-f[b]).slice(0,AUTO.on?6:99);
+  if(!only)f=await fitPages(s.id,pages,f);const cut=cutPage;
+  const low=f.map((v,i)=>v<min&&!pages[i].evidence&&(!only||only.has(i))?i:-1).filter(i=>i>=0).sort((a,b)=>f[a]-f[b]).slice(0,AUTO.on?6:99);
   for(let a=0;a<low.length;a+=3){if(AUTO.stop)break;const g=low.slice(a,a+3);
     const r=await ask(`${s.id} 빈 쪽 채우기 (${g.length}쪽)`,`너는 공공 제안서 집필가다. 아래 쪽은 본문 아래가 비어 있다. 같은 주장 안에서 증거를 더해 쪽을 끝까지 채워 다시 써라: 수량 계산, 일정표, 점검표·채점표, 서식, 사례 가운데 그 주장에 맞는 것. 같은 말을 늘려 쓰지 않는다. 사실·실적은 지어내지 말고, RFP에 없는 값은 "(제안)"을 붙인다.
 {"pages":{"번호":쪽}} JSON 하나로 답하라.
@@ -1898,13 +1898,13 @@ async function draftOne(id){
   const ctx={spec:S.spec,plan:S.plan||{},lib:S.lib,excerpt:excerptFor(s),evals:(S.spec.eval||[]).filter(e=>(e.sections||[]).includes(id)).map(e=>`${e.item}(${e.points}점): ${(e.criteria||[]).join(" / ")}`).join("; "),
     refs:(()=>{const q=s.title+" "+(S.spec.toc.find(x=>x.id===id)?.must||[]).join(" ");return {own:similarKB(q,4,"own"),comp:similarKB(q,2,"competitor")}})(),
     must:[...(S.spec.toc.find(x=>x.id===id)?.must||[]),...(S.spec.must||[]).filter(m=>(m.sections||[]).includes(id)).map(m=>m.text)].join(" · ")};
-  const n=s.pages.length,pages=s.pages.slice(),resume=!!s.status&&s.status!=="골격"&&pages.some(BLANK);
+  const fresh=new Set(),n=s.pages.length,pages=s.pages.slice(),resume=!!s.status&&s.status!=="골격"&&pages.some(BLANK);
   try{await planPages(s,ctx,pages).catch(e=>{if(["cancelled","sampling_disabled","declined","rate_limited","not_granted"].includes(e?.code))throw e}); /* 쪽 목록이 실패해도 초안은 쓴다 */
     for(let a=0;a<n;a+=3){if(AUTO.stop&&(AUTO.on||leaving))break;const b=Math.min(n,a+3);if(resume&&!s.pages.slice(a,b).some(BLANK))continue;const t0=Date.now();ctx.others=pages.map(p=>p.heading).join(" / ");ctx.scope=otherScope(id).slice(0,3500);ctx.figLeft=figLeft(id,pages);
       const r=await ask(`${id} 초안 (${a+1}~${b}/${n}쪽)`,SECTION_PROMPT(s,[a,b],ctx));const got=(r&&r.pages)||[];if(!got.length)throw {code:"invalid_json"};
-      const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});if(p.req)p.req=reqCode(p.req);p.done=true;pages[a+i]=p});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
+      const ev=s.pages[0]?.eval;got.slice(0,b-a).forEach((p,i)=>{if(ev&&!p.eval)p.eval=ev;const o=pages[a+i]||{};["point","proof","form","req"].forEach(k=>{if(o[k]&&!p[k])p[k]=o[k]});if(p.req)p.req=reqCode(p.req);p.done=true;pages[a+i]=p;fresh.add(a+i)});AUTO.times.push(Date.now()-t0);AUTO.left=Math.max(0,AUTO.left-1);
       await save(P("sections",id),{pages,status:"초안",updated:new Date().toISOString(),written:new Date().toISOString()},true)}
-    if(!AUTO.stop)await fillUp(s,ctx,pages).catch(()=>{}); /* 채움 손질이 실패해도 초안은 남긴다 */
+    if(!AUTO.stop)await fillUp(s,ctx,pages,resume?fresh:null).catch(()=>{}); /* 채움 손질이 실패해도 초안은 남긴다 */
     await touch({stage:"집필"})}
   catch(e){S.err=errText(e)}paint();
 }
