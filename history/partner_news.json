@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-29 02:20",
- "since": "2026-07-02",
+ "generated": "2026-12-30 00:27",
+ "since": "2026-07-03",
  "via": {
   "naver": 34,
   "google": 0
@@ -48,15 +48,27 @@
     }
    ]
   },
-  "건국대학교": {
+  "중앙대학교": {
    "kind": "univ",
    "n": 1,
    "items": [
     {
-     "t": "[2027 대입 정시모집] 건국대학교, 모집단위·정원·모집인원 수능 군 변...",
-     "d": "2026-12-28",
-     "src": "viva100.com",
-     "u": "https://www.viva100.com/article/20261226500235"
+     "t": "중앙대학교, 네팔 홍수 피해 주민에 1천만 원 기부",
+     "d": "2026-12-29",
+     "src": "betanews.net",
+     "u": "https://www.betanews.net/article/view/beta202612290029"
+    }
+   ]
+  },
+  "광운대학교": {
+   "kind": "univ",
+   "n": 1,
+   "items": [
+    {
+     "t": "광운대학교, 제3회 노원구 스타트업 창업박람회 참가",
+     "d": "2026-12-29",
+     "src": "magazine.hankyung.com",
+     "u": "https://magazine.hankyung.com/job-joy/article/202612298525d"
     }
    ]
   },
@@ -74,19 +86,13 @@
   },
   "네패스": {
    "kind": "company",
-   "n": 2,
+   "n": 1,
    "items": [
     {
      "t": "네패스, 12인치 패키징 추가 증설 검토…고부가 시장 공략",
      "d": "2026-12-27",
      "src": "etnews.com",
      "u": "https://www.etnews.com/20261223000332"
-    },
-    {
-     "t": "청주폴리텍대학, 네패스 연계 반도체 교육생 29명 수료…올해 총 60명",
-     "d": "2026-12-24",
-     "src": "gukjenews.com",
-     "u": "https://www.gukjenews.com/news/articleView.html?idxno=3791854"
     }
    ]
   },
@@ -113,12 +119,6 @@
      "u": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1076143"
     },
     {
-     "t": "팀모노리스, 업스테이지 Solar로 수업 보조 에이전트 만드는 기업 연계...",
-     "d": "2026-12-24",
-     "src": "segyebiz.com",
-     "u": "http://www.segyebiz.com/newsView/20261224509457?OutUrl=naver"
-    },
-    {
      "t": "팀모노리스, AI 수업 설계·제작 역량 강화 위한 정보교사 연수 진행",
      "d": "2026-12-24",
      "src": "lecturernews.com",
@@ -129,6 +129,24 @@
      "d": "2026-12-24",
      "src": "itbiznews.com",
      "u": "https://www.itbiznews.com/news/articleView.html?idxno=235776"
+    },
+    {
+     "t": "팀모노리스, 업스테이지 Solar로 수업 보조 에이전트 만드는 기업 연계...",
+     "d": "2026-12-24",
+     "src": "segyebiz.com",
+     "u": "http://www.segyebiz.com/newsView/20261224509457?OutUrl=naver"
+    }
+   ]
+  },
+  "티처빌": {
+   "kind": "company",
+   "n": 1,
+   "items": [
+    {
+     "t": "테크빌교육, 올해 티처빌·쌤동네 데이터 분석…디지털 활용 연수 비중...",
+     "d": "2026-12-30",
+     "src": "cstimes.com",
+     "u": "https://www.cstimes.com/news/articleView.html?idxno=733739"
     }
    ]
   },
@@ -171,6 +189,48 @@
      "d": "2026-09-14",
      "src": "mt.co.kr",
      "u": "https://www.mt.co.kr/industry/2026/09/14/2026091412302652645"
+    }
+   ]
+  },
+  "KTcs": {
+   "kind": "company",
+   "n": 4,
+   "items": [
+    {
+     "t": "KTcs, 디지털새싹 스마트도시 경진대회…AI·IoT로 폭염 해법 모색",
+     "d": "2026-12-30",
+     "src": "financialpost.co.kr",
+     "u": "https://www.financialpost.co.kr/news/articleView.html?idxno=309429"
+    },
+    {
+     "t": "KTcs '2026 디지털새싹 스마트도시 경진대회' 성료",
+     "d": "2026-12-30",
+     "src": "newsprime.co.kr",
+     "u": "http://www.newsprime.co.kr/news/article.html?no=761207"
+    },
+    {
+     "t": "KTcs, AI·IoT 활용 스마트도시 경진대회 개최…학생 48명 참가",
+     "d": "2026-12-30",
+     "src": "dailian.co.kr",
+     "u": "https://www.dailian.co.kr/news/view/1733548/?sc=Naver"
+    },
+    {
+     "t": "KTcs, 학생들과 파리 폭염 해법 모색..스마트도시 경진대회 개최",
+     "d": "2026-12-30",
+     "src": "kpenews.com",
+     "u": "https://kpenews.com/View.aspx?No=4379382"
+    }
+   ]
+  },
+  "엘리스그룹": {
+   "kind": "company",
+   "n": 1,
+   "items": [
+    {
+     "t": "엘리스그룹, 부산 산단에 전국 첫 엣지 AI 데이터센터 구축 \"제조기업 A...",
+     "d": "2026-12-30",
+     "src": "econovill.com",
+     "u": "https://www.econovill.com/news/articleView.html?idxno=762722"
     }
    ]
   },
@@ -218,7 +278,7 @@
   },
   "아이스크림미디어": {
    "kind": "company",
-   "n": 9,
+   "n": 7,
    "items": [
     {
      "t": "아이스크림미디어, 전국 학교·유치원에 연말 간식차 운영",
@@ -260,13 +320,19 @@
   },
   "문해력 교육": {
    "kind": "topic",
-   "n": 1,
+   "n": 2,
    "items": [
     {
-     "t": "학생 문해력 교육 진흥 조례 제정...양송이 시의원 “AI시대, 정보 해독...",
-     "d": "2026-12-25",
-     "src": "tfmedia.co.kr",
-     "u": "https://www.tfmedia.co.kr/news/article.html?no=210105"
+     "t": "충북교육청, 내년 초3·중1 문해력 전수 진단.. AI 교육 확대",
+     "d": "2026-12-29",
+     "src": "news.mbccb.co.kr",
+     "u": "http://news.mbccb.co.kr/home/sub.php?menukey=61&mod=view&RECEIVE_DATE=20261229&SEQUENCE=0120"
+    },
+    {
+     "t": "충북 초3·중1 모두 문해력 진단…학교업무 5개는 교육지원청으로",
+     "d": "2026-12-29",
+     "src": "jbnews.com",
+     "u": "https://www.jbnews.com/news/articleView.html?idxno=1519077"
     }
    ]
   }
