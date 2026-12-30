@@ -296,6 +296,15 @@ def main():
                             "fail_since": prev.get("fail_since") or today.isoformat()}
             if name == "jbe":  # 2026-12-28: 12/16 부터 실패 — 첫 화면(검색 조건 없음)으로 단계별 확인 1회
                 status[name]["diag"] = probe("https://www.jbe.go.kr/open/edufine/eduCntrlist1.jbe")
+    # 2026-12-30: 전북 공개 페이지가 막혀 있는 동안 나라장터 계약정보(competitor_contract_export.py 가 남긴 전북 교육 기관분)를 대신 넣는다.
+    # 나라장터로 체결된 계약만 들어 있어, 학교 단위 소액 1인 수의계약은 빠질 수 있다.
+    g2b_path = HERE / "history" / "edu_contracts_g2b.jsonl"
+    if g2b_path.exists():
+        g2b = [json.loads(l) for l in g2b_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+        fetched += [{"sido": r["sido"], "org": r.get("org", ""), "title": r.get("title", ""), "date": r.get("date", ""),
+                     "amount": r.get("amount", 0), "vendor_raw": None, "vendor": r.get("vendor", ""), "src": "g2b"} for r in g2b]
+        status["jbe_g2b"] = {"rows": len(g2b), "last_ok": today.isoformat() if g2b else None,
+                             "note": "전북 대체 자료(조달 체결분만)"}
     old = [json.loads(l) for l in HIST.read_text(encoding="utf-8").splitlines() if l.strip()] if HIST.exists() else []
     old = [r for r in old if is_training(r["title"])]  # 필터 규칙이 바뀌면 누적분에도 다시 적용
     seen = {(r["sido"], r["org"], r["title"], r["date"], r["amount"]) for r in old}
@@ -309,7 +318,7 @@ def main():
         seen.add(k)
         old.append({"sido": r["sido"], "org": r["org"][:40], "school": bool(re.search(r"학교$|유치원$", r["org"])),
                     "title": r["title"][:120], "date": r["date"], "amount": r["amount"],
-                    "vendor": vendor_label(r.get("vendor_raw")), "src": r["src"]})
+                    "vendor": r.get("vendor") or vendor_label(r.get("vendor_raw")), "src": r["src"]})
         new += 1
     old.sort(key=lambda r: r["date"] if len(r["date"]) > 4 else r["date"] + "-00", reverse=True)
     HIST.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in old), encoding="utf-8")

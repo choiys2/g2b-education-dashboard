@@ -34,6 +34,10 @@ OPERATIONS = ["getCntrctInfoListServcPPSSrch", "getCntrctInfoListServc"]  # 검�
 KEYWORDS = ["연수", "역량강화", "원격", "위탁교육", "직무교육"]
 TITLE_RE = re.compile(r"연수|역량\s?강화|원격|위탁\s?교육|직무\s?교육|교원")
 HISTORY_PATH = Path(__file__).parent / "history" / "competitor_contracts.jsonl"
+# 2026-12-30: 전북교육청 계약 공개 페이지(edu_contracts.py jbe)가 12/16부터 해외 서버 접속을 응답 없이 끊는다.
+# 같은 연수 계약 중 나라장터로 체결된 전북 교육청·교육지원청·학교 계약을 여기서 함께 남겨 edu_contracts.py 가 대신 읽는다.
+EDU_JB_PATH = Path(__file__).parent / "history" / "edu_contracts_g2b.jsonl"
+EDU_JB_RE = re.compile(r"전북.*(교육청|교육지원청|학교|유치원)|전라북도.*(교육청|교육지원청|학교|유치원)")
 FIELDS = []  # 첫 응답 항목의 필드 목록(진단용)
 NAMES = {c: [c] + COMPETITOR_ALIASES.get(c, []) for c in TARGET_COMPETITORS}
 
@@ -79,6 +83,7 @@ def _safe(e):
 def fetch(cfg, days):
     interval = cfg.get("request_interval_sec", 0.15)
     rows, op_ok, diag, BASE, style, div = {}, None, [], None, None, None
+    EDU_JB.clear()
     end0 = datetime.now()
     beg0 = end0 - timedelta(days=CHUNK_DAYS - 1)
     for base, op, (sname, sfn), dv in [(b, o, s, d) for b in BASES for o in OPERATIONS for s in DATE_STYLES for d in INQRY_DIVS]:
@@ -126,15 +131,20 @@ def fetch(cfg, days):
                                            "org": ow, "kind": "contract", "t": title, "buyer": o2, "region": guess_region(o2),
                                            "amount": int(float(_first(it, "totCntrctAmt", "thtmCntrctAmt", "cntrctAmt") or 0)),
                                            "date": str(_first(it, "cntrctCnclsDate", "cntrctDate"))[:10]})
-                    comp = match_company(it)
-                    if not comp:
-                        continue
                     key = _first(it, "untyCntrctNo", "cntrctNo", "dcsnCntrctNo") or f"{title}|{_first(it, 'cntrctCnclsDate')}"
                     org = _first(it, "cntrctInsttNm", "dminsttNm", "insttNm")
                     dm = _first(it, "dminsttList")
                     if dm and "^" in dm:  # "[1^코드^기관명^...]" 형태면 수요기관명을 꺼낸다
                         parts = dm.strip("[]").split("^")
                         org = parts[2] if len(parts) > 2 else org
+                    if EDU_JB_RE.search(org or ""):  # 업체와 상관없이 전북 교육 기관 연수 계약은 따로 남긴다(업체는 분류 표지만)
+                        EDU_JB[key] = {"k": key, "sido": "전북", "org": (org or "")[:40], "title": title[:120],
+                                       "date": str(_first(it, "cntrctCnclsDate", "cntrctDate"))[:10],
+                                       "amount": int(float(_first(it, "totCntrctAmt", "thtmCntrctAmt", "cntrctAmt") or 0)),
+                                       "vendor": edu_vendor_label(_first(it, "corpList", "cntrctCorpNm", "corpNm")), "src": "g2b"}
+                    comp = match_company(it)
+                    if not comp:
+                        continue
                     rows[key] = {"k": key, "competitor": comp, "course": title, "org": org,
                                  "region": guess_region(org), "method": _first(it, "cntrctCnclsMthdNm", "cntrctMthdNm", "cntrctMthd"),
                                  "amount": int(float(_first(it, "totCntrctAmt", "thtmCntrctAmt", "cntrctAmt") or 0)),
@@ -145,6 +155,31 @@ def fetch(cfg, days):
                 time.sleep(interval)
             time.sleep(interval)
     return list(rows.values()), None
+
+
+EDU_JB = {}
+
+
+def edu_vendor_label(v):
+    from edu_contracts import vendor_label  # 개인(강사 등) 이름은 남기지 않고 회사 분류 표지만
+    return vendor_label(v)
+
+
+def save_edu_jb():
+    """전북 교육 기관 연수 계약(나라장터분)을 누적 저장. 키가 같으면 새 값으로 바꾼다."""
+    old = {}
+    if EDU_JB_PATH.exists():
+        for line in EDU_JB_PATH.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    r = json.loads(line)
+                    old[r["k"]] = r
+                except (json.JSONDecodeError, KeyError):
+                    pass
+    old.update(EDU_JB)
+    rows = sorted(old.values(), key=lambda r: r.get("date", ""), reverse=True)
+    EDU_JB_PATH.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    return len(EDU_JB), len(rows)
 
 
 def load_history():
@@ -203,6 +238,8 @@ def main():
                                 encoding="utf-8")
         status = "ok"
         print(f"계약정보: 최근 {days}일 매칭 {len(rows)}건, 신규 {added}건, 누적 {len(hist)}건")
+        jn, jt = save_edu_jb()
+        print(f"전북 교육 기관 연수 계약(나라장터): 이번 {jn}건, 누적 {jt}건")
     # 진단 기록(git 추적): CI 로그를 못 볼 때도 API 상태·응답 필드를 확인할 수 있게
     STATUS_PATH.write_text(json.dumps({"date": date.today().isoformat(), "status": status, "days": days,
                                        "matched": None if rows is None else len(rows), "fields": FIELDS},
