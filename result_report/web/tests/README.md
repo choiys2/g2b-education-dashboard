@@ -13,6 +13,8 @@ CHROME=/path/to/chrome node checks.js ../../dist/결과보고_자동화.html   #
 
 `node security.js <html>`(스크립트·수식 주입, 시간대 날짜), `node letterparse.js <html>`(공문 붙여넣기 형식 변형)도 있다.
 
+`node shelf.js <html>`(서가: 자동 저장, 수강자 정보 미저장, 제출 완료 이동, 이어 쓰기, 삭제)도 있다.
+
 시험 항목: ZIP 파일명 특수문자 · 만족도 예시값이 서류에 안 섞임 · 이전 건 입력값 잔존 경고/초기화 ·
 같은 내용 파일 중복 업로드 제외 · 이수 0명/공문 초과 칸 안내 · 안내 문구 접근성(role=status, 입력칸 라벨).
 

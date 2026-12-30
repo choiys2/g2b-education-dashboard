@@ -20,12 +20,12 @@ if(!process.argv[2]){ console.error('사용법: node checks.js <빌드한 결과
     await p2.setInputFiles('#raw',['out/r2.xlsx']); await p2.waitForTimeout(800);
     ok(!(await p2.evaluate(()=>document.getElementById('caseBanner').hidden)),'다른 기수 → 잔존값 배너 표시'); console.log('     ',(await p2.textContent('#caseBannerText')).slice(0,90));
     ok((await p2.textContent('#checks')).includes('관할청'),'점검 카드에 관할청 불일치 경고');
-    await p2.click('#caseReset'); await p2.waitForTimeout(500);
+    await p2.click('.mode2 [data-v="work"]'); await p2.click('#caseReset'); await p2.waitForTimeout(500);
     const v=await p2.evaluate(()=>({g:document.getElementById('f_관할청').value,d:document.getElementById('f_문서번호').value,r:document.getElementById('resp').value,hid:document.getElementById('caseBanner').hidden,kind:[...new Set(window.__rr.state().rows.map(r=>r['관할교육청']))]}));
     ok(v.g===''&&v.d==='','초기화 후 관할청·문서번호 비어 있음'); ok(v.hid,'배너 닫힘'); ok(v.kind.join()==='○○교육지원청','명단 관할교육청이 원본 값 유지: '+v.kind.join());
     await p2.fill('#f_문서번호','NEW-1'); await p2.waitForTimeout(500); const p3=await ctx.newPage(); await p3.route('https://cdnjs.cloudflare.com/**',r=>{ const u=r.request().url(); const f=u.includes('jszip')?'jszip/dist/jszip.min.js':'xlsx/dist/xlsx.full.min.js'; r.fulfill({path:path.join(__dirname,'node_modules',f),contentType:'application/javascript'}); }); await p3.route('https://fonts.**',r=>r.abort()); await p3.goto('file://'+F); await p3.waitForTimeout(1800);
     await p3.setInputFiles('#raw',['out/r2.xlsx']); await p3.waitForTimeout(700); ok(await p3.evaluate(()=>document.getElementById('caseBanner').hidden),'같은 기수 다시 열면 배너 없음');
-    p3.on('dialog',d=>d.accept()); await p3.click('#newCase'); await p3.waitForTimeout(400); ok((await p3.inputValue('#f_문서번호'))==='','[새 건 시작] 버튼으로 비움'); await ctx.close(); }
+    p3.on('dialog',d=>d.accept()); await p3.click('.mode2 [data-v="work"]'); await p3.click('#newCase'); await p3.waitForTimeout(400); ok((await p3.inputValue('#f_문서번호'))==='','[새 건 시작] 버튼으로 비움'); await ctx.close(); }
   console.log('T4 중복 파일'); { const {p}=await h.open(b,F); fs.copyFileSync('out/r1.xlsx','out/r1 (1).xlsx'); await p.setInputFiles('#raw',['out/r1.xlsx','out/r1 (1).xlsx']); await p.waitForTimeout(800);
     const info=await p.textContent('#fileInfo'); ok(info.includes('40건 읽음')&&info.includes('같아 제외'),'동일 내용 파일은 제외: '+info.slice(0,80));
     h.makeRaw('out/r1b.xlsx',{gisu:'T2610-01',n:50}); await p.setInputFiles('#rawAdd',['out/r1b.xlsx']); await p.waitForTimeout(800); const i2=await p.textContent('#fileInfo'); ok(i2.includes('겹치는 40건 제외')&&i2.includes('50건 읽음'),'일부 겹침은 겹친 행만 제외: '+i2.slice(0,90)); await p.context().close(); }

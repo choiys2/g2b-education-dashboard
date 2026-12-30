@@ -274,6 +274,65 @@ footer{border-top:1px solid var(--line)}
   nav.steps a{padding:6px;border-radius:999px}
   .btn{padding:11px 16px}
 }
+
+/* ───────── 책장형: 서가(홈) · 표지 ───────── */
+.mode2{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.mode2 button{font:inherit;font-size:13px;font-weight:700;border:0;background:transparent;color:var(--muted);padding:5px 14px;cursor:pointer}
+.mode2 button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.mode2 button:focus-visible{outline:2px solid var(--deco);outline-offset:-2px}
+body.shelfview .wv{display:none!important}
+body:not(.shelfview) #shelf{display:none}
+#shelf{display:grid;gap:28px}
+.sh-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.sh-head h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.025em;line-height:1.25}
+.sh-head h2 b{color:var(--brand)}
+.sh-head p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.sh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sh-stats>div{background:var(--panel);border-radius:var(--r-md);padding:16px 20px;box-shadow:var(--shadow);display:grid;gap:2px}
+.sh-stats .k{font-size:12px;color:var(--muted)}
+.sh-stats .v{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sh-stats .v small{font-size:13px;font-weight:500;color:var(--muted)}
+.sh-stats .hl{color:var(--brand)}
+@media (max-width:600px){.sh-stats{grid-template-columns:1fr}}
+.shelf-row h3{margin:0 0 14px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.shelf-row h3 i{width:10px;height:10px;border-radius:50%;background:#ff7a59;display:inline-block}
+.shelf-row.done h3 i{background:var(--good)}
+.books{display:flex;flex-wrap:wrap;gap:26px;padding:0 18px 24px}
+.shelf-board{height:14px;border-radius:4px;background:#d9c7a8;box-shadow:0 10px 14px -8px rgba(0,0,0,.35)}
+:root[data-theme="dark"] .shelf-board{background:#5a4d3a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shelf-board{background:#5a4d3a}}
+.bk{position:relative;display:grid;gap:10px;width:196px}
+.bk.sm{width:150px}
+.bk-open{all:unset;cursor:pointer;display:grid;gap:10px;border-radius:12px}
+.bk-open:focus-visible{outline:3px solid var(--deco);outline-offset:4px}
+.bk-cover{position:relative;display:block;height:268px;border-radius:5px 14px 14px 5px;background:var(--c);box-shadow:6px 10px 18px -8px rgba(0,0,0,.4);overflow:hidden;color:#fff;transition:transform .15s}
+.bk.sm .bk-cover{height:200px}
+@media (prefers-reduced-motion:no-preference){.bk-open:hover .bk-cover{transform:translateY(-4px)}}
+.bk-cover .sp{position:absolute;left:0;top:0;bottom:0;width:14px;background:rgba(0,0,0,.2)}
+.bk-cover .o1{position:absolute;right:-32px;bottom:-28px;width:140px;height:140px;border-radius:50%;background:var(--c1)}
+.bk-cover .o2{position:absolute;right:44px;bottom:36px;width:60px;height:60px;border-radius:50%;background:var(--c2)}
+.bk.sm .o1{width:104px;height:104px;right:-24px;bottom:-20px}.bk.sm .o2{width:44px;height:44px;right:32px;bottom:28px}
+.bk-cover .tx{position:absolute;left:28px;right:14px;top:22px;display:grid;gap:6px}
+.bk-cover small{font-size:11px;font-weight:700}
+.bk-cover b{font-size:18px;line-height:1.3;font-weight:800;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.bk.sm .bk-cover b{font-size:14px;-webkit-line-clamp:3}
+.bk-meta{display:grid;gap:5px;font-size:13px}
+.bk-meta .r{display:flex;justify-content:space-between;gap:8px}
+.bk-meta em{font-style:normal;color:var(--muted)}
+.bk-meta .bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:block}
+.bk-meta .bar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.bk-meta small{color:var(--muted);font-size:12px;line-height:1.4}
+.bk-del{justify-self:start;font:inherit;font-size:12px;color:var(--muted);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+.bk-del.confirm{color:var(--bad);font-weight:700}
+.sh-empty{padding:28px;border:2px dashed #9fd9ee;border-radius:var(--r-lg);background:var(--brand-soft);text-align:center;display:grid;gap:10px;justify-items:center}
+/* 작업대 표지 카드 */
+.cover{position:relative;height:210px;border-radius:5px 16px 16px 5px;background:var(--c,#0072b5);box-shadow:8px 12px 22px -10px rgba(0,0,0,.4);overflow:hidden;color:#fff}
+.cover .sp{position:absolute;left:0;top:0;bottom:0;width:16px;background:rgba(0,0,0,.2)}
+.cover .o1{position:absolute;right:-40px;bottom:-36px;width:170px;height:170px;border-radius:50%;background:var(--c1,#ffc93c)}
+.cover .o2{position:absolute;right:62px;bottom:46px;width:72px;height:72px;border-radius:50%;background:var(--c2,#ff7a59)}
+.cover .tx{position:absolute;left:36px;right:18px;top:22px;display:grid;gap:8px}
+.cover small{font-size:12px;font-weight:700}
+.cover b{font-size:21px;line-height:1.3;font-weight:800;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 </style>
 
 <div class="wrap">
@@ -284,6 +343,7 @@ footer{border-top:1px solid var(--line)}
       <p class="sub">원본 엑셀 하나로 공문·결과보고서(한글)·명단·청구서·붙임4·5를 한 번에 만듭니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
     </div>
     <div class="tools">
+      <div class="mode2" role="group" aria-label="화면"><button type="button" data-v="shelf" aria-pressed="false">서가</button><button type="button" data-v="work" aria-pressed="true">작업대</button></div>
       <div class="mode" role="group" aria-label="밝기">
         <button type="button" data-m="auto">자동</button><button type="button" data-m="light">밝게</button><button type="button" data-m="dark">어둡게</button>
       </div>
@@ -299,7 +359,14 @@ footer{border-top:1px solid var(--line)}
     </div>
   </header>
 
-  <nav class="steps" aria-label="진행 단계">
+  <section id="shelf" aria-label="서가">
+    <div class="sh-head"><div><h2 id="shelfTitle">내 서가</h2><p>계약 한 건이 책 한 권입니다. 표지를 눌러 이어서 쓰고, 5장을 모두 채우면 ZIP으로 내려받습니다. 입력값만 저장되며 수강자 원본은 저장하지 않습니다.</p></div><button class="btn" id="newBook" type="button">새 책 펴내기 — 원본 올리기</button></div>
+    <div class="sh-stats" id="shelfStats"></div>
+    <div id="shelfBody"></div>
+  </section>
+  <div class="banner wv" id="bookBanner" role="status" hidden></div>
+
+  <nav class="steps wv" aria-label="진행 단계">
     <ol>
       <li><a href="#s1" data-step="1"><span class="no">1</span><span class="t"><span class="lbl">원본</span><span class="st" id="st1"></span></span></a></li>
       <li><a href="#s2" data-step="2"><span class="no">2</span><span class="t"><span class="lbl">사업·청구</span><span class="st" id="st2"></span></span></a></li>
@@ -309,7 +376,7 @@ footer{border-top:1px solid var(--line)}
     </ol>
   </nav>
 
-  <div class="grid">
+  <div class="grid wv">
     <div class="col">
       <section class="step" id="s1">
         <h2><span class="n">1</span>원본 올리기</h2>
@@ -415,6 +482,7 @@ footer{border-top:1px solid var(--line)}
     </div>
 
     <aside class="col">
+      <div class="cover" id="cover" aria-hidden="true"><i class="sp"></i><i class="o1"></i><i class="o2"></i><span class="tx"><small id="coverOrg"></small><b id="coverTitle"></b></span></div>
       <div class="kpis" id="kpis"></div>
       <div class="card">
         <h3>할 일</h3>
@@ -470,8 +538,9 @@ footer{border-top:1px solid var(--line)}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.8.0 · 2026-12-30";
+const VERSION = "v1.9.0 · 2026-12-30";
 const CHANGELOG = [
+  "v1.9.0 (2026-12-30) 책장형 화면: 맨 위 '서가/작업대' 전환, 서가에 계약 1건=책 1권(쓰는 중·제출 완료, 진행률·남은 할 일), 입력값 자동 저장(수강자 원본·후기는 저장하지 않음), 표지 클릭으로 이어 쓰기, 작업대 표지 카드",
   "v1.8.0 (2026-12-30) 화면 디자인 개편: 비상교재 사이트 톤(흰 카드·시안 포인트·둥근 모서리·알약 버튼), 알약형 단계 표시줄, 기본 색을 비상 블루로(색 선택은 포인트색에 적용, 어둡게 모드는 밝은 시안 고정)",
   "v1.7.4 (2026-12-28) 공문 붙여넣기 보완: 전각 콜론(：)·특수 공백, 발행일자 '2026. 10. 7'(공백 포함) 표기, 결재라인 탭 구분 인식",
   "v1.7.3 (2026-12-28) 날짜 처리 보완: 청구일 기본값을 현지(한국) 오늘 날짜로(새벽에 어제 날짜가 들어가던 문제), 청구서 날짜 칸이 시간대에 따라 하루 밀리지 않게 수정",
@@ -1100,7 +1169,75 @@ const FIELDS2=[
   ["독려","추가 독려안내 결과",false,"","area"],["총평","총평",false,"","area"],
 ];
 let TPL_DEFAULTS=null, ST=null, REVIEWS=[], SAMPLE=true, VERIFY=null;
+
 const store={get(k){try{return JSON.parse(localStorage.getItem("rr:"+k));}catch{return null;}},set(k,v){try{localStorage.setItem("rr:"+k,JSON.stringify(v));}catch{}}};
+
+/* ── 책장(서가): 계약 1건 = 책 1권. 사업·청구·공문 입력값과 진행 상태만 저장한다(수강자 원본·후기는 저장하지 않음) ── */
+const COVERS=[["#0072b5","#ffc93c","#ff7a59"],["#006f84","#ff7a59","#ffc93c"],["#24427a","#ffc93c","#6fd0f0"],["#6b3a78","#ffc93c","#ff7a59"],["#9a4a22","#ffc93c","#6fd0f0"],["#1d6b57","#ff7a59","#ffc93c"],["#2f3640","#ffc93c","#6fd0f0"]];
+const coverOf=n=>COVERS[parseInt(catKey(n||"x").slice(1),16)%COVERS.length];
+const STEP_NAMES=["원본","사업·청구","공문","만족도·후기","검증·받기"];
+let BOOKS=store.get("books")||{}, BOOK_DEL=null, OPEN_BOOK=null, BOOK_DONE_NEXT=false, LAST_STEPS=[], LAST_NOTE="", bookT;
+const bookId=()=>catKey("book|"+ST.s.기수.join(", "));   // 기수(계약)로 구분 — 교육청명을 고쳐 써도 같은 책
+function bookRecord(){
+  const c=cfg(), s=ST.s, id=bookId(), old=BOOKS[id]||{}, done=!!old.done||BOOK_DONE_NEXT;
+  const n=LAST_STEPS.filter(x=>x&&x.state==="done").length, cur=LAST_STEPS.findIndex(x=>!x||x.state!=="done");
+  return {수신처:c.수신처,연수명:c.연수명||c.사업명||"",기수:s.기수.join(", "),연도:(c.청구일자||"").slice(0,4),cfg:c,svy:surveyInput(),
+    pct:done?100:Math.round(n/5*100),stepLabel:done?"제출 완료":cur<0?"5장 모두 완료":`${cur+1}장 ${STEP_NAMES[cur]}`,note:LAST_NOTE,done,
+    청구:ST.inv.청구금액,참여:s.총.참여,청구일자:c.청구일자,at:new Date().toISOString()};
+}
+function scheduleBookSave(){ clearTimeout(bookT); bookT=setTimeout(saveBook,700); }
+async function saveBook(){
+  if(SAMPLE||!ST||!ST.s||!ST.inv||!cfg().수신처) return;
+  if(OPEN_BOOK&&OPEN_BOOK.기수!==ST.s.기수.join(", ")) return;   // 펼친 책과 다른 원본이 올라와 있으면 저장하지 않는다
+  const id=bookId(), r=bookRecord(); BOOKS={...BOOKS,[id]:r}; store.set("books",BOOKS);
+  if(DB){ try{ await DB.collection("books").doc(id).set(r); }catch(e){} }
+  renderShelf();
+}
+async function markBookDone(){ BOOK_DONE_NEXT=true; try{ await saveBook(); }finally{ BOOK_DONE_NEXT=false; } }
+async function loadBooks(){
+  if(!DB) return;
+  try{ const q=await DB.collection("books").limit(500).get(); const m={}; q.docs.forEach(d=>{ m[d.id]=d.data(); }); BOOKS={...m,...BOOKS}; store.set("books",BOOKS); renderShelf(); }catch(e){}
+}
+async function deleteBook(id){
+  const {[id]:gone,...rest}=BOOKS; BOOKS=rest; store.set("books",BOOKS); BOOK_DEL=null;
+  if(DB){ try{ await DB.collection("books").doc(id).delete(); }catch(e){} }
+  renderShelf();
+}
+function setView(v){
+  document.body.classList.toggle("shelfview",v==="shelf");
+  document.querySelectorAll(".mode2 button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+  if(v==="shelf") renderShelf(); window.scrollTo(0,0);
+}
+function updateCover(){
+  const c=cfg(), el=$("cover"); if(!el) return; const [bg,c1,c2]=coverOf(c.수신처), yr=(c.청구일자||"").slice(0,4);
+  el.style.setProperty("--c",bg); el.style.setProperty("--c1",c1); el.style.setProperty("--c2",c2);
+  $("coverOrg").textContent=(c.수신처||"교육청 미입력")+(yr?` · ${yr}`:""); $("coverTitle").textContent=c.연수명||c.사업명||"연수명 미입력";
+}
+function bookHtml(id,b,sm){
+  const [bg,c1,c2]=coverOf(b.수신처), t=esc(b.연수명||"(연수명 없음)"), o=esc(b.수신처||"");
+  const meta=sm?`<span class="bk-meta"><span class="r"><b>${b.청구!=null?fmt(b.청구)+"원":""}</b></span><small>제출 ${esc(String(b.청구일자||b.at||"").slice(0,10))}</small></span>`
+    :`<span class="bk-meta"><span class="r"><b>${esc(b.stepLabel||"")}</b><em>${b.pct||0}%</em></span><span class="bar"><i style="width:${b.pct||0}%"></i></span><small>${esc(b.note||"")}</small></span>`;
+  const del=BOOK_DEL===id?`<button class="bk-del confirm" type="button" data-del="${id}">정말 삭제</button>`:`<button class="bk-del" type="button" data-del="${id}">삭제</button>`;
+  return `<div class="bk${sm?" sm":""}"><button class="bk-open" type="button" data-open="${id}" aria-label="${o} ${t} — ${sm?"다시 열기":"이어서 쓰기"}"><span class="bk-cover" style="--c:${bg};--c1:${c1};--c2:${c2}"><i class="sp"></i><i class="o1"></i><i class="o2"></i><span class="tx"><small>${o}${b.연도?" · "+esc(b.연도):""}</small><b>${t}</b></span></span>${meta}</button>${del}</div>`;
+}
+function renderShelf(){
+  const host=$("shelfBody"); if(!host) return;
+  const all=Object.entries(BOOKS).sort((a,b)=>String(b[1].at||"").localeCompare(String(a[1].at||""))), wr=all.filter(([,b])=>!b.done), dn=all.filter(([,b])=>b.done);
+  const runs=Object.values(RUNS), sum=k=>runs.reduce((a,r)=>a+(+r[k]||0),0);
+  $("shelfTitle").innerHTML=`내 서가 — <b>진행 중 ${wr.length}권</b> · 완료 ${dn.length}권`;
+  $("shelfStats").innerHTML=[["만든 책",`${all.length}<small> 권</small>`],["청구 합계",`${fmt(sum("청구"))}<small> 원</small>`,1],["교육기부 합계",`${fmt(Math.abs(sum("교육기부")))}<small> 원</small>`]].map(([k,v,h])=>`<div><span class="k">${k}</span><span class="v${h?" hl":""}">${v}</span></div>`).join("");
+  const row=(cls,title,list,sm)=>`<section class="shelf-row ${cls}"><h3><i></i>${title}</h3><div class="books">${list.map(([id,b])=>bookHtml(id,b,sm)).join("")||`<span class="hint">아직 없습니다.</span>`}</div><div class="shelf-board"></div></section>`;
+  host.innerHTML=(all.length?"":`<div class="sh-empty"><b>아직 만든 책이 없습니다</b><span class="hint">원본 엑셀을 올리고 사업·청구 정보를 입력하면 이곳 서가에 책이 꽂힙니다. 입력값은 자동으로 저장됩니다.</span></div>`)+row("",`쓰는 중`,wr,false)+row("done",`제출 완료`,dn,true);
+}
+function openBook(id){
+  const b=BOOKS[id]; if(!b) return;
+  [...FIELDS,...FIELDS2].forEach(([k])=>{ const el=$("f_"+k); if(el&&b.cfg&&b.cfg[k]!=null) el.value=b.cfg[k]; });
+  if(b.svy){ $("resp").value=b.svy.resp||""; SURVEY_ITEMS.forEach((_,i)=>[0,1,2,3,4].forEach(j=>{ $(`sv_${i}_${j}`).value=(b.svy.c[i]||[])[j]||""; })); }
+  OPEN_BOOK={기수:b.기수}; store.set("caseSig",b.기수); USER_EDITED=true;
+  const bn=$("bookBanner"); bn.hidden=false; bn.textContent=`'${b.수신처} ${b.연수명}' 책을 펼쳤습니다. 입력값만 저장돼 있어요 — 1장에서 원본 파일(기수 ${b.기수})을 다시 올려 주세요. 수강자 정보는 저장하지 않습니다.`;
+  setView("work"); onChange();
+}
+function newBook(){ resetCase(); OPEN_BOOK=null; $("bookBanner").hidden=true; setView("work"); $("raw").click(); }
 const $=id=>document.getElementById(id);
 
 function renderForm(){
@@ -1133,7 +1270,7 @@ function resetCase(){
   $("summaryDraft").value=""; $("applySummary").disabled=true; $("letterPaste").value=""; $("parseMsg").textContent=""; $("profSel").value="";
   applyTplDefaults(); $("caseBanner").hidden=true;
   store.set("cfg",cfg()); store.set("svy",surveyInput()); if(ST&&ST.s&&!SAMPLE) store.set("caseSig",ST.s.기수.join(","));
-  recompute();
+  OPEN_BOOK=null; recompute();
 }
 function checkStaleCase(){
   if(SAMPLE||!ST||!ST.s) return; const sig=ST.s.기수.join(","), old=store.get("caseSig"), c=cfg();
@@ -1241,7 +1378,7 @@ let saveT; function onChange(){ USER_EDITED=true; clearTimeout(saveT); saveT=set
 /* ── 단계 상태·할 일 ── */
 function updateSteps(){
   if(!ST||!ST.s) return; const c=cfg(), miss=missingInputs(c), people=neisPeople(ST);
-  const set=(n,state,text)=>{ const a=document.querySelector(`nav.steps a[data-step="${n}"]`); a.dataset.state=state; $("st"+n).textContent=text; };
+  const set=(n,state,text)=>{ LAST_STEPS[n-1]={state,text}; const a=document.querySelector(`nav.steps a[data-step="${n}"]`); a.dataset.state=state; $("st"+n).textContent=text; };
   set(1,SAMPLE?"warn":"done",SAMPLE?"예시 데이터":`${fmt(ST.s.총.참여)}건`);
   set(2,miss.length?"bad":"done",miss.length?`필수 ${miss.length}개 남음`:"완료");
   set(3,c.문서번호&&c.결재라인?"done":"warn",c.문서번호?"완료":"문서번호 없음");
@@ -1255,6 +1392,7 @@ function updateSteps(){
   if(off) todo.push(["warn","만족도 응답 합계가 조사 인원과 다른 문항이 있습니다","#s4"]);
   if(people.length) todo.push(["bad",`나이스번호 누락 ${people.length}명에게 문자 보내기`,"#neisCard"]);
   if(!v) todo.push(["info","검증 실행 후 서류 받기","#s5"]); else if(v.bad) todo.push(["bad",`검증 오류 ${v.bad}건 해결`,"#s5"]);
+  LAST_NOTE=todo.length?todo[0][1]:"모든 항목 완료"; if(!SAMPLE) $("bookBanner").hidden=true; updateCover(); scheduleBookSave();
   $("todo").innerHTML=todo.length?todo.map(([cls,t,h])=>`<li><span class="pill ${cls}">${cls==="bad"?"필수":cls==="warn"?"확인":"다음"}</span><a href="${h}">${esc(t)}</a></li>`).join(""):`<li><span class="pill good">완료</span>제출 준비가 끝났습니다. 5단계에서 ZIP을 받으세요.</li>`;
 }
 
@@ -1544,7 +1682,7 @@ async function initAtt(){
   if(window.claude){
     [ASSETS,DB]=await Promise.all([window.claude.use("assets").catch(()=>null),window.claude.use("db").catch(()=>null)]);
     if(DB){ try{ const d=await DB.doc("settings/attachments").get(); if(d.exists) ATT_STATE=d.data()||{}; }catch(e){}
-      await loadCatalog(); await loadProfiles(); await loadRuns(); if(ST) recompute(); }
+      await loadCatalog(); await loadProfiles(); await loadRuns(); await loadBooks(); if(ST) recompute(); }
   }
   renderAtt();
 }
@@ -1656,6 +1794,11 @@ async function init(){
       :N>done?`확인: 조사 인원(${fmt(N)}명)이 이수 건수(${fmt(done)}건)보다 많습니다 — 4단계 조사 인원을 RMS 통계와 맞춰 주세요`:"다시 누르면 다른 표현으로 바뀝니다(숫자는 같음)"; });
   $("applySummary").addEventListener("click",()=>{ const el=$("f_총평"); el.value=$("summaryDraft").value; el.dispatchEvent(new Event("input")); $("sumMsg").textContent="총평에 적용했습니다 — 다음에 받는 결과보고서에 들어갑니다"; });
   renderProfSel(); $("profSel").addEventListener("change",e=>applyProfile(e.target.value)); $("profSave").addEventListener("click",saveProfile);
+  document.querySelectorAll(".mode2 button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.v)));
+  $("newBook").addEventListener("click",newBook);
+  $("shelfBody").addEventListener("click",e=>{ const o=e.target.closest("[data-open]"), d=e.target.closest("[data-del]");
+    if(o) openBook(o.dataset.open); else if(d){ if(BOOK_DEL===d.dataset.del) deleteBook(d.dataset.del); else{ BOOK_DEL=d.dataset.del; renderShelf(); } } });
+  if(Object.keys(BOOKS).length) setView("shelf"); else renderShelf();
   renderBoard(); $("boardYear").addEventListener("change",renderBoard); $("boardAdd").addEventListener("click",()=>recordRun(false));
   $("boardCsv").addEventListener("click",e=>exportBoard(e.currentTarget));
   let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>renderLetterPreview().catch(()=>{}),200); });
@@ -1846,7 +1989,7 @@ async function recordRun(quiet){
   const c=cfg(); if(!c.수신처){ msg.textContent="수신처를 입력해야 기록할 수 있습니다."; return; }
   const {id,...r}=runRecord(); RUNS={...RUNS,[id]:r}; store.set("runs",RUNS);
   let shared=false; if(DB){ try{ await DB.collection("runs").doc(id).set(r); shared=true; }catch(e){} }
-  msg.textContent=`${r.수신처} ${r.기수} 기록${shared?"(팀 공유)":"(이 브라우저에만)"}`; renderBoard();
+  msg.textContent=`${r.수신처} ${r.기수} 기록${shared?"(팀 공유)":"(이 브라우저에만)"}`; renderBoard(); markBookDone();
 }
 async function deleteRun(id){
   const {[id]:gone,...rest}=RUNS; RUNS=rest; store.set("runs",RUNS);
