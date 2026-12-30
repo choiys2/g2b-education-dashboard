@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "inst": "한국교육학술정보원",
  "bids": {
   "20231035089-000": {
@@ -26682,7 +26682,9 @@
  "status": {
   "covered_days": 1095,
   "target_days": 1095,
-  "diag": [],
+  "diag": [
+   "getOpengResultListInfoServcPPSSrch/dminsttNm: 네트워크 오류: Remote end closed connection without response url=https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch?serviceKey=**"
+  ],
   "fields": {
    "bid": [
     "VAT",
