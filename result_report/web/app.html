@@ -1,7 +1,5 @@
 <title>교육청 결과보고 자동화</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* 레이아웃: 위쪽 단계 표시줄(1 원본 → 2 사업·청구 → 3 공문 → 4 만족도·후기 → 5 검증·받기), 왼쪽 단계별 입력, 오른쪽 요약·할 일.
    색: 팔레트(data-palette)마다 강조색만 바꾸고, 밝음/어두움은 보는 사람의 테마를 따른다. */
@@ -169,11 +167,119 @@ img{max-width:100%}
 footer{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--muted)}
 footer ul{margin:0;padding-left:18px}
 @media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}.btn:hover:not(:disabled){filter:brightness(1.08)} html{scroll-behavior:smooth}}
+
+/* ───────── v2 스킨 — 비상교재(book.visang.com) 톤: 흰 카드 · 시안 포인트 · 둥근 모서리 · 알약 버튼 ───────── */
+:root{
+  --bg:#f7f7f7; --panel:#fff; --ink:#222; --muted:#515b5e; --line:#e0e5e6;
+  --brand:#0072b5; --brand-ink:#fff; --brand-soft:#e8f9fd; --deco:#00b0e1;
+  --accent:var(--brand); --accent-ink:#fff; --accent-soft:var(--brand-soft);
+  --warn:#8a5200; --warn-soft:#fff3dc; --bad:#b3202a; --bad-soft:#fdeaec; --good:#16743a; --good-soft:#e5f6ec;
+  --sans:"SUIT","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(34,34,34,.04),0 14px 30px -18px rgba(34,34,34,.22);
+}
+:root[data-palette="visang"]{--brand:#0072b5;--brand-soft:#e8f9fd;--deco:#00b0e1}
+:root[data-palette="forest"]{--brand:#1d5c4d;--brand-soft:#e6f3ef;--deco:#2f9c80}
+:root[data-palette="navy"]{--brand:#24427a;--brand-soft:#e9eef8;--deco:#4a72c4}
+:root[data-palette="plum"]{--brand:#6b3a78;--brand-soft:#f3eaf6;--deco:#a867bb}
+:root[data-palette="clay"]{--brand:#9a4a22;--brand-soft:#fbece4;--deco:#d9803f}
+:root[data-palette="graphite"]{--brand:#2f3640;--brand-soft:#eceef1;--deco:#6b7683}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101417; --panel:#192024; --ink:#e9eef0; --muted:#a3afb4; --line:#2c363b;
+  --brand:#5cc8f0; --brand-ink:#04212c; --brand-soft:#16313b; --accent:#5cc8f0; --accent-ink:#04212c; --accent-soft:#16313b;
+  --warn:#f0c36e; --warn-soft:#35290f; --bad:#f4999d; --bad-soft:#3c2023; --good:#8fd8a8; --good-soft:#1b3426;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 30px -18px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{
+  --bg:#101417; --panel:#192024; --ink:#e9eef0; --muted:#a3afb4; --line:#2c363b;
+  --brand:#5cc8f0; --brand-ink:#04212c; --brand-soft:#16313b; --accent:#5cc8f0; --accent-ink:#04212c; --accent-soft:#16313b;
+  --warn:#f0c36e; --warn-soft:#35290f; --bad:#f4999d; --bad-soft:#3c2023; --good:#8fd8a8; --good-soft:#1b3426;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 30px -18px rgba(0,0,0,.7)}
+body{font-size:15px;line-height:1.6;letter-spacing:-.005em;padding-block:24px 56px}
+.wrap{gap:20px}
+
+/* 머리: 흰 카드 + 위쪽 팔레트 띠 */
+header.top{background:var(--panel);color:var(--ink);padding:28px 30px 24px;border-radius:var(--r-lg);margin-bottom:0;box-shadow:var(--shadow);border-top:6px solid var(--deco);align-items:center}
+header.top .sub{color:var(--muted);opacity:1;max-width:60ch}
+header.top .eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+header.top .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--deco)}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+header.top .chip.ver{border-color:var(--line);color:var(--muted)}
+.pal{color:var(--muted)!important}
+.pal button{border-color:var(--panel)!important;outline:1px solid var(--line)!important}
+.pal button[aria-pressed="true"]{outline:2px solid var(--ink)!important}
+.mode{border:1px solid var(--line);background:var(--bg)}
+.mode button{color:var(--muted);padding:5px 12px}
+.mode button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.chip{background:var(--brand-soft);color:var(--brand)}
+
+/* 단계 표시줄: 알약형 스텝퍼 */
+nav.steps{background:var(--panel);color:var(--ink);padding:10px;border-radius:var(--r-lg);top:calc(env(safe-area-inset-top,0px) + 8px);box-shadow:var(--shadow);border:1px solid var(--line)}
+nav.steps ol{gap:8px}
+nav.steps a{background:var(--bg);border:1px solid transparent;border-radius:999px;padding:8px 14px 8px 8px;color:var(--ink)}
+nav.steps a:hover{background:var(--brand-soft);border-color:var(--brand)}
+nav.steps .no{background:#fff;color:var(--muted);border:1.5px solid var(--line);font-family:var(--sans);font-weight:700;width:26px;height:26px}
+nav.steps .t{font-weight:700}
+nav.steps .st{opacity:1;color:var(--muted)}
+nav.steps [data-state="done"] .no{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+nav.steps [data-state="warn"] .no{background:#ffd27a;color:#4a2f00;border-color:#ffd27a}
+nav.steps [data-state="bad"] .no{background:#b3202a;color:#fff;border-color:#b3202a}
+nav.steps a:focus-visible,.pal button:focus-visible,.mode button:focus-visible{outline-color:var(--brand)}
+
+/* 카드 */
+section.step{border:0;border-radius:var(--r-lg);padding:26px 26px 28px;gap:16px;box-shadow:var(--shadow);scroll-margin-top:96px}
+.step > h2{font-size:20px;font-weight:800;letter-spacing:-.015em;gap:12px}
+.step > h2 .n{font-family:var(--sans);font-weight:800;font-size:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--brand-soft);color:var(--brand)}
+.card{border:0;border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
+.card h3{font-size:16px;font-weight:800}
+fieldset{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px 16px}
+legend{color:var(--brand);font-weight:800;padding:0 8px}
+.hint{line-height:1.55}
+.drop{border:2px dashed #9fd9ee;border-radius:var(--r-md);background:var(--brand-soft);padding:22px}
+:root[data-theme="dark"] .drop{border-color:#2c5a6b}
+.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+
+/* 버튼·입력: 알약 버튼, 둥근 입력 */
+.btn{border-radius:999px;padding:11px 20px;font-weight:700;border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.ghost:hover:not(:disabled){background:var(--brand-soft);filter:none}
+.btn.small{padding:6px 14px}
+.btn.big{padding:16px 20px;font-size:17px;border-radius:var(--r-md)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--deco);outline-offset:1px}
+input,select,textarea{border-radius:12px;border:1.5px solid var(--line);padding:10px 12px;background:var(--panel)}
+input:hover,select:hover,textarea:hover{border-color:#b9c4c7}
+label.f{font-weight:600}
+.banner{border-radius:12px;padding:10px 14px}
+.seg{border-radius:999px}
+.prof{border-radius:var(--r-md);border-color:#9fd9ee;background:var(--brand-soft)}
+:root[data-theme="dark"] .prof{border-color:#2c5a6b}
+
+/* 표·수치 */
+.tbl{border-radius:var(--r-sm)}
+th{background:var(--bg);color:var(--muted)}
+tr.total td{background:var(--brand-soft)}
+.kpis{border-radius:var(--r-md);background:var(--line)}
+.kpi{padding:16px 16px}
+.kpi .v{font-family:var(--sans);font-weight:800;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:-.02em}
+.kpi.hl .v{color:var(--brand)}
+.pill{padding:2px 10px;font-weight:700}
+details{border-top:1px solid var(--line)}
+summary{font-weight:700}
+footer{border-top:1px solid var(--line)}
+@media (max-width:600px){
+  header.top{padding:20px 18px 16px}
+  h1{font-size:23px}
+  section.step{padding:18px 16px 20px;border-radius:16px}
+  nav.steps{padding:6px;border-radius:16px}
+  nav.steps a{padding:6px;border-radius:999px}
+  .btn{padding:11px 16px}
+}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
+      <p class="eyebrow">비바샘원격교육연수원 · 교육청 위탁연수</p>
       <h1>교육청 결과보고 자동화</h1>
       <p class="sub">원본 엑셀 하나로 공문·결과보고서(한글)·명단·청구서·붙임4·5를 한 번에 만듭니다. 파일은 이 브라우저 안에서만 처리됩니다.</p>
     </div>
@@ -182,8 +288,8 @@ footer ul{margin:0;padding-left:18px}
         <button type="button" data-m="auto">자동</button><button type="button" data-m="light">밝게</button><button type="button" data-m="dark">어둡게</button>
       </div>
       <div class="pal" role="group" aria-label="머리 영역 색">색
+        <button type="button" data-p="visang" title="비상 블루" aria-label="비상 블루" style="background:#0072b5"></button>
         <button type="button" data-p="forest" title="숲" aria-label="숲" style="background:#1d5c4d"></button>
-        <button type="button" data-p="visang" title="비상 블루" aria-label="비상 블루" style="background:#0079a8"></button>
         <button type="button" data-p="navy" title="네이비" aria-label="네이비" style="background:#24427a"></button>
         <button type="button" data-p="plum" title="자두" aria-label="자두" style="background:#6b3a78"></button>
         <button type="button" data-p="clay" title="흙" aria-label="흙" style="background:#9a4a22"></button>
@@ -364,8 +470,9 @@ footer ul{margin:0;padding-left:18px}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.7.4 · 2026-12-28";
+const VERSION = "v1.8.0 · 2026-12-30";
 const CHANGELOG = [
+  "v1.8.0 (2026-12-30) 화면 디자인 개편: 비상교재 사이트 톤(흰 카드·시안 포인트·둥근 모서리·알약 버튼), 알약형 단계 표시줄, 기본 색을 비상 블루로(색 선택은 포인트색에 적용, 어둡게 모드는 밝은 시안 고정)",
   "v1.7.4 (2026-12-28) 공문 붙여넣기 보완: 전각 콜론(：)·특수 공백, 발행일자 '2026. 10. 7'(공백 포함) 표기, 결재라인 탭 구분 인식",
   "v1.7.3 (2026-12-28) 날짜 처리 보완: 청구일 기본값을 현지(한국) 오늘 날짜로(새벽에 어제 날짜가 들어가던 문제), 청구서 날짜 칸이 시간대에 따라 하루 밀리지 않게 수정",
   "v1.7.2 (2026-12-27) 지저분한 원본 대응: 제목 줄이 있는 파일의 머리글 자동 인식, 이름 없는 합계 줄 제외, 생년월일 '1985-01-02' 형식 자동 정리, 연수기간 점(.) 표기에서의 청구일 오경고 수정(여러 기수는 가장 늦은 종료일 기준), '0.5학점' 오해석 수정, 1·2학점 외 과정은 청구 0원이 되지 않게 경고",
@@ -1506,11 +1613,11 @@ async function loadFiles(files,append){
 }
 const loadFile=f=>loadFiles([f],false);
 
-function setPalette(p){ if(p&&p!=="forest") document.documentElement.dataset.palette=p; else delete document.documentElement.dataset.palette;
-  document.querySelectorAll(".pal button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.p)===(p||"forest")))); store.set("palette",p||"forest"); }
+function setPalette(p){ if(p&&p!=="visang") document.documentElement.dataset.palette=p; else delete document.documentElement.dataset.palette;
+  document.querySelectorAll(".pal button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.p)===(p||"visang")))); store.set("palette2",p||"visang"); }
 
 async function init(){
-  setPalette(store.get("palette")||"forest"); setMode(store.get("mode")||"auto");
+  setPalette(store.get("palette2")||"visang"); setMode(store.get("mode")||"auto");
   document.querySelectorAll(".mode button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.m)));
   document.querySelectorAll(".pal button").forEach(b=>b.addEventListener("click",()=>setPalette(b.dataset.p)));
   $("ver").textContent=VERSION;
