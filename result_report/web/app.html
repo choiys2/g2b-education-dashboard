@@ -538,8 +538,9 @@ body:not(.shelfview) #shelf{display:none}
 </script>
 <script>
 "use strict";
-const VERSION = "v1.9.0 · 2026-12-30";
+const VERSION = "v1.9.1 · 2026-12-30";
 const CHANGELOG = [
+  "v1.9.1 (2026-12-30) 서가 보완: 팀원이 나중에 고친 책이 내 오래된 복사본보다 우선, 저장값이 깨지거나 일부 비어도 서가가 멈추지 않게, 값 검증 강화",
   "v1.9.0 (2026-12-30) 책장형 화면: 맨 위 '서가/작업대' 전환, 서가에 계약 1건=책 1권(쓰는 중·제출 완료, 진행률·남은 할 일), 입력값 자동 저장(수강자 원본·후기는 저장하지 않음), 표지 클릭으로 이어 쓰기, 작업대 표지 카드",
   "v1.8.0 (2026-12-30) 화면 디자인 개편: 비상교재 사이트 톤(흰 카드·시안 포인트·둥근 모서리·알약 버튼), 알약형 단계 표시줄, 기본 색을 비상 블루로(색 선택은 포인트색에 적용, 어둡게 모드는 밝은 시안 고정)",
   "v1.7.4 (2026-12-28) 공문 붙여넣기 보완: 전각 콜론(：)·특수 공백, 발행일자 '2026. 10. 7'(공백 포함) 표기, 결재라인 탭 구분 인식",
@@ -1176,7 +1177,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem("rr:"+k));}catch{
 const COVERS=[["#0072b5","#ffc93c","#ff7a59"],["#006f84","#ff7a59","#ffc93c"],["#24427a","#ffc93c","#6fd0f0"],["#6b3a78","#ffc93c","#ff7a59"],["#9a4a22","#ffc93c","#6fd0f0"],["#1d6b57","#ff7a59","#ffc93c"],["#2f3640","#ffc93c","#6fd0f0"]];
 const coverOf=n=>COVERS[parseInt(catKey(n||"x").slice(1),16)%COVERS.length];
 const STEP_NAMES=["원본","사업·청구","공문","만족도·후기","검증·받기"];
-let BOOKS=store.get("books")||{}, BOOK_DEL=null, OPEN_BOOK=null, BOOK_DONE_NEXT=false, LAST_STEPS=[], LAST_NOTE="", bookT;
+const cleanBooks=o=>Object.fromEntries(Object.entries(o&&typeof o==="object"?o:{}).filter(([,b])=>b&&typeof b==="object"&&!Array.isArray(b)));   // 깨진 저장값 방어
+let BOOKS=cleanBooks(store.get("books")), BOOK_DEL=null, OPEN_BOOK=null, BOOK_DONE_NEXT=false, LAST_STEPS=[], LAST_NOTE="", bookT;
 const bookId=()=>catKey("book|"+ST.s.기수.join(", "));   // 기수(계약)로 구분 — 교육청명을 고쳐 써도 같은 책
 function bookRecord(){
   const c=cfg(), s=ST.s, id=bookId(), old=BOOKS[id]||{}, done=!!old.done||BOOK_DONE_NEXT;
@@ -1196,7 +1198,8 @@ async function saveBook(){
 async function markBookDone(){ BOOK_DONE_NEXT=true; try{ await saveBook(); }finally{ BOOK_DONE_NEXT=false; } }
 async function loadBooks(){
   if(!DB) return;
-  try{ const q=await DB.collection("books").limit(500).get(); const m={}; q.docs.forEach(d=>{ m[d.id]=d.data(); }); BOOKS={...m,...BOOKS}; store.set("books",BOOKS); renderShelf(); }catch(e){}
+  try{ const q=await DB.collection("books").limit(500).get(); const m={}; q.docs.forEach(d=>{ m[d.id]=d.data(); }); const mine=BOOKS; BOOKS=cleanBooks({...m}); Object.entries(mine).forEach(([id,b])=>{ if(!BOOKS[id]||String(b.at||"")>String(BOOKS[id].at||"")) BOOKS[id]=b; });   // 같은 책은 더 나중에 저장한 쪽이 이김
+    store.set("books",BOOKS); renderShelf(); }catch(e){}
 }
 async function deleteBook(id){
   const {[id]:gone,...rest}=BOOKS; BOOKS=rest; store.set("books",BOOKS); BOOK_DEL=null;
@@ -1214,15 +1217,16 @@ function updateCover(){
   $("coverOrg").textContent=(c.수신처||"교육청 미입력")+(yr?` · ${yr}`:""); $("coverTitle").textContent=c.연수명||c.사업명||"연수명 미입력";
 }
 function bookHtml(id,b,sm){
-  const [bg,c1,c2]=coverOf(b.수신처), t=esc(b.연수명||"(연수명 없음)"), o=esc(b.수신처||"");
-  const meta=sm?`<span class="bk-meta"><span class="r"><b>${b.청구!=null?fmt(b.청구)+"원":""}</b></span><small>제출 ${esc(String(b.청구일자||b.at||"").slice(0,10))}</small></span>`
-    :`<span class="bk-meta"><span class="r"><b>${esc(b.stepLabel||"")}</b><em>${b.pct||0}%</em></span><span class="bar"><i style="width:${b.pct||0}%"></i></span><small>${esc(b.note||"")}</small></span>`;
+  const [bg,c1,c2]=coverOf(String(b.수신처||"")), t=esc(String(b.연수명||"(연수명 없음)")), o=esc(String(b.수신처||"")); id=esc(String(id));
+  const pct=Math.max(0,Math.min(100,Math.round(+b.pct||0))), cost=Number.isFinite(+b.청구)&&b.청구!=null?fmt(+b.청구)+"원":"";
+  const meta=sm?`<span class="bk-meta"><span class="r"><b>${cost}</b></span><small>제출 ${esc(String(b.청구일자||b.at||"").slice(0,10))}</small></span>`
+    :`<span class="bk-meta"><span class="r"><b>${esc(String(b.stepLabel||""))}</b><em>${pct}%</em></span><span class="bar"><i style="width:${pct}%"></i></span><small>${esc(String(b.note||""))}</small></span>`;
   const del=BOOK_DEL===id?`<button class="bk-del confirm" type="button" data-del="${id}">정말 삭제</button>`:`<button class="bk-del" type="button" data-del="${id}">삭제</button>`;
-  return `<div class="bk${sm?" sm":""}"><button class="bk-open" type="button" data-open="${id}" aria-label="${o} ${t} — ${sm?"다시 열기":"이어서 쓰기"}"><span class="bk-cover" style="--c:${bg};--c1:${c1};--c2:${c2}"><i class="sp"></i><i class="o1"></i><i class="o2"></i><span class="tx"><small>${o}${b.연도?" · "+esc(b.연도):""}</small><b>${t}</b></span></span>${meta}</button>${del}</div>`;
+  return `<div class="bk${sm?" sm":""}"><button class="bk-open" type="button" data-open="${id}" aria-label="${o} ${t} — ${sm?"다시 열기":"이어서 쓰기"}"><span class="bk-cover" style="--c:${bg};--c1:${c1};--c2:${c2}"><i class="sp"></i><i class="o1"></i><i class="o2"></i><span class="tx"><small>${o}${b.연도?" · "+esc(String(b.연도)):""}</small><b>${t}</b></span></span>${meta}</button>${del}</div>`;
 }
 function renderShelf(){
   const host=$("shelfBody"); if(!host) return;
-  const all=Object.entries(BOOKS).sort((a,b)=>String(b[1].at||"").localeCompare(String(a[1].at||""))), wr=all.filter(([,b])=>!b.done), dn=all.filter(([,b])=>b.done);
+  BOOKS=cleanBooks(BOOKS); const all=Object.entries(BOOKS).sort((a,b)=>String(b[1].at||"").localeCompare(String(a[1].at||""))), wr=all.filter(([,b])=>!b.done), dn=all.filter(([,b])=>b.done);
   const runs=Object.values(RUNS), sum=k=>runs.reduce((a,r)=>a+(+r[k]||0),0);
   $("shelfTitle").innerHTML=`내 서가 — <b>진행 중 ${wr.length}권</b> · 완료 ${dn.length}권`;
   $("shelfStats").innerHTML=[["만든 책",`${all.length}<small> 권</small>`],["청구 합계",`${fmt(sum("청구"))}<small> 원</small>`,1],["교육기부 합계",`${fmt(Math.abs(sum("교육기부")))}<small> 원</small>`]].map(([k,v,h])=>`<div><span class="k">${k}</span><span class="v${h?" hl":""}">${v}</span></div>`).join("");

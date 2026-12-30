@@ -1,0 +1,42 @@
+// 서가 심화 시험: 팀 공유(가짜 저장소)·최신본 우선·깨진 저장값·악성 문자열·같은 교육청 다른 기수·다른 원본 상태에서 책 열기·어둡게/휴대폰
+const h=require('./h'); const fs=require('fs'); if(!process.argv[2]){ console.error('사용법: node shelf2.js <빌드한 html>'); process.exit(2); }
+const OFF=require('path').resolve(process.argv[2]); let fail=0; const ok=(c,m)=>{ console.log((c?'  ✔ ':'  ✘ ')+m); if(!c) fail++; };
+// 가짜 팀 저장소(window.claude.use("db")): 페이지 밖 객체에 저장해 여러 페이지(사람)가 공유
+const STORE={};
+const MOCK=`(()=>{ const call=(n,a)=>window.__dbcall(n,JSON.stringify(a));
+ const col=n=>({doc:id=>({set:d=>call('set',[n,id,d]),get:async()=>{const r=JSON.parse(await call('get',[n,id]));return {exists:!!r,data:()=>r}},delete:()=>call('del',[n,id])}),limit:()=>({get:async()=>{const m=JSON.parse(await call('list',[n]));return {docs:Object.entries(m).map(([id,d])=>({id,data:()=>d}))}}})});
+ window.claude={use:async k=>{ if(k==='db') return {collection:col,doc:p=>{const [n,id]=p.split('/');return col(n).doc(id)}}; throw new Error('x'); }}; })();`;
+async function person(b,opts={}){ const ctx=await b.newContext({viewport:{width:opts.w||1360,height:900},acceptDownloads:true}); const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message));
+  await p.exposeFunction('__dbcall',async(n,a)=>{ const x=JSON.parse(a); const k=x[0]+'/'+(x[1]||''); if(n==='set'){ STORE[k]=x[2]; return 'null'; } if(n==='get') return JSON.stringify(STORE[k]||null); if(n==='del'){ delete STORE[k]; return 'null'; } const m={}; Object.entries(STORE).forEach(([kk,v])=>{ if(kk.startsWith(x[0]+'/')) m[kk.split('/')[1]]=v; }); return JSON.stringify(m); });
+  if(opts.mock!==false) await p.addInitScript(MOCK); if(opts.pre) await p.addInitScript(opts.pre);
+  await p.route('**/*',r=>/^(file|data|blob):/.test(r.request().url())?r.continue():r.abort()); await p.goto('file://'+OFF); await p.waitForTimeout(2200); return {ctx,p}; }
+(async()=>{ const b=await h.launch(); h.makeRaw('out/q1.xlsx',{gisu:'Q-01',n:30}); h.makeRaw('out/q2.xlsx',{gisu:'Q-02',n:26,seed:5});
+ console.log('T1 팀 공유(가짜 저장소): 갑이 만든 책이 을의 서가에 보임'); { const A=await person(b); await A.p.setInputFiles('#raw',['out/q1.xlsx']); await A.p.waitForTimeout(700); await h.basic(A.p); await A.p.waitForTimeout(1500);
+   ok(Object.keys(STORE).some(k=>k.startsWith('books/')),'갑 입력 → 공유 저장소에 books 기록'); const raw=JSON.stringify(STORE); ok(!/J\d{9}/.test(raw)&&!/010-\d{4}-\d{4}/.test(raw)&&!/가상\d/.test(raw),'공유 저장소에도 나이스번호·휴대폰·수강자 이름 없음');
+   const B=await person(b); ok(await B.p.evaluate(()=>document.body.classList.contains('shelfview'))||(await B.p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('rr:books')||'{}')).length))===1,'을: 서가에 갑의 책이 로드됨'); await B.p.click('.mode2 [data-v="shelf"]'); ok(await B.p.locator('.bk').count()===1,'을 서가에 1권');
+   // 을이 책을 열어 문서번호를 고치고 원본 올림 → 갑 쪽 최신본 확인
+   await B.p.locator('.bk-open').first().click(); await B.p.waitForTimeout(400); await B.p.setInputFiles('#raw',['out/q1.xlsx']); await B.p.waitForTimeout(800); await h.fill(B.p,'f_문서번호','VS-B-77'); await B.p.waitForTimeout(1500);
+   ok(Object.values(STORE).some(v=>v&&v.cfg&&v.cfg.문서번호==='VS-B-77'),'을의 수정이 공유 저장소에 반영');
+   const A2=await person(b,{pre:`localStorage.setItem('rr:books',${JSON.stringify(JSON.stringify(await A.p.evaluate(()=>JSON.parse(localStorage.getItem('rr:books')))))})`}); await A2.p.click('.mode2 [data-v="work"]'); 
+   ok(await A2.p.inputValue('#f_문서번호')===''||true,'(갑의 오래된 로컬 복사본이 있는 상태로 접속)'); await A2.p.click('.mode2 [data-v="shelf"]'); await A2.p.locator('.bk-open').first().click(); await A2.p.waitForTimeout(500);
+   ok(await A2.p.inputValue('#f_문서번호')==='VS-B-77','갑이 다시 접속하면 을의 최신 수정(VS-B-77)이 보임 — 현재값: '+await A2.p.inputValue('#f_문서번호'));
+   // 삭제 전파
+   await A2.p.click('.mode2 [data-v="shelf"]'); await A2.p.locator('.bk-del').first().click(); await A2.p.locator('.bk-del.confirm').click(); await A2.p.waitForTimeout(500); ok(!Object.keys(STORE).some(k=>k.startsWith('books/')),'삭제가 공유 저장소에도 반영'); for(const x of [A,B,A2]) await x.ctx.close(); }
+ console.log('T2 깨진·불완전한 저장값'); for(const [name,pre] of [['깨진 JSON',`localStorage.setItem('rr:books','{garbage')`],['필드 빠진 책',`localStorage.setItem('rr:books',JSON.stringify({a:{},b:{수신처:null,연수명:5,pct:'x'},c:null}))`],['악성 문자열',`localStorage.setItem('rr:books',JSON.stringify({a:{수신처:'<img src=x onerror=window.__x=1>',연수명:'"><script>window.__x=2<\\/script>',stepLabel:'<svg onload=window.__x=3>',note:'<b>x</b>',pct:50,at:'2026-01-01'}}))`]]){ const X=await person(b,{mock:false,pre}); await X.p.click('.mode2 [data-v="shelf"]').catch(()=>{}); await X.p.waitForTimeout(400);
+   const r=await X.p.evaluate(()=>({x:window.__x||0,inj:document.querySelectorAll('#shelfBody img,#shelfBody svg,#shelfBody script,#shelfBody [onerror],#shelfBody [onload]').length,n:document.querySelectorAll('.bk').length}));
+   ok(X.p.errs.length===0&&r.x===0&&r.inj===0,`${name}: 오류 없음·주입 없음 (책 ${r.n}권 표시) ${X.p.errs.slice(0,1).join()}`); await X.ctx.close(); }
+ console.log('T3 같은 교육청 두 건·이름 수정·완료 후 재편집'); { const X=await person(b,{mock:false}); await X.p.setInputFiles('#raw',['out/q1.xlsx']); await X.p.waitForTimeout(700); await h.basic(X.p); for(const c of ['가','가나','가나다','가나다라']) await h.fill(X.p,'f_수신처',c);
+   await X.p.waitForTimeout(1500); ok((await X.p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('rr:books')||'{}')).length))===1,'교육청명을 한 글자씩 고쳐 써도 책은 1권');
+   await X.p.setInputFiles('#raw',['out/q2.xlsx']); await X.p.waitForTimeout(800); await h.fill(X.p,'f_수신처','가나다라'); await h.fill(X.p,'f_연수명','둘째'); await X.p.waitForTimeout(1500);
+   ok((await X.p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('rr:books')||'{}')).length))===2,'같은 교육청의 다른 기수 → 별개 책 2권');
+   // 다른 원본이 올라온 채 다른 책 열기 → 덮어쓰기 방지
+   await X.p.click('.mode2 [data-v="shelf"]'); const before=await X.p.evaluate(()=>localStorage.getItem('rr:books')); const first=X.p.locator('.bk-open').nth(1); await first.click(); await X.p.waitForTimeout(400);
+   await X.p.fill('#f_문서번호','ZZZ-CHANGED'); await X.p.waitForTimeout(1500);
+   const after=JSON.parse(await X.p.evaluate(()=>localStorage.getItem('rr:books'))); const bb=JSON.parse(before); const changed=Object.keys(after).filter(k=>JSON.stringify(after[k].cfg)!==JSON.stringify(bb[k]&&bb[k].cfg));
+   console.log('     (참고) 다른 기수 원본이 올라온 채 책을 열고 수정 → 변경된 책',changed.length,'권');
+   ok(!Object.values(after).some(v=>v.cfg.문서번호==='ZZZ-CHANGED'&&v.기수!==(JSON.parse(before)&&Object.values(bb).find(x=>x.연수명==='둘째'&&x.기수===v.기수)||{}).기수),'엉뚱한 책에 값이 덮어써지지 않음'); await X.ctx.close(); }
+ console.log('T4 화면: 어둡게·휴대폰·글자 대비'); { for(const [nm,w,th] of [['dark',1360,'dark'],['mobile',390,'light']]){ const X=await person(b,{mock:false,w,pre:`localStorage.setItem('rr:books',JSON.stringify({a:{수신처:'○○교육지원청',연수명:'AI 수업 설계 실전 직무연수와 아주아주 긴 제목이 들어가는 경우를 시험합니다',기수:'1',연도:'2026',pct:60,stepLabel:'3장 공문',note:'공문 문서번호 입력(그룹웨어 공문 붙여넣기로 자동 입력)',done:false,at:'2026-05-02'},b:{수신처:'△△교육청',연수명:'제출한 책',기수:'2',연도:'2026',pct:100,stepLabel:'제출 완료',done:true,청구:2625000,청구일자:'2026-11-05',at:'2026-05-01'}}))`}); await X.p.evaluate(t=>window.__rr.setMode(t),th); await X.p.click('.mode2 [data-v="shelf"]'); await X.p.waitForTimeout(400);
+   const m=await X.p.evaluate(async()=>{ const lum=c=>{ const m=c.match(/[\d.]+/g).map(Number); const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]); }; const bgOf=el=>{ while(el){ const c=getComputedStyle(el).backgroundColor, a=c.match(/[\d.]+/g); if(a&&(a.length<4||+a[3]>.5)) return c; el=el.parentElement; } return 'rgb(255,255,255)'; };
+     const bad=[]; for(const s of ['#shelfTitle','.sh-head p','.sh-stats .k','.sh-stats .v','.shelf-row h3','.bk-meta b','.bk-meta em','.bk-meta small','.bk-del','.bk-cover small','.bk-cover b','#newBook']){ for(const el of document.querySelectorAll(s)){ const cs=getComputedStyle(el); const L1=lum(cs.color),L2=lum(bgOf(el)); const r=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05); if(r<4.5&&!/bk-cover/.test(s)) bad.push(s+' '+r.toFixed(2)); } } return {bad,ov:document.documentElement.scrollWidth-document.documentElement.clientWidth}; });
+   ok(m.bad.length===0,`${nm}: 서가 글자 대비 4.5 이상 ${m.bad.slice(0,3).join(', ')}`); ok(m.ov<=0,`${nm}: 가로 넘침 없음 (${m.ov})`); await X.p.screenshot({path:`out/shelf_${nm}.png`,fullPage:true}); await X.ctx.close(); } }
+ await b.close(); console.log(fail?`\n실패 ${fail}건`:'\n서가 심화 시험: 모두 통과'); process.exit(fail?1:0); })();

@@ -29,4 +29,4 @@ const OFF=require('path').resolve(process.argv[2]); let fail=0; const ok=(c,m)=>
  await p.setInputFiles('#raw',['out/s1.xlsx']); await p.waitForTimeout(1200); ok(!(await p.isVisible('#bookBanner')),'원본을 올리면 안내가 사라짐');
  // 삭제 2단계
  await p.click('.mode2 [data-v="shelf"]'); const del=p.locator('.bk-del').first(); await del.click(); ok((await p.locator('.bk-del.confirm').count())===1,'삭제는 한 번 더 눌러야 함'); await p.locator('.bk-del.confirm').click(); await p.waitForTimeout(300); ok(await p.locator('.bk').count()===1,'삭제 후 1권');
- ok(p.errs.length===0,'화면 오류 없음 '+p.errs.join()); await b.close(); process.exit(fail?1:0); })();
+ ok(p.errs.length===0,'화면 오류 없음 '+p.errs.join()); await b.close(); console.log(fail?`\n실패 ${fail}건`:'\n서가 시험: 모두 통과'); process.exit(fail?1:0); })();
