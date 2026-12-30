@@ -1,6 +1,6 @@
 {
- "at": "2026-12-29 08:34",
- "places": 340,
+ "at": "2026-12-30 21:35",
+ "places": 332,
  "by_region": {
   "서울": 24,
   "부산": 9,
@@ -11,9 +11,9 @@
   "울산": 31,
   "세종": 0,
   "경기": 42,
-  "강원": 22,
+  "강원": 23,
   "충북": 33,
-  "충남": 33,
+  "충남": 24,
   "전북": 34,
   "전남": 0,
   "경북": 37,
@@ -21,6 +21,7 @@
   "제주": 34
  },
  "errors": [
-  "인천 컨벤션: Remote end closed connection without response"
+  "인천 숙박: Remote end closed connection without response",
+  "광주 연수원: Remote end closed connection without response"
  ]
 }
