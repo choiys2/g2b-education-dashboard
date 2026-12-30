@@ -179,12 +179,12 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   const bc = await pg.$('#bCsv'); if (bc) { await bc.click(); await pg.waitForTimeout(300); ok('예산 배분표 CSV', (await pg.evaluate(() => window.__dl.slice(-1)[0]?.name || '')).includes('예산')) }
   await shot('8_execute');
   // 11 홈 복귀 경로
-  await C('#crumb [data-home]'); await pg.waitForTimeout(500); ok('위 경로의 🏠 홈', await pg.evaluate(() => !S.pid));
-  await C(`#nav [data-np="${pid}"]`); await pg.waitForTimeout(600); ok('왼쪽 메뉴에서 프로젝트 다시 열기', await pg.evaluate(p => S.pid === p, pid));
-  await C('#crumb [data-home]'); await pg.waitForTimeout(400); ok('경로의 🏠 홈', await pg.evaluate(() => !S.pid));
-  await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await C('#logos'); await pg.waitForTimeout(400); ok('로고 누르면 홈', await pg.evaluate(() => !S.pid));
-  await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await pg.goBack(); await pg.waitForTimeout(600); ok('브라우저 뒤로 가기 → 홈', await pg.evaluate(() => !S.pid));
-  await C('.tl-t[data-open]'); await pg.waitForTimeout(600); await C('.pager [data-go]'); await pg.waitForTimeout(300); ok('아래 이전/다음 단추', await pg.evaluate(() => !!S.step));
+  await C('#crumb [data-home]'); await pg.waitForTimeout(500); ok('위 경로의 책장', await pg.evaluate(() => !S.pid));
+  await C(`.wip [data-open="${pid}"]`); await pg.waitForTimeout(600); ok('책장 목록에서 다시 열기', await pg.evaluate(p => S.pid === p, pid));
+  await C('#crumb [data-home]'); await pg.waitForTimeout(400); ok('경로의 책장', await pg.evaluate(() => !S.pid));
+  await C('.bk[data-open]'); await pg.waitForTimeout(600); await C('#logos'); await pg.waitForTimeout(400); ok('로고 누르면 홈', await pg.evaluate(() => !S.pid));
+  await C('.bk[data-open]'); await pg.waitForTimeout(600); await pg.goBack(); await pg.waitForTimeout(600); ok('브라우저 뒤로 가기 → 홈', await pg.evaluate(() => !S.pid));
+  await C('.bk[data-open]'); await pg.waitForTimeout(600); await C('.pager [data-go]'); await pg.waitForTimeout(300); ok('아래 이전/다음 단추', await pg.evaluate(() => !!S.step));
   // 12 새 프로젝트 직접 만들기(Enter)
   await C('#btnHome'); await pg.waitForTimeout(400); await pg.fill('#npTitle', '시험 사업 직접 만들기'); await pg.press('#npTitle', 'Enter'); await pg.waitForTimeout(700);
   ok('직접 만들기(Enter)', await pg.evaluate(() => S.p?.title === '시험 사업 직접 만들기'));
@@ -220,7 +220,7 @@ const ok = (name, cond, extra) => { (cond ? log : fail).push((cond ? '✅ ' : '�
   // 13-2 배움 노트: 결과 → 다음 기획·집필, 끄기·지우기, 무료 AI 초벌에는 안 감
   await pg.evaluate(async () => { await learnOutcome('- 선발 기준을 먼저 보임\n<img src=x onerror=1>', '강사 일정이 늦게 정해짐'); await learnSave({ id: 'note-t', kind: '규칙', text: '물량표를 앞쪽에 둔다' }) });
   ok('배움 노트: 결과 저장이 다음 기획·집필로', await pg.evaluate(() => { const p = PLAN_PROMPT({}, '', {}), l = learnPrompt(); return S.learned.length >= 4 && p.includes('선발 기준을 먼저 보임') && l.indexOf('물량표') < l.indexOf('강사 일정') }));
-  await C('#btnStd'); await C('[data-stab="learn"]'); ok('배움 노트: 화면·이스케이프', await pg.locator('[data-lon]').count() >= 4 && await pg.locator('.secrow img').count() === 0);
+  await C('#topTools [data-tile="std"]'); await C('[data-stab="learn"]'); ok('배움 노트: 화면·이스케이프', await pg.locator('[data-lon]').count() >= 4 && await pg.locator('.secrow img').count() === 0);
   { const bad = []; for (const t of await pg.$$eval('[data-stab]', e => e.map(x => x.dataset.stab))) { await C(`[data-stab="${t}"]`); await pg.waitForTimeout(150); if (/\$\{|undefined|NaN|\[object/.test(await pg.evaluate(() => document.body.innerText))) bad.push(t) }
     ok('표준안 탭: 코드·빈 값이 글자로 새지 않음', !bad.length, bad.join(',')); await C('[data-stab="learn"]') }
   await C('[data-lon="note-t"]'); await pg.waitForTimeout(300); ok('배움 노트: 끄면 안 씀', await pg.evaluate(() => !learnPrompt().includes('물량표')));

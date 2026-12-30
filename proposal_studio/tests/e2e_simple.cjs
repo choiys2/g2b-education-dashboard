@@ -52,7 +52,8 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
   ok('쪽수 한도 안', r.n <= 30, r.n + '쪽'); ok('본문은 가장 높은 등급', r.tiers.join() === 'complex' && !r.low, r.tiers.join());
   ok('사람이 누른 횟수 2번(시작·승인)', clicks === 2, String(clicks)); ok('끝나도 파일을 멋대로 받지 않음', r.dl === 0);
   await C('[data-smdl="body"]'); await W(500); ok('본문 받기', await pg.evaluate(() => __dl.length === 1 && __dl[0].includes('본문')));
-  ok('미리보기', /\d+쪽/.test(await pg.textContent('#pvInfo'))); await shot('3');
+  ok('미리보기', /\d+쪽/.test(await pg.textContent('#pvInfo')));
+  const pvN = () => pg.textContent('#pvN'), n0 = await pvN(); await C('#pvF'); await W(100); const n1 = await pvN(); ok('책장 넘기듯 한 쪽씩', /^표지/.test(n0) && /^2쪽/.test(n1) && await pg.evaluate(() => [...document.querySelector('#pv').shadowRoot.querySelectorAll('.pg')].filter(p => p.offsetHeight).length === 1), n0 + ' → ' + n1); await C('#pvP'); await shot('3');
   // 지난 화면 다시 보기: 바꿀 수 없게
   await C('.smnav [data-sm="1"]'); await W(300); ok('다 쓴 뒤 확인 화면은 보기만', await pg.isDisabled('[data-smw="0"][data-k="title"]') && !(await pg.$('#smGo')));
   // 자세히 보기 오가기
@@ -98,6 +99,11 @@ const log = [], fail = [], ok = (n, c, x) => (c ? log : fail).push((c ? '✅ ' :
   ok('이미 쓴 도식은 다시 고르지 않게', await pg.evaluate(() => figLeft('zz', [{ done: true, blocks: [{ type: 'pyramid' }] }, {}, {}]).includes('[pyramid]')));
   // 어두운 화면·글자 크기
   const small = await pg.evaluate(() => [...document.querySelectorAll('#sm *')].filter(e => e.children.length === 0 && e.textContent.trim() && !e.closest('#pv') && parseFloat(getComputedStyle(e).fontSize) < 12).length); ok('12px 미만 글자 없음', small === 0, String(small));
+  // 책장(첫 화면): 책과 목록, 파일을 놓으면 제안서 한 권이 생김
+  await pg.evaluate(() => { AUTO.on = false; goHome() }); await W(400); ok('첫 화면은 책장', (await pg.$$('.shelf .bk')).length > 0 && !(await pg.isVisible('.side'))); await shot('0');
+  await pg.setInputFiles('#hmFile', [{ name: '새 사업 제안요청서.txt', mimeType: 'text/plain', buffer: Buffer.from(rfpText) }]); await W(900);
+  ok('책장에 RFP를 올리면 새 제안서', await pg.evaluate(() => S.p?.title === '새 사업 제안요청서' && S.p.autoName === true && !!S.rfp?.text && smStep() === 0)); ok('바로 시작할 수 있음', await pg.isEnabled('#smStart'));
+  await C('#smStart'); await idle(); await W(400); ok('RFP를 읽으면 사업명으로 바뀜', await pg.evaluate(() => S.p.title === S.spec.rfp.title && !S.p.autoName), await pg.evaluate(() => S.p.title));
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 4).join(' | '));
   console.log(log.join('\n')); console.log(fail.join('\n')); console.log(`통과 ${log.length} / 실패 ${fail.length}`); await b.close(); process.exit(fail.length ? 1 : 0);
 })();
