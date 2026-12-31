@@ -84,17 +84,6 @@
    "consolidated": null,
    "history": [
     {
-     "biz_year": 2024,
-     "consolidated": false,
-     "sales": 152180302062,
-     "operating_profit": 46100544112,
-     "net_profit": 31075878895,
-     "total_assets": 222876130845,
-     "total_debt": 39608059970,
-     "total_capital": 183268070875,
-     "debt_ratio": "21.6120897551"
-    },
-    {
      "biz_year": 2025,
      "consolidated": false,
      "sales": 195910648546,
@@ -203,5 +192,5 @@
    "history": []
   }
  },
- "captured": "2026-12-30"
+ "captured": "2026-12-31"
 }

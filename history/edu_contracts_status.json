@@ -7,7 +7,7 @@
   "diag": {
    "failed_at": "응답",
    "why": "응답 없이 끊김",
-   "sec": 4.8
+   "sec": 6.2
   }
  },
  "gne": {
@@ -27,7 +27,7 @@
  },
  "pen": {
   "pages": 16,
-  "rows": 7,
+  "rows": 8,
   "months": 2,
   "diag": {},
   "head": [
@@ -42,8 +42,13 @@
   ],
   "last_ok": "2026-12-30"
  },
- "fetched": 107,
- "training": 67,
- "new": 0,
- "total": 986
+ "fetched": 155,
+ "training": 87,
+ "new": 27,
+ "total": 1013,
+ "jbe_g2b": {
+  "rows": 47,
+  "last_ok": "2026-12-30",
+  "note": "전북 대체 자료(조달 체결분만)"
+ }
 }
