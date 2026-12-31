@@ -4,9 +4,8 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2026-12-30 05:29",
+  "at": "2026-12-31 09:04",
   "made": [
-   "조간",
    "전략"
   ],
   "ai": [
@@ -14,22 +13,8 @@
     "n": "Cloudflare Workers AI",
     "ok": true,
     "m": ""
-   },
-   {
-    "n": "Cloudflare Workers AI",
-    "ok": true,
-    "m": ""
    }
-  ],
-  "auto_check": {
-   "day": "2026-12-30",
-   "fixed": 1,
-   "at": "2026-12-30 05:29"
-  }
+  ]
  },
- "groq_key": true,
- "exaone": {
-  "key": false,
-  "test": "사용 안 함(2026-12-16 제외)"
- }
+ "groq_key": true
 }
