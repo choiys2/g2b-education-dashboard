@@ -84,6 +84,17 @@
    "consolidated": null,
    "history": [
     {
+     "biz_year": 2024,
+     "consolidated": false,
+     "sales": 152180302062,
+     "operating_profit": 46100544112,
+     "net_profit": 31075878895,
+     "total_assets": 222876130845,
+     "total_debt": 39608059970,
+     "total_capital": 183268070875,
+     "debt_ratio": "21.6120897551"
+    },
+    {
      "biz_year": 2025,
      "consolidated": false,
      "sales": 195910648546,
@@ -156,28 +167,6 @@
      "total_debt": 178673986486,
      "total_capital": 173331771529,
      "debt_ratio": "103.0820748613"
-    },
-    {
-     "biz_year": 2024,
-     "consolidated": false,
-     "sales": 238269552424,
-     "operating_profit": 6044175882,
-     "net_profit": -762654713,
-     "total_assets": 381596513371,
-     "total_debt": 209756544229,
-     "total_capital": 171839969142,
-     "debt_ratio": "122.0650499859"
-    },
-    {
-     "biz_year": 2025,
-     "consolidated": false,
-     "sales": 265695040273,
-     "operating_profit": 20686649465,
-     "net_profit": 23641807607,
-     "total_assets": 395245014284,
-     "total_debt": 198953672040,
-     "total_capital": 196291342244,
-     "debt_ratio": "101.356315447"
     }
    ],
    "next_disclosure": {

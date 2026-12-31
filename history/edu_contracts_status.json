@@ -1,13 +1,13 @@
 {
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "jbe": {
-  "error": "Remote end closed connection without response",
+  "error": "<urlopen error timed out>",
   "last_ok": null,
   "fail_since": "2026-12-16",
   "diag": {
-   "failed_at": "응답",
-   "why": "응답 없이 끊김",
-   "sec": 6.2
+   "failed_at": "접속",
+   "why": "gaierror: [Errno -3] Temporary failure in name resolution",
+   "sec": 15.0
   }
  },
  "gne": {
@@ -23,11 +23,11 @@
    "계약금액",
    "진행상태"
   ],
-  "last_ok": "2026-12-30"
+  "last_ok": "2026-12-31"
  },
  "pen": {
   "pages": 16,
-  "rows": 8,
+  "rows": 9,
   "months": 2,
   "diag": {},
   "head": [
@@ -40,15 +40,15 @@
    "계약금액",
    "계약대상자"
   ],
-  "last_ok": "2026-12-30"
+  "last_ok": "2026-12-31"
  },
- "fetched": 155,
+ "fetched": 157,
  "training": 87,
- "new": 27,
- "total": 1013,
+ "new": 5,
+ "total": 1018,
  "jbe_g2b": {
-  "rows": 47,
-  "last_ok": "2026-12-30",
+  "rows": 48,
+  "last_ok": "2026-12-31",
   "note": "전북 대체 자료(조달 체결분만)"
  }
 }

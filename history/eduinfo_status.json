@@ -1,34 +1,11 @@
 {
  "date": "2026-12-31",
  "doc_errors": [],
- "services_found": {
-  "opclTotal": "hub:= apiTestUrl + \"&key=sample&pSize=5&pIndex=1\"; //apiTestUrl = \"http://localhost/",
-  "pIndex": "기본값 : XML",
-  "pSize": "기본값 : 1(sample key는 1 고정)"
- },
+ "services_found": {},
  "fetched": {},
  "finance": {
-  "sido": 17,
-  "years": [
-   "2010",
-   "2011",
-   "2012",
-   "2013",
-   "2014",
-   "2015",
-   "2016",
-   "2017",
-   "2018",
-   "2019",
-   "2020",
-   "2021",
-   "2022",
-   "2023",
-   "2024",
-   "2025"
-  ]
+  "error": "Expecting value: line 1 column 1 (char 0)",
+  "fallback": true
  },
- "probe": {
-  "opclTotal": "{\"TOTAL_CNT\":810,\"RESULT\":{\"CODE\":\"INFO\",\"MESSAGE\":\"정상 처리되었습니다.\"},\"RESULT_LIST\":[{\"IDX\":1,\"YMQ\":\"2025\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"세입총계\",\"AMT\":14154908638460,\"ITEM_CD1_SEQ\":\"B10\"},{\"IDX\":2,\"YMQ\":\"2025\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"세출총계\",\"AMT\":13377137349451,\"ITEM_CD1_SEQ\":\"B10\"},{\"IDX\":3,\"YMQ\":\"2025\",\"ITEM_CD1\":\"서울\",\"ITEM_CD2\":\"차액\",\"AMT\":777771289009,\"ITEM_CD1_SEQ\":\"B10\"}]}\n"
- }
+ "probe": {}
 }
