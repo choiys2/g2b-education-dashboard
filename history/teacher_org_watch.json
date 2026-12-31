@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31 00:08",
+ "generated": "2026-12-31 23:56",
  "since": "2026-07-04",
  "weeks": [
   "2026-07-06",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 62,
+   "n": 60,
    "weekly": [
     0,
     0,
@@ -73,19 +73,19 @@
     0,
     0,
     0,
-    22,
+    20,
     20,
     20
    ],
    "tags": {
-    "성명·입장": 21,
+    "성명·입장": 20,
     "AI·디지털": 2,
     "교권·처우": 23,
     "협약·제휴": 4,
     "평가·입시": 1,
     "리더십": 7
    },
-   "r4": 62,
+   "r4": 60,
    "p4avg": 0.0,
    "last": "2026-12-30",
    "all": [
@@ -615,7 +615,7 @@
   {
    "name": "전교조",
    "cat": "union",
-   "n": 62,
+   "n": 63,
    "weekly": [
     0,
     0,
@@ -637,26 +637,49 @@
     0,
     0,
     0,
-    22,
+    20,
     9,
     7,
     10,
     12,
-    2
+    5
    ],
    "tags": {
-    "성명·입장": 27,
+    "성명·입장": 28,
     "교권·처우": 3,
-    "평가·입시": 5,
+    "평가·입시": 4,
     "리더십": 7,
     "AI·디지털": 1
    },
-   "r4": 31,
-   "p4avg": 15.5,
+   "r4": 34,
+   "p4avg": 14.5,
    "last": "2026-12-31",
    "all": [
     {
      "t": "교사 1930명 ‘조희대 파면 촉구’ 서명…전교조는 빠진 이유",
+     "d": "2026-12-31",
+     "src": "joongang.co.kr",
+     "u": "https://www.joongang.co.kr/article/25492278",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "전현직 교사 1930명 “조희대 탄핵이 삼권분립”…전교조는 명단에 없었...",
+     "d": "2026-12-31",
+     "src": "dt.co.kr",
+     "u": "https://www.dt.co.kr/article/12103358?ref=naver",
+     "tg": []
+    },
+    {
+     "t": "전·현직 교사 1937명 '조희대 파면' 연서명…전교조는 참여 명단에 없어",
+     "d": "2026-12-31",
+     "src": "news1.kr",
+     "u": "https://www.news1.kr/society/incident-accident/6404456",
+     "tg": []
+    },
+    {
+     "t": "“조희대 파면하라!” 교사 1930명 서명…전교조는 빠졌다",
      "d": "2026-12-31",
      "src": "joongang.co.kr",
      "u": "https://www.joongang.co.kr/article/25492278",
@@ -1127,38 +1150,13 @@
      "src": "강원도민일보",
      "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE13Y0RhTXJVZXZ5T3FQLWtrQnFudTA1MUJqMkFZbGlTOF9XSjFjcmZsUUFGWjU1d3pzbWJ0a0VwS2VKQTFUTUVEWHZrbjVXM2ZyNmhSa1dhVExTWmVhdHdUUnZxQzhGTVk?oc=5",
      "tg": []
-    },
-    {
-     "t": "전교조세종지부 제6대 ○○○ 조현기·사무처장 최혜은 당선",
-     "d": "2026-11-26",
-     "src": "세종의소리",
-     "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE82Njg2MTNiZElYWXljMzdYam9aWVFXLTZfWEhxTmFhQ3ZhTk9Cc3lxZ1ZEbml0SzFPanpsUFREQTRnZ1VDVkxMUzdDajJydE9qNDUyVktiQ1VPWURlR05NS2xpcWpjSE0?oc=5",
-     "tg": [
-      "리더십"
-     ]
-    },
-    {
-     "t": "전교조 강원 \"교육감 면담 요구 조합원 견책처분 취소판결 환영\"",
-     "d": "2026-11-26",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9nWEhLcWRtaGRmZjU1RXF0bDFsb1d2QXFKXzJUVFRRSEI5eFZYazdQYmlqVEYzazhqMVQ4TGhFVTEtdlZNeDNkc0hqSmNOcGdBa1R1ZmhIR0RwSUXSAWBBVV95cUxOVDJLY3RvdDRXanktVHNQZ245WVB3dnJJakpzd0pXUUxnTGc5NzVGcTQ2Z1drOE55NWZLSVVyaDhyamxVYkpBVG1QVHRtY2JDTFlXd3JyQVg4enU2RjdoaXo?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
-    },
-    {
-     "t": "’전교조 해직교사 특채’ ○○○ 부산교육감 무죄 확정",
-     "d": "2026-11-26",
-     "src": "연합뉴스TV",
-     "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9qeTc2T1dDeXo2UFdydHMzamVMRVlGX1Vaa0djODJZM19KVGxrSjhEOEtOQzRsRDRPWU0yX2NhVF9ZQkRxQjdqTk1YRzBLaXdZYzBuMmpnYkpFejlIclFOS2hpelBRRlk?oc=5",
-     "tg": []
     }
    ]
   },
   {
    "name": "교사노조연맹",
    "cat": "union",
-   "n": 60,
+   "n": 63,
    "weekly": [
     0,
     0,
@@ -1185,19 +1183,44 @@
     24,
     23,
     13,
-    0
+    3
    ],
    "tags": {
+    "교권·처우": 7,
+    "성명·입장": 23,
     "리더십": 20,
     "평가·입시": 3,
-    "성명·입장": 22,
-    "교권·처우": 6,
     "협약·제휴": 1
    },
-   "r4": 60,
+   "r4": 63,
    "p4avg": 0.0,
-   "last": "2026-12-27",
+   "last": "2026-12-31",
    "all": [
+    {
+     "t": "이준호 부산시의원, 교사 업무 부담 완화 노력… 부산교사노조 감사패 ...",
+     "d": "2026-12-31",
+     "src": "viva100.com",
+     "u": "https://www.viva100.com/article/20261231500535",
+     "tg": [
+      "교권·처우"
+     ]
+    },
+    {
+     "t": "세종교사노조, 7대 교육과제 제안…\"교사가 학생에게 집중할 환경 만들...",
+     "d": "2026-12-31",
+     "src": "cctimes.kr",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "이준호 부산시의원, 부산교사노조 감사패…민주당 징계 요구에 국민의힘...",
+     "d": "2026-12-31",
+     "src": "ziksir.com",
+     "u": "https://www.ziksir.com/news/articleView.html?idxno=159139",
+     "tg": [
+      "성명·입장"
+     ]
+    },
     {
      "t": "경북교사노조 제5대 위원장에 ○○○ 위원장 재선",
      "d": "2026-12-27",
@@ -1691,29 +1714,6 @@
      "tg": [
       "성명·입장"
      ]
-    },
-    {
-     "t": "인천 중학교서 학부모 교실 난입에... 교사노조 \"안전대책 즉각 마련\"",
-     "d": "2026-12-09",
-     "src": "incheonin.com",
-     "u": "",
-     "tg": []
-    },
-    {
-     "t": "교사노조 \"세종시 무상급식 예산 159억 삭감에 학교현장 부담\"",
-     "d": "2026-12-08",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBnTlBXLVJlX001YXFPVDh5S0EwTjVBRzZsZS1XazY4RVpYVUk5ZHVFNVBwVWxzdEx2VGhfODRGb0NwdVp0a1g1U2otR1M1SHZJd3RxNG1nNTF6SGfSAWBBVV95cUxPSFk4RndkZUF0b2ZTMVJyMG9ReUZ3SFdTSTdONnc2S3hKaXFlaVlFZ000R2xJZ1ZDVGtLX2FmdXpISzB6SW40U1VwOENRQ2pMZlZ2Y1V5ZkpIZ09qVVZsUGc?oc=5",
-     "tg": []
-    },
-    {
-     "t": "○○교사노조 \"학교안전 강화 방안 환영…빈틈없이 실행해야\"",
-     "d": "2026-12-08",
-     "src": "연합뉴스",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBtQkI0SG53Z0k3Q0E0X0JHNWlNMTJLd2V2cXZWODBDLUV5MHZKajJFZ01tUE14SnpLdDd0WWloM3poMjlvN1l3RlhQWjNBeDNIVHBlRGJxbW4xZjDSAWBBVV95cUxOZ0hpT1JMMzNuMmZ3WmdtOV91c0c0eDNEeF9RSmtESkRmM3RjMF9HVW51aFlTLWxudGwwQ1p6QlJGbDg4N3h3ak56RFdSakF5dWk2RXpXLVNuV0tGczJQd1c?oc=5",
-     "tg": [
-      "성명·입장"
-     ]
     }
    ]
   },
@@ -1880,7 +1880,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 67,
+   "n": 64,
    "weekly": [
     0,
     0,
@@ -1904,10 +1904,10 @@
     0,
     0,
     0,
-    16,
+    12,
     21,
     21,
-    9
+    10
    ],
    "tags": {
     "협약·제휴": 7,
@@ -1915,10 +1915,17 @@
     "평가·입시": 3,
     "연수·행사": 5
    },
-   "r4": 67,
+   "r4": 64,
    "p4avg": 0.0,
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "all": [
+    {
+     "t": "[똑똑한교육] 스피킹맥스, NE능률, 미래엔, 교원그룹, 빨간펜, EBS, 금성출판사, 아이스크림에듀, 위버스마인드, YBM",
+     "d": "2026-12-31",
+     "src": "에너지경제신문",
+     "u": "https://m.ekn.kr/view.php?key=20261231024330110",
+     "tg": []
+    },
     {
      "t": "아이스크림에듀, ‘제12회 홈런 창작관’ 오픈… 창의력과 상상력 담은 글솜씨 공개",
      "d": "2026-12-30",
@@ -2375,13 +2382,6 @@
      "src": "에듀프레스",
      "u": "https://www.edupress.kr/news/articleView.html?idxno=30736",
      "tg": []
-    },
-    {
-     "t": "초등교사 등 ‘정보 45만건 유출’ 아이스크림미디어 과징금 17억원",
-     "d": "2026-12-10",
-     "src": "한겨레",
-     "u": "https://www.hani.co.kr/arti/economy/it/1291435.html",
-     "tg": []
     }
    ]
   },
@@ -2671,7 +2671,7 @@
   {
    "name": "천재 T셀파",
    "cat": "pub",
-   "n": 60,
+   "n": 61,
    "weekly": [
     0,
     0,
@@ -2698,19 +2698,28 @@
     14,
     16,
     1,
-    0
+    1
    ],
    "tags": {
+    "AI·디지털": 27,
     "연수·행사": 12,
-    "AI·디지털": 26,
     "협약·제휴": 3,
     "리더십": 1,
     "평가·입시": 2
    },
-   "r4": 31,
+   "r4": 32,
    "p4avg": 11.5,
-   "last": "2026-12-21",
+   "last": "2026-12-31",
    "all": [
+    {
+     "t": "천재교과서 밀크티 중·고등, 'AI 영어 첨삭' 베타 오픈...서·논술형 대비 영어 글쓰기, 1~2분 안에 AI 첨삭 결과 받아",
+     "d": "2026-12-31",
+     "src": "파이낸스투데이",
+     "u": "https://www.fntoday.co.kr/news/articleView.html?idxno=413075",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
     {
      "t": "천재교육, 22년째 금천구와 함께한 따뜻한 동행",
      "d": "2026-12-21",
@@ -3206,20 +3215,13 @@
      "tg": [
       "평가·입시"
      ]
-    },
-    {
-     "t": "천재교육 T셀파, 교사 대상 ‘우리 반 책 만들기’ 원데이 클래스",
-     "d": "2026-09-08",
-     "src": "헤럴드경제",
-     "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1jdi1DR3hWT0phamZod0d1TnBxUGVGeFJqcTB0SkE3cms5bm5maUw1RWduR0JhbU9xeUVWOU9CX25NcjFEdHRZWnlRY0VZNXpya2FTRV9B?oc=5",
-     "tg": []
     }
    ]
   },
   {
    "name": "미래엔 엠티처",
    "cat": "pub",
-   "n": 50,
+   "n": 53,
    "weekly": [
     2,
     0,
@@ -3246,7 +3248,7 @@
     9,
     4,
     2,
-    12
+    15
    ],
    "tags": {
     "협약·제휴": 5,
@@ -3255,10 +3257,31 @@
     "연수·행사": 3,
     "리더십": 1
    },
-   "r4": 27,
+   "r4": 30,
    "p4avg": 4.0,
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "all": [
+    {
+     "t": "미래엔, 시각장애 학생 학습권 보장 기여… 교육부 장관 ○○ 수상",
+     "d": "2026-12-31",
+     "src": "biztribune.co.kr",
+     "u": "",
+     "tg": []
+    },
+    {
+     "t": "[똑똑한교육] 스피킹맥스, NE능률, 미래엔, 교원그룹, 빨간펜, EBS, 금성...",
+     "d": "2026-12-31",
+     "src": "ekn.kr",
+     "u": "https://www.ekn.kr/web/view.php?key=20261231024330110",
+     "tg": []
+    },
+    {
+     "t": "미래엔 아이세움, 부산서 ‘웃소·흔한남매’ 팬미팅 개최… 출판 IP 확장",
+     "d": "2026-12-31",
+     "src": "https://www.ohnews.co.kr/",
+     "u": "https://www.ohnews.co.kr/news/articleView.html?idxno=31586",
+     "tg": []
+    },
     {
      "t": "미래엔, 장애학생 교육협력 유공 교육부 장관 ○○ 수상",
      "d": "2026-12-30",
@@ -5173,6 +5196,28 @@
    "cat": "union"
   },
   {
+   "t": "“조희대 파면하라!” 교사 1930명 서명…전교조는 빠졌다",
+   "d": "2026-12-31",
+   "src": "joongang.co.kr",
+   "u": "https://www.joongang.co.kr/article/25492278",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "전교조",
+   "cat": "union"
+  },
+  {
+   "t": "이준호 부산시의원, 부산교사노조 감사패…민주당 징계 요구에 국민의힘...",
+   "d": "2026-12-31",
+   "src": "ziksir.com",
+   "u": "https://www.ziksir.com/news/articleView.html?idxno=159139",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "교사노조연맹",
+   "cat": "union"
+  },
+  {
    "t": "제주교총 \"제주형 체육고 설립 추진 환영\"",
    "d": "2026-12-30",
    "src": "jejumbc.com",
@@ -5302,28 +5347,6 @@
    "d": "2026-12-22",
    "src": "newsis.com",
    "u": "https://www.newsis.com/view/NISX20261222_0003918846",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 전북지부 \"교육청, 사립학교 관리·감독 강화해야\"",
-   "d": "2026-12-22",
-   "src": "jmbc.co.kr",
-   "u": "",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 전북지부, “완주 A사립학교 노동조합 탄압 중단” 촉구",
-   "d": "2026-12-22",
-   "src": "kukinews.com",
-   "u": "https://www.kukinews.com/article/view/kuk202612220104?mtm_campaign=naver",
    "tg": [
     "성명·입장"
    ],
