@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-29 23:58",
- "since": "2026-07-02",
+ "generated": "2026-12-31 00:08",
+ "since": "2026-07-04",
  "weeks": [
   "2026-07-06",
   "2026-07-13",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 76,
+   "n": 62,
    "weekly": [
     0,
     0,
@@ -73,19 +73,19 @@
     0,
     0,
     0,
-    38,
+    22,
     20,
-    18
+    20
    ],
    "tags": {
-    "성명·입장": 33,
+    "성명·입장": 21,
+    "AI·디지털": 2,
+    "교권·처우": 23,
     "협약·제휴": 4,
-    "교권·처우": 22,
     "평가·입시": 1,
-    "리더십": 7,
-    "AI·디지털": 4
+    "리더십": 7
    },
-   "r4": 76,
+   "r4": 62,
    "p4avg": 0.0,
    "last": "2026-12-30",
    "all": [
@@ -104,6 +104,25 @@
      "src": "ibabynews.com",
      "u": "https://www.ibabynews.com/news/articleView.html?idxno=159237",
      "tg": []
+    },
+    {
+     "t": "교총 \"학교 AI 활용 기준 통일해야… 지역별 차이로 현장 혼선 우려\"",
+     "d": "2026-12-30",
+     "src": "newscj.com",
+     "u": "https://www.newscj.com/news/articleView.html?idxno=3461988",
+     "tg": [
+      "성명·입장",
+      "AI·디지털"
+     ]
+    },
+    {
+     "t": "전북교육청·교총, 교권 보호 등 15개 안건 합의",
+     "d": "2026-12-30",
+     "src": "news.skbroadband.com",
+     "u": "https://news.skbroadband.com/news/articleView.html?idxno=247268",
+     "tg": [
+      "교권·처우"
+     ]
     },
     {
      "t": "제주교총, 제주형 체육고 설립 환영…\"학생선수 꿈 펼칠 기반 마련해야...",
@@ -590,29 +609,13 @@
       "성명·입장",
       "AI·디지털"
      ]
-    },
-    {
-     "t": "제주교총 \"청렴도 회복 부담 학교에 전가 말아야\"",
-     "d": "2026-12-17",
-     "src": "samdailbo.com",
-     "u": "https://www.samdailbo.com/news/articleView.html?idxno=300062",
-     "tg": []
-    },
-    {
-     "t": "제주교총 \"도교육청 청렴도 2년 연속 하락…행정 신뢰 회복해야\"",
-     "d": "2026-12-17",
-     "src": "jejusori.net",
-     "u": "https://www.jejusori.net/news/articleView.html?idxno=509404",
-     "tg": [
-      "성명·입장"
-     ]
     }
    ]
   },
   {
    "name": "전교조",
    "cat": "union",
-   "n": 60,
+   "n": 62,
    "weekly": [
     0,
     0,
@@ -639,19 +642,35 @@
     7,
     10,
     12,
-    0
+    2
    ],
    "tags": {
-    "성명·입장": 26,
+    "성명·입장": 27,
     "교권·처우": 3,
     "평가·입시": 5,
     "리더십": 7,
     "AI·디지털": 1
    },
-   "r4": 29,
+   "r4": 31,
    "p4avg": 15.5,
-   "last": "2026-12-24",
+   "last": "2026-12-31",
    "all": [
+    {
+     "t": "교사 1930명 ‘조희대 파면 촉구’ 서명…전교조는 빠진 이유",
+     "d": "2026-12-31",
+     "src": "joongang.co.kr",
+     "u": "https://www.joongang.co.kr/article/25492278",
+     "tg": [
+      "성명·입장"
+     ]
+    },
+    {
+     "t": "[인사] 전교조 강원지부",
+     "d": "2026-12-30",
+     "src": "public25.com",
+     "u": "https://www.public25.com/news/articleView.html?idxno=61393",
+     "tg": []
+    },
     {
      "t": "전교조 경기지부, 보건지원강사 예산 삭감 반발…추경 복원 촉구",
      "d": "2026-12-24",
@@ -1132,22 +1151,6 @@
      "d": "2026-11-26",
      "src": "연합뉴스TV",
      "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9qeTc2T1dDeXo2UFdydHMzamVMRVlGX1Vaa0djODJZM19KVGxrSjhEOEtOQzRsRDRPWU0yX2NhVF9ZQkRxQjdqTk1YRzBLaXdZYzBuMmpnYkpFejlIclFOS2hpelBRRlk?oc=5",
-     "tg": []
-    },
-    {
-     "t": "○○○ 전교조 ○○○ ○○…고교학점제 폐지·수능 자격고사화 추진",
-     "d": "2026-11-26",
-     "src": "더에듀",
-     "u": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE45MGU4N1oyTjNkX1ZDSzFuNXl4QWpMODJVZEdTeVRJaHZ2WVJsSF9yVGtLLUdvZHhRdUZ0b3dKcGVCMzhuYmtTMWw5MzRtb1VLS2VTOWNXajVuc3M?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "오수민 전교조 충남지부장 재선...92.20% ○○율",
-     "d": "2026-11-26",
-     "src": "뉴스스토리",
-     "u": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5NSnZiTkZBYnVJQkQ0aTRmR205aTFYS0oyZnBDbGE2cmhWbjdiaUlQdnl3TXBkSW5oazEwaTBFTEVMQVY5MHAtbTRwdGE5THhVNEhVdHdYVHRYX1FzLUdINWJ0TW9VTHV3R1E5Tm1B?oc=5",
      "tg": []
     }
    ]
@@ -1877,7 +1880,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 65,
+   "n": 67,
    "weekly": [
     0,
     0,
@@ -1901,21 +1904,53 @@
     0,
     0,
     0,
-    18,
+    16,
     21,
     21,
-    5
+    9
    ],
    "tags": {
-    "협약·제휴": 5,
+    "협약·제휴": 7,
     "AI·디지털": 13,
     "평가·입시": 3,
     "연수·행사": 5
    },
-   "r4": 65,
+   "r4": 67,
    "p4avg": 0.0,
-   "last": "2026-12-28",
+   "last": "2026-12-30",
    "all": [
+    {
+     "t": "아이스크림에듀, ‘제12회 홈런 창작관’ 오픈… 창의력과 상상력 담은 글솜씨 공개",
+     "d": "2026-12-30",
+     "src": "피앤피뉴스",
+     "u": "https://m.gosiweek.com/amp/1065596668984753",
+     "tg": []
+    },
+    {
+     "t": "아이스크림에듀, 광명시 드림스타트와 맞춤형 학습지원 협약",
+     "d": "2026-12-30",
+     "src": "비욘드포스트",
+     "u": "https://www.beyondpost.co.kr/view.php?ud=20261230152324620546a9e4dd7f_30",
+     "tg": [
+      "협약·제휴"
+     ]
+    },
+    {
+     "t": "아이스크림에듀, 광명시 드림스타트 5년 연속 학습지원 협약",
+     "d": "2026-12-30",
+     "src": "한스경제",
+     "u": "",
+     "tg": [
+      "협약·제휴"
+     ]
+    },
+    {
+     "t": "아이스크림에듀, 5년째 광명시 취약계층 아동 학습 지원",
+     "d": "2026-12-30",
+     "src": "녹색경제신문",
+     "u": "https://www.greened.kr/news/articleView.html?idxno=359087",
+     "tg": []
+    },
     {
      "t": "아이스크림에듀, 굿네이버스와 아동 기초학력 증진 협력",
      "d": "2026-12-28",
@@ -2346,34 +2381,6 @@
      "d": "2026-12-10",
      "src": "한겨레",
      "u": "https://www.hani.co.kr/arti/economy/it/1291435.html",
-     "tg": []
-    },
-    {
-     "t": "초등교사 45만명 개인정보 유출... 교육 콘텐츠 기업 아이스크림미디어 과징금 17억원",
-     "d": "2026-12-10",
-     "src": "보안뉴스",
-     "u": "https://www.boannews.com/news/articleView.html?idxno=147911",
-     "tg": []
-    },
-    {
-     "t": "초등교사 등 회원 정보 45만건 유출…아이스크림미디어, 과징금 17억 부과",
-     "d": "2026-12-10",
-     "src": "아시아투데이",
-     "u": "https://www.asiatoday.co.kr/kn/view.php?key=20261210010004270",
-     "tg": []
-    },
-    {
-     "t": "초등교사 개인정보 45만 건 유출…아이스크림미디어 17억 원대 과징금",
-     "d": "2026-12-10",
-     "src": "대전일보",
-     "u": "https://www.daejonilbo.com/news/articleViewAmp.html?idxno=2319897",
-     "tg": []
-    },
-    {
-     "t": "초등교사 등 개인정보 45만건 유출 아이스크림미디어, 17억 과징금",
-     "d": "2026-12-10",
-     "src": "파이낸셜뉴스",
-     "u": "https://www.fnnews.com/news/202612101246516647",
      "tg": []
     }
    ]
@@ -3212,7 +3219,7 @@
   {
    "name": "미래엔 엠티처",
    "cat": "pub",
-   "n": 48,
+   "n": 50,
    "weekly": [
     2,
     0,
@@ -3239,19 +3246,35 @@
     9,
     4,
     2,
-    10
+    12
    ],
    "tags": {
+    "협약·제휴": 5,
     "평가·입시": 6,
     "AI·디지털": 10,
     "연수·행사": 3,
-    "리더십": 1,
-    "협약·제휴": 4
+    "리더십": 1
    },
-   "r4": 25,
+   "r4": 27,
    "p4avg": 4.0,
-   "last": "2026-12-29",
+   "last": "2026-12-30",
    "all": [
+    {
+     "t": "미래엔, 장애학생 교육협력 유공 교육부 장관 ○○ 수상",
+     "d": "2026-12-30",
+     "src": "hansbiz.co.kr",
+     "u": "",
+     "tg": [
+      "협약·제휴"
+     ]
+    },
+    {
+     "t": "미래엔 '시각장애 학생 학습권 보장 기여' 교육부장관 ○○",
+     "d": "2026-12-30",
+     "src": "fnnews.com",
+     "u": "https://www.fnnews.com/news/202612301419092018",
+     "tg": []
+    },
     {
      "t": "미래엔, 수능 대비 참고서 ‘수능ON’ 영어 시리즈 4종 출간",
      "d": "2026-12-29",
@@ -5139,12 +5162,35 @@
  ],
  "stance": [
   {
+   "t": "교사 1930명 ‘조희대 파면 촉구’ 서명…전교조는 빠진 이유",
+   "d": "2026-12-31",
+   "src": "joongang.co.kr",
+   "u": "https://www.joongang.co.kr/article/25492278",
+   "tg": [
+    "성명·입장"
+   ],
+   "org": "전교조",
+   "cat": "union"
+  },
+  {
    "t": "제주교총 \"제주형 체육고 설립 추진 환영\"",
    "d": "2026-12-30",
    "src": "jejumbc.com",
    "u": "https://jejumbc.com/NewsArticle/881694",
    "tg": [
     "성명·입장"
+   ],
+   "org": "한국교총",
+   "cat": "union"
+  },
+  {
+   "t": "교총 \"학교 AI 활용 기준 통일해야… 지역별 차이로 현장 혼선 우려\"",
+   "d": "2026-12-30",
+   "src": "newscj.com",
+   "u": "https://www.newscj.com/news/articleView.html?idxno=3461988",
+   "tg": [
+    "성명·입장",
+    "AI·디지털"
    ],
    "org": "한국교총",
    "cat": "union"
@@ -5278,28 +5324,6 @@
    "d": "2026-12-22",
    "src": "kukinews.com",
    "u": "https://www.kukinews.com/article/view/kuk202612220104?mtm_campaign=naver",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 전북지부 \"완주 사립학교, 노조 탄압 중단해야\"",
-   "d": "2026-12-22",
-   "src": "nocutnews.co.kr",
-   "u": "https://www.nocutnews.co.kr/news/6625482?utm_source=naver&utm_medium=article&utm_campaign=20261222125550",
-   "tg": [
-    "성명·입장"
-   ],
-   "org": "전교조",
-   "cat": "union"
-  },
-  {
-   "t": "전교조 전북지부, 노조탄압 중단 기자회견",
-   "d": "2026-12-22",
-   "src": "yna.co.kr",
-   "u": "https://www.yna.co.kr/view/PYH20261222112200055?input=1196m",
    "tg": [
     "성명·입장"
    ],
