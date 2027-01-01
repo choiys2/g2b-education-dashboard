@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-31 00:26",
- "since": "2026-07-04",
+ "generated": "2027-01-01 00:19",
+ "since": "2026-07-05",
  "via": {
   "naver": 34,
   "google": 0
@@ -27,66 +27,6 @@
      "d": "2026-12-29",
      "src": "cjb.co.kr",
      "u": "https://www.cjb.co.kr/home/sub.php?menukey=61&mod=view&P_NO=261229508&PRO_CODE=99"
-    }
-   ]
-  },
-  "이화여자대학교": {
-   "kind": "univ",
-   "n": 1,
-   "items": [
-    {
-     "t": "이화여자대학교 신경식·이준성 교수, 2027년 한국공학한림원 회원 선정",
-     "d": "2026-12-30",
-     "src": "lecturernews.com",
-     "u": "https://www.lecturernews.com/news/articleView.html?idxno=216118"
-    }
-   ]
-  },
-  "중앙대학교": {
-   "kind": "univ",
-   "n": 1,
-   "items": [
-    {
-     "t": "[유성룡의 입시포인트] 중앙대학교(서울) 2027학년도 정시 모집 입학전...",
-     "d": "2026-12-31",
-     "src": "edu.chosun.com",
-     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/30/2026123080033.html"
-    }
-   ]
-  },
-  "건국대학교": {
-   "kind": "univ",
-   "n": 3,
-   "items": [
-    {
-     "t": "[2026년 공공기술기반 시장연계 창업탐색 지원사업(TeX-Corps) 건국대학교...",
-     "d": "2026-12-30",
-     "src": "magazine.hankyung.com",
-     "u": "https://magazine.hankyung.com/job-joy/article/202612302257d"
-    },
-    {
-     "t": "배성준 건국대학교 창업지원본부장 겸 실험실창업혁신단장, “Lab to Glob...",
-     "d": "2026-12-30",
-     "src": "magazine.hankyung.com",
-     "u": "https://magazine.hankyung.com/job-joy/article/202612302227d"
-    },
-    {
-     "t": "건국대학교 1:1 입학상담",
-     "d": "2026-12-30",
-     "src": "newsis.com",
-     "u": "https://www.newsis.com/view/NISI20261230_0021582335"
-    }
-   ]
-  },
-  "광운대학교": {
-   "kind": "univ",
-   "n": 1,
-   "items": [
-    {
-     "t": "광운대학교, 제3회 노원구 스타트업 창업박람회 참가",
-     "d": "2026-12-29",
-     "src": "magazine.hankyung.com",
-     "u": "https://magazine.hankyung.com/job-joy/article/202612298525d"
     }
    ]
   },
@@ -137,12 +77,6 @@
      "u": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1076143"
     },
     {
-     "t": "팀모노리스, 업스테이지 Solar로 수업 보조 에이전트 만드는 기업 연계...",
-     "d": "2026-12-24",
-     "src": "segyebiz.com",
-     "u": "http://www.segyebiz.com/newsView/20261224509457?OutUrl=naver"
-    },
-    {
      "t": "팀모노리스, AI 수업 설계·제작 역량 강화 위한 정보교사 연수 진행",
      "d": "2026-12-24",
      "src": "lecturernews.com",
@@ -153,6 +87,12 @@
      "d": "2026-12-24",
      "src": "itbiznews.com",
      "u": "https://www.itbiznews.com/news/articleView.html?idxno=235776"
+    },
+    {
+     "t": "팀모노리스, 업스테이지 Solar로 수업 보조 에이전트 만드는 기업 연계...",
+     "d": "2026-12-24",
+     "src": "segyebiz.com",
+     "u": "http://www.segyebiz.com/newsView/20261224509457?OutUrl=naver"
     }
    ]
   },
@@ -248,7 +188,7 @@
   },
   "엘리스그룹": {
    "kind": "company",
-   "n": 13,
+   "n": 6,
    "items": [
     {
      "t": "엘리스그룹, 부산에 국내 첫 산단용 에지 AIDC 구축",
@@ -290,7 +230,7 @@
   },
   "천재교육": {
    "kind": "company",
-   "n": 9,
+   "n": 8,
    "items": [
     {
      "t": "금천구, 천재교육이 기부한 물품을 필요한 이웃들에게 전해",
@@ -369,6 +309,18 @@
      "d": "2026-12-23",
      "src": "etoday.co.kr",
      "u": "https://www.etoday.co.kr/news/view/2664640"
+    }
+   ]
+  },
+  "문해력 교육": {
+   "kind": "topic",
+   "n": 1,
+   "items": [
+    {
+     "t": "아이미디어공작소, 7개 기관과 업무협약…AI·문해력 교육 확대",
+     "d": "2026-12-31",
+     "src": "edu.chosun.com",
+     "u": "https://edu.chosun.com/site/data/html_dir/2026/12/31/2026123180039.html"
     }
    ]
   }
