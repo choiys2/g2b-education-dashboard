@@ -4,22 +4,22 @@
  "cf_key": true,
  "openai_key": true,
  "briefing": {
-  "at": "2027-01-02 05:29",
+  "at": "2027-01-02 10:28",
   "made": [
-   "전략"
+   "조간"
   ],
   "ai": [
    {
     "n": "Cloudflare Workers AI",
     "ok": true,
     "m": ""
-   },
-   {
-    "n": "Cloudflare Workers AI",
-    "ok": true,
-    "m": ""
    }
-  ]
+  ],
+  "auto_check": {
+   "day": "2027-01-02",
+   "fixed": 1,
+   "at": "2027-01-02 10:28"
+  }
  },
  "groq_key": true
 }
