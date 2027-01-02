@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-31 23:56",
- "since": "2026-07-04",
+ "generated": "2027-01-02 00:16",
+ "since": "2026-07-06",
  "weeks": [
   "2026-07-06",
   "2026-07-13",
@@ -48,7 +48,7 @@
   {
    "name": "한국교총",
    "cat": "union",
-   "n": 60,
+   "n": 61,
    "weekly": [
     0,
     0,
@@ -75,7 +75,7 @@
     0,
     20,
     20,
-    20
+    21
    ],
    "tags": {
     "성명·입장": 20,
@@ -85,7 +85,7 @@
     "평가·입시": 1,
     "리더십": 7
    },
-   "r4": 60,
+   "r4": 61,
    "p4avg": 0.0,
    "last": "2026-12-30",
    "all": [
@@ -123,6 +123,13 @@
      "tg": [
       "교권·처우"
      ]
+    },
+    {
+     "t": "전북교육청·전북교총, 교섭·협의 15개 안건 합의",
+     "d": "2026-12-30",
+     "src": "MTN 머니투데이방송",
+     "u": "https://news.mtn.co.kr/article/2026122917085710888",
+     "tg": []
     },
     {
      "t": "제주교총, 제주형 체육고 설립 환영…\"학생선수 꿈 펼칠 기반 마련해야...",
@@ -599,23 +606,13 @@
      "src": "jibs.co.kr",
      "u": "https://www.jibs.co.kr/news/replay/viewNewsReplayDetail/2026121718092777282?feed=na",
      "tg": []
-    },
-    {
-     "t": "교총, AI 윤리원칙 보완 요구···\"발달 단계별 기준 필요\"",
-     "d": "2026-12-17",
-     "src": "todaykorea.co.kr",
-     "u": "https://www.todaykorea.co.kr/news/articleView.html?idxno=410514",
-     "tg": [
-      "성명·입장",
-      "AI·디지털"
-     ]
     }
    ]
   },
   {
    "name": "전교조",
    "cat": "union",
-   "n": 63,
+   "n": 61,
    "weekly": [
     0,
     0,
@@ -637,24 +634,31 @@
     0,
     0,
     0,
-    20,
+    17,
     9,
     7,
     10,
     12,
-    5
+    6
    ],
    "tags": {
-    "성명·입장": 28,
+    "성명·입장": 27,
     "교권·처우": 3,
     "평가·입시": 4,
-    "리더십": 7,
+    "리더십": 6,
     "AI·디지털": 1
    },
-   "r4": 34,
-   "p4avg": 14.5,
-   "last": "2026-12-31",
+   "r4": 35,
+   "p4avg": 13.0,
+   "last": "2027-01-01",
    "all": [
+    {
+     "t": "김어준 \"10년 기획 청년 극우화\"…\"전교조에 좌경화 같은 수구 논리\"",
+     "d": "2027-01-01",
+     "src": "sidae.com",
+     "u": "https://www.sidae.com/article/2027010112434210523",
+     "tg": []
+    },
     {
      "t": "교사 1930명 ‘조희대 파면 촉구’ 서명…전교조는 빠진 이유",
      "d": "2026-12-31",
@@ -1143,20 +1147,13 @@
      "tg": [
       "리더십"
      ]
-    },
-    {
-     "t": "전교조 강원지부 제23대 ○○○·사무처장 ○○ 결선투표 실시",
-     "d": "2026-11-26",
-     "src": "강원도민일보",
-     "u": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE13Y0RhTXJVZXZ5T3FQLWtrQnFudTA1MUJqMkFZbGlTOF9XSjFjcmZsUUFGWjU1d3pzbWJ0a0VwS2VKQTFUTUVEWHZrbjVXM2ZyNmhSa1dhVExTWmVhdHdUUnZxQzhGTVk?oc=5",
-     "tg": []
     }
    ]
   },
   {
    "name": "교사노조연맹",
    "cat": "union",
-   "n": 63,
+   "n": 60,
    "weekly": [
     0,
     0,
@@ -1180,19 +1177,19 @@
     0,
     0,
     0,
-    24,
+    21,
     23,
     13,
     3
    ],
    "tags": {
     "교권·처우": 7,
-    "성명·입장": 23,
+    "성명·입장": 22,
     "리더십": 20,
     "평가·입시": 3,
     "협약·제휴": 1
    },
-   "r4": 63,
+   "r4": 60,
    "p4avg": 0.0,
    "last": "2026-12-31",
    "all": [
@@ -1880,7 +1877,7 @@
   {
    "name": "아이스크림 연수원",
    "cat": "pub",
-   "n": 64,
+   "n": 63,
    "weekly": [
     0,
     0,
@@ -1904,7 +1901,7 @@
     0,
     0,
     0,
-    12,
+    11,
     21,
     21,
     10
@@ -1915,7 +1912,7 @@
     "평가·입시": 3,
     "연수·행사": 5
    },
-   "r4": 64,
+   "r4": 63,
    "p4avg": 0.0,
    "last": "2026-12-31",
    "all": [
@@ -2682,7 +2679,7 @@
     0,
     0,
     0,
-    1,
+    0,
     0,
     2,
     0,
@@ -2698,19 +2695,28 @@
     14,
     16,
     1,
-    1
+    2
    ],
    "tags": {
-    "AI·디지털": 27,
+    "AI·디지털": 28,
     "연수·행사": 12,
     "협약·제휴": 3,
     "리더십": 1,
     "평가·입시": 2
    },
-   "r4": 32,
+   "r4": 33,
    "p4avg": 11.5,
-   "last": "2026-12-31",
+   "last": "2027-01-01",
    "all": [
+    {
+     "t": "T셀파 바이브코딩 원데이 클래스 현장 모습. 천재교육 제공",
+     "d": "2027-01-01",
+     "src": "전자신문",
+     "u": "https://news.google.com/rss/articles/CBMihwZBVV95cUxQTTJxcGgwd1kxcFJxQnpSa2tSQWF3YVc1bWpaNlpOclRzbzdVVm0xUDgxRTZCMWRld3VMT3JRRHlncmhmOEpYU0tLS28zdWdZaEdvS2RvVWFxMFVlNzNDUUtWNGlmVktMUE5hMmtUQjRGYTBfTUh2OUtqeTRqMzVOWjRTeldXQUhHSjZPZWZlRHFzNzY1QnlwVkloNlkzbHVkd0VHLV9TZUJYenM5M0k3cnhTang1OXNMUjdnRVBMOV94Zl9jTVJpRkpEOHotY2JIR0xYMjBhVzJXRjM0c3Z0QVpBSmJKaE9qUDhiUU5fWnRwYzBidDlSVTl2STdjZE1YX2pQTGV6RnNsWDB6emIwaURsejFDdUItTHdxRU16b3JVSmJNcmp5QnZuZTNHWGNYc0QyUDIyRUdrOHdDX3FVUThQWnJLSmxBczJJa2R4ZTUzUkZFc1JtbVdLcTE5ZkhzZFc1ZlpkNjVsdVlRN3JScEhtRzJEUUtLRFU2cEFqUFh3clBhbjNGUHB6VUw2YjJ3N3IyaERIMldGOXJoejREa3VleFJfSVp3WXY4T2Vua01KbEoxZjY4czFDc2hZOVhXZXNHQUNkNTVJeFFVdHpxN3I0NlFqeTNRSVZKTmJpRGNZZDFMZDRZamRsNW8wRFBnZ0FHOGRsWWFyd2VTUC1xS2ZhdnRvaEJGUC12QXZBa1d6LWxqd21sb01SNGZUNV9pbVRVZWtpSGM1NEY4NzlITXZ0eG82Z3BTQWdjUGR6ZFhMTS1pbjFfcDVzaDRKVkYwWlBqZkh2Z0Vlb0ptQ204aE1RNlBWSU1XZmdhMW9CNlRycFhiLVZzVk5xUm1BY24tUmp6b2R6dzZHaEUzSlFxUUktc1JjUVNHRDdXYVU5bzM3dV9QeFFpZ3JkeWx1WTQ3a3BSVzBQbVJIMVdJN2c5cllGckNZT2RDSnJsVDMtd3FMLXo5eEJIc1R5ZTJZbTRLcGI0S0QtNWVGcW9OLVZYeVUyb2JTbi1VemdRTGRSUDktT0s4QjNn?oc=5",
+     "tg": [
+      "AI·디지털"
+     ]
+    },
     {
      "t": "천재교과서 밀크티 중·고등, 'AI 영어 첨삭' 베타 오픈...서·논술형 대비 영어 글쓰기, 1~2분 안에 AI 첨삭 결과 받아",
      "d": "2026-12-31",
@@ -3203,15 +3209,6 @@
      "d": "2026-09-21",
      "src": "뉴스1",
      "u": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5QNUtwcGxQS1ZSZlFYdjdKN09LYTktcjFYYXI5Y2xrUExncXdnTE5hMVFmVFVtOHhnVllidkZIVlBQUEVRUjJoZEdTemFsMkFHWTNFRHJidndGZ3M0?oc=5",
-     "tg": [
-      "평가·입시"
-     ]
-    },
-    {
-     "t": "T셀파, 2학기 중간고사 대비 중·고등 평가자료 공개…현직 교사가 직접 출제",
-     "d": "2026-09-21",
-     "src": "뉴스탭",
-     "u": "https://news.google.com/rss/articles/CBMibEFVX3lxTFB6YkRNUHVqOHE5QXktdTFpWWlnUkpYUi1MYlJEcEdqcm5qYnZvVDNYc080b2hYOU00d3JBTDlKWlFUeTZjNUt0Q1hEaTI0dUVBVm84dzdEaEtUR2xXd0tKbmRwR3FEY0dGLW9uYg?oc=5",
      "tg": [
       "평가·입시"
      ]
